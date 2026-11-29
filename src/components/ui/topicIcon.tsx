@@ -16,30 +16,53 @@ function OneLineCaption({ text, color }: { text: string; color: string }) {
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    const parent = el?.parentElement;
+    if (!el || !parent) return;
+
+    let frame = 0;
+    let running = false;
 
     const fit = () => {
-      let lo = TITLE_MIN_PX;
-      let hi = TITLE_MAX_PX;
-      let best = TITLE_MIN_PX;
-      for (let i = 0; i < 16; i++) {
-        const mid = (lo + hi) / 2;
-        el.style.fontSize = `${mid}px`;
-        if (el.scrollWidth <= el.clientWidth + 0.5) {
-          best = mid;
-          lo = mid;
-        } else {
-          hi = mid;
+      if (running) return;
+      running = true;
+      try {
+        const available = el.clientWidth;
+        if (available <= 0) return;
+        let lo = TITLE_MIN_PX;
+        let hi = TITLE_MAX_PX;
+        let best = TITLE_MIN_PX;
+        for (let i = 0; i < 16; i++) {
+          const mid = (lo + hi) / 2;
+          el.style.fontSize = `${mid}px`;
+          if (el.scrollWidth <= available + 0.5) {
+            best = mid;
+            lo = mid;
+          } else {
+            hi = mid;
+          }
         }
+        el.style.fontSize = `${Math.floor(best * 4) / 4}px`;
+      } finally {
+        running = false;
       }
-      el.style.fontSize = `${Math.floor(best * 4) / 4}px`;
     };
 
     fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    if (el.parentElement) ro.observe(el.parentElement);
-    return () => ro.disconnect();
+    if (typeof ResizeObserver === "undefined") return;
+
+    // Observe only the parent tile. Observing `el` itself loops: each
+    // font-size change resizes the caption and retriggers the observer,
+    // which can freeze the page or throw "ResizeObserver loop" and block
+    // clicks, including opening the edit dialog.
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    });
+    ro.observe(parent);
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
   }, [text]);
 
   return (
@@ -86,7 +109,7 @@ export function TopicIconDisc({
         "inline-flex shrink-0 items-center justify-center",
         isSquircle ? "rounded-[1.35rem]" : "rounded-full",
         caption && "flex-col justify-start gap-1 px-1.5 pt-2.5 pb-1.5",
-        fill && "h-auto w-full min-w-0 aspect-square",
+        fill && "h-auto w-full min-w-0 aspect-square overflow-hidden",
         className,
       )}
       style={{

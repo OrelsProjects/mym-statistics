@@ -122,13 +122,13 @@ export const EditMessageComponent = ({
     >
       <DialogContent
         closeOnOutsideClick={false}
-        className={`4k:w-[80%] 4k:aspect-video 4k:max-w-full relative overflow-hidden ${
-          pickerOpen ? "h-[90vh] max-h-[90vh]" : ""
+        className={`4k:w-[80%] 4k:aspect-video 4k:max-w-full relative flex flex-col max-h-[90dvh] overflow-x-hidden overflow-y-hidden ${
+          pickerOpen ? "h-[90dvh]" : ""
         }`}
       >
         <form
           onSubmit={formik.handleSubmit}
-          className="h-full flex flex-col gap-4 justify-start"
+          className="min-h-0 flex-1 overflow-y-auto flex flex-col gap-4 justify-start"
           dir="rtl"
         >
           <DialogTitle dir="rtl" className="mt-8 4k:text-6xl">
