@@ -1,5 +1,5 @@
 import { ElementType } from "react";
-import { IoStatsChartOutline, IoStatsChart } from "react-icons/io5";
+import { IoStatsChartOutline, IoStatsChart, IoGridOutline, IoGrid } from "react-icons/io5";
 
 import { FaRegEnvelope } from "react-icons/fa";
 import { FaEnvelope } from "react-icons/fa6";
@@ -10,7 +10,7 @@ import { cn } from "../../lib/utils";
 export interface NavigationBarItem {
   icon: ElementType;
   iconActive: ElementType;
-  label: "סטטיסטיקות" | "הודעות" | "תיקיות";
+  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "אייקונים";
   href: string;
 }
 
@@ -48,5 +48,15 @@ export const BottomBarItems: NavigationBarItem[] = [
     ),
     label: "סטטיסטיקות",
     href: "/statistics",
+  },
+  {
+    icon: ({ className }: { className?: string }) => (
+      <IoGridOutline className={cn(classNameInActive, className)} />
+    ),
+    iconActive: ({ className }: { className?: string }) => (
+      <IoGrid className={cn(classNameActive, className)} />
+    ),
+    label: "אייקונים",
+    href: "/icons",
   },
 ];
