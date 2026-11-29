@@ -10,7 +10,6 @@ import { Switch } from "@/components/ui/switch";
 import axios from "axios";
 import { canUseNotifications } from "@/lib/utils/notificationUtils";
 import useNotification from "@/lib/hooks/useNotification";
-import { ThemeToggle } from "@/components/themeToggle";
 import Divider from "@/components/ui/divider";
 
 interface SettingsProps {}
@@ -118,12 +117,6 @@ const SettingsScreen: React.FC<SettingsProps> = () => {
       </div>
       <Divider />
       <div className="flex flex-col gap-8">
-        <div className="flex flex-col gap-2">
-          <span className="text-lg font-semibold">נראות</span>
-          <div className="pl-2">
-            <ThemeToggle />
-          </div>
-        </div>
         {canUseNotifications() && (
           <div className="flex flex-col gap-2">
             <span className="text-lg font-semibold">Notifications</span>

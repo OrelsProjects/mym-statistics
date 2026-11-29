@@ -9,7 +9,6 @@ import * as toast from "react-toastify";
 import SettingsComponent from "../components/settingsContainer";
 import { useAppSelector } from "../lib/hooks/redux";
 import { cn } from "../lib/utils";
-import { useTheme } from "next-themes";
 import useMessage from "../lib/hooks/useMessage";
 
 interface ContentProviderProps {
@@ -21,7 +20,6 @@ const BOTTOM_BAR_HEIGHT = 65;
 const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
   const { user } = useAppSelector(state => state.auth);
   const { getMessagesData } = useMessage();
-  const { theme } = useTheme();
   const sizeContent = React.useContext(SizeContext);
   const bottomBarRef = React.useRef<HTMLDivElement>(null);
   const [contentHeight, setContentHeight] = React.useState<number>(
@@ -70,7 +68,7 @@ const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
             <toast.ToastContainer
               stacked
               newestOnTop
-              theme={theme === "system" ? "light" : theme}
+              theme="light"
               autoClose={2500}
               draggablePercent={60}
               className="!mb-16 z-[51]"

@@ -344,9 +344,9 @@ export type TopicHue = {
   glyph: string;
 };
 
-const THIN_WHITE: Pick<TopicHue, "accent" | "glyph"> = {
-  accent: "#FFFFFF",
-  glyph: "#FFFFFF",
+const SOFT_INK: Pick<TopicHue, "accent" | "glyph"> = {
+  accent: "#1E293B",
+  glyph: "#1E293B",
 };
 
 export const TOPIC_SLUGS: Record<string, string> = {
@@ -380,33 +380,33 @@ export const TOPIC_SLUGS: Record<string, string> = {
 };
 
 export const TOPIC_HUES: Record<string, TopicHue> = {
-  "basic-courses": { from: "#1D4ED8", mid: "#2563EB", to: "#7C3AED", ...THIN_WHITE },
-  "specialties": { from: "#312E81", mid: "#4338CA", to: "#6366F1", ...THIN_WHITE },
-  "intro-dives": { from: "#0F766E", mid: "#14B8A6", to: "#5EEAD4", ...THIN_WHITE },
-  "guided-dives": { from: "#075985", mid: "#0284C7", to: "#38BDF8", ...THIN_WHITE },
-  "refresh-dives": { from: "#047857", mid: "#10B981", to: "#6EE7B7", ...THIN_WHITE },
-  "insurance": { from: "#1E3A8A", mid: "#2563EB", to: "#60A5FA", ...THIN_WHITE },
-  "diver-lodging": { from: "#1D4ED8", mid: "#3B82F6", to: "#93C5FD", ...THIN_WHITE },
-  "shared-lodging": { from: "#6D28D9", mid: "#8B5CF6", to: "#C4B5FD", ...THIN_WHITE },
-  "private-lodging": { from: "#C2410C", mid: "#EA580C", to: "#FB923C", ...THIN_WHITE },
-  "deep-tours": { from: "#115E59", mid: "#0F766E", to: "#D97706", ...THIN_WHITE },
-  "sinai": { from: "#B45309", mid: "#D97706", to: "#FBBF24", ...THIN_WHITE },
-  "club-location": { from: "#9F1239", mid: "#E11D48", to: "#FB7185", ...THIN_WHITE },
-  "training-videos": { from: "#7F1D1D", mid: "#DC2626", to: "#F87171", ...THIN_WHITE },
-  "pricelist": { from: "#92400E", mid: "#D97706", to: "#FBBF24", ...THIN_WHITE },
-  "activity-calendar": { from: "#3730A3", mid: "#6366F1", to: "#A5B4FC", ...THIN_WHITE },
-  "vouchers": { from: "#78350F", mid: "#B45309", to: "#F59E0B", ...THIN_WHITE },
-  "equipment-rental": { from: "#134E4A", mid: "#0F766E", to: "#2DD4BF", ...THIN_WHITE },
-  "divedesk": { from: "#1E40AF", mid: "#3B82F6", to: "#93C5FD", ...THIN_WHITE },
-  "cert-verify": { from: "#065F46", mid: "#059669", to: "#34D399", ...THIN_WHITE },
-  "dive-doctors": { from: "#9F1239", mid: "#DB2777", to: "#F9A8D4", ...THIN_WHITE },
-  "club-site": { from: "#1E3A8A", mid: "#1D4ED8", to: "#60A5FA", ...THIN_WHITE },
-  "staff-event": { from: "#9D174D", mid: "#DB2777", to: "#F472B6", ...THIN_WHITE },
-  "contacts": { from: "#334155", mid: "#475569", to: "#94A3B8", ...THIN_WHITE },
-  "snorkel": { from: "#0E7490", mid: "#06B6D4", to: "#67E8F9", ...THIN_WHITE },
-  "lodging-nolink": { from: "#9A3412", mid: "#EA580C", to: "#FDBA74", ...THIN_WHITE },
-  "ops": { from: "#7F1D1D", mid: "#B91C1C", to: "#FCA5A5", ...THIN_WHITE },
-  "unlinked-content": { from: "#334155", mid: "#64748B", to: "#CBD5E1", ...THIN_WHITE },
+  "basic-courses": { from: "#93C5FD", mid: "#A5B4FC", to: "#C4B5FD", ...SOFT_INK },
+  "specialties": { from: "#A5B4FC", mid: "#C4B5FD", to: "#DDD6FE", ...SOFT_INK },
+  "intro-dives": { from: "#5EEAD4", mid: "#99F6E4", to: "#A7F3D0", ...SOFT_INK },
+  "guided-dives": { from: "#7DD3FC", mid: "#67E8F9", to: "#BAE6FD", ...SOFT_INK },
+  "refresh-dives": { from: "#6EE7B7", mid: "#A7F3D0", to: "#BBF7D0", ...SOFT_INK },
+  "insurance": { from: "#93C5FD", mid: "#BFDBFE", to: "#DBEAFE", ...SOFT_INK },
+  "diver-lodging": { from: "#93C5FD", mid: "#BAE6FD", to: "#DBEAFE", ...SOFT_INK },
+  "shared-lodging": { from: "#C4B5FD", mid: "#DDD6FE", to: "#E9D5FF", ...SOFT_INK },
+  "private-lodging": { from: "#FDBA74", mid: "#FED7AA", to: "#FDE68A", ...SOFT_INK },
+  "deep-tours": { from: "#5EEAD4", mid: "#99F6E4", to: "#FDE68A", ...SOFT_INK },
+  "sinai": { from: "#FCD34D", mid: "#FDE68A", to: "#FEF3C7", ...SOFT_INK },
+  "club-location": { from: "#FB7185", mid: "#FDA4AF", to: "#FECDD3", ...SOFT_INK },
+  "training-videos": { from: "#FCA5A5", mid: "#FECACA", to: "#FEE2E2", ...SOFT_INK },
+  "pricelist": { from: "#FCD34D", mid: "#FDE68A", to: "#FEF3C7", ...SOFT_INK },
+  "activity-calendar": { from: "#A5B4FC", mid: "#C7D2FE", to: "#E0E7FF", ...SOFT_INK },
+  "vouchers": { from: "#FBBF24", mid: "#FCD34D", to: "#FDE68A", ...SOFT_INK },
+  "equipment-rental": { from: "#5EEAD4", mid: "#99F6E4", to: "#CCFBF1", ...SOFT_INK },
+  "divedesk": { from: "#93C5FD", mid: "#BFDBFE", to: "#DBEAFE", ...SOFT_INK },
+  "cert-verify": { from: "#6EE7B7", mid: "#A7F3D0", to: "#D1FAE5", ...SOFT_INK },
+  "dive-doctors": { from: "#F9A8D4", mid: "#FBCFE8", to: "#FCE7F3", ...SOFT_INK },
+  "club-site": { from: "#93C5FD", mid: "#BFDBFE", to: "#DBEAFE", ...SOFT_INK },
+  "staff-event": { from: "#F9A8D4", mid: "#FBCFE8", to: "#FCE7F3", ...SOFT_INK },
+  "contacts": { from: "#CBD5E1", mid: "#E2E8F0", to: "#F1F5F9", ...SOFT_INK },
+  "snorkel": { from: "#67E8F9", mid: "#A5F3FC", to: "#CFFAFE", ...SOFT_INK },
+  "lodging-nolink": { from: "#FDBA74", mid: "#FED7AA", to: "#FFEDD5", ...SOFT_INK },
+  "ops": { from: "#FCA5A5", mid: "#FECACA", to: "#FEE2E2", ...SOFT_INK },
+  "unlinked-content": { from: "#CBD5E1", mid: "#E2E8F0", to: "#F1F5F9", ...SOFT_INK },
 };
 
 const ICON_ID_RE = /^icon:([a-z0-9-]+):([A-Za-z0-9]+)$/;
@@ -459,6 +459,13 @@ export function resolveIconSelection(value: string | null | undefined): {
   const hue = TOPIC_HUES[slug];
   if (!hue) return null;
   return { topic, slug, iconName: parsed.iconName, hue };
+}
+
+/** Used for new or legacy tiles that do not yet have an icon id. */
+export const DEFAULT_ICON_ID = encodeIconId("unlinked-content", "FileText");
+
+export function resolveIconSelectionOrDefault(value: string | null | undefined) {
+  return resolveIconSelection(value) ?? resolveIconSelection(DEFAULT_ICON_ID)!;
 }
 
 export const TILE_LABELS: Record<string, string> = {

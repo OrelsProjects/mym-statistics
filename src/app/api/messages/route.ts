@@ -52,7 +52,11 @@ export async function POST(req: NextRequest): Promise<any> {
     const newMessage = await prisma.message.create({
       data: {
         title: message.title,
-        shortTitle: message.shortTitle,
+        shortTitle:
+          typeof message.shortTitle === "string" &&
+          message.shortTitle.startsWith("icon:")
+            ? message.shortTitle
+            : "icon:unlinked-content:FileText",
         body: message.body,
         position: message.position,
         createdAt: new Date(),
@@ -150,7 +154,14 @@ export async function PATCH(req: NextRequest): Promise<any> {
       messageUpdate.title = data.message.title;
     }
     if (typeof data.message?.shortTitle === "string") {
-      messageUpdate.shortTitle = data.message.shortTitle;
+      const incoming = data.message.shortTitle;
+      const current = message.shortTitle ?? "";
+      const incomingIsIcon = incoming.startsWith("icon:");
+      const currentIsIcon = current.startsWith("icon:");
+      // Do not let a stale client overwrite a stored icon id with old emoji text.
+      if (incomingIsIcon || !currentIsIcon) {
+        messageUpdate.shortTitle = incoming;
+      }
     }
     if (typeof data.message?.body === "string") {
       messageUpdate.body = data.message.body;
