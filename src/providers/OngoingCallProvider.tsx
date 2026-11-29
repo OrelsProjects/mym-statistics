@@ -58,21 +58,29 @@ export function OngoingCallProvider() {
 
   return (
     <div
-      className="w-full absolute top-0 flex flex-row justify-center items-center gap-2 4k:text-5xl"
+      className="w-full absolute top-0 pl-14 pr-2 text-sm sm:text-base flex flex-row justify-center items-center gap-2 4k:text-5xl"
       data-testid="ongoing-call-banner"
       aria-live="polite"
     >
       {ongoingCall ? (
-        <span className="flex flex-row items-center gap-1.5 min-w-0">
+        <span
+          className="flex flex-row items-center gap-1.5 min-w-0"
+          title={liveCallLabel(ongoingCall)}
+        >
           <span
             className={cn(
               "inline-block w-2 h-2 4k:w-4 4k:h-4 rounded-full shrink-0",
               active ? "bg-green-500 animate-pulse" : "bg-muted-foreground",
             )}
           />
-          <span className="truncate" dir="rtl">
-            {active ? "שיחה פעילה: " : "שיחה אחרונה: "}
-            <bdi>{liveCallLabel(ongoingCall)}</bdi>
+          <span className="shrink-0">
+            {active ? "שיחה פעילה:" : "שיחה אחרונה:"}
+          </span>
+          {ongoingCall.contactName ? (
+            <span className="truncate min-w-0">{ongoingCall.contactName}</span>
+          ) : null}
+          <span className="shrink-0 tabular-nums" dir="ltr">
+            {ongoingCall.number}
           </span>
         </span>
       ) : (
