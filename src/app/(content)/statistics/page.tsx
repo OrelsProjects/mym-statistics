@@ -288,9 +288,9 @@ export default function StatisticsDashboard() {
       </div>
 
       {/* Messages Sent Statistics Card */}
-      <Card className="w-full max-w-4xl 4k:max-w-screen-2xl mx-auto 4k:space-y-6">
+      <Card className="w-full max-w-4xl 4k:max-w-screen-2xl mx-auto 4k:space-y-6 border-[#1E293B] bg-[#0B1220] text-[#E2E8F0] shadow-none">
         <CardHeader>
-          <CardTitle className="text-lg 4k:text-5xl">
+          <CardTitle className="text-lg 4k:text-5xl text-[#E2E8F0]">
             סטטיסטיקות הודעות שנשלחו
           </CardTitle>
         </CardHeader>
@@ -298,13 +298,13 @@ export default function StatisticsDashboard() {
           <div className="w-full h-full relative z-10">
             <div
               className={cn(
-                "absolute inset-0 bg-background/60 z-50 flex justify-center items-center",
+                "absolute inset-0 bg-[#0B1220]/70 z-50 flex justify-center items-center",
                 {
                   hidden: !loading,
                 },
               )}
             >
-              <Loader2 className="w-24 h-24 text-primary animate-spin" />
+              <Loader2 className="w-24 h-24 text-[#22D3EE] animate-spin" />
             </div>
             <DynamicChart
               data={messagesSentData}
