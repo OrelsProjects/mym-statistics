@@ -344,14 +344,9 @@ export type TopicHue = {
   glyph: string;
 };
 
-const GOLD_WHITE: Pick<TopicHue, "accent" | "glyph"> = {
-  accent: "#FDE68A",
-  glyph: "#FFFFFF",
-};
-
-const WHITE_INK: Pick<TopicHue, "accent" | "glyph"> = {
+const THIN_WHITE: Pick<TopicHue, "accent" | "glyph"> = {
   accent: "#FFFFFF",
-  glyph: "#1E293B",
+  glyph: "#FFFFFF",
 };
 
 export const TOPIC_SLUGS: Record<string, string> = {
@@ -385,33 +380,33 @@ export const TOPIC_SLUGS: Record<string, string> = {
 };
 
 export const TOPIC_HUES: Record<string, TopicHue> = {
-  "basic-courses": { from: "#1D4ED8", mid: "#2563EB", to: "#7C3AED", ...GOLD_WHITE },
-  "specialties": { from: "#312E81", mid: "#4338CA", to: "#6366F1", ...GOLD_WHITE },
-  "intro-dives": { from: "#0F766E", mid: "#14B8A6", to: "#5EEAD4", ...GOLD_WHITE },
-  "guided-dives": { from: "#075985", mid: "#0284C7", to: "#38BDF8", ...GOLD_WHITE },
-  "refresh-dives": { from: "#047857", mid: "#10B981", to: "#6EE7B7", ...GOLD_WHITE },
-  "insurance": { from: "#1E3A8A", mid: "#2563EB", to: "#60A5FA", ...GOLD_WHITE },
-  "diver-lodging": { from: "#1D4ED8", mid: "#3B82F6", to: "#93C5FD", ...GOLD_WHITE },
-  "shared-lodging": { from: "#6D28D9", mid: "#8B5CF6", to: "#C4B5FD", ...GOLD_WHITE },
-  "private-lodging": { from: "#C2410C", mid: "#EA580C", to: "#FB923C", ...GOLD_WHITE },
-  "deep-tours": { from: "#115E59", mid: "#0F766E", to: "#D97706", ...GOLD_WHITE },
-  "sinai": { from: "#B45309", mid: "#D97706", to: "#FBBF24", ...WHITE_INK },
-  "club-location": { from: "#9F1239", mid: "#E11D48", to: "#FB7185", ...GOLD_WHITE },
-  "training-videos": { from: "#7F1D1D", mid: "#DC2626", to: "#F87171", ...GOLD_WHITE },
-  "pricelist": { from: "#92400E", mid: "#D97706", to: "#FBBF24", ...WHITE_INK },
-  "activity-calendar": { from: "#3730A3", mid: "#6366F1", to: "#A5B4FC", ...GOLD_WHITE },
-  "vouchers": { from: "#78350F", mid: "#B45309", to: "#F59E0B", ...WHITE_INK },
-  "equipment-rental": { from: "#134E4A", mid: "#0F766E", to: "#2DD4BF", ...GOLD_WHITE },
-  "divedesk": { from: "#1E40AF", mid: "#3B82F6", to: "#93C5FD", ...GOLD_WHITE },
-  "cert-verify": { from: "#065F46", mid: "#059669", to: "#34D399", ...GOLD_WHITE },
-  "dive-doctors": { from: "#9F1239", mid: "#DB2777", to: "#F9A8D4", ...GOLD_WHITE },
-  "club-site": { from: "#1E3A8A", mid: "#1D4ED8", to: "#60A5FA", ...GOLD_WHITE },
-  "staff-event": { from: "#9D174D", mid: "#DB2777", to: "#F472B6", ...GOLD_WHITE },
-  "contacts": { from: "#334155", mid: "#475569", to: "#94A3B8", ...GOLD_WHITE },
-  "snorkel": { from: "#0E7490", mid: "#06B6D4", to: "#67E8F9", ...GOLD_WHITE },
-  "lodging-nolink": { from: "#9A3412", mid: "#EA580C", to: "#FDBA74", ...GOLD_WHITE },
-  "ops": { from: "#7F1D1D", mid: "#B91C1C", to: "#FCA5A5", ...GOLD_WHITE },
-  "unlinked-content": { from: "#334155", mid: "#64748B", to: "#CBD5E1", ...GOLD_WHITE },
+  "basic-courses": { from: "#1D4ED8", mid: "#2563EB", to: "#7C3AED", ...THIN_WHITE },
+  "specialties": { from: "#312E81", mid: "#4338CA", to: "#6366F1", ...THIN_WHITE },
+  "intro-dives": { from: "#0F766E", mid: "#14B8A6", to: "#5EEAD4", ...THIN_WHITE },
+  "guided-dives": { from: "#075985", mid: "#0284C7", to: "#38BDF8", ...THIN_WHITE },
+  "refresh-dives": { from: "#047857", mid: "#10B981", to: "#6EE7B7", ...THIN_WHITE },
+  "insurance": { from: "#1E3A8A", mid: "#2563EB", to: "#60A5FA", ...THIN_WHITE },
+  "diver-lodging": { from: "#1D4ED8", mid: "#3B82F6", to: "#93C5FD", ...THIN_WHITE },
+  "shared-lodging": { from: "#6D28D9", mid: "#8B5CF6", to: "#C4B5FD", ...THIN_WHITE },
+  "private-lodging": { from: "#C2410C", mid: "#EA580C", to: "#FB923C", ...THIN_WHITE },
+  "deep-tours": { from: "#115E59", mid: "#0F766E", to: "#D97706", ...THIN_WHITE },
+  "sinai": { from: "#B45309", mid: "#D97706", to: "#FBBF24", ...THIN_WHITE },
+  "club-location": { from: "#9F1239", mid: "#E11D48", to: "#FB7185", ...THIN_WHITE },
+  "training-videos": { from: "#7F1D1D", mid: "#DC2626", to: "#F87171", ...THIN_WHITE },
+  "pricelist": { from: "#92400E", mid: "#D97706", to: "#FBBF24", ...THIN_WHITE },
+  "activity-calendar": { from: "#3730A3", mid: "#6366F1", to: "#A5B4FC", ...THIN_WHITE },
+  "vouchers": { from: "#78350F", mid: "#B45309", to: "#F59E0B", ...THIN_WHITE },
+  "equipment-rental": { from: "#134E4A", mid: "#0F766E", to: "#2DD4BF", ...THIN_WHITE },
+  "divedesk": { from: "#1E40AF", mid: "#3B82F6", to: "#93C5FD", ...THIN_WHITE },
+  "cert-verify": { from: "#065F46", mid: "#059669", to: "#34D399", ...THIN_WHITE },
+  "dive-doctors": { from: "#9F1239", mid: "#DB2777", to: "#F9A8D4", ...THIN_WHITE },
+  "club-site": { from: "#1E3A8A", mid: "#1D4ED8", to: "#60A5FA", ...THIN_WHITE },
+  "staff-event": { from: "#9D174D", mid: "#DB2777", to: "#F472B6", ...THIN_WHITE },
+  "contacts": { from: "#334155", mid: "#475569", to: "#94A3B8", ...THIN_WHITE },
+  "snorkel": { from: "#0E7490", mid: "#06B6D4", to: "#67E8F9", ...THIN_WHITE },
+  "lodging-nolink": { from: "#9A3412", mid: "#EA580C", to: "#FDBA74", ...THIN_WHITE },
+  "ops": { from: "#7F1D1D", mid: "#B91C1C", to: "#FCA5A5", ...THIN_WHITE },
+  "unlinked-content": { from: "#334155", mid: "#64748B", to: "#CBD5E1", ...THIN_WHITE },
 };
 
 const ICON_ID_RE = /^icon:([a-z0-9-]+):([A-Za-z0-9]+)$/;

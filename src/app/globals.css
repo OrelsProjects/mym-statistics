@@ -212,11 +212,3 @@
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
 }
 
-
-/* Two-tone lucide glyphs on colored topic discs */
-.topic-icon-twotone > * {
-  stroke: currentColor;
-}
-.topic-icon-twotone > *:first-child {
-  stroke: var(--icon-accent, #fde68a);
-}

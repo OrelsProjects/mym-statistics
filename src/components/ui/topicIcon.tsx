@@ -2,6 +2,9 @@ import type { TopicHue } from "@/app/(content)/icons/iconBank";
 import { getLucideIcon } from "@/app/(content)/icons/lucideIcons";
 import { cn } from "@/lib/utils";
 
+/** Thin, single-color lucide stroke on the gradient disc. */
+export const TOPIC_ICON_STROKE_WIDTH = 1.35;
+
 export function TopicIconDisc({
   iconName,
   hue,
@@ -42,10 +45,10 @@ export function TopicIconDisc({
       <Icon
         width={glyph}
         height={glyph}
-        strokeWidth={1.85}
-        className="topic-icon-twotone overflow-visible"
+        strokeWidth={TOPIC_ICON_STROKE_WIDTH}
+        fill="none"
+        className="overflow-visible"
         color={hue.glyph}
-        style={{ ["--icon-accent" as string]: hue.accent }}
         aria-hidden
       />
     </span>
