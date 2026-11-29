@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Logger from "../../../../loggerServer";
 import prisma from "../../_db/db";
 import { requireUser } from "../../_utils/requireUser";
+import { LOG_PREFIX } from "../../_utils/appLog";
 import {
   isOngoingCallActive,
   parseStoredNumber,
@@ -25,7 +26,7 @@ export async function GET(): Promise<NextResponse> {
   try {
     const { userId } = auth;
     const ongoingCall = await prisma.ongoingCall.findFirst({
-      where: { userId },
+      where: { userId, NOT: { number: { startsWith: LOG_PREFIX } } },
       select: { number: true, contactName: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     });

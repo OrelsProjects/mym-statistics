@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Logger from "../../../loggerServer";
 import prisma from "../_db/db";
 import { requireUser } from "../_utils/requireUser";
+import { LOG_PREFIX } from "../_utils/appLog";
 import {
   ENDED_MARKER,
   endedSuffix,
@@ -42,7 +43,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     const { number, contactName, startedAt } = parsed.value;
     const [, created] = await prisma.$transaction([
-      prisma.ongoingCall.deleteMany({ where: { userId: auth.userId } }),
+      prisma.ongoingCall.deleteMany({
+        where: {
+          userId: auth.userId,
+          NOT: { number: { startsWith: LOG_PREFIX } },
+        },
+      }),
       prisma.ongoingCall.create({
         data: {
           userId: auth.userId,
@@ -81,14 +87,18 @@ export async function DELETE(req: NextRequest): Promise<NextResponse> {
     let count: number;
     if (purge) {
       ({ count } = await prisma.ongoingCall.deleteMany({
-        where: { userId: auth.userId },
+        where: {
+          userId: auth.userId,
+          NOT: { number: { startsWith: LOG_PREFIX } },
+        },
       }));
     } else {
       const suffix = endedSuffix();
       const pattern = `%${ENDED_MARKER}%`;
       count = await prisma.$executeRaw`
         UPDATE ongoing_calls SET number = number || ${suffix}
-        WHERE user_id = ${auth.userId} AND number NOT LIKE ${pattern}`;
+        WHERE user_id = ${auth.userId} AND number NOT LIKE ${pattern}
+          AND number NOT LIKE ${LOG_PREFIX + "%"}`;
     }
     return NextResponse.json(
       { cleared: count },
