@@ -38,7 +38,9 @@ export function TopicIconDisc({
         "inline-flex shrink-0 items-center justify-center",
         isSquircle ? "rounded-[1.35rem]" : "rounded-full",
         caption && "flex-col justify-start gap-1 px-1.5 pt-2.5 pb-1.5",
-        fill && "h-auto w-full aspect-square",
+        fill && "h-auto w-full",
+        fill && caption && "min-h-full [min-aspect-ratio:1/1]",
+        fill && !caption && "aspect-square",
         className,
       )}
       style={{
@@ -66,7 +68,7 @@ export function TopicIconDisc({
       />
       {caption ? (
         <span
-          className="mt-auto max-w-full px-0.5 pb-0.5 text-center text-[10px] leading-[1.15] font-semibold line-clamp-2"
+          className="mt-auto max-w-full px-0.5 pb-0.5 text-center text-[20px] leading-[1.15] font-semibold line-clamp-2 break-words"
           style={{ color: hue.glyph }}
         >
           {caption}
