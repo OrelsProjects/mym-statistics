@@ -32,6 +32,8 @@ import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import CustomPieChart from "@/components/ui/chart/pieChart";
 import { UnhandledCallList } from "@/app/(content)/statistics/unhandledCallList";
+import { ScubacloudStatisticsSections } from "@/app/(content)/statistics/scubacloudCards";
+import type { ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
 import { HANDLED_MARKS_UNAVAILABLE_MESSAGE } from "@/lib/utils/handledCallMarks";
 
 type DateRange = "daily" | "weekly" | "monthly" | "custom";
@@ -97,8 +99,12 @@ function withoutHiddenMarks(
 }
 
 export default function StatisticsDashboard() {
-  const { getMessagesSentStatistics, getCallsStatistics, markCallsHandled } =
-    useStatistics();
+  const {
+    getMessagesSentStatistics,
+    getCallsStatistics,
+    getScubacloudStatistics,
+    markCallsHandled,
+  } = useStatistics();
   const [messagesSent, setMessagesSent] =
     useState<MessagesSentStatisticsResponse>({
       templates: [],
@@ -126,12 +132,18 @@ export default function StatisticsDashboard() {
 
   const [loading, setLoading] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false); // State to control Calendar visibility
+  const [scubacloud, setScubacloud] =
+    useState<ScubacloudStatisticsResponse | null>(null);
+  const [scubacloudLoading, setScubacloudLoading] = useState(false);
+  const [scubacloudError, setScubacloudError] = useState(false);
+
 
   const fetchData = async (from: Date, to: Date) => {
     try {
       const formattedFrom = format(from, "yyyy-MM-dd");
       const formattedTo = format(to, "yyyy-MM-dd");
       setLoading(true);
+      setScubacloudLoading(true);
       const newMessagesSentDataPromise = getMessagesSentStatistics(
         formattedFrom,
         formattedTo,
@@ -142,9 +154,28 @@ export default function StatisticsDashboard() {
         formattedTo,
       );
 
+      const scubaPromise = getScubacloudStatistics(
+        formattedFrom,
+        formattedTo,
+      )
+        .then(data => {
+          setScubacloudError(false);
+          setScubacloud(data);
+        })
+        .catch(error => {
+          if (!axios.isCancel(error)) {
+            setScubacloudError(true);
+            setScubacloud(null);
+          }
+        })
+        .finally(() => {
+          setScubacloudLoading(false);
+        });
+
       const [newMessagesSentData, newCallsData] = await Promise.all([
         newMessagesSentDataPromise,
         newCallsDataPromise,
+        scubaPromise,
       ]);
 
       setLoading(false);
@@ -245,6 +276,19 @@ export default function StatisticsDashboard() {
     }
   }, [dateRange, dateRangeType]);
 
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const active = dateRangeRef.current;
+      if (active.from && active.to) {
+        fetchDataRef.current(active.from, active.to);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
   const handleDateChange = (key: "from" | "to", value: Date) => {
     setDateRange(prev => ({
       ...prev,
@@ -327,6 +371,12 @@ export default function StatisticsDashboard() {
             : ""}
         </p>
       </div>
+
+      <ScubacloudStatisticsSections
+        payload={scubacloud}
+        loading={scubacloudLoading}
+        error={scubacloudError}
+      />
 
       {/* Messages Sent Statistics Section */}
       <section

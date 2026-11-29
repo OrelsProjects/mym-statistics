@@ -3,10 +3,12 @@ import {
   CallsStatistics,
   MessagesSentStatisticsResponse,
 } from "@/lib/utils/statisticsUtils";
+import type { ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
 import { Logger } from "@/logger";
 
 let messagesCancelTokenSource: CancelTokenSource | null = null;
 let callsCancelTokenSource: CancelTokenSource | null = null;
+let scubacloudCancelTokenSource: CancelTokenSource | null = null;
 
 export default function useStatistics() {
   const getMessagesSentStatistics = async (from: string, to: string) => {
@@ -70,6 +72,34 @@ export default function useStatistics() {
     }
   };
 
+  const getScubacloudStatistics = async (
+    from: string,
+    to: string,
+  ): Promise<ScubacloudStatisticsResponse> => {
+    if (scubacloudCancelTokenSource) {
+      scubacloudCancelTokenSource.cancel(
+        "Cancelled previous SCUBACLOUD request for new data.",
+      );
+    }
+    scubacloudCancelTokenSource = axios.CancelToken.source();
+    try {
+      const stats = await axios.get<ScubacloudStatisticsResponse>(
+        `/api/statistics/scubacloud?from=${from}&to=${to}&_ts=${Date.now()}`,
+        {
+          cancelToken: scubacloudCancelTokenSource.token,
+          headers: { "Cache-Control": "no-store", Pragma: "no-cache" },
+        },
+      );
+      scubacloudCancelTokenSource = null;
+      return stats.data;
+    } catch (error) {
+      if (!axios.isCancel(error)) {
+        Logger.error("Error fetching SCUBACLOUD statistics", { data: { error } });
+      }
+      throw error;
+    }
+  };
+
   const markCallsHandled = async (ids: string[]) => {
     try {
       await axios.post("/api/statistics/calls/handled", { ids });
@@ -84,6 +114,7 @@ export default function useStatistics() {
   return {
     getMessagesSentStatistics,
     getCallsStatistics,
+    getScubacloudStatistics,
     markCallsHandled,
   };
 }
