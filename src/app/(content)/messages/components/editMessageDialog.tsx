@@ -11,6 +11,7 @@ import { Message } from "@prisma/client";
 import { useFormik } from "formik";
 import { useMemo, useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { cn } from "@/lib/utils";
 
 export const EditMessageComponent = ({
   open,
@@ -122,9 +123,16 @@ export const EditMessageComponent = ({
     >
       <DialogContent
         closeOnOutsideClick={false}
-        className={`4k:w-[80%] 4k:aspect-video 4k:max-w-full relative flex flex-col max-h-[90dvh] overflow-x-hidden overflow-y-hidden ${
-          pickerOpen ? "h-[90dvh]" : ""
-        }`}
+        className={cn(
+          // Do not add `relative` here: twMerge would override the base
+          // `fixed` class and drop the dialog into document flow at the
+          // bottom of the page. `fixed` is already a containing block for
+          // the absolutely positioned icon picker.
+          "left-0 top-0 flex h-[100dvh] max-h-[100dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none",
+          "sm:left-[50%] sm:top-[50%] sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg sm:gap-4",
+          pickerOpen && "sm:h-[90dvh]",
+          "4k:w-[80%] 4k:max-w-full 4k:aspect-video",
+        )}
       >
         <form
           onSubmit={formik.handleSubmit}
