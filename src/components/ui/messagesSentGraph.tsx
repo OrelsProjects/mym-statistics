@@ -25,6 +25,13 @@ function parseCount(count: string | number): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+function formatRange(from?: string, to?: string): string {
+  if (!from || !to) return "";
+  const a = from.replace(/-/g, "/");
+  const b = to.replace(/-/g, "/");
+  return from === to ? a : `${a} – ${b}`;
+}
+
 export function DynamicChart({ data, from, to }: DynamicChartProps) {
   const { rows, total } = useMemo(() => {
     const parsed = (data || []).map(item => ({
@@ -41,32 +48,29 @@ export function DynamicChart({ data, from, to }: DynamicChartProps) {
   }, [data]);
 
   const max = Math.max(...rows.map(row => row.count), 1);
-  const rangeLabel =
-    from && to
-      ? from === to
-        ? from.replace(/-/g, "/")
-        : `${from.replace(/-/g, "/")} – ${to.replace(/-/g, "/")}`
-      : "";
+  const rangeLabel = formatRange(from, to);
 
   return (
     <div className={`${messagesSentCardFont.className} w-full text-[#0F172A]`} dir="rtl">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-sm 4k:text-2xl text-[#64748B]">סה״כ נשלחו</div>
-          <div className="mt-0.5 text-[32px] leading-9 font-bold tabular-nums 4k:text-8xl 4k:leading-none">
+          <div className="text-xs font-medium text-[#64748B] md:text-sm">סה״כ נשלחו</div>
+          <div className="mt-1 text-3xl font-bold leading-none tabular-nums md:text-4xl">
             {total.toLocaleString("he-IL")}
           </div>
         </div>
         {rangeLabel ? (
-          <div className="text-xs 4k:text-xl text-[#64748B]">{rangeLabel}</div>
+          <div className="text-xs text-[#64748B] md:text-sm">
+            <span dir="ltr">{rangeLabel}</span>
+          </div>
         ) : null}
       </div>
 
       {total > 0 && rows.length > 0 ? (
-        <div className="mt-3 flex w-full flex-col gap-2">
+        <div className="mt-4 flex w-full flex-col gap-2.5">
           {rows.map(row => (
             <div key={row.label}>
-              <div className="mb-1 flex items-center justify-between gap-2 text-sm 4k:text-2xl">
+              <div className="mb-1 flex items-center justify-between gap-2 text-sm">
                 <span className="min-w-0 truncate">{row.label}</span>
                 <span className="shrink-0 font-semibold tabular-nums">
                   {row.count.toLocaleString("he-IL")}
@@ -84,7 +88,7 @@ export function DynamicChart({ data, from, to }: DynamicChartProps) {
           ))}
         </div>
       ) : (
-        <div className="mt-3 text-sm 4k:text-2xl text-[#64748B]">
+        <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-3 text-center text-sm text-[#64748B]">
           אין הודעות שנשלחו בתקופה זו
         </div>
       )}

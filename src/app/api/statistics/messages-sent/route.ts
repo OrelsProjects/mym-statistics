@@ -61,7 +61,7 @@ export async function GET(
       },
     };
 
-    const [group, sentTimes, previousTotal] = await Promise.all([
+    const [group, sentTimes, previousByTemplate] = await Promise.all([
       prisma.messageSent.groupBy({
         by: ["messageId"],
         where: {
@@ -90,15 +90,20 @@ export async function GET(
         },
         select: {
           sentAt: true,
+          messageId: true,
         },
       }),
-      prisma.messageSent.count({
+      prisma.messageSent.groupBy({
+        by: ["messageId"],
         where: {
           sentAt: {
             gte: prevFromDate,
             lte: prevToDate,
           },
           ...userFilter,
+        },
+        _count: {
+          messageId: true,
         },
       }),
     ]);
@@ -115,26 +120,43 @@ export async function GET(
       },
     });
 
-    const templates = group.map(stat => {
-      const message = messages.find(msg => msg.id === stat.messageId);
-      return {
-        title: message?.title || "",
-        count: String(stat._count.messageId),
-      };
-    });
-
+    const days = eachDayInclusive(fromMoment, toMoment);
     const countsByDay = new Map<string, number>();
+    const countsByTemplateDay = new Map<string, Map<string, number>>();
     for (const row of sentTimes) {
       if (!row.sentAt) continue;
       const key = moment(row.sentAt).format("YYYY-MM-DD");
       countsByDay.set(key, (countsByDay.get(key) || 0) + 1);
+      let perDay = countsByTemplateDay.get(row.messageId);
+      if (!perDay) {
+        perDay = new Map<string, number>();
+        countsByTemplateDay.set(row.messageId, perDay);
+      }
+      perDay.set(key, (perDay.get(key) || 0) + 1);
     }
-    const daily = eachDayInclusive(fromMoment, toMoment).map(date => ({
+    const previousCountById = new Map(
+      previousByTemplate.map(stat => [stat.messageId, stat._count.messageId]),
+    );
+    const daily = days.map(date => ({
       date,
       count: countsByDay.get(date) || 0,
     }));
+    const templates = group.map(stat => {
+      const message = messages.find(msg => msg.id === stat.messageId);
+      const perDay = countsByTemplateDay.get(stat.messageId);
+      return {
+        title: message?.title || "",
+        count: String(stat._count.messageId),
+        daily: days.map(date => perDay?.get(date) || 0),
+        previousCount: previousCountById.get(stat.messageId) || 0,
+      };
+    });
     const currentTotal = templates.reduce(
       (sum, row) => sum + Number(row.count),
+      0,
+    );
+    const previousTotal = previousByTemplate.reduce(
+      (sum, stat) => sum + stat._count.messageId,
       0,
     );
 

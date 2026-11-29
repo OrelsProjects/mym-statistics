@@ -12,10 +12,13 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DynamicChart } from "@/components/ui/messagesSentGraph";
+import {
+  DynamicChart,
+  messagesSentCardFont,
+} from "@/components/ui/messagesSentGraph";
 import {
   MessagesSentCompare,
-  MessagesSentPulse,
+  MessagesSentPulseTable,
 } from "@/components/ui/messagesSentExtras";
 import useStatistics from "@/lib/hooks/useStatistics";
 import {
@@ -32,6 +35,36 @@ import { UnhandledCallList } from "@/app/(content)/statistics/unhandledCallList"
 import { HANDLED_MARKS_UNAVAILABLE_MESSAGE } from "@/lib/utils/handledCallMarks";
 
 type DateRange = "daily" | "weekly" | "monthly" | "custom";
+
+const CALL_ACCENTS = {
+  outgoing: {
+    background: "#EFF6FF",
+    border: "#BFDBFE",
+    accent: "#2563EB",
+    ink: "#1E3A8A",
+  },
+  incoming: {
+    background: "#ECFDF5",
+    border: "#A7F3D0",
+    accent: "#059669",
+    ink: "#064E3B",
+  },
+  tagged: {
+    background: "#F5F3FF",
+    border: "#DDD6FE",
+    accent: "#7C3AED",
+    ink: "#4C1D95",
+  },
+  unhandled: {
+    background: "#FFF7ED",
+    border: "#FED7AA",
+    accent: "#EA580C",
+    ink: "#9A3412",
+  },
+};
+
+const messagesCardClass =
+  "w-full rounded-2xl border border-[#E2E8F0] bg-white shadow-sm";
 
 function markHandledErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error) && error.response?.status === 503) {
@@ -296,106 +329,117 @@ export default function StatisticsDashboard() {
       </div>
 
       {/* Messages Sent Statistics Section */}
-      <Card className="w-full max-w-4xl 4k:max-w-screen-2xl mx-auto 4k:space-y-6">
-        <CardHeader>
-          <CardTitle className="text-lg 4k:text-5xl">
-            סטטיסטיקות הודעות שנשלחו
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col items-start space-y-2 4k:space-y-16">
-          <div className="w-full h-full relative z-10">
-            <div
-              className={cn(
-                "absolute inset-0 bg-background/60 z-50 flex justify-center items-center",
-                {
-                  hidden: !loading,
-                },
-              )}
-            >
-              <Loader2 className="w-24 h-24 text-primary animate-spin" />
-            </div>
-            <DynamicChart
-              data={messagesSent.templates}
-              from={
-                dateRange.from
-                  ? moment(dateRange.from).format("YYYY-MM-DD")
-                  : ""
-              }
-              to={dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""}
-            />
-          </div>
-        </CardContent>
-      </Card>
+      <section
+        className={`${messagesSentCardFont.className} w-full max-w-4xl 4k:max-w-screen-2xl mx-auto flex flex-col gap-3`}
+        dir="rtl"
+      >
+        <h2 className="px-0.5 text-base font-bold text-[#0F172A] md:text-lg">
+          סטטיסטיקות הודעות שנשלחו
+        </h2>
 
-      <Card className="w-full max-w-4xl 4k:max-w-screen-2xl mx-auto 4k:space-y-6">
-        <CardHeader>
-          <CardTitle className="text-lg 4k:text-5xl">מספר ודופק</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col items-start space-y-2 4k:space-y-16">
-          <div className="w-full h-full relative z-10">
-            <div
-              className={cn(
-                "absolute inset-0 bg-background/60 z-50 flex justify-center items-center",
-                {
-                  hidden: !loading,
-                },
-              )}
-            >
-              <Loader2 className="w-24 h-24 text-primary animate-spin" />
+        <Card className={messagesCardClass}>
+          <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
+            <CardTitle className="text-[15px] font-semibold text-[#0F172A] md:text-base">
+              לפי תבנית
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
+            <div className="relative z-10 w-full">
+              <div
+                className={cn(
+                  "absolute inset-0 z-50 flex items-center justify-center bg-white/70",
+                  { hidden: !loading },
+                )}
+              >
+                <Loader2 className="h-10 w-10 animate-spin text-[#E11D48] md:h-16 md:w-16" />
+              </div>
+              <DynamicChart
+                data={messagesSent.templates}
+                from={
+                  dateRange.from
+                    ? moment(dateRange.from).format("YYYY-MM-DD")
+                    : ""
+                }
+                to={
+                  dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
+                }
+              />
             </div>
-            <MessagesSentPulse
-              total={messagesSent.currentTotal}
-              previousTotal={messagesSent.previous.total}
-              daily={messagesSent.daily}
-              from={
-                dateRange.from
-                  ? moment(dateRange.from).format("YYYY-MM-DD")
-                  : ""
-              }
-              to={dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""}
-            />
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <Card className="w-full max-w-4xl 4k:max-w-screen-2xl mx-auto 4k:space-y-6">
-        <CardHeader>
-          <CardTitle className="text-lg 4k:text-5xl">מול התקופה</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col items-start space-y-2 4k:space-y-16">
-          <div className="w-full h-full relative z-10">
-            <div
-              className={cn(
-                "absolute inset-0 bg-background/60 z-50 flex justify-center items-center",
-                {
-                  hidden: !loading,
-                },
-              )}
-            >
-              <Loader2 className="w-24 h-24 text-primary animate-spin" />
+        <Card className={messagesCardClass}>
+          <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
+            <CardTitle className="text-[15px] font-semibold text-[#0F172A] md:text-base">
+              טבלת דופק
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
+            <div className="relative z-10 w-full">
+              <div
+                className={cn(
+                  "absolute inset-0 z-50 flex items-center justify-center bg-white/70",
+                  { hidden: !loading },
+                )}
+              >
+                <Loader2 className="h-10 w-10 animate-spin text-[#E11D48] md:h-16 md:w-16" />
+              </div>
+              <MessagesSentPulseTable
+                templates={messagesSent.templates}
+                total={messagesSent.currentTotal}
+                previousTotal={messagesSent.previous.total}
+                from={
+                  dateRange.from
+                    ? moment(dateRange.from).format("YYYY-MM-DD")
+                    : ""
+                }
+                to={
+                  dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
+                }
+              />
             </div>
-            <MessagesSentCompare
-              currentTotal={messagesSent.currentTotal}
-              previous={messagesSent.previous}
-              currentFrom={
-                dateRange.from
-                  ? moment(dateRange.from).format("YYYY-MM-DD")
-                  : ""
-              }
-              currentTo={
-                dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
-              }
-            />
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+
+        <Card className={messagesCardClass}>
+          <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
+            <CardTitle className="text-[15px] font-semibold text-[#0F172A] md:text-base">
+              מול התקופה
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
+            <div className="relative z-10 w-full">
+              <div
+                className={cn(
+                  "absolute inset-0 z-50 flex items-center justify-center bg-white/70",
+                  { hidden: !loading },
+                )}
+              >
+                <Loader2 className="h-10 w-10 animate-spin text-[#E11D48] md:h-16 md:w-16" />
+              </div>
+              <MessagesSentCompare
+                currentTotal={messagesSent.currentTotal}
+                previous={messagesSent.previous}
+                currentFrom={
+                  dateRange.from
+                    ? moment(dateRange.from).format("YYYY-MM-DD")
+                    : ""
+                }
+                currentTo={
+                  dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
+                }
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </section>
 
       {/* Calls Statistics Card */}
       <Card className="w-full max-w-4xl 4k:max-w-screen-2xl mx-auto 4k:space-y-6">
         <CardHeader>
           <CardTitle className="text-lg 4k:text-5xl">סטטיסטיקת שיחות</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col items-start 4k:space-y-16">
+        <CardContent className="flex flex-col items-start p-3 md:p-6 4k:space-y-16">
           <div className="w-full h-full relative z-10">
             <div
               className={cn(
@@ -405,18 +449,20 @@ export default function StatisticsDashboard() {
                 },
               )}
             >
-              <Loader2 className="w-24 h-24 text-primary animate-spin" />
+              <Loader2 className="h-10 w-10 animate-spin text-primary md:h-16 md:w-16" />
             </div>
-            <div className="flex flex-col md:flex-row md:flex-wrap md:justify-between gap-2">
+            <div className="grid w-full grid-cols-4 gap-1.5 md:gap-3">
               <CustomPieChart
                 loading={loading}
                 title="שיחות יוצאות"
-                totalItemsTitle="שיחות יוצאות"
+                shortTitle="יוצאות"
+                totalItemsTitle="יוצאות"
+                accent={CALL_ACCENTS.outgoing}
                 items={[
                   {
                     label: "שיחות יוצאות",
                     value: callsData.outgoing || 0,
-                    fill: "#FFC10780",
+                    fill: CALL_ACCENTS.outgoing.accent,
                   },
                 ]}
               />
@@ -424,12 +470,14 @@ export default function StatisticsDashboard() {
               <CustomPieChart
                 loading={loading}
                 title="שיחות נכנסות"
-                totalItemsTitle="שיחות נכנסות"
+                shortTitle="נכנסות"
+                totalItemsTitle="נכנסות"
+                accent={CALL_ACCENTS.incoming}
                 items={[
                   {
                     label: "שיחות נכנסות",
                     value: callsData.incoming,
-                    fill: "#4CAF5080",
+                    fill: CALL_ACCENTS.incoming.accent,
                   },
                 ]}
               />
@@ -437,12 +485,14 @@ export default function StatisticsDashboard() {
               <CustomPieChart
                 loading={loading}
                 title="שיחות מתוייגות"
-                totalItemsTitle="שיחות מתוייגות"
+                shortTitle="מתוייגות"
+                totalItemsTitle="מתוייגות"
+                accent={CALL_ACCENTS.tagged}
                 items={[
                   {
                     label: "שיחות מתוייגות",
                     value: callsData.tagged || 0,
-                    fill: "#2196F380",
+                    fill: CALL_ACCENTS.tagged.accent,
                   },
                 ]}
               />
@@ -450,12 +500,14 @@ export default function StatisticsDashboard() {
               <CustomPieChart
                 loading={loading}
                 title="שיחות שלא טופלו"
+                shortTitle="לא טופלו"
                 totalItemsTitle="לא טופלו"
+                accent={CALL_ACCENTS.unhandled}
                 items={[
                   {
                     label: "שיחות שלא טופלו",
                     value: callsData.unhandled || 0,
-                    fill: "#E5393580",
+                    fill: CALL_ACCENTS.unhandled.accent,
                   },
                 ]}
               />

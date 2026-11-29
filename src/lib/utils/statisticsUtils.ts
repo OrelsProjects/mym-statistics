@@ -3,6 +3,8 @@ import { UnhandledCall } from "@/lib/utils/unhandledCalls";
 export interface MessageSentStatistics {
   title: string;
   count: string;
+  daily?: number[];
+  previousCount?: number;
 }
 
 export interface MessagesSentDayCount {
