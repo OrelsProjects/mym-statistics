@@ -6,23 +6,48 @@ import {
   parseScubacloudDashboard,
 } from "./client";
 
-test("is not configured when API env vars are missing", () => {
-  const previousUrl = process.env.SCUBACLOUD_API_BASE_URL;
-  const previousToken = process.env.SCUBACLOUD_API_TOKEN;
-  delete process.env.SCUBACLOUD_API_BASE_URL;
-  delete process.env.SCUBACLOUD_API_TOKEN;
+const ENV_KEYS = [
+  "SCUBACLOUD_API_BASE_URL",
+  "SCUBACLOUD_API_TOKEN",
+  "SCUBACLOUD_USERNAME",
+  "SCUBACLOUD_PASSWORD",
+] as const;
+
+function withEnv(values: Partial<Record<(typeof ENV_KEYS)[number], string | undefined>>, run: () => void) {
+  const previous: Record<string, string | undefined> = {};
+  for (const key of ENV_KEYS) {
+    previous[key] = process.env[key];
+    if (values[key] === undefined) delete process.env[key];
+    else process.env[key] = values[key];
+  }
   try {
+    run();
+  } finally {
+    for (const key of ENV_KEYS) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  }
+}
+
+test("is not configured when login and API env vars are missing", () => {
+  withEnv({}, () => {
     assert.equal(isScubacloudConfigured(), false);
     assert.deepEqual(missingScubacloudConfig(), [
-      "SCUBACLOUD_API_BASE_URL",
-      "SCUBACLOUD_API_TOKEN",
+      "SCUBACLOUD_USERNAME",
+      "SCUBACLOUD_PASSWORD",
     ]);
-  } finally {
-    if (previousUrl !== undefined) process.env.SCUBACLOUD_API_BASE_URL = previousUrl;
-    else delete process.env.SCUBACLOUD_API_BASE_URL;
-    if (previousToken !== undefined) process.env.SCUBACLOUD_API_TOKEN = previousToken;
-    else delete process.env.SCUBACLOUD_API_TOKEN;
-  }
+  });
+});
+
+test("is configured when SCUBACLOUD username and password are set", () => {
+  withEnv(
+    { SCUBACLOUD_USERNAME: "user@example.com", SCUBACLOUD_PASSWORD: "secret" },
+    () => {
+      assert.equal(isScubacloudConfigured(), true);
+      assert.deepEqual(missingScubacloudConfig(), []);
+    },
+  );
 });
 
 test("parseScubacloudDashboard rejects incomplete payloads instead of filling fake numbers", () => {

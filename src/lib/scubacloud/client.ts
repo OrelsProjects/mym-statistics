@@ -1,4 +1,9 @@
 import type { ScubacloudDashboard } from "./types";
+import {
+  fetchCmsDashboard,
+  isCmsLoginConfigured,
+  missingCmsLoginConfig,
+} from "./cmsClient";
 
 const ENV_BASE_URL = "SCUBACLOUD_API_BASE_URL";
 const ENV_TOKEN = "SCUBACLOUD_API_TOKEN";
@@ -10,14 +15,16 @@ function readEnv(name: string): string {
 }
 
 export function isScubacloudConfigured(): boolean {
-  return Boolean(readEnv(ENV_BASE_URL) && readEnv(ENV_TOKEN));
+  return isCmsLoginConfigured() || Boolean(readEnv(ENV_BASE_URL) && readEnv(ENV_TOKEN));
 }
 
 export function missingScubacloudConfig(): string[] {
-  const missing: string[] = [];
-  if (!readEnv(ENV_BASE_URL)) missing.push(ENV_BASE_URL);
-  if (!readEnv(ENV_TOKEN)) missing.push(ENV_TOKEN);
-  return missing;
+  if (isCmsLoginConfigured() || (readEnv(ENV_BASE_URL) && readEnv(ENV_TOKEN))) {
+    return [];
+  }
+  const loginMissing = missingCmsLoginConfig();
+  // Prefer the username/password path in the missing-config list.
+  return loginMissing.length ? loginMissing : [ENV_BASE_URL, ENV_TOKEN].filter(name => !readEnv(name));
 }
 
 function asFiniteNumber(value: unknown): number | null {
@@ -158,6 +165,9 @@ export async function fetchScubacloudDashboard(params: {
 }): Promise<ScubacloudDashboard> {
   if (!isScubacloudConfigured()) {
     throw new Error("SCUBACLOUD is not configured");
+  }
+  if (isCmsLoginConfigured()) {
+    return fetchCmsDashboard(params);
   }
   const base = readEnv(ENV_BASE_URL).replace(/\/+$/, "");
   const path = readEnv(ENV_PATH) || DEFAULT_PATH;

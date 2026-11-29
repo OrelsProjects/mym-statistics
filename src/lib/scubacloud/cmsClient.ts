@@ -1,0 +1,345 @@
+/**
+ * Read-only SCUBACLOUD CMS adapter.
+ *
+ * Allowed traffic: the login POST and GET/read-only /fetch requests used by
+ * the Finances Summary report. Never call saveFilters, never submit create/
+ * edit/delete/booking forms, never persist credentials.
+ *
+ * Session cookies are kept in memory only, for a few minutes.
+ */
+import {
+  JERUSALEM_TZ,
+  dateInTimeZone,
+  parseFinanceSummaryHtml,
+  previousInclusiveRange,
+  type ParsedFinanceSummary,
+} from "./parseSummary";
+import type { ScubacloudDashboard } from "./types";
+
+const ENV_USERNAME = "SCUBACLOUD_USERNAME";
+const ENV_PASSWORD = "SCUBACLOUD_PASSWORD";
+const ENV_BASE = "SCUBACLOUD_BASE_URL";
+const ENV_SITE = "SCUBACLOUD_SITE";
+const DEFAULT_BASE = "https://deepsiam.club";
+const DEFAULT_SITE = "deep_siam";
+const SESSION_TTL_MS = 8 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 45_000;
+const UA =
+  "Mozilla/5.0 (compatible; MyMessagesStatistics/1.0; +https://www.0542444505.com)";
+
+const SUMMARY_VIEW = "\\_CMS\\Finances\\Summary";
+
+type CookieMap = Record<string, string>;
+
+type CachedSession = {
+  cookies: CookieMap;
+  expiresAt: number;
+};
+
+let cachedSession: CachedSession | null = null;
+let inflightSession: Promise<CookieMap> | null = null;
+
+function readEnv(name: string): string {
+  return (process.env[name] || "").trim();
+}
+
+export function isCmsLoginConfigured(): boolean {
+  return Boolean(readEnv(ENV_USERNAME) && readEnv(ENV_PASSWORD));
+}
+
+export function missingCmsLoginConfig(): string[] {
+  const missing: string[] = [];
+  if (!readEnv(ENV_USERNAME)) missing.push(ENV_USERNAME);
+  if (!readEnv(ENV_PASSWORD)) missing.push(ENV_PASSWORD);
+  return missing;
+}
+
+function baseUrl(): string {
+  return (readEnv(ENV_BASE) || DEFAULT_BASE).replace(/\/+$/, "");
+}
+
+function siteName(): string {
+  return readEnv(ENV_SITE) || DEFAULT_SITE;
+}
+
+function cookieHeader(cookies: CookieMap): string {
+  return Object.entries(cookies)
+    .map(([name, value]) => `${name}=${value}`)
+    .join("; ");
+}
+
+function storeSetCookies(cookies: CookieMap, headers: Headers): void {
+  const setCookies =
+    typeof headers.getSetCookie === "function"
+      ? headers.getSetCookie()
+      : headers.get("set-cookie")
+        ? [headers.get("set-cookie") as string]
+        : [];
+  for (const entry of setCookies) {
+    const pair = entry.split(";", 1)[0];
+    const eq = pair.indexOf("=");
+    if (eq <= 0) continue;
+    const name = pair.slice(0, eq).trim();
+    const value = pair.slice(eq + 1);
+    if (name) cookies[name] = value;
+  }
+}
+
+async function cmsRequest(
+  path: string,
+  init: {
+    method?: "GET" | "POST";
+    cookies: CookieMap;
+    form?: Record<string, string>;
+    referer?: string;
+    accept?: string;
+  },
+): Promise<{ status: number; headers: Headers; text: string }> {
+  const url = `${baseUrl()}${path.startsWith("/") ? path : `/${path}`}`;
+  const headers: Record<string, string> = {
+    "User-Agent": UA,
+    Accept: init.accept || "text/html,application/json;q=0.9,*/*;q=0.8",
+    Origin: baseUrl(),
+    Referer: init.referer || `${baseUrl()}/he/CMS/`,
+  };
+  const cookie = cookieHeader(init.cookies);
+  if (cookie) headers.Cookie = cookie;
+  let body: string | undefined;
+  if (init.form) {
+    headers["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8";
+    headers["X-Requested-With"] = "XMLHttpRequest";
+    body = new URLSearchParams(init.form).toString();
+  }
+  const response = await fetch(url, {
+    method: init.method || (init.form ? "POST" : "GET"),
+    headers,
+    body,
+    cache: "no-store",
+    redirect: "follow",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  storeSetCookies(init.cookies, response.headers);
+  const text = await response.text();
+  return { status: response.status, headers: response.headers, text };
+}
+
+function extractLoginFields(html: string): Record<string, string> {
+  const form = html.match(/<form[^>]*id="StaticLoginForm"[^>]*>[\s\S]*?<\/form>/i);
+  if (!form) {
+    throw new Error("SCUBACLOUD login form was not found");
+  }
+  const fields: Record<string, string> = {};
+  const inputRe = /<input\b[^>]*>/gi;
+  let input: RegExpExecArray | null;
+  while ((input = inputRe.exec(form[0]))) {
+    const tag = input[0];
+    const name = tag.match(/\bname="([^"]+)"/i)?.[1];
+    const type = (tag.match(/\btype="([^"]+)"/i)?.[1] || "").toLowerCase();
+    const value = tag.match(/\bvalue="([^"]*)"/i)?.[1] ?? "";
+    if (name && type !== "submit") fields[name] = value;
+  }
+  return fields;
+}
+
+function looksLikeSecondFactor(payload: unknown, html: string): boolean {
+  const text = `${typeof payload === "object" && payload ? JSON.stringify(payload) : ""} ${html}`.toLowerCase();
+  return (
+    /one[- ]time|verification code|two[- ]factor|\b2fa\b|otp|authenticator/.test(text) ||
+    /קוד\s*אימות|קוד\s*חד\s*פעמי|אימות\s*דו\s*שלבי|קוד\s*בן\s*4/.test(html)
+  );
+}
+
+async function login(): Promise<CookieMap> {
+  const username = readEnv(ENV_USERNAME);
+  const password = readEnv(ENV_PASSWORD);
+  if (!username || !password) {
+    throw new Error("SCUBACLOUD login is not configured");
+  }
+  const cookies: CookieMap = {};
+  const loginPage = await cmsRequest("/he/CMS/", { cookies });
+  if (loginPage.status >= 400) {
+    throw new Error(`SCUBACLOUD login page failed with status ${loginPage.status}`);
+  }
+  if (looksLikeSecondFactor(null, loginPage.text)) {
+    throw new Error("SCUBACLOUD login requires a second factor or forms code");
+  }
+  const fields = extractLoginFields(loginPage.text);
+  fields.username = username;
+  fields.password = password;
+  fields.login = "true";
+  const posted = await cmsRequest("/fetch", {
+    method: "POST",
+    cookies,
+    form: fields,
+    referer: `${baseUrl()}/he/CMS/`,
+    accept: "application/json, text/javascript, */*; q=0.01",
+  });
+  let payload: Record<string, unknown> | null = null;
+  try {
+    payload = JSON.parse(posted.text) as Record<string, unknown>;
+  } catch {
+    payload = null;
+  }
+  if (looksLikeSecondFactor(payload, posted.text)) {
+    throw new Error("SCUBACLOUD login requires a second factor or forms code");
+  }
+  if (!payload || payload.userLoggedIn !== true) {
+    throw new Error("SCUBACLOUD login was rejected");
+  }
+  if (!Object.keys(cookies).length) {
+    throw new Error("SCUBACLOUD login did not return a session cookie");
+  }
+  return cookies;
+}
+
+async function getSession(): Promise<CookieMap> {
+  if (cachedSession && cachedSession.expiresAt > Date.now()) {
+    return { ...cachedSession.cookies };
+  }
+  if (!inflightSession) {
+    inflightSession = login()
+      .then(cookies => {
+        cachedSession = { cookies, expiresAt: Date.now() + SESSION_TTL_MS };
+        return cookies;
+      })
+      .finally(() => {
+        inflightSession = null;
+      });
+  }
+  return { ...(await inflightSession) };
+}
+
+export function clearCmsSessionForTests(): void {
+  cachedSession = null;
+  inflightSession = null;
+}
+
+async function fetchSummaryHtml(
+  cookies: CookieMap,
+  from: string,
+  to: string,
+): Promise<string> {
+  const compareTo = String(Math.max(2000, Number(from.slice(0, 4)) - 1));
+  const posted = await cmsRequest("/fetch", {
+    method: "POST",
+    cookies,
+    referer: `${baseUrl()}/he/CMS/Dashboard/Summary/`,
+    accept: "application/json, text/javascript, */*; q=0.01",
+    form: {
+      View: SUMMARY_VIEW,
+      Display: "ClientsideRequests",
+      Action: "UpdateSummaryReport",
+      "Payload[Site]": siteName(),
+      "Payload[Start]": from,
+      "Payload[End]": to,
+      "Payload[CompareTo]": compareTo,
+    },
+  });
+  if (posted.status >= 400) {
+    throw new Error(`SCUBACLOUD summary request failed with status ${posted.status}`);
+  }
+  let payload: Record<string, unknown>;
+  try {
+    payload = JSON.parse(posted.text) as Record<string, unknown>;
+  } catch {
+    throw new Error("SCUBACLOUD summary response was not JSON");
+  }
+  const result = payload.Result;
+  if (typeof result !== "string" || !result.includes("הכנסות")) {
+    throw new Error("SCUBACLOUD summary response did not include a report");
+  }
+  return result;
+}
+
+function isSessionError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : "";
+  return /login|session|not JSON|did not include a report|status 401|status 403/i.test(
+    message,
+  );
+}
+
+async function loadSummary(from: string, to: string, allowRetry = true): Promise<ParsedFinanceSummary> {
+  const cookies = await getSession();
+  try {
+    const html = await fetchSummaryHtml(cookies, from, to);
+    const parsed = parseFinanceSummaryHtml(html);
+    if (!parsed) throw new Error("SCUBACLOUD summary HTML could not be parsed");
+    return parsed;
+  } catch (error) {
+    if (!allowRetry || !isSessionError(error)) throw error;
+    cachedSession = null;
+    return loadSummary(from, to, false);
+  }
+}
+
+function mapPeriod(
+  current: ParsedFinanceSummary,
+  previous: ParsedFinanceSummary | null,
+): ScubacloudDashboard["period"] {
+  const previousByName = new Map((previous?.terminals || []).map(t => [t.name, t.amount]));
+  return {
+    revenue: { amount: current.income, previous: previous?.income ?? null },
+    receipts: { amount: current.receipts, previous: previous?.receipts ?? null },
+    receivables: { amount: current.receivables, previous: previous?.receivables ?? null },
+    paymentMethods: current.paymentMethods,
+    terminals: current.terminals.map(t => ({
+      name: t.name,
+      amount: t.amount,
+      previous: previousByName.has(t.name) ? previousByName.get(t.name)! : null,
+    })),
+  };
+}
+
+export async function fetchCmsDashboard(params: {
+  from: string;
+  to: string;
+}): Promise<ScubacloudDashboard> {
+  if (!isCmsLoginConfigured()) {
+    throw new Error("SCUBACLOUD login is not configured");
+  }
+  const periodPrevious = previousInclusiveRange(params.from, params.to);
+  if (!periodPrevious) {
+    throw new Error("Invalid SCUBACLOUD date range");
+  }
+  const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  const yesterdayRange = previousInclusiveRange(today, today);
+  if (!yesterdayRange) {
+    throw new Error("Could not compute yesterday for SCUBACLOUD");
+  }
+
+  const needed = new Map<string, { from: string; to: string }>();
+  const add = (from: string, to: string) => needed.set(`${from}/${to}`, { from, to });
+  add(params.from, params.to);
+  add(periodPrevious.from, periodPrevious.to);
+  add(today, today);
+  add(yesterdayRange.from, yesterdayRange.to);
+
+  const loaded = new Map<string, ParsedFinanceSummary>();
+  await Promise.all(
+    Array.from(needed.values()).map(async range => {
+      const parsed = await loadSummary(range.from, range.to);
+      loaded.set(`${range.from}/${range.to}`, parsed);
+    }),
+  );
+
+  const period = loaded.get(`${params.from}/${params.to}`);
+  const periodPrev = loaded.get(`${periodPrevious.from}/${periodPrevious.to}`) || null;
+  const todayData = loaded.get(`${today}/${today}`);
+  const yesterdayData = loaded.get(`${yesterdayRange.from}/${yesterdayRange.to}`) || null;
+  if (!period || !todayData) {
+    throw new Error("SCUBACLOUD summary was incomplete");
+  }
+
+  return {
+    todayRevenue: {
+      amount: todayData.receipts,
+      currency: "ILS",
+      updatedAt: new Date().toISOString(),
+      previousSameTime: yesterdayData ? yesterdayData.receipts : null,
+      dailyAverage: null,
+      terminals: todayData.terminals,
+    },
+    period: mapPeriod(period, periodPrev),
+    conversion: period.conversion,
+  };
+}
