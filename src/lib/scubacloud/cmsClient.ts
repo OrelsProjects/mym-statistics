@@ -385,3 +385,62 @@ export async function fetchCmsDashboard(params: {
     conversion: selected.conversion,
   };
 }
+
+/**
+ * Read-only CMS /fetch Action (Display=Home). Reuses the in-memory session.
+ * Callers must not pass write actions such as saveFilters, setMode, useHere,
+ * save*, create*, delete* or modify*.
+ */
+export async function postCmsHomeAction(
+  params: {
+    view: string;
+    action: string;
+    payload?: Record<string, string>;
+    objectKey?: string;
+    referer?: string;
+  },
+  allowRetry = true,
+): Promise<Record<string, unknown>> {
+  const cookies = await getSession();
+  const objectKey = params.objectKey || Math.random().toString(36).substring(2, 12);
+  const form: Record<string, string> = {
+    View: params.view,
+    Display: "Home",
+    Action: params.action,
+    ObjectKey: objectKey,
+  };
+  for (const [key, value] of Object.entries(params.payload || {})) {
+    form[`Payload[${key}]`] = value;
+  }
+  try {
+    const posted = await cmsRequest("/fetch", {
+      method: "POST",
+      cookies,
+      form,
+      referer: params.referer,
+      accept: "application/json, text/javascript, */*; q=0.01",
+    });
+    if (posted.status >= 400) {
+      throw new Error(`SCUBACLOUD ${params.action} failed with status ${posted.status}`);
+    }
+    let payload: Record<string, unknown>;
+    try {
+      payload = JSON.parse(posted.text) as Record<string, unknown>;
+    } catch {
+      throw new Error(`SCUBACLOUD ${params.action} response was not JSON`);
+    }
+    return payload;
+  } catch (error) {
+    if (!allowRetry || !isSessionError(error)) throw error;
+    cachedSession = null;
+    return postCmsHomeAction(params, false);
+  }
+}
+
+export async function openCmsPage(path: string): Promise<void> {
+  const cookies = await getSession();
+  const page = await cmsRequest(path, { cookies });
+  if (page.status >= 400) {
+    throw new Error(`SCUBACLOUD page ${path} failed with status ${page.status}`);
+  }
+}

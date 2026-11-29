@@ -335,26 +335,6 @@ export function ScubacloudStatisticsSections({
                 </div>
               )}
 
-              {data.period.paymentMethods.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-base font-extrabold md:text-lg">
-                    תקבולים לפי שיטת תשלום
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                    {data.period.paymentMethods.map(method => (
-                      <div
-                        key={method.name}
-                        className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3"
-                      >
-                        <p className="text-sm font-bold text-[#334155]">{method.name}</p>
-                        <p className="mt-1 text-xl font-extrabold md:text-2xl" dir="ltr">
-                          {formatCompactIls(method.amount)}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {data.period.terminals.filter(t => t.amount !== 0).length > 0 && (
                 <div>

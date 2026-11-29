@@ -33,6 +33,7 @@ import { Loader2 } from "lucide-react";
 import CustomPieChart from "@/components/ui/chart/pieChart";
 import { UnhandledCallList } from "@/app/(content)/statistics/unhandledCallList";
 import { ScubacloudStatisticsSections } from "@/app/(content)/statistics/scubacloudCards";
+import { ActivitySpotBanners, useTodayActivitySpots } from "@/app/(content)/statistics/activitySpots";
 import type { ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
 import { HANDLED_MARKS_UNAVAILABLE_MESSAGE } from "@/lib/utils/handledCallMarks";
 
@@ -107,6 +108,7 @@ export default function StatisticsDashboard() {
     getScubacloudStatistics,
     markCallsHandled,
   } = useStatistics();
+  const activitySpots = useTodayActivitySpots();
   const [messagesSent, setMessagesSent] =
     useState<MessagesSentStatisticsResponse>({
       templates: [],
@@ -353,6 +355,11 @@ export default function StatisticsDashboard() {
 
   return (
     <div className="flex flex-col gap-10 items-center justify-start">
+      <ActivitySpotBanners
+        data={activitySpots.data}
+        loading={activitySpots.loading}
+        error={activitySpots.error}
+      />
       {/* Date selection tabs and calendar */}
       <div className="w-full max-w-4xl 4k:max-w-screen-2xl flex mx-auto flex-col items-start gap-4">
         <Tabs
