@@ -416,17 +416,6 @@ export function ScubacloudStatisticsSections({
                   </p>
                 </div>
               </div>
-              {data.period.conversionCategories && data.period.conversionCategories.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-base font-extrabold md:text-lg">
-                    לפי קטגוריה · מתחילת השנה
-                  </h3>
-                  <CategoryRows
-                    rows={data.period.conversionCategories}
-                    emptyHint="SCUBACLOUD מפריד את נתוני ההמרה לפי תגיות קמפיין, לא לפי קטגוריות המוצר האלה."
-                  />
-                </div>
-              )}
               {data.conversion.tags.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="text-base font-extrabold md:text-lg">לפי תגית</h3>

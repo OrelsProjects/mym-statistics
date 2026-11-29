@@ -72,11 +72,6 @@ export type PeriodRevenue = {
   terminals: PeriodTerminal[];
   /** Year-to-date income by the requested product categories. */
   incomeCategories?: CategoryComparison[];
-  /**
-   * Year-to-date conversion (order value) for the same categories, when
-   * SCUBACLOUD exposes that split. Otherwise each amount is null.
-   */
-  conversionCategories?: CategoryComparison[];
   /** Year-to-date range used for the income totals (Israel time). */
   range?: DateRange;
   /** Date range used for the by-terminal list (the range selected on the page). */

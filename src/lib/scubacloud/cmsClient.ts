@@ -10,7 +10,6 @@
 import {
   JERUSALEM_TZ,
   dateInTimeZone,
-  mapRequestedConversionCategories,
   mapRequestedIncomeCategories,
   parseFinanceSummaryHtml,
   previousInclusiveRange,
@@ -285,9 +284,6 @@ function mapPeriod(
   const previousIncome = new Map(
     mapRequestedIncomeCategories(previous?.categories || []).map(c => [c.name, c]),
   );
-  const previousConversion = new Map(
-    mapRequestedConversionCategories(previous?.conversion).map(c => [c.name, c]),
-  );
   return {
     revenue: { amount: current.income, previous: previous?.income ?? null },
     receipts: { amount: current.receipts, previous: previous?.receipts ?? null },
@@ -303,18 +299,6 @@ function mapPeriod(
       amount: c.amount,
       previous: previousIncome.get(c.name)?.amount ?? null,
     })),
-    conversionCategories: mapRequestedConversionCategories(current.conversion).map(c => {
-      const prev = previousConversion.get(c.name);
-      return {
-        name: c.name,
-        amount: c.amount,
-        previous: prev?.amount ?? null,
-        calls: c.calls,
-        previousCalls: prev?.calls ?? null,
-        orders: c.orders,
-        previousOrders: prev?.orders ?? null,
-      };
-    }),
   };
 }
 
