@@ -4,6 +4,8 @@ import prisma from "../../_db/db";
 import { requireUser } from "../../_utils/requireUser";
 import {
   isOngoingCallActive,
+  parseStoredNumber,
+  toPublicLastCall,
   toPublicOngoingCall,
 } from "../../_utils/ongoingCall";
 
@@ -12,7 +14,8 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
 
 /**
- * The user's current ongoing call, or `{ ongoingCall: null }`.
+ * The user's current ongoing call (or null) and, when the app reported
+ * the call ended in the last 30 minutes, `lastCall`.
  * Polled by the website banner every couple of seconds.
  */
 export async function GET(): Promise<NextResponse> {
@@ -28,11 +31,15 @@ export async function GET(): Promise<NextResponse> {
     });
 
     let active = false;
-    if (ongoingCall) {
+    if (ongoingCall && !parseStoredNumber(ongoingCall.number).endedAt) {
       // Safety net if the app never sent DELETE: a completed call for the
       // same number that started with this one means it is over.
       const completed = await prisma.phoneCall.findFirst({
-        where: { userId, number: ongoingCall.number, endDate: { not: null } },
+        where: {
+          userId,
+          number: parseStoredNumber(ongoingCall.number).number,
+          endDate: { not: null },
+        },
         select: { startDate: true },
         orderBy: { startDate: "desc" },
       });
@@ -43,6 +50,7 @@ export async function GET(): Promise<NextResponse> {
       {
         ongoingCall:
           active && ongoingCall ? toPublicOngoingCall(ongoingCall) : null,
+        lastCall: active ? null : toPublicLastCall(ongoingCall),
       },
       { status: 200, headers: NO_STORE },
     );

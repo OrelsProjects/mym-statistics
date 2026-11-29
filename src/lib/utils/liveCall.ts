@@ -28,10 +28,13 @@ export type ServerLiveCall = {
  * - server has none, banner had an active call -> mark it ended
  * - an ended call disappears after ENDED_CALL_TTL_MS
  */
+export type ServerLastCall = ServerLiveCall & { endedAt: string };
+
 export function mergeLiveCall(
   previous: LiveCall | undefined,
   server: ServerLiveCall | null | undefined,
   now: number = Date.now(),
+  lastCall?: ServerLastCall | null,
 ): LiveCall | undefined {
   if (server && server.number) {
     return {
@@ -40,7 +43,22 @@ export function mergeLiveCall(
       startedAt: server.startedAt,
     };
   }
-  if (!previous) return undefined;
+  if (!previous) {
+    // e.g. after a page reload: show the call the app just reported as ended.
+    if (lastCall && lastCall.number) {
+      const endedAt = Date.parse(lastCall.endedAt);
+      if (Number.isFinite(endedAt) && now - endedAt <= ENDED_CALL_TTL_MS) {
+        return {
+          number: lastCall.number,
+          contactName: lastCall.contactName || null,
+          startedAt: lastCall.startedAt,
+          ended: true,
+          endedAt,
+        };
+      }
+    }
+    return undefined;
+  }
   if (!previous.ended) {
     return { ...previous, ended: true, endedAt: now };
   }
@@ -63,5 +81,7 @@ export function sameLiveCall(
 }
 
 export function liveCallLabel(call: LiveCall): string {
-  return call.contactName ? `${call.contactName} · ${call.number}` : call.number;
+  return call.contactName
+    ? `${call.contactName} · ${call.number}`
+    : call.number;
 }

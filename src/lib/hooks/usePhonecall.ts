@@ -11,22 +11,31 @@ import {
 } from "../features/ongoingCall/ongoingCallSlice";
 import {
   LiveCall,
+  ServerLastCall,
   ServerLiveCall,
   mergeLiveCall,
   sameLiveCall,
 } from "@/lib/utils/liveCall";
 import { Logger } from "../../logger";
 
-let inflight: Promise<ServerLiveCall | null> | null = null;
+type LatestResponse = {
+  ongoingCall: ServerLiveCall | null;
+  lastCall?: ServerLastCall | null;
+};
 
-async function fetchServerCall(): Promise<ServerLiveCall | null> {
+let inflight: Promise<LatestResponse> | null = null;
+
+async function fetchServerCall(): Promise<LatestResponse> {
   if (!inflight) {
     inflight = axios
-      .get<{ ongoingCall: ServerLiveCall | null }>("/api/ongoing-call/latest", {
+      .get<LatestResponse>("/api/ongoing-call/latest", {
         headers: { "Cache-Control": "no-store" },
         params: { t: Date.now() },
       })
-      .then(response => response.data?.ongoingCall ?? null)
+      .then(response => ({
+        ongoingCall: response.data?.ongoingCall ?? null,
+        lastCall: response.data?.lastCall ?? null,
+      }))
       .finally(() => {
         inflight = null;
       });
@@ -53,8 +62,8 @@ export default function usePhonecall() {
    */
   async function getLatestOngoingCall(): Promise<LiveCall | undefined> {
     try {
-      const server = await fetchServerCall();
-      const next = mergeLiveCall(callRef.current, server);
+      const { ongoingCall: server, lastCall } = await fetchServerCall();
+      const next = mergeLiveCall(callRef.current, server, Date.now(), lastCall);
       apply(next);
       return next;
     } catch (error) {
@@ -70,8 +79,9 @@ export default function usePhonecall() {
     const current = callRef.current;
     try {
       dispatch(setLoading(true));
-      if (current && !current.ended) {
-        await axios.delete("/api/ongoing-call");
+      if (current) {
+        // The trash button removes the call for good (also the "last call").
+        await axios.delete("/api/ongoing-call", { params: { purge: 1 } });
       }
       callRef.current = undefined;
       dispatch(setOngoingCall(undefined));

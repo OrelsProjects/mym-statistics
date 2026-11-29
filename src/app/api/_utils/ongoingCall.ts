@@ -14,6 +14,32 @@ export const COMPLETED_CALL_MATCH_WINDOW_MS = 60 * 1000;
 const MAX_NUMBER_LENGTH = 40;
 const MAX_CONTACT_NAME_LENGTH = 120;
 
+/**
+ * When the app reports the call ended, the row is kept (as evidence and for
+ * the "last call" banner) with this suffix and the end time appended to
+ * `number`. Real numbers only contain [0-9+*#], so the suffix is unambiguous.
+ */
+export const ENDED_MARKER = ";ended:";
+/** How long a finished call is returned as `lastCall`. */
+export const LAST_CALL_TTL_MS = 30 * 60 * 1000;
+
+export function endedSuffix(now: Date = new Date()): string {
+  return `${ENDED_MARKER}${now.getTime()}`;
+}
+
+export function parseStoredNumber(stored: string): {
+  number: string;
+  endedAt: Date | null;
+} {
+  const index = stored.indexOf(ENDED_MARKER);
+  if (index < 0) return { number: stored, endedAt: null };
+  const ms = Number(stored.slice(index + ENDED_MARKER.length));
+  return {
+    number: stored.slice(0, index),
+    endedAt: Number.isFinite(ms) && ms > 0 ? new Date(ms) : new Date(0),
+  };
+}
+
 export type OngoingCallInput = {
   number: string;
   contactName: string;
@@ -53,11 +79,17 @@ export function parseOngoingCallBody(
     return { ok: false, error: "Body must be a JSON object" };
   }
   const record = body as Record<string, unknown>;
-  const rawNumber = firstDefined(record.number, record.phoneNumber, record.phone_number);
+  const rawNumber = firstDefined(
+    record.number,
+    record.phoneNumber,
+    record.phone_number,
+  );
   if (typeof rawNumber !== "string" && typeof rawNumber !== "number") {
     return { ok: false, error: "number is required" };
   }
-  const number = String(rawNumber).replace(/[^\d+*#]/g, "").slice(0, MAX_NUMBER_LENGTH);
+  const number = String(rawNumber)
+    .replace(/[^\d+*#]/g, "")
+    .slice(0, MAX_NUMBER_LENGTH);
   if (!number) {
     return { ok: false, error: "number is required" };
   }
@@ -67,7 +99,12 @@ export function parseOngoingCallBody(
       ? rawName.trim().slice(0, MAX_CONTACT_NAME_LENGTH)
       : "";
   const startedAt = parseDate(
-    firstDefined(record.startedAt, record.started_at, record.startDate, record.start_date),
+    firstDefined(
+      record.startedAt,
+      record.started_at,
+      record.startDate,
+      record.start_date,
+    ),
     now,
   );
   return { ok: true, value: { number, contactName, startedAt } };
@@ -96,6 +133,7 @@ export function isOngoingCallActive(
   now: Date = new Date(),
 ): boolean {
   if (!call) return false;
+  if (parseStoredNumber(call.number).endedAt) return false;
   const startedAt = new Date(call.createdAt).getTime();
   if (now.getTime() - startedAt > ONGOING_CALL_MAX_AGE_MS) return false;
   if (latestCompletedStart) {
@@ -105,10 +143,26 @@ export function isOngoingCallActive(
   return true;
 }
 
-export function toPublicOngoingCall(call: StoredOngoingCall): PublicOngoingCall {
+export function toPublicOngoingCall(
+  call: StoredOngoingCall,
+): PublicOngoingCall {
   return {
-    number: call.number,
+    number: parseStoredNumber(call.number).number,
     contactName: call.contactName ? call.contactName : null,
     startedAt: new Date(call.createdAt).toISOString(),
   };
+}
+
+export type PublicLastCall = PublicOngoingCall & { endedAt: string };
+
+/** A call the app reported as ended within LAST_CALL_TTL_MS, else null. */
+export function toPublicLastCall(
+  call: StoredOngoingCall | null | undefined,
+  now: Date = new Date(),
+): PublicLastCall | null {
+  if (!call) return null;
+  const { endedAt } = parseStoredNumber(call.number);
+  if (!endedAt) return null;
+  if (now.getTime() - endedAt.getTime() > LAST_CALL_TTL_MS) return null;
+  return { ...toPublicOngoingCall(call), endedAt: endedAt.toISOString() };
 }

@@ -3,6 +3,8 @@ import Logger from "../../../loggerServer";
 import prisma from "../_db/db";
 import { requireUser } from "../_utils/requireUser";
 import {
+  ENDED_MARKER,
+  endedSuffix,
   parseOngoingCallBody,
   toPublicOngoingCall,
 } from "../_utils/ongoingCall";
@@ -42,7 +44,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const [, created] = await prisma.$transaction([
       prisma.ongoingCall.deleteMany({ where: { userId: auth.userId } }),
       prisma.ongoingCall.create({
-        data: { userId: auth.userId, number, contactName, createdAt: startedAt },
+        data: {
+          userId: auth.userId,
+          number,
+          contactName,
+          createdAt: startedAt,
+        },
         select: { number: true, contactName: true, createdAt: true },
       }),
     ]);
@@ -60,17 +67,29 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 }
 
 /**
- * Clear the user's ongoing call (called by the app when the phone is IDLE,
- * and by the website trash button).
+ * End the user's ongoing call.
+ * - Default (the Android app on IDLE): keep the row, marked as ended, so the
+ *   site can still show it as the last call and we can see it arrived.
+ * - `?purge=1` (the website trash button): delete the user's rows.
  */
-export async function DELETE(): Promise<NextResponse> {
+export async function DELETE(req: NextRequest): Promise<NextResponse> {
   const auth = await requireUser();
   if (!auth.ok) return auth.response;
 
   try {
-    const { count } = await prisma.ongoingCall.deleteMany({
-      where: { userId: auth.userId },
-    });
+    const purge = req.nextUrl.searchParams.get("purge") === "1";
+    let count: number;
+    if (purge) {
+      ({ count } = await prisma.ongoingCall.deleteMany({
+        where: { userId: auth.userId },
+      }));
+    } else {
+      const suffix = endedSuffix();
+      const pattern = `%${ENDED_MARKER}%`;
+      count = await prisma.$executeRaw`
+        UPDATE ongoing_calls SET number = number || ${suffix}
+        WHERE user_id = ${auth.userId} AND number NOT LIKE ${pattern}`;
+    }
     return NextResponse.json(
       { cleared: count },
       { status: 200, headers: NO_STORE },
