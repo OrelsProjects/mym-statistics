@@ -140,3 +140,29 @@ test("ended rows keep the number, are not active, and become lastCall for 30 min
     null,
   );
 });
+
+test("a call with no end report times out into lastCall after 3 minutes", async () => {
+  const { toPublicLastCall, ONGOING_CALL_NO_END_TIMEOUT_MS, LAST_CALL_TTL_MS } =
+    await import("./ongoingCall");
+  const startedAt = new Date(now.getTime() - ONGOING_CALL_NO_END_TIMEOUT_MS - 1000);
+  const call = { number: "0541234567", contactName: "", createdAt: startedAt };
+  assert.equal(isOngoingCallActive(call, null, now), false);
+  const endedAt = new Date(startedAt.getTime() + ONGOING_CALL_NO_END_TIMEOUT_MS);
+  assert.deepEqual(toPublicLastCall(call, now), {
+    number: "0541234567",
+    contactName: null,
+    startedAt: startedAt.toISOString(),
+    endedAt: endedAt.toISOString(),
+    endInferred: true,
+  });
+  // Still shown for 30 minutes after the inferred end, then gone.
+  assert.equal(
+    toPublicLastCall(call, new Date(endedAt.getTime() + LAST_CALL_TTL_MS + 1)),
+    null,
+  );
+  // Just before the timeout it is still active.
+  const fresh = { ...call, createdAt: new Date(now.getTime() - ONGOING_CALL_NO_END_TIMEOUT_MS + 1000) };
+  assert.equal(isOngoingCallActive(fresh, null, now), true);
+  // A completed row ended it early: lastCall right away.
+  assert.equal(toPublicLastCall(fresh, now, true)?.endInferred, true);
+});

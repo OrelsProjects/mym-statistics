@@ -16,7 +16,8 @@ const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
 
 /**
  * The user's current ongoing call (or null) and, when the app reported
- * the call ended in the last 30 minutes, `lastCall`.
+ * the call ended in the last 30 minutes, `lastCall`. A call with no end
+ * report stops being active after ONGOING_CALL_NO_END_TIMEOUT_MS.
  * Polled by the website banner every couple of seconds.
  */
 export async function GET(): Promise<NextResponse> {
@@ -51,7 +52,9 @@ export async function GET(): Promise<NextResponse> {
       {
         ongoingCall:
           active && ongoingCall ? toPublicOngoingCall(ongoingCall) : null,
-        lastCall: active ? null : toPublicLastCall(ongoingCall),
+        lastCall: active
+          ? null
+          : toPublicLastCall(ongoingCall, new Date(), true),
       },
       { status: 200, headers: NO_STORE },
     );

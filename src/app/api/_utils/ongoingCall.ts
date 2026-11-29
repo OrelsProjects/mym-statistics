@@ -6,6 +6,13 @@
 
 /** A call older than this is treated as stale (e.g. the app missed IDLE). */
 export const ONGOING_CALL_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+/**
+ * A live call the app never reported as ended (e.g. the IDLE broadcast was
+ * lost) stops showing as active this long after it was reported, and is
+ * shown as the last call instead. The app only reports the start, so there
+ * is no later "update" to extend it.
+ */
+export const ONGOING_CALL_NO_END_TIMEOUT_MS = 3 * 60 * 1000;
 /** A start date this far in the future is clamped to "now". */
 const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
 /** A completed phone_calls row starting within this window ends the call. */
@@ -136,6 +143,7 @@ export function isOngoingCallActive(
   if (parseStoredNumber(call.number).endedAt) return false;
   const startedAt = new Date(call.createdAt).getTime();
   if (now.getTime() - startedAt > ONGOING_CALL_MAX_AGE_MS) return false;
+  if (now.getTime() - startedAt > ONGOING_CALL_NO_END_TIMEOUT_MS) return false;
   if (latestCompletedStart) {
     const completed = new Date(latestCompletedStart).getTime();
     if (completed >= startedAt - COMPLETED_CALL_MATCH_WINDOW_MS) return false;
@@ -153,16 +161,41 @@ export function toPublicOngoingCall(
   };
 }
 
-export type PublicLastCall = PublicOngoingCall & { endedAt: string };
+export type PublicLastCall = PublicOngoingCall & {
+  endedAt: string;
+  /** true when the app never reported the end and it was timed out. */
+  endInferred?: boolean;
+};
 
-/** A call the app reported as ended within LAST_CALL_TTL_MS, else null. */
+/**
+ * The last call within LAST_CALL_TTL_MS of its end, else null. A call the app
+ * never reported as ended counts as ended ONGOING_CALL_NO_END_TIMEOUT_MS after
+ * it started. Only call this when the call is not active.
+ */
 export function toPublicLastCall(
   call: StoredOngoingCall | null | undefined,
   now: Date = new Date(),
+  /** The caller already knows the call is over (e.g. a completed row matched). */
+  knownInactive = false,
 ): PublicLastCall | null {
   if (!call) return null;
-  const { endedAt } = parseStoredNumber(call.number);
-  if (!endedAt) return null;
+  const parsed = parseStoredNumber(call.number);
+  let endedAt = parsed.endedAt;
+  let endInferred = false;
+  if (!endedAt) {
+    endedAt = new Date(
+      new Date(call.createdAt).getTime() + ONGOING_CALL_NO_END_TIMEOUT_MS,
+    );
+    if (endedAt.getTime() > now.getTime()) {
+      if (!knownInactive) return null;
+      endedAt = now;
+    }
+    endInferred = true;
+  }
   if (now.getTime() - endedAt.getTime() > LAST_CALL_TTL_MS) return null;
-  return { ...toPublicOngoingCall(call), endedAt: endedAt.toISOString() };
+  return {
+    ...toPublicOngoingCall(call),
+    endedAt: endedAt.toISOString(),
+    ...(endInferred ? { endInferred: true } : {}),
+  };
 }
