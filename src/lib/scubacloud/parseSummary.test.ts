@@ -8,6 +8,9 @@ import {
   parseFinanceSummaryHtml,
   parseSuccessRate,
   previousInclusiveRange,
+  previousYearToDateRange,
+  terminalsWithActivity,
+  yearToDateRange,
 } from "./parseSummary";
 
 const fixture = readFileSync(
@@ -71,4 +74,33 @@ test("parseFinanceSummaryHtml reads KPIs, methods, terminals and conversion", ()
 
 test("parseFinanceSummaryHtml rejects HTML without the KPI block", () => {
   assert.equal(parseFinanceSummaryHtml("<div>no data</div>"), null);
+});
+
+test("yearToDateRange is 1 January through today in Israel time", () => {
+  assert.deepEqual(yearToDateRange(new Date("2026-11-29T18:00:00+02:00")), {
+    from: "2026-01-01",
+    to: "2026-11-29",
+  });
+});
+
+test("previousYearToDateRange is the same span last year", () => {
+  assert.deepEqual(previousYearToDateRange(new Date("2026-11-29T18:00:00+02:00")), {
+    from: "2025-01-01",
+    to: "2025-11-29",
+  });
+  assert.deepEqual(previousYearToDateRange(new Date("2024-02-29T12:00:00+02:00")), {
+    from: "2023-01-01",
+    to: "2023-02-28",
+  });
+});
+
+test("terminalsWithActivity hides terminals with zero amount", () => {
+  assert.deepEqual(
+    terminalsWithActivity([
+      { name: "דלפק יבש", amount: 13601 },
+      { name: "אתר אינטרנט", amount: 0 },
+      { name: "חנות צלילה", amount: 1018 },
+    ]).map(t => t.name),
+    ["דלפק יבש", "חנות צלילה"],
+  );
 });

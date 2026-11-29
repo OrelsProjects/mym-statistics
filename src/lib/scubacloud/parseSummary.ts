@@ -267,3 +267,45 @@ export function dateInTimeZone(date: Date, timeZone: string): string {
 }
 
 export const JERUSALEM_TZ = "Asia/Jerusalem";
+
+function isExistingIsoDate(value: string): boolean {
+  if (!ISO_DATE.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  return (
+    utc.getUTCFullYear() === year &&
+    utc.getUTCMonth() === month - 1 &&
+    utc.getUTCDate() === day
+  );
+}
+
+/** Current year from 1 January through today, in the given timezone (Israel by default). */
+export function yearToDateRange(
+  now: Date = new Date(),
+  timeZone: string = JERUSALEM_TZ,
+): { from: string; to: string } {
+  const today = dateInTimeZone(now, timeZone);
+  return { from: `${today.slice(0, 4)}-01-01`, to: today };
+}
+
+/**
+ * Same calendar span last year: 1 January last year through today's month/day
+ * last year (28 February when last year has no 29 February).
+ */
+export function previousYearToDateRange(
+  now: Date = new Date(),
+  timeZone: string = JERUSALEM_TZ,
+): { from: string; to: string } {
+  const today = dateInTimeZone(now, timeZone);
+  const previousYear = String(Number(today.slice(0, 4)) - 1);
+  let to = `${previousYear}-${today.slice(5)}`;
+  if (!isExistingIsoDate(to)) {
+    to = `${previousYear}-02-28`;
+  }
+  return { from: `${previousYear}-01-01`, to };
+}
+
+/** Terminals that actually recorded an amount in the range (hide zeros). */
+export function terminalsWithActivity<T extends { amount: number }>(terminals: T[]): T[] {
+  return terminals.filter(terminal => terminal.amount !== 0);
+}

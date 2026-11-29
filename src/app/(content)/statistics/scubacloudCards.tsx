@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
 import { cn } from "@/lib/utils";
@@ -59,6 +59,41 @@ function Delta({
       {label}
     </span>
   );
+}
+
+function YearDelta({
+  current,
+  previous,
+}: {
+  current: number;
+  previous?: number | null;
+}) {
+  const value = percentDelta(current, previous);
+  if (value === null) return null;
+  const up = value > 0;
+  const down = value < 0;
+  const label = `${value > 0 ? "+" : ""}${value.toLocaleString("he-IL", {
+    maximumFractionDigits: 0,
+  })}%`;
+  return (
+    <span
+      dir="ltr"
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold md:text-sm",
+        up ? "bg-[#ECFDF5] text-[#065F46]" : down ? "bg-[#FFF1F2] text-[#9F1239]" : "bg-[#F1F5F9] text-[#475569]",
+      )}
+    >
+      {up ? <ArrowUp className="h-3.5 w-3.5" aria-hidden /> : null}
+      {down ? <ArrowDown className="h-3.5 w-3.5" aria-hidden /> : null}
+      {label}
+    </span>
+  );
+}
+
+function formatIsoHe(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  if (!year || !month || !day) return iso;
+  return `${day}.${month}.${year}`;
 }
 
 function EmptyState({ title, hint }: { title: string; hint?: string }) {
@@ -168,14 +203,14 @@ export function ScubacloudStatisticsSections({
                     </div>
                   )}
                 </div>
-                {data.todayRevenue.terminals.length > 0 && (
+                {data.todayRevenue.terminals.filter(t => t.amount !== 0).length > 0 && (
                   <div className="mt-4 space-y-2">
                     <p className="text-sm font-extrabold text-[#064E3B]">
                       פירוט לפי מסוף
                     </p>
-                    {data.todayRevenue.terminals.map(terminal => {
+                    {data.todayRevenue.terminals.filter(t => t.amount !== 0).map(terminal => {
                       const max = Math.max(
-                        ...data.todayRevenue.terminals.map(item => item.amount),
+                        ...data.todayRevenue.terminals.filter(t => t.amount !== 0).map(item => item.amount),
                         1,
                       );
                       const width = Math.max(0, (terminal.amount / max) * 100);
@@ -207,85 +242,37 @@ export function ScubacloudStatisticsSections({
       <Card className={cardClass}>
         <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
           <CardTitle className="text-lg font-extrabold text-[#0F172A] md:text-xl">
-            הכנסות ותקבולים
+            הכנסות
           </CardTitle>
           <p className="text-sm font-medium text-[#64748B]">
-            סיכום התקופה שנבחרה, לפי שיטת תשלום ולפי מסוף
+            מתחילת השנה (1 בינואר) עד עכשיו, בהשוואה לאותה תקופה אשתקד
           </p>
         </CardHeader>
         <CardContent className="relative p-4 pt-0 md:p-6 md:pt-0">
           <LoadingMask loading={loading} />
           {data ? (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {[
-                  {
-                    title: "הכנסות",
-                    amount: data.period.revenue.amount,
-                    previous: data.period.revenue.previous,
-                    bg: "bg-[#ECFDF5]",
-                    border: "border-[#A7F3D0]",
-                    bar: "bg-[#059669]",
-                    ink: "text-[#064E3B]",
-                    num: "text-[#059669]",
-                  },
-                  {
-                    title: "תקבולים",
-                    amount: data.period.receipts.amount,
-                    previous: data.period.receipts.previous,
-                    bg: "bg-[#EFF6FF]",
-                    border: "border-[#BFDBFE]",
-                    bar: "bg-[#2563EB]",
-                    ink: "text-[#1E3A8A]",
-                    num: "text-[#2563EB]",
-                  },
-                  {
-                    title: "חייבים",
-                    amount: data.period.receivables.amount,
-                    previous: data.period.receivables.previous,
-                    bg: "bg-[#FFF1F2]",
-                    border: "border-[#FECDD3]",
-                    bar: "bg-[#E11D48]",
-                    ink: "text-[#9F1239]",
-                    num: "text-[#E11D48]",
-                    invert: true,
-                  },
-                ].map(tile => (
-                  <div
-                    key={tile.title}
-                    className={cn(
-                      "relative overflow-hidden rounded-2xl border p-3 md:p-4",
-                      tile.bg,
-                      tile.border,
-                    )}
-                  >
-                    <div className={cn("absolute inset-x-0 top-0 h-1.5", tile.bar)} />
-                    <p className={cn("text-sm font-bold md:text-base", tile.ink)}>
-                      {tile.title}
-                    </p>
-                    <p
-                      className={cn(
-                        "mt-1 text-3xl font-extrabold leading-none md:text-4xl",
-                        tile.num,
-                      )}
-                      dir="ltr"
-                    >
-                      {formatCompactIls(tile.amount)}
-                    </p>
-                    {tile.previous != null && (
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#64748B] md:text-sm">
-                        <span>
-                          לעומת <span dir="ltr">{formatCompactIls(tile.previous)}</span>
-                        </span>
-                        <Delta
-                          current={tile.amount}
-                          previous={tile.previous}
-                          invert={Boolean(tile.invert)}
-                        />
-                      </div>
-                    )}
+              <div className="relative overflow-hidden rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-3 md:p-4">
+                <div className="absolute inset-x-0 top-0 h-1.5 bg-[#059669]" />
+                <p className="text-sm font-bold text-[#064E3B] md:text-base">הכנסות מתחילת השנה</p>
+                <p
+                  className="mt-1 text-3xl font-extrabold leading-none text-[#059669] md:text-4xl"
+                  dir="ltr"
+                >
+                  {formatIls(data.period.revenue.amount)}
+                </p>
+                {data.period.revenue.previous != null && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-[#64748B]">
+                    <span>
+                      בשנה שעברה{" "}
+                      <span dir="ltr">{formatIls(data.period.revenue.previous)}</span>
+                    </span>
+                    <YearDelta
+                      current={data.period.revenue.amount}
+                      previous={data.period.revenue.previous}
+                    />
                   </div>
-                ))}
+                )}
               </div>
 
               {data.period.paymentMethods.length > 0 && (
@@ -309,13 +296,20 @@ export function ScubacloudStatisticsSections({
                 </div>
               )}
 
-              {data.period.terminals.length > 0 && (
+              {data.period.terminals.filter(t => t.amount !== 0).length > 0 && (
                 <div>
                   <h3 className="mb-2 text-base font-extrabold md:text-lg">
-                    תקבולים לפי מסוף
+                    לפי מסוף
+                    {data.period.terminalsRange
+                      ? ` · ${
+                          data.period.terminalsRange.from === data.period.terminalsRange.to
+                            ? formatIsoHe(data.period.terminalsRange.from)
+                            : `${formatIsoHe(data.period.terminalsRange.from)}–${formatIsoHe(data.period.terminalsRange.to)}`
+                        }`
+                      : ""}
                   </h3>
                   <div className="space-y-2">
-                    {data.period.terminals.map(terminal => (
+                    {data.period.terminals.filter(t => t.amount !== 0).map(terminal => (
                       <div
                         key={terminal.name}
                         className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] py-2 last:border-0"
@@ -344,7 +338,7 @@ export function ScubacloudStatisticsSections({
               )}
             </div>
           ) : (
-            <EmptyState title="הכנסות ותקבולים" hint={emptyHint} />
+            <EmptyState title="הכנסות" hint={emptyHint} />
           )}
         </CardContent>
       </Card>

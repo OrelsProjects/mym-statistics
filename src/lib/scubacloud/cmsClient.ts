@@ -12,6 +12,9 @@ import {
   dateInTimeZone,
   parseFinanceSummaryHtml,
   previousInclusiveRange,
+  previousYearToDateRange,
+  terminalsWithActivity,
+  yearToDateRange,
   type ParsedFinanceSummary,
 } from "./parseSummary";
 import type { ScubacloudDashboard } from "./types";
@@ -297,22 +300,25 @@ export async function fetchCmsDashboard(params: {
   if (!isCmsLoginConfigured()) {
     throw new Error("SCUBACLOUD login is not configured");
   }
-  const periodPrevious = previousInclusiveRange(params.from, params.to);
-  if (!periodPrevious) {
-    throw new Error("Invalid SCUBACLOUD date range");
-  }
+  // Income totals are always year-to-date in Israel time, not the page date tabs.
+  const ytd = yearToDateRange();
+  const previousYtd = previousYearToDateRange();
   const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
   const yesterdayRange = previousInclusiveRange(today, today);
   if (!yesterdayRange) {
     throw new Error("Could not compute yesterday for SCUBACLOUD");
   }
+  if (!params.from || !params.to) {
+    throw new Error("Invalid SCUBACLOUD date range");
+  }
 
   const needed = new Map<string, { from: string; to: string }>();
   const add = (from: string, to: string) => needed.set(`${from}/${to}`, { from, to });
-  add(params.from, params.to);
-  add(periodPrevious.from, periodPrevious.to);
+  add(ytd.from, ytd.to);
+  add(previousYtd.from, previousYtd.to);
   add(today, today);
   add(yesterdayRange.from, yesterdayRange.to);
+  add(params.from, params.to);
 
   const loaded = new Map<string, ParsedFinanceSummary>();
   await Promise.all(
@@ -322,13 +328,24 @@ export async function fetchCmsDashboard(params: {
     }),
   );
 
-  const period = loaded.get(`${params.from}/${params.to}`);
-  const periodPrev = loaded.get(`${periodPrevious.from}/${periodPrevious.to}`) || null;
+  const ytdData = loaded.get(`${ytd.from}/${ytd.to}`);
+  const previousYtdData = loaded.get(`${previousYtd.from}/${previousYtd.to}`) || null;
   const todayData = loaded.get(`${today}/${today}`);
   const yesterdayData = loaded.get(`${yesterdayRange.from}/${yesterdayRange.to}`) || null;
-  if (!period || !todayData) {
+  const selected = loaded.get(`${params.from}/${params.to}`);
+  if (!ytdData || !todayData || !selected) {
     throw new Error("SCUBACLOUD summary was incomplete");
   }
+
+  const period = mapPeriod(ytdData, previousYtdData);
+  period.range = ytd;
+  period.terminalsRange = { from: params.from, to: params.to };
+  // By-terminal list follows the date the user picked, and hides idle terminals.
+  period.terminals = terminalsWithActivity(selected.terminals).map(t => ({
+    name: t.name,
+    amount: t.amount,
+    previous: null,
+  }));
 
   return {
     todayRevenue: {
@@ -337,9 +354,9 @@ export async function fetchCmsDashboard(params: {
       updatedAt: new Date().toISOString(),
       previousSameTime: yesterdayData ? yesterdayData.receipts : null,
       dailyAverage: null,
-      terminals: todayData.terminals,
+      terminals: terminalsWithActivity(todayData.terminals),
     },
-    period: mapPeriod(period, periodPrev),
-    conversion: period.conversion,
+    period,
+    conversion: selected.conversion,
   };
 }

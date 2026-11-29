@@ -48,12 +48,21 @@ export type ConversionStats = {
   tags: ConversionTag[];
 };
 
+export type DateRange = {
+  from: string;
+  to: string;
+};
+
 export type PeriodRevenue = {
   revenue: PeriodTotals;
   receipts: PeriodTotals;
   receivables: PeriodTotals;
   paymentMethods: PaymentMethod[];
   terminals: PeriodTerminal[];
+  /** Year-to-date range used for the income totals (Israel time). */
+  range?: DateRange;
+  /** Date range used for the by-terminal list (the range selected on the page). */
+  terminalsRange?: DateRange;
 };
 
 export type ScubacloudDashboard = {
