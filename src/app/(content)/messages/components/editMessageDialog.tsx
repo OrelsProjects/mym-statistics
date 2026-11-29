@@ -1,12 +1,15 @@
 import { FoldersDropdown } from "@/app/(content)/messages/components/foldersDropdown";
+import { IconPicker } from "@/app/(content)/messages/components/iconPicker";
+import { resolveIconSelection } from "@/app/(content)/icons/iconBank";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { TopicIconDisc } from "@/components/ui/topicIcon";
 import { FolderNoCreatedAt } from "@/models/folder";
 import { Message } from "@prisma/client";
 import { useFormik } from "formik";
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
 export const EditMessageComponent = ({
@@ -55,6 +58,7 @@ export const EditMessageComponent = ({
   onClose: () => void;
 }) => {
   const isEdit = useMemo(() => !!message?.title, [message]);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const formik = useFormik({
     initialValues: {
@@ -70,6 +74,10 @@ export const EditMessageComponent = ({
         toast.error("נא לבחור תיקיה");
         return;
       }
+      if (!values.shortTitle.trim()) {
+        toast.error("נא לבחור אייקון");
+        return;
+      }
       const { oldFolderId, ...messageNoOldFolderId } = values;
       if (isEdit && message) {
         onEdit({
@@ -83,6 +91,8 @@ export const EditMessageComponent = ({
     },
   });
 
+  const selectedIcon = resolveIconSelection(formik.values.shortTitle);
+
   useEffect(() => {
     formik.setValues({
       title: message?.title || "",
@@ -92,7 +102,16 @@ export const EditMessageComponent = ({
       folderId: folder?.id || "",
       oldFolderId: folder?.id || "",
     });
+    setPickerOpen(false);
   }, [message, folder]);
+
+  useEffect(() => {
+    if (!open) setPickerOpen(false);
+  }, [open]);
+
+  const shortTitlePreview = selectedIcon
+    ? selectedIcon.topic.pickLabel
+    : formik.values.shortTitle || "בחרו אייקון";
 
   return (
     <Dialog
@@ -103,7 +122,9 @@ export const EditMessageComponent = ({
     >
       <DialogContent
         closeOnOutsideClick={false}
-        className="4k:w-[80%] 4k:aspect-video 4k:max-w-full "
+        className={`4k:w-[80%] 4k:aspect-video 4k:max-w-full relative overflow-hidden ${
+          pickerOpen ? "h-[90vh] max-h-[90vh]" : ""
+        }`}
       >
         <form
           onSubmit={formik.handleSubmit}
@@ -128,14 +149,39 @@ export const EditMessageComponent = ({
             required
             className="4k:text-2xl"
           />
-          <Input
-            label="כותרת קצרה"
-            name="shortTitle"
-            value={formik.values.shortTitle}
-            onChange={formik.handleChange}
-            maxLength={3}
-            required
-          />
+          <div className="flex flex-col gap-0 w-full">
+            <label className="text-sm 4k:text-4xl text-foreground">אייקון</label>
+            <button
+              type="button"
+              onClick={() => setPickerOpen(true)}
+              className="mt-1 flex h-11 w-full items-center gap-3 rounded-md border border-input bg-transparent px-3 text-right shadow-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/60 dark:bg-dark-bg"
+              aria-haspopup="dialog"
+              aria-expanded={pickerOpen}
+            >
+              {selectedIcon ? (
+                <TopicIconDisc
+                  iconName={selectedIcon.iconName}
+                  hue={selectedIcon.hue}
+                  size={32}
+                  iconSize={16}
+                  label={selectedIcon.topic.pickLabel}
+                />
+              ) : (
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-input text-xs text-muted-foreground">
+                  +
+                </span>
+              )}
+              <span
+                className={
+                  formik.values.shortTitle
+                    ? "text-sm"
+                    : "text-sm italic text-muted-foreground"
+                }
+              >
+                {shortTitlePreview}
+              </span>
+            </button>
+          </div>
           <Textarea
             label="תוכן"
             name="body"
@@ -157,6 +203,15 @@ export const EditMessageComponent = ({
             </Button>
           )}
         </form>
+        {pickerOpen ? (
+          <IconPicker
+            onSelect={iconId => {
+              formik.setFieldValue("shortTitle", iconId);
+              setPickerOpen(false);
+            }}
+            onClose={() => setPickerOpen(false)}
+          />
+        ) : null}
       </DialogContent>
     </Dialog>
   );
