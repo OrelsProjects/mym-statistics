@@ -1,9 +1,9 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../../store";
-import { OngoingCall } from "@prisma/client";
+import type { LiveCall } from "@/lib/utils/liveCall";
 
 interface OngoingCallState {
-  ongoingCall: Partial<OngoingCall> | undefined;
+  ongoingCall: LiveCall | undefined;
   loading: boolean;
   isInit: boolean;
 }
@@ -18,10 +18,7 @@ const ongoingCallSlice = createSlice({
   name: "ongoingCall",
   initialState,
   reducers: {
-    setOngoingCall: (
-      state,
-      action: PayloadAction<Partial<OngoingCall> | undefined>,
-    ) => {
+    setOngoingCall: (state, action: PayloadAction<LiveCall | undefined>) => {
       state.isInit = true;
       state.ongoingCall = action.payload;
     },

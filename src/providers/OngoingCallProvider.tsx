@@ -1,88 +1,96 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { doc, onSnapshot } from "firebase/firestore";
+import React, { useEffect, useRef } from "react";
 import { IoIosRefresh } from "react-icons/io";
-import Loading from "@/components/ui/loading";
-import { db } from "@/../firebase.config";
-import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
-import { selectAuth } from "@/lib/features/auth/authSlice";
-import { setOngoingCall } from "@/lib/features/ongoingCall/ongoingCallSlice";
-import { Logger } from "@/logger";
-import usePhonecall from "@/lib/hooks/usePhonecall";
-import { toast } from "react-toastify";
 import { IoTrash } from "react-icons/io5";
+import Loading from "@/components/ui/loading";
+import { useAppSelector } from "@/lib/hooks/redux";
+import { selectAuth } from "@/lib/features/auth/authSlice";
+import usePhonecall from "@/lib/hooks/usePhonecall";
+import { LIVE_CALL_POLL_MS, liveCallLabel } from "@/lib/utils/liveCall";
+import { cn } from "@/lib/utils";
 
+/**
+ * Live call banner. Polls /api/ongoing-call/latest every couple of seconds
+ * while the tab is visible (the Android app POSTs/DELETEs that endpoint).
+ */
 export function OngoingCallProvider() {
-  const dispatch = useAppDispatch();
   const { user } = useAppSelector(selectAuth);
-  const { loading, ongoingCall, isInit } = useAppSelector(
-    state => state.ongoingCall,
-  );
+  const { loading, ongoingCall, getLatestOngoingCall, clearLatestOngoingCall } =
+    usePhonecall();
 
-  const { getLatestOngoingCall, clearLatestOngoingCall } = usePhonecall();
+  const pollRef = useRef(getLatestOngoingCall);
+  pollRef.current = getLatestOngoingCall;
 
-  useEffect(() => {
-    // const loadingToastId = toast.loading("טוען שיחה פעילה");
-    if (!loading) {
-      // toast.dismiss(loadingToastId);
-    }
-    return () => {
-      // toast.dismiss(loadingToastId);
-    };
-  }, [loading]);
+  const userId = user?.id;
 
   useEffect(() => {
-    let unsubscribe: () => void = () => {};
-    if (db && user && user.id) {
-      Logger.debug("Subscribing to ongoing call snapshot", {
-        data: { user: JSON.stringify(user) },
-      });
-      unsubscribe = onSnapshot(
-        doc(db, "users", user.id, "ongoingCalls", "latest"),
-        async doc => {
-          Logger.debug("Ongoing call snapshot", {
-            data: { changes: JSON.stringify(doc.data() || "{}") },
-          });
-          const latestOngoingCall = doc.data();
-          Logger.debug("Latest ongoing call", {
-            data: {
-              latestOngoingCall: JSON.stringify(latestOngoingCall || "{}"),
-            },
-          });
-          if (!latestOngoingCall) {
-            dispatch(setOngoingCall(undefined));
-          } else {
-            dispatch(setOngoingCall(latestOngoingCall));
-          }
-        },
-      );
-    } else {
-      Logger.warn("DB or user not found", {
-        data: { db: JSON.stringify(db), user: JSON.stringify(user) },
-      });
-    }
-    return () => {
-      unsubscribe();
+    if (!userId) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+
+    const tick = async () => {
+      if (stopped) return;
+      if (document.visibilityState === "visible") {
+        await pollRef.current();
+      }
+      if (!stopped) timer = setTimeout(tick, LIVE_CALL_POLL_MS);
     };
-  }, [db, user, isInit]);
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        pollRef.current();
+      }
+    };
+
+    tick();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [userId]);
+
+  const active = ongoingCall && !ongoingCall.ended;
 
   return (
-    <div className="w-full absolute top-0 flex flex-row justify-center items-center gap-2 4k:text-5xl">
-      {ongoingCall
-        ? ongoingCall.contactName || ongoingCall.number
-        : "אין שיחה פעילה"}
+    <div
+      className="w-full absolute top-0 flex flex-row justify-center items-center gap-2 4k:text-5xl"
+      data-testid="ongoing-call-banner"
+      aria-live="polite"
+    >
+      {ongoingCall ? (
+        <span className="flex flex-row items-center gap-1.5 min-w-0">
+          <span
+            className={cn(
+              "inline-block w-2 h-2 4k:w-4 4k:h-4 rounded-full shrink-0",
+              active ? "bg-green-500 animate-pulse" : "bg-muted-foreground",
+            )}
+          />
+          <span className="truncate" dir="rtl">
+            {active ? "שיחה פעילה: " : "שיחה אחרונה: "}
+            <bdi>{liveCallLabel(ongoingCall)}</bdi>
+          </span>
+        </span>
+      ) : (
+        "אין שיחה פעילה"
+      )}
       {loading ? (
         <Loading spinnerClassName="w-5 h-5 4k:w-10 4k:h-10 fill-foreground" />
       ) : ongoingCall ? (
         <IoTrash
-          className="cursor-pointer w-5 h-5 4k:w-10 4k:h-10"
+          className="cursor-pointer w-5 h-5 4k:w-10 4k:h-10 shrink-0"
           onClick={clearLatestOngoingCall}
+          aria-label="נקה שיחה"
         />
       ) : (
         <IoIosRefresh
-          className="cursor-pointer w-5 h-5 4k:w-10 4k:h-10"
+          className="cursor-pointer w-5 h-5 4k:w-10 4k:h-10 shrink-0"
           onClick={getLatestOngoingCall}
+          aria-label="רענן"
         />
       )}
     </div>

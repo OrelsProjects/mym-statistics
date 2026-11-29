@@ -1,6 +1,7 @@
 "use client";
 
-import { OngoingCall } from "@prisma/client";
+import axios from "axios";
+import { useRef } from "react";
 import { useAppDispatch, useAppSelector } from "./redux";
 import {
   selectOngoingCall,
@@ -8,75 +9,74 @@ import {
   setLoading,
   setOngoingCall,
 } from "../features/ongoingCall/ongoingCallSlice";
-import { db } from "@/../firebase.config";
-import { deleteDoc, doc, getDoc } from "firebase/firestore";
-import { selectAuth } from "@/lib/features/auth/authSlice";
-import { useEffect, useRef } from "react";
+import {
+  LiveCall,
+  ServerLiveCall,
+  mergeLiveCall,
+  sameLiveCall,
+} from "@/lib/utils/liveCall";
 import { Logger } from "../../logger";
+
+let inflight: Promise<ServerLiveCall | null> | null = null;
+
+async function fetchServerCall(): Promise<ServerLiveCall | null> {
+  if (!inflight) {
+    inflight = axios
+      .get<{ ongoingCall: ServerLiveCall | null }>("/api/ongoing-call/latest", {
+        headers: { "Cache-Control": "no-store" },
+        params: { t: Date.now() },
+      })
+      .then(response => response.data?.ongoingCall ?? null)
+      .finally(() => {
+        inflight = null;
+      });
+  }
+  return inflight;
+}
 
 export default function usePhonecall() {
   const dispatch = useAppDispatch();
-  const { user } = useAppSelector(selectAuth);
   const { ongoingCall, loading } = useAppSelector(selectOngoingCall);
-  const userRef = useRef(user); // For when the user changes tabs, when the user returns, the user is null in redux.
+  const callRef = useRef<LiveCall | undefined>(ongoingCall);
+  callRef.current = ongoingCall;
 
-  useEffect(() => {
-    if (user) {
-      userRef.current = user;
+  function apply(next: LiveCall | undefined) {
+    if (!sameLiveCall(callRef.current, next)) {
+      callRef.current = next;
+      dispatch(setOngoingCall(next));
     }
-  }, [user]);
+  }
 
-  async function getLatestOngoingCall() {
-    if (loading) return;
+  /**
+   * Fetch the current call from the server and update the banner.
+   * Returns the active call, or the recently ended one (for follow-ups).
+   */
+  async function getLatestOngoingCall(): Promise<LiveCall | undefined> {
     try {
-      if (!db || !userRef.current) {
-        Logger.error("DB or user is not defined");
-        return;
-      }
-      dispatch(setLoading(true));
-      const phoneCallDocRef = doc(
-        db,
-        "users",
-        userRef.current.id,
-        "ongoingCalls",
-        "latest",
-      );
-      const result = await getDoc(phoneCallDocRef);
-      if (!result.exists()) {
-        dispatch(setOngoingCall(undefined));
-        return;
-      }
-      const ongoingCall = result.data() as OngoingCall;
-      dispatch(setOngoingCall(ongoingCall));
-      return ongoingCall;
+      const server = await fetchServerCall();
+      const next = mergeLiveCall(callRef.current, server);
+      apply(next);
+      return next;
     } catch (error) {
-      console.error("Error getting latest ongoing call", error);
-      throw error;
+      Logger.error("Error getting latest ongoing call", { data: { error } });
+      return callRef.current;
     } finally {
-      dispatch(setLoading(false));
       dispatch(setIsInit(true));
     }
   }
 
   async function clearLatestOngoingCall() {
     if (loading) return;
+    const current = callRef.current;
     try {
-      if (!db || !userRef.current) {
-        Logger.error("DB or user is not defined");
-        return;
-      }
       dispatch(setLoading(true));
-      const phoneCallDocRef = doc(
-        db,
-        "users",
-        userRef.current.id,
-        "ongoingCalls",
-        "latest",
-      );
-      await deleteDoc(phoneCallDocRef);
+      if (current && !current.ended) {
+        await axios.delete("/api/ongoing-call");
+      }
+      callRef.current = undefined;
       dispatch(setOngoingCall(undefined));
     } catch (error) {
-      console.error("Error clearing latest ongoing call", error);
+      Logger.error("Error clearing latest ongoing call", { data: { error } });
       throw error;
     } finally {
       dispatch(setLoading(false));
@@ -90,27 +90,16 @@ export default function usePhonecall() {
         formattedNumber = `+972${formattedNumber.slice(1)}`;
       }
       const encodedMessage = encodeURIComponent(body);
-      // const url = `https://wa.me/${formattedNumber}?text=${encodedMessage}`;
       const url = `whatsapp://send?phone=${formattedNumber}&text=${encodedMessage}`;
-      // open window and close that new tab after 5 seconds
       window.open(url, "_blank");
-      // if (newWindow) {
-      //   setTimeout(() => {
-      //     try {
-      //       newWindow.close();
-      //     } catch (error) {
-      //       console.error("Error closing new window", error);
-      //     }
-      //   }, 4000);
-      // }
     } catch (error) {
       console.error("Error sending whatsapp", error);
       throw error;
     }
   }
 
-  function updateOngoingCall(call: Partial<OngoingCall>) {
-    dispatch(setOngoingCall(call));
+  function updateOngoingCall(call: LiveCall | undefined) {
+    apply(call);
   }
 
   return {

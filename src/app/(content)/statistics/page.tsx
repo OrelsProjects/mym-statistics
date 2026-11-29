@@ -98,6 +98,8 @@ function withoutHiddenMarks(
   };
 }
 
+const CALLS_REFRESH_MS = 45_000;
+
 export default function StatisticsDashboard() {
   const {
     getMessagesSentStatistics,
@@ -287,6 +289,56 @@ export default function StatisticsDashboard() {
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
+  // Keep call statistics live: quietly refresh calls and messages-sent every
+  // CALLS_REFRESH_MS while the tab is visible (no spinners, SCUBACLOUD untouched).
+  const loadingRef = useRef(loading);
+  loadingRef.current = loading;
+  useEffect(() => {
+    const refreshCalls = async () => {
+      if (document.visibilityState !== "visible" || loadingRef.current) return;
+      const active = dateRangeRef.current;
+      if (!active.from || !active.to) return;
+      const from = format(active.from, "yyyy-MM-dd");
+      const to = format(active.to, "yyyy-MM-dd");
+      try {
+        const [callsRes, messagesRes] = await Promise.all([
+          axios.get<CallsStatistics>(
+            `/api/statistics/calls?from=${from}&to=${to}`,
+            { headers: { "Cache-Control": "no-store" } },
+          ),
+          axios.get<MessagesSentStatisticsResponse>(
+            `/api/statistics/messages-sent?from=${from}&to=${to}`,
+            { headers: { "Cache-Control": "no-store" } },
+          ),
+        ]);
+        const stillSame = dateRangeRef.current === active;
+        if (!stillSame || loadingRef.current) return;
+        const newCallsData = callsRes.data;
+        const nextCalls = withoutHiddenMarks(
+          {
+            incoming: newCallsData.incoming || 0,
+            outgoing: newCallsData.outgoing || 0,
+            tagged: newCallsData.tagged || 0,
+            unhandled: newCallsData.unhandled || 0,
+            unhandledCalls: newCallsData.unhandledCalls || [],
+          },
+          hiddenIds.current,
+        );
+        callsRef.current = nextCalls;
+        setCallsData(nextCalls);
+        setMessagesSent(messagesRes.data);
+      } catch {
+        // Silent background refresh; the next tick or a tab focus retries.
+      }
+    };
+    const timer = setInterval(refreshCalls, CALLS_REFRESH_MS);
+    window.addEventListener("focus", refreshCalls);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refreshCalls);
+    };
   }, []);
 
   const handleDateChange = (key: "from" | "to", value: Date) => {

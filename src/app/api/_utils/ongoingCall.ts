@@ -1,0 +1,114 @@
+/**
+ * Pure helpers for the live "ongoing call" banner.
+ * The Android app POSTs when a call starts ringing / goes off-hook and
+ * DELETEs when the phone returns to idle. The website polls GET /latest.
+ */
+
+/** A call older than this is treated as stale (e.g. the app missed IDLE). */
+export const ONGOING_CALL_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+/** A start date this far in the future is clamped to "now". */
+const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
+/** A completed phone_calls row starting within this window ends the call. */
+export const COMPLETED_CALL_MATCH_WINDOW_MS = 60 * 1000;
+
+const MAX_NUMBER_LENGTH = 40;
+const MAX_CONTACT_NAME_LENGTH = 120;
+
+export type OngoingCallInput = {
+  number: string;
+  contactName: string;
+  startedAt: Date;
+};
+
+export type ParseResult =
+  | { ok: true; value: OngoingCallInput }
+  | { ok: false; error: string };
+
+function firstDefined(...values: unknown[]): unknown {
+  return values.find(value => value !== undefined && value !== null);
+}
+
+function parseDate(raw: unknown, now: Date): Date {
+  let date: Date | null = null;
+  if (typeof raw === "number" && Number.isFinite(raw)) {
+    // Accept epoch seconds or milliseconds.
+    date = new Date(raw < 1e12 ? raw * 1000 : raw);
+  } else if (typeof raw === "string" && raw.trim()) {
+    const asNumber = Number(raw);
+    date = Number.isFinite(asNumber)
+      ? new Date(asNumber < 1e12 ? asNumber * 1000 : asNumber)
+      : new Date(raw);
+  }
+  if (!date || Number.isNaN(date.getTime())) return now;
+  const diff = date.getTime() - now.getTime();
+  if (diff > MAX_CLOCK_SKEW_MS || -diff > ONGOING_CALL_MAX_AGE_MS) return now;
+  return date;
+}
+
+export function parseOngoingCallBody(
+  body: unknown,
+  now: Date = new Date(),
+): ParseResult {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { ok: false, error: "Body must be a JSON object" };
+  }
+  const record = body as Record<string, unknown>;
+  const rawNumber = firstDefined(record.number, record.phoneNumber, record.phone_number);
+  if (typeof rawNumber !== "string" && typeof rawNumber !== "number") {
+    return { ok: false, error: "number is required" };
+  }
+  const number = String(rawNumber).replace(/[^\d+*#]/g, "").slice(0, MAX_NUMBER_LENGTH);
+  if (!number) {
+    return { ok: false, error: "number is required" };
+  }
+  const rawName = firstDefined(record.contactName, record.contact_name);
+  const contactName =
+    typeof rawName === "string"
+      ? rawName.trim().slice(0, MAX_CONTACT_NAME_LENGTH)
+      : "";
+  const startedAt = parseDate(
+    firstDefined(record.startedAt, record.started_at, record.startDate, record.start_date),
+    now,
+  );
+  return { ok: true, value: { number, contactName, startedAt } };
+}
+
+export type StoredOngoingCall = {
+  number: string;
+  contactName: string;
+  createdAt: Date;
+};
+
+export type PublicOngoingCall = {
+  number: string;
+  contactName: string | null;
+  startedAt: string;
+};
+
+/**
+ * Decide whether a stored ongoing call should still be shown.
+ * `latestCompletedStart` is the start of the newest completed phone_calls row
+ * for the same number, if any.
+ */
+export function isOngoingCallActive(
+  call: StoredOngoingCall | null | undefined,
+  latestCompletedStart: Date | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!call) return false;
+  const startedAt = new Date(call.createdAt).getTime();
+  if (now.getTime() - startedAt > ONGOING_CALL_MAX_AGE_MS) return false;
+  if (latestCompletedStart) {
+    const completed = new Date(latestCompletedStart).getTime();
+    if (completed >= startedAt - COMPLETED_CALL_MATCH_WINDOW_MS) return false;
+  }
+  return true;
+}
+
+export function toPublicOngoingCall(call: StoredOngoingCall): PublicOngoingCall {
+  return {
+    number: call.number,
+    contactName: call.contactName ? call.contactName : null,
+    startedAt: new Date(call.createdAt).toISOString(),
+  };
+}
