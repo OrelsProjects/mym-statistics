@@ -5,6 +5,24 @@ export interface MessageSentStatistics {
   count: string;
 }
 
+export interface MessagesSentDayCount {
+  date: string;
+  count: number;
+}
+
+export interface MessagesSentPreviousPeriod {
+  from: string;
+  to: string;
+  total: number;
+}
+
+export interface MessagesSentStatisticsResponse {
+  templates: MessageSentStatistics[];
+  daily: MessagesSentDayCount[];
+  currentTotal: number;
+  previous: MessagesSentPreviousPeriod;
+}
+
 export interface CallsStatistics {
   incoming: number;
   outgoing: number;

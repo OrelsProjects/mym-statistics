@@ -13,10 +13,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DynamicChart } from "@/components/ui/messagesSentGraph";
+import {
+  MessagesSentCompare,
+  MessagesSentPulse,
+} from "@/components/ui/messagesSentExtras";
 import useStatistics from "@/lib/hooks/useStatistics";
 import {
   CallsStatistics,
-  MessageSentStatistics,
+  MessagesSentStatisticsResponse,
 } from "@/lib/utils/statisticsUtils";
 import moment from "moment";
 import axios from "axios";
@@ -62,9 +66,13 @@ function withoutHiddenMarks(
 export default function StatisticsDashboard() {
   const { getMessagesSentStatistics, getCallsStatistics, markCallsHandled } =
     useStatistics();
-  const [messagesSentData, setMessageSentData] = useState<
-    MessageSentStatistics[]
-  >([]);
+  const [messagesSent, setMessagesSent] =
+    useState<MessagesSentStatisticsResponse>({
+      templates: [],
+      daily: [],
+      currentTotal: 0,
+      previous: { from: "", to: "", total: 0 },
+    });
   const [callsData, setCallsData] = useState<CallsStatistics>({
     incoming: 0,
     outgoing: 0,
@@ -107,7 +115,7 @@ export default function StatisticsDashboard() {
       ]);
 
       setLoading(false);
-      setMessageSentData(newMessagesSentData);
+      setMessagesSent(newMessagesSentData);
       const nextCalls = withoutHiddenMarks(
         {
           incoming: newCallsData.incoming || 0,
@@ -287,7 +295,7 @@ export default function StatisticsDashboard() {
         </p>
       </div>
 
-      {/* Messages Sent Statistics Card */}
+      {/* Messages Sent Statistics Section */}
       <Card className="w-full max-w-4xl 4k:max-w-screen-2xl mx-auto 4k:space-y-6">
         <CardHeader>
           <CardTitle className="text-lg 4k:text-5xl">
@@ -307,13 +315,76 @@ export default function StatisticsDashboard() {
               <Loader2 className="w-24 h-24 text-primary animate-spin" />
             </div>
             <DynamicChart
-              data={messagesSentData}
+              data={messagesSent.templates}
               from={
                 dateRange.from
                   ? moment(dateRange.from).format("YYYY-MM-DD")
                   : ""
               }
               to={dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="w-full max-w-4xl 4k:max-w-screen-2xl mx-auto 4k:space-y-6">
+        <CardHeader>
+          <CardTitle className="text-lg 4k:text-5xl">מספר ודופק</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-start space-y-2 4k:space-y-16">
+          <div className="w-full h-full relative z-10">
+            <div
+              className={cn(
+                "absolute inset-0 bg-background/60 z-50 flex justify-center items-center",
+                {
+                  hidden: !loading,
+                },
+              )}
+            >
+              <Loader2 className="w-24 h-24 text-primary animate-spin" />
+            </div>
+            <MessagesSentPulse
+              total={messagesSent.currentTotal}
+              previousTotal={messagesSent.previous.total}
+              daily={messagesSent.daily}
+              from={
+                dateRange.from
+                  ? moment(dateRange.from).format("YYYY-MM-DD")
+                  : ""
+              }
+              to={dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="w-full max-w-4xl 4k:max-w-screen-2xl mx-auto 4k:space-y-6">
+        <CardHeader>
+          <CardTitle className="text-lg 4k:text-5xl">מול התקופה</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-start space-y-2 4k:space-y-16">
+          <div className="w-full h-full relative z-10">
+            <div
+              className={cn(
+                "absolute inset-0 bg-background/60 z-50 flex justify-center items-center",
+                {
+                  hidden: !loading,
+                },
+              )}
+            >
+              <Loader2 className="w-24 h-24 text-primary animate-spin" />
+            </div>
+            <MessagesSentCompare
+              currentTotal={messagesSent.currentTotal}
+              previous={messagesSent.previous}
+              currentFrom={
+                dateRange.from
+                  ? moment(dateRange.from).format("YYYY-MM-DD")
+                  : ""
+              }
+              currentTo={
+                dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
+              }
             />
           </div>
         </CardContent>

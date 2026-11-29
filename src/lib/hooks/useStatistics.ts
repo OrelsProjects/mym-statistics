@@ -1,7 +1,7 @@
 import axios, { CancelTokenSource } from "axios";
 import {
   CallsStatistics,
-  MessageSentStatistics,
+  MessagesSentStatisticsResponse,
 } from "@/lib/utils/statisticsUtils";
 import { Logger } from "@/logger";
 
@@ -21,7 +21,7 @@ export default function useStatistics() {
     messagesCancelTokenSource = axios.CancelToken.source();
 
     try {
-      const stats = await axios.get<MessageSentStatistics[]>(
+      const stats = await axios.get<MessagesSentStatisticsResponse>(
         `/api/statistics/messages-sent?from=${from}&to=${to}`,
         { cancelToken: messagesCancelTokenSource.token },
       );
