@@ -460,3 +460,38 @@ export function resolveIconSelection(value: string | null | undefined): {
   if (!hue) return null;
   return { topic, slug, iconName: parsed.iconName, hue };
 }
+
+export const TILE_LABELS: Record<string, string> = {
+  "basic-courses": "קורסי בסיס",
+  "specialties": "התמחויות",
+  "intro-dives": "היכרות",
+  "guided-dives": "מודרכות",
+  "refresh-dives": "רענון",
+  "insurance": "ביטוח",
+  "diver-lodging": "לינת צוללים",
+  "shared-lodging": "לינה משותפת",
+  "private-lodging": "לינה פרטית",
+  "deep-tours": "תיירות",
+  "sinai": "צלילה בסיני",
+  "club-location": "מיקום",
+  "training-videos": "סרטונים",
+  "pricelist": "מחירון",
+  "activity-calendar": "יומן",
+  "vouchers": "קרנות",
+  "equipment-rental": "השכרה",
+  "divedesk": "רישום",
+  "cert-verify": "אימות",
+  "dive-doctors": "רופאים",
+  "club-site": "אתר המועדון",
+  "staff-event": "גיבוש",
+  "contacts": "אנשי קשר",
+  "snorkel": "שנירקול",
+  "lodging-nolink": "לינה",
+  "ops": "תפעול",
+  "unlinked-content": "תוכן",
+};
+
+export function getTileLabel(topicOrSlug: IconBankTopic | string): string {
+  const slug = typeof topicOrSlug === "string" ? topicOrSlug : getTopicSlug(topicOrSlug);
+  return TILE_LABELS[slug] || (typeof topicOrSlug === "string" ? topicOrSlug : topicOrSlug.pickLabel);
+}
