@@ -68,7 +68,7 @@ export function TopicIconDisc({
       />
       {caption ? (
         <span
-          className="mt-auto max-w-full px-0.5 pb-0.5 text-center text-[20px] leading-[1.15] font-normal line-clamp-2 break-words"
+          className="mt-auto max-w-full px-0.5 pb-0.5 text-center font-heebo text-[20px] leading-[1.15] font-light line-clamp-2 break-words"
           style={{ color: hue.glyph }}
         >
           {caption}

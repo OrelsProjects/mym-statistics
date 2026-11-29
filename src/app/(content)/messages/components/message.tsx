@@ -1,17 +1,22 @@
 import LongPressDiv from "@/components/ui/longPressDiv";
 import { TopicIconDisc } from "@/components/ui/topicIcon";
-import { resolveIconSelectionOrDefault } from "@/app/(content)/icons/iconBank";
+import {
+  getTilePastel,
+  resolveIconSelectionOrDefault,
+} from "@/app/(content)/icons/iconBank";
 import { cn } from "@/lib/utils";
 import { Message } from "@prisma/client";
 
 export const MessageComponent = ({
   className,
   message,
+  index = 0,
   onClick,
   onLongPress,
 }: {
   className?: string;
   message: Omit<Message, "createdAt">;
+  index?: number;
   onLongPress?: (message: Omit<Message, "createdAt">) => void;
   onClick?: (message: Omit<Message, "createdAt">) => void;
 }) => {
@@ -30,7 +35,7 @@ export const MessageComponent = ({
     >
       <TopicIconDisc
         iconName={selected.iconName}
-        hue={selected.hue}
+        hue={getTilePastel(index)}
         fill
         shape="squircle"
         caption={message.title}

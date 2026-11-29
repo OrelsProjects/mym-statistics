@@ -185,7 +185,7 @@ export const MessagesContainer = ({
           <div
             className={`grid grid-cols-4 md:grid-cols-8 4k:grid-cols-10 gap-2 md:gap-4 ${!isLocked ? "draggable-grid" : ""}`}
           >
-            {sortedMessages.map(message => (
+            {sortedMessages.map((message, index) => (
               <SortableItem
                 key={message.id}
                 id={message.id}
@@ -194,6 +194,7 @@ export const MessagesContainer = ({
                 <MessageComponent
                   className={`${isLocked ? "cursor-default" : "cursor-move"} ${!isLocked ? "draggable-item" : ""} ${isDragActive ? " touch-none" : ""}`}
                   message={message}
+                  index={index}
                   onClick={isLocked ? handleMessageClick : undefined}
                   onLongPress={
                     isLocked ? () => copyToClipboard(message) : undefined

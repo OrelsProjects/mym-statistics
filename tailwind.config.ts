@@ -25,6 +25,7 @@ const config = {
     extend: {
       fontFamily: {
         montserrat: ["Montserrat", "Hauora", "sans-serif"],
+        heebo: ["Heebo", "Montserrat", "sans-serif"],
         hauora: ["Hauora", "Montserrat", "sans-serif"],
       },
       colors: {

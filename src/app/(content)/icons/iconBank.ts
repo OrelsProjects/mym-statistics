@@ -502,3 +502,18 @@ export function getTileLabel(topicOrSlug: IconBankTopic | string): string {
   const slug = typeof topicOrSlug === "string" ? topicOrSlug : getTopicSlug(topicOrSlug);
   return TILE_LABELS[slug] || (typeof topicOrSlug === "string" ? topicOrSlug : topicOrSlug.pickLabel);
 }
+
+/** Very pale per-tile pastels (Tailwind 50/100). Glyphs use a darker shade of the same hue for contrast. */
+export const TILE_PASTELS: TopicHue[] = [
+  { from: "#EFF6FF", mid: "#DBEAFE", to: "#F0F9FF", accent: "#1E40AF", glyph: "#1E40AF" }, // blue
+  { from: "#F0FDF4", mid: "#DCFCE7", to: "#ECFDF5", accent: "#166534", glyph: "#166534" }, // green
+  { from: "#FFF7ED", mid: "#FFEDD5", to: "#FFFBEB", accent: "#C2410C", glyph: "#C2410C" }, // orange
+  { from: "#FAF5FF", mid: "#F3E8FF", to: "#F5F3FF", accent: "#6D28D9", glyph: "#6D28D9" }, // purple
+  { from: "#FDF2F8", mid: "#FCE7F3", to: "#FFF1F2", accent: "#BE185D", glyph: "#BE185D" }, // pink
+  { from: "#FEFCE8", mid: "#FEF9C3", to: "#FFFBEB", accent: "#A16207", glyph: "#A16207" }, // yellow
+];
+
+export function getTilePastel(index: number): TopicHue {
+  const palette = TILE_PASTELS;
+  return palette[((index % palette.length) + palette.length) % palette.length];
+}
