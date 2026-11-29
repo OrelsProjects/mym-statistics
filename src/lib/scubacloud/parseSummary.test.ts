@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  mapRequestedConversionCategories,
+  mapRequestedIncomeCategories,
   parseCmsNumber,
   parseFinanceSummaryHtml,
   parseSuccessRate,
@@ -70,6 +72,12 @@ test("parseFinanceSummaryHtml reads KPIs, methods, terminals and conversion", ()
   assert.equal(refresh?.orders, 2);
   assert.equal(refresh?.successRate, 0.18);
   assert.equal(refresh?.value, 1200.5);
+  assert.equal(parsed?.categories.length, 8);
+  assert.equal(parsed?.categories[0].name, "בית ספר לצלילה");
+  assert.equal(parsed?.categories[0].sales, 1301413);
+  assert.equal(parsed?.categories[0].reservations, 1540518);
+  assert.equal(parsed?.categories[7].name, "לינה");
+  assert.equal(parsed?.categories[7].sales, 153865);
 });
 
 test("parseFinanceSummaryHtml rejects HTML without the KPI block", () => {
@@ -103,4 +111,46 @@ test("terminalsWithActivity hides terminals with zero amount", () => {
     ]).map(t => t.name),
     ["דלפק יבש", "חנות צלילה"],
   );
+});
+
+test("mapRequestedIncomeCategories keeps the asked order and uses actually-sold amounts", () => {
+  const parsed = parseFinanceSummaryHtml(fixture);
+  const mapped = mapRequestedIncomeCategories(parsed?.categories || []);
+  assert.deepEqual(
+    mapped.map(c => [c.name, c.amount]),
+    [
+      ["בית ספר לצלילה", 1301413],
+      ["צלילות עם מדריך", 1928999],
+      ["השכרת ציוד צלילה", 445951],
+      ["חנות צלילה", 1045772],
+      ["שירותי מעבדה", 47432],
+      ["מועדוני צרכנות", 61083],
+      ["רופא צלילה", 13750],
+    ],
+  );
+});
+
+test("mapRequestedConversionCategories is null when tags are campaigns not product categories", () => {
+  const parsed = parseFinanceSummaryHtml(fixture);
+  const mapped = mapRequestedConversionCategories(parsed?.conversion || null);
+  assert.equal(mapped.length, 7);
+  assert.ok(mapped.every(c => c.amount === null && c.sourceName === null));
+});
+
+test("mapRequestedConversionCategories matches a tag only when the name is the same", () => {
+  const mapped = mapRequestedConversionCategories({
+    calls: 10,
+    orders: 4,
+    orderValue: 2000,
+    tags: [
+      { name: "בית ספר לצלילה", calls: 10, orders: 4, successRate: 0.4, value: 2000 },
+      { name: "רענון", calls: 3, orders: 1, successRate: 0.33, value: 500 },
+    ],
+  });
+  assert.equal(mapped[0].amount, 2000);
+  assert.equal(mapped[0].calls, 10);
+  assert.equal(mapped[0].orders, 4);
+  assert.equal(mapped[0].sourceName, "בית ספר לצלילה");
+  assert.equal(mapped[1].amount, null);
+  assert.equal(mapped[6].amount, null);
 });

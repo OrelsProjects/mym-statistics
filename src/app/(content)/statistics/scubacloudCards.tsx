@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
+import type { CategoryComparison, ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
 import { cn } from "@/lib/utils";
 
 const cardClass =
@@ -94,6 +94,59 @@ function formatIsoHe(iso: string): string {
   const [year, month, day] = iso.split("-");
   if (!year || !month || !day) return iso;
   return `${day}.${month}.${year}`;
+}
+
+
+function CategoryRows({
+  rows,
+  emptyHint,
+}: {
+  rows: CategoryComparison[];
+  emptyHint?: string;
+}) {
+  if (!rows.length) return null;
+  const noneMapped = rows.every(row => row.amount === null);
+  return (
+    <div>
+      {noneMapped && emptyHint ? (
+        <p className="mb-2 text-xs font-medium text-[#64748B] md:text-sm">{emptyHint}</p>
+      ) : null}
+      <div className="space-y-1">
+        {rows.map(row => (
+          <div
+            key={row.name}
+            className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] py-2 last:border-0"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm font-extrabold md:text-base">{row.name}</p>
+              {row.amount != null && row.previous != null ? (
+                <p className="text-xs font-medium text-[#64748B]">
+                  בשנה שעברה <span dir="ltr">{formatCompactIls(row.previous)}</span>
+                </p>
+              ) : null}
+              {row.calls != null && row.orders != null ? (
+                <p className="text-xs font-medium text-[#64748B]" dir="ltr">
+                  {row.calls.toLocaleString("he-IL")} / {row.orders.toLocaleString("he-IL")}
+                </p>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              {row.amount == null ? (
+                <span className="text-sm font-bold text-[#94A3B8]">—</span>
+              ) : (
+                <>
+                  <span className="text-sm font-bold md:text-base" dir="ltr">
+                    {formatCompactIls(row.amount)}
+                  </span>
+                  <YearDelta current={row.amount} previous={row.previous} />
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function EmptyState({ title, hint }: { title: string; hint?: string }) {
@@ -275,6 +328,13 @@ export function ScubacloudStatisticsSections({
                 )}
               </div>
 
+              {data.period.incomeCategories && data.period.incomeCategories.length > 0 && (
+                <div>
+                  <h3 className="mb-2 text-base font-extrabold md:text-lg">לפי קטגוריה</h3>
+                  <CategoryRows rows={data.period.incomeCategories} />
+                </div>
+              )}
+
               {data.period.paymentMethods.length > 0 && (
                 <div>
                   <h3 className="mb-2 text-base font-extrabold md:text-lg">
@@ -376,6 +436,17 @@ export function ScubacloudStatisticsSections({
                   </p>
                 </div>
               </div>
+              {data.period.conversionCategories && data.period.conversionCategories.length > 0 && (
+                <div>
+                  <h3 className="mb-2 text-base font-extrabold md:text-lg">
+                    לפי קטגוריה · מתחילת השנה
+                  </h3>
+                  <CategoryRows
+                    rows={data.period.conversionCategories}
+                    emptyHint="SCUBACLOUD מפריד את נתוני ההמרה לפי תגיות קמפיין, לא לפי קטגוריות המוצר האלה."
+                  />
+                </div>
+              )}
               {data.conversion.tags.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="text-base font-extrabold md:text-lg">לפי תגית</h3>

@@ -27,12 +27,22 @@ export type ParsedConversionTag = {
   value: number;
 };
 
+export type ParsedCategory = {
+  id: string;
+  name: string;
+  /** Realized amount ("נמכר בפועל"), the figure that corresponds to הכנסות. */
+  sales: number;
+  /** Reservations value ("סה״כ שווי ההזמנות"), when present. */
+  reservations: number | null;
+};
+
 export type ParsedFinanceSummary = {
   income: number;
   receipts: number;
   receivables: number;
   paymentMethods: ParsedPaymentMethod[];
   terminals: ParsedTerminal[];
+  categories: ParsedCategory[];
   conversion: {
     calls: number;
     orders: number;
@@ -40,6 +50,85 @@ export type ParsedFinanceSummary = {
     tags: ParsedConversionTag[];
   };
 };
+
+/** Product categories Itzik asked to show on the statistics page, in this order. */
+export const REQUESTED_INCOME_CATEGORIES = [
+  "בית ספר לצלילה",
+  "צלילות עם מדריך",
+  "השכרת ציוד צלילה",
+  "חנות צלילה",
+  "שירותי מעבדה",
+  "מועדוני צרכנות",
+  "רופא צלילה",
+] as const;
+
+export type RequestedIncomeCategory = (typeof REQUESTED_INCOME_CATEGORIES)[number];
+
+export function normalizeCategoryTitle(name: string): string {
+  return name.replace(/\s+/g, " ").trim();
+}
+
+export type MappedRequestedCategory = {
+  name: RequestedIncomeCategory;
+  amount: number | null;
+  sourceName: string | null;
+  reservations: number | null;
+  calls: number | null;
+  orders: number | null;
+  successRate: number | null;
+};
+
+export function mapRequestedIncomeCategories(
+  categories: ParsedCategory[],
+): MappedRequestedCategory[] {
+  const byName = new Map<string, ParsedCategory>();
+  for (const category of categories) {
+    byName.set(normalizeCategoryTitle(category.name), category);
+  }
+  return REQUESTED_INCOME_CATEGORIES.map(name => {
+    const found = byName.get(normalizeCategoryTitle(name));
+    return {
+      name,
+      amount: found ? found.sales : null,
+      sourceName: found ? found.name : null,
+      reservations: found?.reservations ?? null,
+      calls: null,
+      orders: null,
+      successRate: null,
+    };
+  });
+}
+
+export function mapRequestedConversionCategories(
+  conversion: ParsedFinanceSummary["conversion"] | null | undefined,
+): MappedRequestedCategory[] {
+  const byName = new Map(
+    (conversion?.tags || []).map(tag => [normalizeCategoryTitle(tag.name), tag] as const),
+  );
+  return REQUESTED_INCOME_CATEGORIES.map(name => {
+    const found = byName.get(normalizeCategoryTitle(name));
+    if (!found) {
+      return {
+        name,
+        amount: null,
+        sourceName: null,
+        reservations: null,
+        calls: null,
+        orders: null,
+        successRate: null,
+      };
+    }
+    return {
+      name,
+      amount: found.value,
+      sourceName: found.name,
+      reservations: null,
+      calls: found.calls,
+      orders: found.orders,
+      successRate: found.successRate,
+    };
+  });
+}
 
 const ENTITY_MAP: Record<string, string> = {
   "&nbsp;": " ",
@@ -173,6 +262,30 @@ function parseTerminals(html: string): ParsedTerminal[] {
   return terminals;
 }
 
+
+function parseCategories(html: string): ParsedCategory[] {
+  const categories: ParsedCategory[] = [];
+  const re = /<div class="PCWrapper" id="parent_cat_(\d+)">([\s\S]*?)<div class="expandedCats"/gi;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(html))) {
+    const id = match[1];
+    const body = match[2];
+    const titleMatch =
+      body.match(/data-item="\d+"\s*>([^<]+)<\/span>/i) ||
+      body.match(/<div class="PCTitle[^"]*"[^>]*>[\s\S]*?>([^<]+)<\/span>/i);
+    const name = titleMatch ? decodeEntities(titleMatch[1]).replace(/\s+/g, " ").trim() : "";
+    const salesMatch = body.match(/class="PCSalesAmount">([^<]*)<\/div>/i);
+    const sales = salesMatch ? parseCmsNumber(salesMatch[1]) : null;
+    if (!name || sales === null) continue;
+    const reservationsMatch = body.match(
+      /class="PCIncomeAmount"[^>]*>\s*\(?([\s\S]*?)\)?\s*<span class="PCCostsAmount"/i,
+    );
+    const reservations = reservationsMatch ? parseCmsNumber(stripTags(reservationsMatch[1])) : null;
+    categories.push({ id, name, sales, reservations });
+  }
+  return categories;
+}
+
 function parseConversion(html: string): ParsedFinanceSummary["conversion"] | null {
   const section = sliceAfterHeading(html, "נתוני המרה");
   if (!section) {
@@ -222,6 +335,7 @@ export function parseFinanceSummaryHtml(html: string): ParsedFinanceSummary | nu
     receivables,
     paymentMethods: parsePaymentMethods(html),
     terminals: parseTerminals(html),
+    categories: parseCategories(html),
     conversion,
   };
 }

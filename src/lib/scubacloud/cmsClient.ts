@@ -10,6 +10,8 @@
 import {
   JERUSALEM_TZ,
   dateInTimeZone,
+  mapRequestedConversionCategories,
+  mapRequestedIncomeCategories,
   parseFinanceSummaryHtml,
   previousInclusiveRange,
   previousYearToDateRange,
@@ -280,6 +282,12 @@ function mapPeriod(
   previous: ParsedFinanceSummary | null,
 ): ScubacloudDashboard["period"] {
   const previousByName = new Map((previous?.terminals || []).map(t => [t.name, t.amount]));
+  const previousIncome = new Map(
+    mapRequestedIncomeCategories(previous?.categories || []).map(c => [c.name, c]),
+  );
+  const previousConversion = new Map(
+    mapRequestedConversionCategories(previous?.conversion).map(c => [c.name, c]),
+  );
   return {
     revenue: { amount: current.income, previous: previous?.income ?? null },
     receipts: { amount: current.receipts, previous: previous?.receipts ?? null },
@@ -290,6 +298,23 @@ function mapPeriod(
       amount: t.amount,
       previous: previousByName.has(t.name) ? previousByName.get(t.name)! : null,
     })),
+    incomeCategories: mapRequestedIncomeCategories(current.categories).map(c => ({
+      name: c.name,
+      amount: c.amount,
+      previous: previousIncome.get(c.name)?.amount ?? null,
+    })),
+    conversionCategories: mapRequestedConversionCategories(current.conversion).map(c => {
+      const prev = previousConversion.get(c.name);
+      return {
+        name: c.name,
+        amount: c.amount,
+        previous: prev?.amount ?? null,
+        calls: c.calls,
+        previousCalls: prev?.calls ?? null,
+        orders: c.orders,
+        previousOrders: prev?.orders ?? null,
+      };
+    }),
   };
 }
 

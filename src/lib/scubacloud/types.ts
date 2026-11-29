@@ -53,12 +53,30 @@ export type DateRange = {
   to: string;
 };
 
+export type CategoryComparison = {
+  name: string;
+  /** Year-to-date amount, or null when the category is not in SCUBACLOUD. */
+  amount: number | null;
+  previous?: number | null;
+  calls?: number | null;
+  previousCalls?: number | null;
+  orders?: number | null;
+  previousOrders?: number | null;
+};
+
 export type PeriodRevenue = {
   revenue: PeriodTotals;
   receipts: PeriodTotals;
   receivables: PeriodTotals;
   paymentMethods: PaymentMethod[];
   terminals: PeriodTerminal[];
+  /** Year-to-date income by the requested product categories. */
+  incomeCategories?: CategoryComparison[];
+  /**
+   * Year-to-date conversion (order value) for the same categories, when
+   * SCUBACLOUD exposes that split. Otherwise each amount is null.
+   */
+  conversionCategories?: CategoryComparison[];
   /** Year-to-date range used for the income totals (Israel time). */
   range?: DateRange;
   /** Date range used for the by-terminal list (the range selected on the page). */
