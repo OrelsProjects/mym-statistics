@@ -1,9 +1,57 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
 import type { TopicHue } from "@/app/(content)/icons/iconBank";
 import { getLucideIcon } from "@/app/(content)/icons/lucideIcons";
 import { cn } from "@/lib/utils";
 
 /** Thin lucide stroke on the soft gradient disc. */
 export const TOPIC_ICON_STROKE_WIDTH = 1.35;
+
+const TITLE_MAX_PX = 20;
+const TITLE_MIN_PX = 8;
+
+function OneLineCaption({ text, color }: { text: string; color: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const fit = () => {
+      let lo = TITLE_MIN_PX;
+      let hi = TITLE_MAX_PX;
+      let best = TITLE_MIN_PX;
+      for (let i = 0; i < 16; i++) {
+        const mid = (lo + hi) / 2;
+        el.style.fontSize = `${mid}px`;
+        if (el.scrollWidth <= el.clientWidth + 0.5) {
+          best = mid;
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      el.style.fontSize = `${Math.floor(best * 4) / 4}px`;
+    };
+
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    if (el.parentElement) ro.observe(el.parentElement);
+    return () => ro.disconnect();
+  }, [text]);
+
+  return (
+    <span
+      ref={ref}
+      className="mt-auto max-w-full min-w-0 px-0.5 pb-0.5 text-center font-heebo font-light leading-none whitespace-nowrap overflow-hidden"
+      style={{ color, fontSize: TITLE_MAX_PX }}
+    >
+      {text}
+    </span>
+  );
+}
 
 export function TopicIconDisc({
   iconName,
@@ -38,9 +86,7 @@ export function TopicIconDisc({
         "inline-flex shrink-0 items-center justify-center",
         isSquircle ? "rounded-[1.35rem]" : "rounded-full",
         caption && "flex-col justify-start gap-1 px-1.5 pt-2.5 pb-1.5",
-        fill && "h-auto w-full",
-        fill && caption && "min-h-full [min-aspect-ratio:1/1]",
-        fill && !caption && "aspect-square",
+        fill && "h-auto w-full min-w-0 aspect-square",
         className,
       )}
       style={{
@@ -66,14 +112,7 @@ export function TopicIconDisc({
         color={hue.glyph}
         aria-hidden
       />
-      {caption ? (
-        <span
-          className="mt-auto max-w-full px-0.5 pb-0.5 text-center font-heebo text-[20px] leading-[1.15] font-light line-clamp-2 break-words"
-          style={{ color: hue.glyph }}
-        >
-          {caption}
-        </span>
-      ) : null}
+      {caption ? <OneLineCaption text={caption} color={hue.glyph} /> : null}
     </span>
   );
 }

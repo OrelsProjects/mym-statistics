@@ -183,7 +183,7 @@ export const MessagesContainer = ({
           strategy={rectSortingStrategy}
         >
           <div
-            className={`grid grid-cols-4 md:grid-cols-8 4k:grid-cols-10 gap-2 md:gap-4 ${!isLocked ? "draggable-grid" : ""}`}
+            className={`grid grid-cols-4 md:grid-cols-8 4k:grid-cols-10 gap-2 md:gap-4 items-stretch ${!isLocked ? "draggable-grid" : ""}`}
           >
             {sortedMessages.map((message, index) => (
               <SortableItem

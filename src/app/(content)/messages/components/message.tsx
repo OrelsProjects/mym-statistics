@@ -25,7 +25,7 @@ export const MessageComponent = ({
   return (
     <LongPressDiv
       className={cn(
-        "h-full w-full flex flex-col justify-start items-center hover:cursor-pointer transition-all duration-300",
+        "h-full w-full min-w-0 flex flex-col justify-start items-center hover:cursor-pointer transition-all duration-300",
         className,
       )}
       onClick={() => onClick && onClick(message)}

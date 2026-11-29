@@ -23,7 +23,7 @@ const SortableItem: React.FC<SortableItemProps> = ({ id, children, disabled = fa
   };
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...(disabled ? {} : listeners)}>
+    <div ref={setNodeRef} className="w-full min-w-0" style={style} {...attributes} {...(disabled ? {} : listeners)}>
       {children}
     </div>
   );
