@@ -40,6 +40,8 @@ export type TodayActivity = {
   sourceCode: string;
   slots: ActivitySlot[];
   totalFree: number;
+  /** Slots of today that already started and were hidden (see upcomingSlots.ts). */
+  passedSlots?: number;
 };
 
 export type TodayActivitiesData = {

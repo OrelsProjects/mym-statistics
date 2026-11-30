@@ -5,6 +5,7 @@ import { isCmsLoginConfigured } from "@/lib/scubacloud/cmsClient";
 import { fetchTodayCapacityActivities } from "@/lib/scubacloud/capacityActivities";
 import { type TodayActivitiesResponse } from "@/lib/scubacloud/deskActivities";
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
+import { withoutPastSlots } from "@/lib/scubacloud/upcomingSlots";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -32,7 +33,8 @@ export async function GET() {
   }
 
   try {
-    const data = await fetchTodayCapacityActivities();
+    // Only slots that haven't started yet (Israel time), on every load.
+    const data = withoutPastSlots(await fetchTodayCapacityActivities());
     return json({ configured: true, data, fetchedAt });
   } catch (error) {
     loggerServer.error("Error in GET /api/statistics/scubacloud/activities", auth.userId, {

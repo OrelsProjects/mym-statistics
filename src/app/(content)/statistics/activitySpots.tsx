@@ -23,7 +23,11 @@ function formatIsoHe(iso: string): string {
 
 function SlotList({ activity }: { activity: TodayActivity }) {
   if (!activity.slots.length) {
-    return <p className="text-sm font-medium text-[#64748B]">אין חלונות לפעילות הזו היום</p>;
+    return (
+      <p className="text-sm font-medium text-[#64748B]">
+        {activity.passedSlots ? "אין עוד שעות היום" : "אין חלונות לפעילות הזו היום"}
+      </p>
+    );
   }
   return (
     <div className="space-y-1">
