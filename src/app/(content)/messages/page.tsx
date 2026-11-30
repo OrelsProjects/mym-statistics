@@ -15,7 +15,6 @@ import { useAppSelector } from "@/lib/hooks/redux";
 import useMessage from "@/lib/hooks/useMessage";
 import { toast } from "react-toastify";
 import usePhonecall from "@/lib/hooks/usePhonecall";
-import { Logger } from "@/logger";
 import { MessagesContainer } from "@/app/(content)/messages/components/messagesContainer";
 import { FoldersDropdown } from "@/app/(content)/messages/components/foldersDropdown";
 import { EditMessageComponent } from "@/app/(content)/messages/components/editMessageDialog";
@@ -23,7 +22,7 @@ import { EditMessageComponent } from "@/app/(content)/messages/components/editMe
 interface MessagePageProps {}
 
 const MessagePage: React.FC<MessagePageProps> = () => {
-  const { ongoingCall, sendWhatsapp, getLatestOngoingCall } = usePhonecall();
+  const { getLatestOngoingCall } = usePhonecall();
   const { updateMessage, createMessage, deleteMessage } = useMessage();
   const { data, loadingData, folders } = useAppSelector(selectAuth);
   const [selectedFolderId, setSelectedFolder] = useState<string>("");
@@ -58,21 +57,24 @@ const MessagePage: React.FC<MessagePageProps> = () => {
   }, [selectedFolderId]);
 
   const handleMessageClick = useCallback(
-    async (message: Omit<Message, "createdAt">) => {
-      try {
-        const latestCall = await getLatestOngoingCall();
-        const number = ongoingCall?.number || latestCall?.number;
-        if (number) {
-          await sendWhatsapp(number, message.body);
-        } else {
-          setMessageToEdit(message);
-        }
-      } catch (error: any) {
-        Logger.error("Error sending message", error);
-        toast.error("שגיאה בשליחת הודעה");
+    (message: Omit<Message, "createdAt">) => {
+      if (typeof window !== "undefined" && navigator.clipboard && message.body) {
+        void navigator.clipboard.writeText(message.body).then(
+          () => toast("העתקתי את ההודעה. תהנה :)", { rtl: true }),
+          () => toast("לא ניתן להעתיק את ההודעה", { rtl: true }),
+        );
+      } else {
+        toast("לא ניתן להעתיק את ההודעה", { rtl: true });
       }
     },
-    [ongoingCall],
+    [],
+  );
+
+  const handleMessageLongPress = useCallback(
+    (message: Omit<Message, "createdAt">) => {
+      setMessageToEdit(message);
+    },
+    [],
   );
 
   if (loadingData)
@@ -96,6 +98,7 @@ const MessagePage: React.FC<MessagePageProps> = () => {
       <MessagesContainer
         messages={folderMessages}
         handleMessageClick={handleMessageClick}
+        handleMessageLongPress={handleMessageLongPress}
       />
       {
         <EditMessageComponent

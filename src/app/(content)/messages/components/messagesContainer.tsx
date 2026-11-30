@@ -9,7 +9,6 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragMoveEvent,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -20,22 +19,23 @@ import {
 import { Message } from "@prisma/client";
 import { AnimatePresence, isDragActive, motion } from "framer-motion";
 import { Lock, Unlock, X } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 
 export const MessagesContainer = ({
   messages,
   handleMessageClick,
+  handleMessageLongPress,
 }: {
   messages: Omit<Message, "createdAt">[];
   handleMessageClick: (message: Omit<Message, "createdAt">) => void;
+  handleMessageLongPress: (message: Omit<Message, "createdAt">) => void;
 }) => {
   const [sortedMessages, setSortedMessages] = useState(messages);
   const { updateMessagesPosition } = useMessage();
   const [changesMade, setChangesMade] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [loadingSaveChanges, setLoadingSaveChanges] = useState(false);
-  const copyToClipboardRef = useRef(true);
   const [isLocked, setIsLocked] = useState(true);
 
   useEffect(() => {
@@ -53,7 +53,6 @@ export const MessagesContainer = ({
   const handleDragEnd = ({ active, over }: { active: any; over: any }) => {
     if (isLocked) return;
     setIsDragActive(false);
-    copyToClipboardRef.current = true;
     if (active.id !== over?.id) {
       setSortedMessages(prev => {
         const oldIndex = prev.findIndex(item => item.id === active.id);
@@ -90,29 +89,6 @@ export const MessagesContainer = ({
       });
     } finally {
       setLoadingSaveChanges(false);
-    }
-  };
-
-  const handleDragMove = (event: DragMoveEvent) => {
-    if (isLocked) return;
-    const newCanCopyToClipboard =
-      Math.abs(event.delta.x) < 10 && Math.abs(event.delta.y) < 10;
-    copyToClipboardRef.current = newCanCopyToClipboard;
-  };
-
-  const copyToClipboard = (message: Partial<Message>) => {
-    {
-      if (!copyToClipboardRef.current) return;
-      if (window && navigator.clipboard && message.body) {
-        navigator.clipboard.writeText(message.body);
-        toast("העתקתי את ההודעה. תהנה :)", {
-          rtl: true,
-        });
-      } else {
-        toast("לא ניתן להעתיק את ההודעה", {
-          rtl: true,
-        });
-      }
     }
   };
 
@@ -175,7 +151,6 @@ export const MessagesContainer = ({
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragStart={() => setIsDragActive(true)}
-        onDragMove={handleDragMove}
         onDragEnd={handleDragEnd}
       >
         <SortableContext
@@ -196,9 +171,7 @@ export const MessagesContainer = ({
                   message={message}
                   index={index}
                   onClick={isLocked ? handleMessageClick : undefined}
-                  onLongPress={
-                    isLocked ? () => copyToClipboard(message) : undefined
-                  }
+                  onLongPress={isLocked ? handleMessageLongPress : undefined}
                 />
               </SortableItem>
             ))}
