@@ -462,6 +462,67 @@ export async function postCmsFetchForm(
   }
 }
 
+/**
+ * Read-only render of a CMS modal (the same request the browser sends when a
+ * modal opens). It only returns the modal's HTML. Never send a modal's
+ * submit button (for example saveCapacity) or any Action field here.
+ */
+export async function fetchCmsModalHtml(
+  params: {
+    view: string;
+    display: string;
+    modalId: string;
+    fields?: Record<string, string>;
+    referer?: string;
+  },
+  allowRetry = true,
+): Promise<string> {
+  if (/^(save|set|use|create|delete|remove|modify|update|add)/i.test(params.display)) {
+    throw new Error(`SCUBACLOUD display ${params.display} is not allowed (read-only)`);
+  }
+  for (const key of Object.keys(params.fields || {})) {
+    if (/^(action|save)/i.test(key)) {
+      throw new Error(`SCUBACLOUD field ${key} is not allowed (read-only)`);
+    }
+  }
+  const cookies = await getSession();
+  const requestIdentifier = Math.random().toString(36).substring(2, 12);
+  const form: Record<string, string> = {
+    View: params.view,
+    Display: params.display,
+    ...(params.fields || {}),
+    __initialLaunch__: params.modalId,
+    request_identifier: requestIdentifier,
+  };
+  try {
+    const posted = await cmsRequest("/fetch", {
+      method: "POST",
+      cookies,
+      form,
+      referer: params.referer,
+      accept: "application/json, text/javascript, */*; q=0.01",
+    });
+    if (posted.status >= 400) {
+      throw new Error(`SCUBACLOUD ${params.display} failed with status ${posted.status}`);
+    }
+    let payload: Record<string, unknown>;
+    try {
+      payload = JSON.parse(posted.text) as Record<string, unknown>;
+    } catch {
+      throw new Error(`SCUBACLOUD ${params.display} response was not JSON (session)`);
+    }
+    const html = typeof payload.HTML === "string" ? payload.HTML : "";
+    if (!html) {
+      throw new Error(`SCUBACLOUD ${params.display} returned no HTML (session)`);
+    }
+    return html;
+  } catch (error) {
+    if (!allowRetry || !isSessionError(error)) throw error;
+    cachedSession = null;
+    return fetchCmsModalHtml(params, false);
+  }
+}
+
 export function resetCmsSession(): void {
   cachedSession = null;
 }

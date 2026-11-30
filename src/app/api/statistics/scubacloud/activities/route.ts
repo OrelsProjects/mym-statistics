@@ -2,10 +2,8 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/app/api/_utils/requireUser";
 import loggerServer from "@/loggerServer";
 import { isCmsLoginConfigured } from "@/lib/scubacloud/cmsClient";
-import {
-  fetchTodayDeskActivities,
-  type TodayActivitiesResponse,
-} from "@/lib/scubacloud/deskActivities";
+import { fetchTodayCapacityActivities } from "@/lib/scubacloud/capacityActivities";
+import { type TodayActivitiesResponse } from "@/lib/scubacloud/deskActivities";
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +32,7 @@ export async function GET() {
   }
 
   try {
-    const data = await fetchTodayDeskActivities();
+    const data = await fetchTodayCapacityActivities();
     return json({ configured: true, data, fetchedAt });
   } catch (error) {
     loggerServer.error("Error in GET /api/statistics/scubacloud/activities", auth.userId, {

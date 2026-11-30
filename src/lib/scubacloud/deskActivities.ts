@@ -46,6 +46,8 @@ export type TodayActivitiesData = {
   date: string;
   deskDate: string | null;
   sourceDateMatchesToday: boolean;
+  /** Where the numbers came from (deskPlanEditCapacity = יומן פעילות > ערוך קיבולת). */
+  source?: "deskPlanEditCapacity" | "divingSchoolDesk";
   activities: TodayActivity[];
 };
 
@@ -242,6 +244,7 @@ export async function fetchTodayDeskActivities(
     date: today,
     deskDate,
     sourceDateMatchesToday: deskDate === today,
+    source: "divingSchoolDesk",
     activities: buildTodayActivities(withBooked, today),
   };
 }
