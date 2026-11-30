@@ -77,9 +77,19 @@ export function CourseOrdersBanner({
                       </span>
                     </div>
                     {sunday.courses.length > 0 ? (
-                      <p className="mt-0.5 text-xs font-medium leading-5 text-[#475569] md:text-sm">
-                        {sunday.courses.map(c => `${c.name} ${c.count}`).join(" · ")}
-                      </p>
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {sunday.courses.map(c => (
+                          <span
+                            key={c.name}
+                            className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs font-medium text-[#475569] md:text-sm"
+                          >
+                            <bdi>{c.name}</bdi>
+                            <span className="font-extrabold tabular-nums" style={{ color: ACCENT.ink }}>
+                              {c.count}
+                            </span>
+                          </span>
+                        ))}
+                      </div>
                     ) : null}
                   </div>
                 ))}
