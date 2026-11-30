@@ -428,3 +428,40 @@ export async function openCmsPage(path: string): Promise<void> {
     throw new Error(`SCUBACLOUD page ${path} failed with status ${page.status}`);
   }
 }
+
+/**
+ * Read-only flat /fetch form post (no Payload[] wrapping), used by the
+ * Reservations data set: SelectNode / SelectDate / LoadMore only change the
+ * list view inside this server's own in-memory login session (not saved for
+ * the user) and never modify reservations. Never pass saveFilters, setMode,
+ * useHere or any save/create/delete/modify action here.
+ */
+export async function postCmsFetchForm(
+  form: Record<string, string>,
+  referer?: string,
+): Promise<Record<string, unknown>> {
+  const action = form.Action || "";
+  if (/^(save|set|use|create|delete|remove|modify|update|edit|add)/i.test(action)) {
+    throw new Error(`SCUBACLOUD action ${action} is not allowed (read-only)`);
+  }
+  const cookies = await getSession();
+  const posted = await cmsRequest("/fetch", {
+    method: "POST",
+    cookies,
+    form,
+    referer,
+    accept: "application/json, text/javascript, */*; q=0.01",
+  });
+  if (posted.status >= 400) {
+    throw new Error(`SCUBACLOUD ${action} failed with status ${posted.status}`);
+  }
+  try {
+    return JSON.parse(posted.text) as Record<string, unknown>;
+  } catch {
+    throw new Error(`SCUBACLOUD ${action} response was not JSON (session)`);
+  }
+}
+
+export function resetCmsSession(): void {
+  cachedSession = null;
+}

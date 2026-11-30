@@ -34,6 +34,7 @@ import CustomPieChart from "@/components/ui/chart/pieChart";
 import { UnhandledCallList } from "@/app/(content)/statistics/unhandledCallList";
 import { ScubacloudStatisticsSections } from "@/app/(content)/statistics/scubacloudCards";
 import { ActivitySpotBanners, useTodayActivitySpots } from "@/app/(content)/statistics/activitySpots";
+import { CourseOrdersBanner, useSundayCourseOrders } from "@/app/(content)/statistics/courseOrders";
 import type { ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
 import { HANDLED_MARKS_UNAVAILABLE_MESSAGE } from "@/lib/utils/handledCallMarks";
 
@@ -109,6 +110,7 @@ export default function StatisticsDashboard() {
     markCallsHandled,
   } = useStatistics();
   const activitySpots = useTodayActivitySpots();
+  const courseOrders = useSundayCourseOrders();
   const [messagesSent, setMessagesSent] =
     useState<MessagesSentStatisticsResponse>({
       templates: [],
@@ -359,6 +361,11 @@ export default function StatisticsDashboard() {
         data={activitySpots.data}
         loading={activitySpots.loading}
         error={activitySpots.error}
+      />
+      <CourseOrdersBanner
+        data={courseOrders.data}
+        loading={courseOrders.loading}
+        error={courseOrders.error}
       />
       {/* Date selection tabs and calendar */}
       <div className="w-full max-w-4xl 4k:max-w-screen-2xl flex mx-auto flex-col items-start gap-4">
