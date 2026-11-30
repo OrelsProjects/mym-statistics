@@ -328,6 +328,9 @@ export async function fetchCmsDashboard(params: {
   add(today, today);
   add(yesterdayRange.from, yesterdayRange.to);
   add(params.from, params.to);
+  // "קודם" per terminal: the period of the same length just before the picked one.
+  const previousSelectedRange = previousInclusiveRange(params.from, params.to);
+  if (previousSelectedRange) add(previousSelectedRange.from, previousSelectedRange.to);
 
   const loaded = new Map<string, ParsedFinanceSummary>();
   await Promise.all(
@@ -342,6 +345,10 @@ export async function fetchCmsDashboard(params: {
   const todayData = loaded.get(`${today}/${today}`);
   const yesterdayData = loaded.get(`${yesterdayRange.from}/${yesterdayRange.to}`) || null;
   const selected = loaded.get(`${params.from}/${params.to}`);
+  const previousSelected = previousSelectedRange
+    ? loaded.get(`${previousSelectedRange.from}/${previousSelectedRange.to}`) || null
+    : null;
+  const previousTerminal = new Map((previousSelected?.terminals || []).map(t => [t.name, t.amount]));
   if (!ytdData || !todayData || !selected) {
     throw new Error("SCUBACLOUD summary was incomplete");
   }
@@ -353,7 +360,7 @@ export async function fetchCmsDashboard(params: {
   period.terminals = terminalsWithActivity(selected.terminals).map(t => ({
     name: t.name,
     amount: t.amount,
-    previous: null,
+    previous: previousSelected ? previousTerminal.get(t.name) ?? 0 : null,
   }));
 
   return {
