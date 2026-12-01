@@ -15,6 +15,7 @@ import {
   previousInclusiveRange,
   previousYearToDateRange,
   terminalsWithActivity,
+  normalizeCategoryTitle,
   yearToDateRange,
   type ParsedFinanceSummary,
 } from "./parseSummary";
@@ -222,6 +223,7 @@ async function fetchSummaryHtml(
   cookies: CookieMap,
   from: string,
   to: string,
+  site: string = siteName(),
 ): Promise<string> {
   const compareTo = String(Math.max(2000, Number(from.slice(0, 4)) - 1));
   const posted = await cmsRequest("/fetch", {
@@ -233,7 +235,7 @@ async function fetchSummaryHtml(
       View: SUMMARY_VIEW,
       Display: "ClientsideRequests",
       Action: "UpdateSummaryReport",
-      "Payload[Site]": siteName(),
+      "Payload[Site]": site,
       "Payload[Start]": from,
       "Payload[End]": to,
       "Payload[CompareTo]": compareTo,
@@ -262,17 +264,22 @@ function isSessionError(error: unknown): boolean {
   );
 }
 
-async function loadSummary(from: string, to: string, allowRetry = true): Promise<ParsedFinanceSummary> {
+async function loadSummary(
+  from: string,
+  to: string,
+  allowRetry = true,
+  site: string = siteName(),
+): Promise<ParsedFinanceSummary> {
   const cookies = await getSession();
   try {
-    const html = await fetchSummaryHtml(cookies, from, to);
+    const html = await fetchSummaryHtml(cookies, from, to, site);
     const parsed = parseFinanceSummaryHtml(html);
     if (!parsed) throw new Error("SCUBACLOUD summary HTML could not be parsed");
     return parsed;
   } catch (error) {
     if (!allowRetry || !isSessionError(error)) throw error;
     cachedSession = null;
-    return loadSummary(from, to, false);
+    return loadSummary(from, to, false, site);
   }
 }
 
@@ -333,12 +340,15 @@ export async function fetchCmsDashboard(params: {
   if (previousSelectedRange) add(previousSelectedRange.from, previousSelectedRange.to);
 
   const loaded = new Map<string, ParsedFinanceSummary>();
-  await Promise.all(
-    Array.from(needed.values()).map(async range => {
-      const parsed = await loadSummary(range.from, range.to);
-      loaded.set(`${range.from}/${range.to}`, parsed);
-    }),
-  );
+  const [, deepDesert] = await Promise.all([
+    Promise.all(
+      Array.from(needed.values()).map(async range => {
+        const parsed = await loadSummary(range.from, range.to);
+        loaded.set(`${range.from}/${range.to}`, parsed);
+      }),
+    ),
+    loadDeepDesertYtd(ytd, previousYtd),
+  ]);
 
   const ytdData = loaded.get(`${ytd.from}/${ytd.to}`);
   const previousYtdData = loaded.get(`${previousYtd.from}/${previousYtd.to}`) || null;
@@ -374,7 +384,40 @@ export async function fetchCmsDashboard(params: {
     },
     period,
     conversion: selected.conversion,
+    deepDesert,
   };
+}
+
+/** SCUBACLOUD site of the Deep Desert terminal (deepdesert.club) on the same account. */
+const DEEP_DESERT_SITE = "deep_desert";
+
+/**
+ * Deep Desert year-to-date income vs the same period last year, by category (read-only summary report,
+ * the same one used for Deep Siam). Categories are listed in SCUBACLOUD's order; categories with no income
+ * in either year are left out. A failure here never breaks the Deep Siam numbers (returns null).
+ */
+async function loadDeepDesertYtd(
+  ytd: { from: string; to: string },
+  previousYtd: { from: string; to: string },
+): Promise<ScubacloudDashboard["deepDesert"]> {
+  try {
+    const [current, previous] = await Promise.all([
+      loadSummary(ytd.from, ytd.to, true, DEEP_DESERT_SITE),
+      loadSummary(previousYtd.from, previousYtd.to, true, DEEP_DESERT_SITE).catch(() => null),
+    ]);
+    const prevByName = new Map((previous?.categories || []).map(c => [normalizeCategoryTitle(c.name), c.sales]));
+    const names = Array.from(new Set([...current.categories, ...(previous?.categories || [])].map(c => normalizeCategoryTitle(c.name))));
+    const curByName = new Map(current.categories.map(c => [normalizeCategoryTitle(c.name), c.sales]));
+    return {
+      revenue: { amount: current.income, previous: previous?.income ?? null },
+      range: ytd,
+      incomeCategories: names
+        .map(name => ({ name, amount: curByName.get(name) ?? 0, previous: previous ? prevByName.get(name) ?? 0 : null }))
+        .filter(c => c.amount !== 0 || (c.previous ?? 0) !== 0),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**

@@ -383,6 +383,8 @@ export function ScubacloudStatisticsSections({
         </CardContent>
       </Card>
 
+      {data?.deepDesert ? <DeepDesertRevenueCard dd={data.deepDesert} loading={loading} /> : null}
+
       <Card className={cardClass}>
         <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
           <CardTitle className="text-lg font-extrabold text-[#0F172A] md:text-xl">
@@ -466,5 +468,53 @@ export function ScubacloudStatisticsSections({
         </CardContent>
       </Card>
     </section>
+  );
+}
+
+/** Deep Desert terminal (SCUBACLOUD site deep_desert): same layout as the Deep Siam income card, in desert colours. */
+function DeepDesertRevenueCard({
+  dd,
+  loading,
+}: {
+  dd: NonNullable<NonNullable<ScubacloudStatisticsResponse["data"]>["deepDesert"]>;
+  loading: boolean;
+}) {
+  return (
+    <Card className="w-full rounded-2xl border border-[#EBD3AE] bg-[#FFFBF5] shadow-sm">
+      <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
+        <CardTitle className="text-lg font-extrabold text-[#7C2D12] md:text-xl">הכנסות דיפ דזרט</CardTitle>
+        <p className="text-sm font-medium text-[#8A6A4F]">
+          מסוף deepdesert · מתחילת השנה (1 בינואר) עד עכשיו, בהשוואה לאותה תקופה אשתקד
+        </p>
+      </CardHeader>
+      <CardContent className="relative p-4 pt-0 md:p-6 md:pt-0">
+        <LoadingMask loading={loading} />
+        <div className="space-y-4">
+          <div className="relative overflow-hidden rounded-2xl border border-[#E9C38F] bg-gradient-to-br from-[#FDF1DC] to-[#F8E1C0] p-3 md:p-4">
+            <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-[#D97706] via-[#C2410C] to-[#9A3412]" />
+            <p className="text-sm font-bold text-[#7C2D12] md:text-base">הכנסות מתחילת השנה</p>
+            <p className="mt-1 text-3xl font-extrabold leading-none text-[#B45309] md:text-4xl" dir="ltr">
+              {formatIls(dd.revenue.amount)}
+            </p>
+            {dd.revenue.previous != null && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-[#8A6A4F]">
+                <span>
+                  בשנה שעברה <span dir="ltr">{formatIls(dd.revenue.previous)}</span>
+                </span>
+                <YearDelta current={dd.revenue.amount} previous={dd.revenue.previous} />
+              </div>
+            )}
+          </div>
+          {dd.incomeCategories.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-base font-extrabold text-[#7C2D12] md:text-lg">לפי קטגוריה</h3>
+              <div className="[&_.border-b]:border-[#F1DDBF]">
+                <CategoryRows rows={dd.incomeCategories} />
+              </div>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

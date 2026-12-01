@@ -82,6 +82,8 @@ export type ScubacloudDashboard = {
   todayRevenue: TodayRevenue;
   period: PeriodRevenue;
   conversion: ConversionStats;
+  /** Deep Desert terminal (SCUBACLOUD site deep_desert): year-to-date income by category; null if unavailable. */
+  deepDesert?: { revenue: PeriodTotals; incomeCategories: CategoryComparison[]; range: DateRange } | null;
 };
 
 export type ScubacloudStatisticsResponse =
