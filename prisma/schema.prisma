@@ -27,6 +27,7 @@ model AppUser {
   settings         Setting[]
   OngoingCall      OngoingCall[]
   handledCallMarks HandledCallMark[]
+  calendarEvents   CalendarEvent[]
 
   @@map("app_users")
 }
@@ -161,4 +162,24 @@ model OngoingCall {
   appUser AppUser @relation(fields: [userId], references: [id])
 
   @@map("ongoing_calls")
+}
+
+model CalendarEvent {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  title        String
+  date         String // YYYY-MM-DD (Israel local date)
+  startTime    String?  @map("start_time") // HH:MM, null = all day
+  endTime      String?  @map("end_time") // HH:MM
+  notes        String?
+  category     String   @default("other")
+  color        String?
+  participants Int?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  appUser AppUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("calendar_events")
 }

@@ -223,3 +223,44 @@
 html {
   color-scheme: light;
 }
+
+/* Calendar (יומן) RGB accents */
+.rgb-bg {
+  background: linear-gradient(120deg, #ff1744 0%, #ff6d00 18%, #00e676 42%, #00b0ff 66%, #651fff 86%, #f50057 100%);
+  background-size: 220% 220%;
+  animation: rgb-shift 8s ease infinite;
+}
+.rgb-bar {
+  background: linear-gradient(90deg, #ff1744, #ffd600, #00e676, #00e5ff, #2979ff, #651fff, #ff1744);
+  background-size: 200% 100%;
+  animation: rgb-shift 6s linear infinite;
+}
+.rgb-text {
+  background: linear-gradient(90deg, #ff4d6d, #ffd166, #3cf2a0, #4cc9f0, #7b61ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rgb-ring {
+  position: relative;
+  isolation: isolate;
+}
+.rgb-ring::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(120deg, #ff1744, #00e676, #2979ff, #f50057, #00e5ff);
+  background-size: 300% 300%;
+  animation: rgb-shift 10s ease infinite;
+  filter: saturate(1.2);
+}
+@keyframes rgb-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgb-bg, .rgb-bar, .rgb-ring::before { animation: none; }
+}
