@@ -16,10 +16,6 @@ import {
   DynamicChart,
   messagesSentCardFont,
 } from "@/components/ui/messagesSentGraph";
-import {
-  MessagesSentCompare,
-  MessagesSentPulseTable,
-} from "@/components/ui/messagesSentExtras";
 import useStatistics from "@/lib/hooks/useStatistics";
 import {
   CallsStatistics,
@@ -470,71 +466,6 @@ export default function StatisticsDashboard() {
                     : ""
                 }
                 to={
-                  dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
-                }
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className={messagesCardClass}>
-          <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
-            <CardTitle className="text-[15px] font-semibold text-[#0F172A] md:text-base">
-              טבלת דופק
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
-            <div className="relative z-10 w-full">
-              <div
-                className={cn(
-                  "absolute inset-0 z-50 flex items-center justify-center bg-white/70",
-                  { hidden: !loading },
-                )}
-              >
-                <Loader2 className="h-10 w-10 animate-spin text-[#E11D48] md:h-16 md:w-16" />
-              </div>
-              <MessagesSentPulseTable
-                templates={messagesSent.templates}
-                total={messagesSent.currentTotal}
-                previousTotal={messagesSent.previous.total}
-                from={
-                  dateRange.from
-                    ? moment(dateRange.from).format("YYYY-MM-DD")
-                    : ""
-                }
-                to={
-                  dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
-                }
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className={messagesCardClass}>
-          <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
-            <CardTitle className="text-[15px] font-semibold text-[#0F172A] md:text-base">
-              מול התקופה
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
-            <div className="relative z-10 w-full">
-              <div
-                className={cn(
-                  "absolute inset-0 z-50 flex items-center justify-center bg-white/70",
-                  { hidden: !loading },
-                )}
-              >
-                <Loader2 className="h-10 w-10 animate-spin text-[#E11D48] md:h-16 md:w-16" />
-              </div>
-              <MessagesSentCompare
-                currentTotal={messagesSent.currentTotal}
-                previous={messagesSent.previous}
-                currentFrom={
-                  dateRange.from
-                    ? moment(dateRange.from).format("YYYY-MM-DD")
-                    : ""
-                }
-                currentTo={
                   dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
                 }
               />
