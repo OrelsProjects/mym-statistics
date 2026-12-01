@@ -13,6 +13,51 @@ export interface CalendarEventDto {
   category: string;
   color: string | null;
   participants: number | null;
+  /** "scubacloud" = read-only, pulled live from SCUBACLOUD reservations. */
+  source?: "manual" | "scubacloud";
+  instructors?: string[];
+  names?: string[];
+}
+
+export interface ScubaApiEvent {
+  id: string;
+  date: string;
+  startTime: string | null;
+  kind: "course" | "intro" | "refresher" | "guided";
+  title: string;
+  participants: number;
+  names: string[];
+  instructors: string[];
+}
+
+export const fromScuba = (e: ScubaApiEvent): CalendarEventDto => ({
+  id: e.id,
+  title: e.title,
+  date: e.date,
+  startTime: e.startTime,
+  endTime: null,
+  notes: null,
+  category: e.kind,
+  color: null,
+  participants: e.participants,
+  source: "scubacloud",
+  instructors: e.instructors,
+  names: e.names,
+});
+
+export const isScuba = (e: CalendarEventDto) => e.source === "scubacloud";
+
+/** Split [from, to] into chunks of at most `size` days (YYYY-MM-DD keys). */
+export function chunkRange(from: Date, to: Date, size = 7): Array<{ from: string; to: string }> {
+  const out: Array<{ from: string; to: string }> = [];
+  let start = from;
+  while (toKey(start) <= toKey(to)) {
+    let end = addDays(start, size - 1);
+    if (toKey(end) > toKey(to)) end = to;
+    out.push({ from: toKey(start), to: toKey(end) });
+    start = addDays(end, 1);
+  }
+  return out;
 }
 
 export const HE_WEEKDAYS_SHORT = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];

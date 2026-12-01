@@ -1,6 +1,7 @@
 export const CALENDAR_CATEGORIES = [
   { key: "intro", label: "צלילת היכרות", color: "#FF2D55" },
   { key: "guided", label: "צלילה מודרכת", color: "#00C2FF" },
+  { key: "refresher", label: "צלילת רענון", color: "#FFB300" },
   { key: "course", label: "קורס", color: "#7C3AED" },
   { key: "sea", label: "ספורט ימי", color: "#00D97E" },
   { key: "group", label: "קבוצה", color: "#FF8A00" },

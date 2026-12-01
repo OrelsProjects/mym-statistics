@@ -2,18 +2,23 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addDays, addMonths, addWeeks, isSameMonth } from "date-fns";
-import { ChevronRight, ChevronLeft, Plus, Users, Clock } from "lucide-react";
+import { ChevronRight, ChevronLeft, Plus, Users, Clock, Cloud, RefreshCw, UserRound } from "lucide-react";
 import { toast } from "react-toastify";
 import { cn } from "@/lib/utils";
 import { CALENDAR_CATEGORIES } from "@/lib/utils/calendarEvent";
 import EventSheet, { EventDraft, draftFromEvent, newDraft } from "./eventSheet";
+import ScubaEventSheet from "./scubaEventSheet";
 import {
   CalendarEventDto,
   CalendarView,
   HE_WEEKDAYS_LONG,
   HE_WEEKDAYS_SHORT,
+  ScubaApiEvent,
+  chunkRange,
   eventColor,
   fromKey,
+  fromScuba,
+  isScuba,
   layoutDay,
   minutesToTime,
   rangeTitle,
@@ -40,6 +45,12 @@ function useNow() {
 const timeLabel = (e: CalendarEventDto) =>
   e.startTime ? (e.endTime ? `${e.startTime}–${e.endTime}` : e.startTime) : "כל היום";
 
+const SCUBA_PREF_KEY = "calendar.showScubacloud";
+
+function ScubaMark({ className }: { className?: string }) {
+  return <Cloud aria-label="SCUBACLOUD" className={cn("inline h-3 w-3 shrink-0 align-[-2px]", className)} strokeWidth={2.75} />;
+}
+
 export default function CalendarPage() {
   const now = useNow();
   const todayKey = toKey(now);
@@ -50,6 +61,27 @@ export default function CalendarPage() {
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<EventDraft | null>(null);
   const [saving, setSaving] = useState(false);
+  const [scubaDetail, setScubaDetail] = useState<CalendarEventDto | null>(null);
+  const [showScuba, setShowScuba] = useState(true);
+  const [scubaChunks, setScubaChunks] = useState<Record<string, CalendarEventDto[]>>({});
+  const [scubaLoading, setScubaLoading] = useState(false);
+  const [scubaError, setScubaError] = useState(false);
+  const [scubaConfigured, setScubaConfigured] = useState(true);
+  const scubaRun = useRef(0);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(SCUBA_PREF_KEY) === "0") setShowScuba(false);
+    } catch {}
+  }, []);
+  const toggleScuba = () => {
+    setShowScuba(v => {
+      try {
+        localStorage.setItem(SCUBA_PREF_KEY, v ? "0" : "1");
+      } catch {}
+      return !v;
+    });
+  };
 
   const range = useMemo(() => visibleRange(view, anchor), [view, anchor]);
   const fromKeyStr = toKey(range.from);
@@ -73,9 +105,63 @@ export default function CalendarPage() {
     load();
   }, [load]);
 
+  const chunks = useMemo(() => chunkRange(range.from, range.to, 7), [range]);
+
+  const loadScuba = useCallback(
+    async (force = false) => {
+      const run = ++scubaRun.current;
+      const todo = chunks.filter(c => force || !scubaChunks[`${c.from}|${c.to}`]);
+      if (!todo.length) return;
+      setScubaLoading(true);
+      setScubaError(false);
+      // Today's week first, so the part he looks at fills in first.
+      const tk = toKey(new Date());
+      todo.sort((a, b) => Number(!(a.from <= tk && tk <= a.to)) - Number(!(b.from <= tk && tk <= b.to)));
+      for (const c of todo) {
+        try {
+          const res = await fetch(`/api/calendar-events/scubacloud?from=${c.from}&to=${c.to}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(String(res.status));
+          const json = await res.json();
+          if (run !== scubaRun.current) return;
+          setScubaConfigured(json.configured !== false);
+          const list: CalendarEventDto[] = (json.events ?? []).map((e: ScubaApiEvent) => fromScuba(e));
+          setScubaChunks(prev => ({ ...prev, [`${c.from}|${c.to}`]: list }));
+        } catch {
+          if (run !== scubaRun.current) return;
+          setScubaError(true);
+        }
+      }
+      if (run === scubaRun.current) setScubaLoading(false);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [chunks],
+  );
+
+  useEffect(() => {
+    if (showScuba) loadScuba();
+    else {
+      scubaRun.current++;
+      setScubaLoading(false);
+    }
+  }, [loadScuba, showScuba]);
+
+  const scubaEvents = useMemo(() => {
+    if (!showScuba) return [];
+    const seen = new Set<string>();
+    const out: CalendarEventDto[] = [];
+    for (const c of chunks) {
+      for (const e of scubaChunks[`${c.from}|${c.to}`] ?? []) {
+        if (seen.has(e.id) || e.date < fromKeyStr || e.date > toKeyStr) continue;
+        seen.add(e.id);
+        out.push(e);
+      }
+    }
+    return out;
+  }, [showScuba, chunks, scubaChunks, fromKeyStr, toKeyStr]);
+
   const byDay = useMemo(() => {
     const m = new Map<string, CalendarEventDto[]>();
-    for (const e of events) {
+    for (const e of [...events, ...scubaEvents]) {
       if (!m.has(e.date)) m.set(e.date, []);
       m.get(e.date)!.push(e);
     }
@@ -83,7 +169,7 @@ export default function CalendarPage() {
       list.sort((a, b) => (a.startTime ?? "") .localeCompare(b.startTime ?? "")),
     );
     return m;
-  }, [events]);
+  }, [events, scubaEvents]);
 
   const move = (dir: 1 | -1) => {
     const next =
@@ -149,6 +235,8 @@ export default function CalendarPage() {
     }
   };
 
+  const openEvent = (e: CalendarEventDto) => (isScuba(e) ? setScubaDetail(e) : setDraft(draftFromEvent(e)));
+
   const addNew = (key?: string, start?: string) => {
     const k = key ?? (view === "month" ? selectedKey : view === "day" ? toKey(anchor) : selectedKey);
     if (start) {
@@ -206,7 +294,30 @@ export default function CalendarPage() {
               </button>
             </div>
           </div>
-          {loading && <div className="rgb-bar absolute inset-x-0 bottom-0 h-0.5" />}
+          <div className="relative mt-3 flex flex-wrap items-center gap-2">
+            <button
+              onClick={toggleScuba}
+              aria-pressed={showScuba}
+              className={cn(
+                "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold ring-1 transition",
+                showScuba ? "bg-white text-[#070B1A] ring-white" : "bg-white/5 text-white/60 ring-white/20",
+              )}
+            >
+              <Cloud className="h-3.5 w-3.5" strokeWidth={2.75} />
+              SCUBACLOUD {showScuba ? "מוצג" : "מוסתר"}
+            </button>
+            {showScuba && (
+              <button
+                onClick={() => loadScuba(true)}
+                disabled={scubaLoading}
+                className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white/80 ring-1 ring-white/15 disabled:opacity-70"
+              >
+                <RefreshCw className={cn("h-3.5 w-3.5", scubaLoading && "animate-spin")} />
+                {scubaLoading ? "טוען מ-SCUBACLOUD…" : scubaError ? "שגיאה בטעינה, לנסות שוב" : !scubaConfigured ? "SCUBACLOUD לא מחובר" : "רענון"}
+              </button>
+            )}
+          </div>
+          {(loading || (showScuba && scubaLoading)) && <div className="rgb-bar absolute inset-x-0 bottom-0 h-0.5" />}
         </div>
       </header>
 
@@ -219,7 +330,7 @@ export default function CalendarPage() {
           selectedKey={selectedKey}
           onSelect={setSelectedKey}
           onOpenDay={openDay}
-          onOpenEvent={e => setDraft(draftFromEvent(e))}
+          onOpenEvent={openEvent}
           onAdd={k => addNew(k)}
         />
       ) : (
@@ -230,7 +341,7 @@ export default function CalendarPage() {
           todayKey={todayKey}
           wide={view === "day"}
           onOpenDay={openDay}
-          onOpenEvent={e => setDraft(draftFromEvent(e))}
+          onOpenEvent={openEvent}
           onSlot={(k, t) => addNew(k, t)}
         />
       )}
@@ -254,6 +365,7 @@ export default function CalendarPage() {
         <Plus className="h-8 w-8" strokeWidth={3} />
       </button>
 
+      <ScubaEventSheet event={scubaDetail} onClose={() => setScubaDetail(null)} />
       <EventSheet draft={draft} saving={saving} onClose={() => setDraft(null)} onSave={save} onDelete={remove} />
     </div>
   );
@@ -335,8 +447,10 @@ function MonthView({
                       className="truncate rounded-md px-1.5 py-0.5 text-[11px] font-bold text-[#0F172A]"
                       style={{ background: `${eventColor(e)}22`, borderRight: `3px solid ${eventColor(e)}` }}
                     >
+                      {isScuba(e) && <ScubaMark className="ml-0.5 text-[#475569]" />}
                       {e.startTime && <span className="tabular-nums text-[#475569]">{e.startTime} </span>}
                       {e.title}
+                      {isScuba(e) && e.participants ? <span className="text-[#475569]"> · {e.participants}</span> : null}
                     </span>
                   ))}
                   {list.length > 3 && <span className="px-1 text-[11px] font-bold text-[#64748B]">+{list.length - 3} נוספים</span>}
@@ -382,11 +496,22 @@ function AgendaCard({ e, onClick }: { e: CalendarEventDto; onClick: () => void }
     >
       <span className="w-1.5 shrink-0 rounded-full" style={{ background: c, boxShadow: `0 0 10px ${c}` }} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-base font-extrabold text-[#0F172A]">{e.title}</span>
+        <span className="flex items-center gap-1.5 truncate text-base font-extrabold text-[#0F172A]">
+          <span className="truncate">{e.title}</span>
+          {isScuba(e) && (
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#070B1A] px-2 py-0.5 text-[10px] font-extrabold text-white">
+              <ScubaMark />
+              SCUBACLOUD
+            </span>
+          )}
+        </span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-[#475569]">
           <span className="flex items-center gap-1 tabular-nums"><Clock className="h-3.5 w-3.5" />{timeLabel(e)}</span>
           {e.participants != null && (
             <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{e.participants} משתתפים</span>
+          )}
+          {e.instructors && e.instructors.length > 0 && (
+            <span className="flex items-center gap-1"><UserRound className="h-3.5 w-3.5" />{e.instructors.join(", ")}</span>
           )}
           {cat && (
             <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: `${cat.color}1f`, color: "#0F172A" }}>
@@ -460,6 +585,7 @@ function TimeGrid({
                   className="truncate rounded-md px-1.5 py-1 text-right text-[11px] font-bold text-white"
                   style={{ background: eventColor(e) }}
                 >
+                  {isScuba(e) && <ScubaMark className="ml-0.5" />}
                   {e.title}
                 </button>
               ))}
@@ -520,12 +646,14 @@ function TimeGrid({
                           wide ? "truncate" : "line-clamp-3 break-words md:line-clamp-2",
                         )}
                       >
+                        {isScuba(p.event) && <ScubaMark className="ml-0.5" />}
                         {p.event.title}
                       </span>
                       {(wide ? height > 34 : height > 64 && p.lanes === 1) && (
                         <span className="block truncate text-[10px] font-semibold tabular-nums text-[#475569] md:text-[11px]">
                           {timeLabel(p.event)}
                           {wide && p.event.participants != null ? ` · ${p.event.participants} משתתפים` : ""}
+                          {wide && p.event.instructors?.length ? ` · ${p.event.instructors.join(", ")}` : ""}
                         </span>
                       )}
                       {wide && height > 70 && p.event.notes && (

@@ -9,6 +9,7 @@
  */
 import { openCmsPage, postCmsFetchForm, resetCmsSession } from "./cmsClient";
 import { JERUSALEM_TZ, dateInTimeZone } from "./parseSummary";
+import { withReservationsSession } from "./reservationsLock";
 
 const VIEW = "_CMS\\DivingSchool\\Reservations";
 const PAGE_PATH = "/he/CMS/DivingSchool/Reservations/";
@@ -224,12 +225,11 @@ async function loadAll(today: string): Promise<SundayCourseOrdersData> {
 }
 
 let cache: { key: string; at: number; data: SundayCourseOrdersData } | null = null;
-let queue: Promise<unknown> = Promise.resolve();
 
 export async function fetchSundayCourseOrders(now: Date = new Date()): Promise<SundayCourseOrdersData> {
   const today = dateInTimeZone(now, JERUSALEM_TZ);
   if (cache && cache.key === today && Date.now() - cache.at < CACHE_MS) return cache.data;
-  const run = queue.then(async () => {
+  return withReservationsSession(async () => {
     if (cache && cache.key === today && Date.now() - cache.at < CACHE_MS) return cache.data;
     let data: SundayCourseOrdersData;
     try {
@@ -243,6 +243,4 @@ export async function fetchSundayCourseOrders(now: Date = new Date()): Promise<S
     cache = { key: today, at: Date.now(), data };
     return data;
   });
-  queue = run.catch(() => undefined);
-  return run;
 }
