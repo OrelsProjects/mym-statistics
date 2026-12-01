@@ -89,7 +89,8 @@ export function homeTiles(): Tile[] {
     const c = getCategory(path);
     if (!c || c.missing) return null;
     const nav = CATALOG.nav.find(n => n.path === path);
-    const promo = promotedOf(path) ?? (c.subs ?? []).map(s => promotedOf(s.path)).find(Boolean);
+    const subPromos = (c.subs ?? []).map(s => promotedOf(s.path)).filter(Boolean);
+    const promo = promotedOf(path) ?? subPromos.find(p => p?.title === nav?.title) ?? subPromos[0];
     return { path, title: nav?.title ?? fallbackTitle ?? titleOf(path), text: promotedOf(path)?.text || undefined, image: promo?.image ?? null };
   };
   const out = HOME_ORDER.map(p => tile(p)).filter((t): t is Tile => !!t);
