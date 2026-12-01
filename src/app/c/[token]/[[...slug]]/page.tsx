@@ -3,29 +3,43 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CATALOG_SHARE_TOKEN, allCatalogPaths } from "@/app/(content)/sochnim/catalog";
 import { HomeView, PathView, titleForPath } from "@/app/(content)/sochnim/pages";
+import { DEEPSIAM_CATALOG_TOKEN } from "@/app/(content)/deepsiam/catalog";
+import * as ds from "@/app/(content)/deepsiam/pages";
 
 /**
- * Public, login-free, read-only copy of the whole agents' catalog, reached only by its unguessable token.
- * No site navigation; every internal link stays inside /c/<token>. noindex.
+ * Public, login-free, read-only copy of a whole catalog, reached only by its unguessable token:
+ * the agents' catalog (sochnim) or Deep Siam. No site navigation; every internal link stays inside /c/<token>. noindex.
  */
-export const dynamicParams = false;
+// the agents' catalog is pre-rendered; Deep Siam (~1,500 pages) renders on first visit; unknown tokens 404.
+export const dynamicParams = true;
+export const revalidate = false;
 
 export function generateStaticParams() {
   return [{ token: CATALOG_SHARE_TOKEN, slug: [] }, ...allCatalogPaths().map(p => ({ token: CATALOG_SHARE_TOKEN, slug: p.split("/").filter(Boolean).slice(1) }))];
 }
 
-const pathOf = (slug?: string[]) => (slug && slug.length ? "/sochnim/" + slug.map(decodeURIComponent).join("/") : "/sochnim");
+const pathOf = (root: string, slug?: string[]) => (slug && slug.length ? `${root}/` + slug.map(decodeURIComponent).join("/") : root);
 
 export function generateMetadata({ params }: { params: { token: string; slug?: string[] } }): Metadata {
-  const t = pathOf(params.slug) === "/sochnim" ? "אתר סוכנים" : titleForPath(pathOf(params.slug));
-  return { title: { absolute: `${t} | הסוכנים` }, robots: { index: false, follow: false }, openGraph: { title: `${t} | הסוכנים` } };
+  const isDs = params.token === DEEPSIAM_CATALOG_TOKEN;
+  const root = isDs ? "/deepsiam" : "/sochnim";
+  const path = pathOf(root, params.slug);
+  const brand = isDs ? "דיפ סיאם" : "הסוכנים";
+  const t = path === root ? (isDs ? "דיפ סיאם" : "אתר סוכנים") : isDs ? ds.titleForPath(path) : titleForPath(path);
+  return { title: { absolute: `${t} | ${brand}` }, robots: { index: false, follow: false }, openGraph: { title: `${t} | ${brand}` } };
 }
 
 export default function PublicCatalogPage({ params }: { params: { token: string; slug?: string[] } }) {
-  if (params.token !== CATALOG_SHARE_TOKEN) notFound();
-  const base = `/c/${CATALOG_SHARE_TOKEN}`;
-  const path = pathOf(params.slug);
-  const view = path === "/sochnim" ? <HomeView base={base} /> : PathView({ path, base });
+  let view: React.ReactNode = null;
+  if (params.token === CATALOG_SHARE_TOKEN) {
+    const base = `/c/${CATALOG_SHARE_TOKEN}`;
+    const path = pathOf("/sochnim", params.slug);
+    view = path === "/sochnim" ? <HomeView base={base} /> : PathView({ path, base });
+  } else if (params.token === DEEPSIAM_CATALOG_TOKEN) {
+    const base = `/c/${DEEPSIAM_CATALOG_TOKEN}`;
+    const path = pathOf("/deepsiam", params.slug);
+    view = path === "/deepsiam" ? <ds.HomeView base={base} /> : ds.PathView({ path, base });
+  }
   if (!view) notFound();
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
