@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import Gallery from "./gallery";
-import { coverOf, countProducts, crumbs, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
+import { coverOf, countProducts, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type Product } from "./catalog";
 
 export const ORANGE = "#F95C19";
 
@@ -40,16 +40,19 @@ export function Crumbs({ path }: { path: string }) {
   );
 }
 
-export function CategoryTile({ path, title, banner }: { path: string; title: string; banner?: string | null }) {
+export function CategoryTile({ path, title, banner, text }: { path: string; title: string; banner?: string | null; text?: string }) {
   const c = getCategory(path);
-  const img = banner ?? (c ? coverOf(c) : null);
+  const img = banner ?? promotedOf(path)?.image ?? (c ? coverOf(c) : null);
   const n = c ? countProducts(c) : 0;
   return (
     <Link href={path} className="group relative block aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-[#0B1224] shadow-[0_6px_22px_rgba(15,23,42,0.12)]">
       {img && <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition group-active:scale-105" />}
       <span className="absolute inset-0 bg-gradient-to-t from-[#070B1A] via-[#070B1A]/40 to-transparent" />
       <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white">
-        <span className="min-w-0 text-lg font-black leading-tight drop-shadow">{title}</span>
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-lg font-black leading-tight drop-shadow">{title}</span>
+          {text && <span className="line-clamp-2 text-xs font-semibold leading-snug text-white/80">{text}</span>}
+        </span>
         {n > 0 && <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-extrabold backdrop-blur">{n}</span>}
       </span>
       <span className="rgb-bar absolute inset-x-0 top-0 h-1" />

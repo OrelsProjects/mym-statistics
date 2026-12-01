@@ -31,6 +31,7 @@ export interface Product {
   shareToken: string;
 }
 interface Catalog {
+  promoted: { path: string; title: string; text: string; image: string | null }[];
   source: string;
   fetchedAt: string;
   nav: { path: string; title: string }[];
@@ -64,6 +65,21 @@ export function sections(): { path: string; title: string }[] {
   Object.values(CATALOG.categories)
     .filter(c => c.path.split("/").length === 3)
     .forEach(c => add(c.path, c.title ?? c.path));
+  return out;
+}
+
+/** The category image the original home page shows for this path (its "promoted" tiles), if any. */
+export const promotedOf = (path: string) => CATALOG.promoted.find(p => p.path === path);
+
+/** Home tiles exactly as the original home page lists them, then any other section that has products and isn't covered. */
+export function homeTiles(): { path: string; title: string; text?: string; image?: string | null }[] {
+  const out: { path: string; title: string; text?: string; image?: string | null }[] = CATALOG.promoted.filter(p => getCategory(p.path) && !getCategory(p.path).missing);
+  const covered = (path: string): boolean => {
+    if (out.some(o => o.path === path)) return true;
+    const subs = getCategory(path)?.subs ?? [];
+    return subs.length > 0 && subs.every(s => covered(s.path));
+  };
+  sections().forEach(s => { if (!covered(s.path)) out.push(s); });
   return out;
 }
 

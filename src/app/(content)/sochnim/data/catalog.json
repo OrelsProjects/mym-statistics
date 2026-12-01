@@ -1,4 +1,54 @@
 {
+ "promoted": [
+  {
+   "path": "/sochnim/food-and-beverage",
+   "title": "מסעדות",
+   "text": "אנו מציעים את כל פתרונות האוכל באילת החל מכריכים ועד ארוחות מלאות וארוחות גורמה בכשרות מלאה.",
+   "image": "/sochnim/img/69775db0cd2bd4.webp"
+  },
+  {
+   "path": "/sochnim/accommodation-in-eilat",
+   "title": "לינה באילת",
+   "text": "",
+   "image": "/sochnim/img/7815e3b6c8a5ff.webp"
+  },
+  {
+   "path": "/sochnim/desert-trips",
+   "title": "אטרקציות מדבר",
+   "text": "אטקציות באילת עם חוויות מדבר בצורה שלא היכרתם.",
+   "image": "/sochnim/img/3f50b397d9abdd.webp"
+  },
+  {
+   "path": "/sochnim/marine-activity",
+   "title": "אטרקציות ימיות",
+   "text": "",
+   "image": "/sochnim/img/ba1f51b4a29f5b.webp"
+  },
+  {
+   "path": "/sochnim/beach-events-and-parties",
+   "title": "מסיבות וארועי חוף",
+   "text": "",
+   "image": "/sochnim/img/0fbd80e131114b.webp"
+  },
+  {
+   "path": "/sochnim/desert-and-sea-packages/holyday-offers",
+   "title": "מבצעי חופשה",
+   "text": "",
+   "image": "/sochnim/img/1fd42a93d8e2ce.webp"
+  },
+  {
+   "path": "/sochnim/workshops",
+   "title": "סדנאות",
+   "text": "",
+   "image": "/sochnim/img/76e6e184f1b1f7.webp"
+  },
+  {
+   "path": "/sochnim/desert-and-sea-packages/packages",
+   "title": "חבילות",
+   "text": "",
+   "image": "/sochnim/img/324eec976e957a.webp"
+  }
+ ],
  "source": "https://sochnim.net",
  "fetchedAt": "2026-12-01",
  "nav": [
