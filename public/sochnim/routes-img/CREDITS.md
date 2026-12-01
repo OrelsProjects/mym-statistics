@@ -14,3 +14,4 @@ Added for cards that had no image on the source. Web photos are from Wikimedia C
 - `p6144.webp` – קצא”א עומק: AI-generated illustration
 - `p6143.webp` – שולחנות נפטון: AI-generated illustration
 - `p6558.webp` – מסלולי טיול בהר אמיר ונחל אמיר: AI-generated illustration
+- `g8135.webp` – הפקת אירועים: photo from Itzik's own Deep Tours site (event venue gallery on https://deeptours.co.il/הפקת-אירועים/, file wp-content/uploads/2022/11/WhatsApp-Image-2022-03-07-at-13.04.46.jpeg), cropped/resized to 768×512

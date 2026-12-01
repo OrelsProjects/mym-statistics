@@ -223,6 +223,13 @@ export function InfoView({ i }: { i: InfoPage }) {
         <p className="-mt-2 px-1 text-[11px] font-semibold text-[#94A3B8]">
           {i.imageCredit.kind === "ai" ? (
             "תמונה להמחשה (נוצרה ב-AI)"
+          ) : i.imageCredit.kind === "site" ? (
+            <>
+              תמונה:{" "}
+              <a href={i.imageCredit.source} target="_blank" rel="noopener noreferrer" className="underline">
+                מתוך אתר דיפ טורס
+              </a>
+            </>
           ) : (
             <>
               תמונה:{" "}

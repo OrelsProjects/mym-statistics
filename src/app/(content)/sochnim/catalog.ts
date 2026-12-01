@@ -57,7 +57,7 @@ export interface Product {
   /** the same product on deeptours.co.il (kept as one product) */
   dt?: DtExtra;
 }
-export interface ImageCredit { kind: "web" | "ai"; author?: string; license?: string; licenseUrl?: string; source?: string; file?: string }
+export interface ImageCredit { kind: "web" | "ai" | "site"; author?: string; license?: string; licenseUrl?: string; source?: string; file?: string }
 export interface InfoPage { id: string; kind: "route" | "page"; path: string; source: string; title: string; content: Block[]; images: string[]; imageCredit?: ImageCredit }
 interface Catalog {
   promoted: { path: string; title: string; text: string; image: string | null }[];

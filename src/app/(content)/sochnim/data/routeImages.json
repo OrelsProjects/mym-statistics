@@ -66,5 +66,12 @@
  "p6558": {
   "image": "/sochnim/routes-img/p6558.webp",
   "kind": "ai"
+ },
+ "g8135": {
+  "image": "/sochnim/routes-img/g8135.webp",
+  "kind": "site",
+  "author": "דיפ טורס",
+  "source": "https://deeptours.co.il/הפקת-אירועים/",
+  "file": "https://deeptours.co.il/wp-content/uploads/2022/11/WhatsApp-Image-2022-03-07-at-13.04.46.jpeg"
  }
 }
