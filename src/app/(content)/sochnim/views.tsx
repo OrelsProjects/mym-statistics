@@ -45,17 +45,20 @@ export function CategoryTile({ path, title, banner, text }: { path: string; titl
   const img = banner ?? promotedOf(path)?.image ?? (c ? coverOf(c) : null);
   const n = c ? countProducts(c) : 0;
   return (
-    <Link href={path} className="group relative block aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-[#0B1224] shadow-[0_6px_22px_rgba(15,23,42,0.12)]">
-      {img && <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition group-active:scale-105" />}
-      <span className="absolute inset-0 bg-gradient-to-t from-[#070B1A] via-[#070B1A]/40 to-transparent" />
-      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white">
+    <Link href={path} className="group relative block overflow-hidden rounded-[1.25rem] bg-white shadow-[0_6px_22px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0]">
+      <span className="rgb-bar absolute inset-x-0 top-0 z-10 h-1" />
+      {img ? (
+        <img src={img} alt="" loading="lazy" className="block aspect-[16/10] w-full object-cover" />
+      ) : (
+        <span className="block aspect-[16/10] w-full bg-[#F1F5F9]" />
+      )}
+      <span className="flex items-start justify-between gap-2 px-3.5 py-2.5">
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-lg font-black leading-tight drop-shadow">{title}</span>
-          {text && <span className="line-clamp-2 text-xs font-semibold leading-snug text-white/80">{text}</span>}
+          <span className="text-lg font-black leading-tight text-[#0F172A]">{title}</span>
+          {text && <span className="line-clamp-2 text-xs font-semibold leading-snug text-[#64748B]">{text}</span>}
         </span>
-        {n > 0 && <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-extrabold backdrop-blur">{n}</span>}
+        {n > 0 && <span className="mt-0.5 shrink-0 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs font-extrabold text-[#334155] ring-1 ring-[#E2E8F0]">{n}</span>}
       </span>
-      <span className="rgb-bar absolute inset-x-0 top-0 h-1" />
     </Link>
   );
 }
