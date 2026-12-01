@@ -35,6 +35,8 @@ export interface PriceCategory {
 export interface PriceList {
   id: string;
   kind?: "catalog";
+  /** Unguessable id for the public share link /p/<shareToken>. */
+  shareToken?: string;
   title: string;
   /** Short name for the tab when there are several lists. */
   tab?: string;
@@ -59,6 +61,7 @@ export interface SimpleGroup {
 export interface SimplePriceList {
   id: string;
   kind: "simple";
+  shareToken?: string;
   title: string;
   tab?: string;
   subtitle?: string | null;
@@ -70,6 +73,8 @@ export type AnyPriceList = PriceList | SimplePriceList;
 export const isSimple = (l: AnyPriceList): l is SimplePriceList => l.kind === "simple";
 
 export const PRICE_LISTS: AnyPriceList[] = [
-  { ...(sochnim as Omit<PriceList, "tab" | "color">), kind: "catalog", tab: "הסוכנים", color: "#00C2FF" },
-  { ...(suppliers as Omit<SimplePriceList, "tab" | "color" | "kind">), kind: "simple", tab: "אטלנטיס", color: "#FF2D55" },
+  { ...(sochnim as Omit<PriceList, "tab" | "color">), kind: "catalog", tab: "סוכנים", shareToken: "s7zvotctOw7rgf01T_HT_9Z4", color: "#00C2FF" },
+  { ...(suppliers as Omit<SimplePriceList, "tab" | "color" | "kind">), kind: "simple", tab: "ספקים", shareToken: "Sd5lH6c19vGS-z9oEBHV5MxB", color: "#FF2D55" },
 ];
+
+export const findListByToken = (token: string) => PRICE_LISTS.find(l => l.shareToken && l.shareToken === token);

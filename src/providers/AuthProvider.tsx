@@ -74,8 +74,11 @@ export default function AuthProvider({
     setUserLogger(currentUser);
   }, [currentUser]);
 
+  // Shared price lists (/p/<token>) are public and standalone: never redirect them.
+  const isPublicShare = pathname.startsWith("/p/");
+
   useEffect(() => {
-    if (status === "loading") return;
+    if (status === "loading" || isPublicShare) return;
     if (status === "authenticated") {
       if (
         pathname.includes("login") ||
@@ -92,7 +95,7 @@ export default function AuthProvider({
     }
   }, [status]);
 
-  if (status === "loading") {
+  if (status === "loading" && !isPublicShare) {
     return (
       <div className="w-screen h-screen flex items-center justify-center">
         <Loading className="w-20 h-20" />
