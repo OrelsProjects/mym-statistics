@@ -15,8 +15,6 @@ interface ContentProviderProps {
   children: React.ReactNode;
 }
 
-const BOTTOM_BAR_HEIGHT = 65;
-
 const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
   const { user } = useAppSelector(state => state.auth);
   const { getMessagesData } = useMessage();
@@ -40,18 +38,15 @@ const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
   }, []);
 
   React.useEffect(() => {
-    if (bottomBarRef.current) {
-      setContentHeight(sizeContent.height - bottomBarRef.current.clientHeight);
-    } else {
-      setContentHeight(sizeContent.height - BOTTOM_BAR_HEIGHT);
-    }
+    // The phone navigation is now a vertical bar on the right, so content uses the full height.
+    setContentHeight(sizeContent.height);
   }, [sizeContent.height, bottomBarRef, bottomBarRef.current]);
 
   return (
     <div className="w-screen h-screen md:h-[100vh] flex flex-col relative">
       <div
         className={cn(
-          "w-full lg:max-w-[90rem] 4k:max-w-[160rem] mx-auto lg:flex p-4 relative md:!h-screen md:!max-h-screen",
+          "w-full lg:max-w-[90rem] 4k:max-w-[160rem] mx-auto lg:flex p-4 max-lg:pr-[calc(4.25rem+0.75rem)] relative md:!h-screen md:!max-h-screen",
           {
             "pb-[calc(max(env(safe-area-inset-bottom), 16px) - 16px)]": user,
           },
@@ -71,13 +66,13 @@ const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
               theme="light"
               autoClose={2500}
               draggablePercent={60}
-              className="!mb-16 z-[51]"
+              className="!mb-2 z-[51]"
               transition={toast.Flip}
               position="bottom-center"
               pauseOnHover={false}
             />
           </div>
-          <div className="w-full h-full flex flex-col relative z-10 scrollbar-hide md:scrollbar-visible mb-20 md:mb-0 md:px-4 overflow-auto overflow-x-clip">
+          <div className="w-full h-full flex flex-col relative z-10 scrollbar-hide md:scrollbar-visible md:px-4 overflow-auto overflow-x-clip">
             {user && <SettingsComponent />}
             {children}
           </div>

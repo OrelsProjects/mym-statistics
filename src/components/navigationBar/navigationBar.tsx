@@ -77,21 +77,38 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     </div>
   );
 
+  // Phones: a vertical bar fixed along the full height of the right side (RTL).
+  const MobileItem = ({ item }: { item: NavigationBarItem }) => {
+    const active = isItemActive(item);
+    return (
+      <Link
+        href={item.href}
+        className={cn(
+          "flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 transition-colors",
+          active && "bg-muted-foreground/15",
+        )}
+        data-onboarding-id={`navigation-bar-item-${item.label}-mobile`}
+      >
+        <span className="indicator">
+          {active ? <item.iconActive /> : <item.icon />}
+        </span>
+        <span className="w-full text-center text-[0.62rem] font-medium leading-[0.75rem] tracking-tight text-base-content/75 [overflow-wrap:anywhere]">
+          {item.label}
+        </span>
+      </Link>
+    );
+  };
+
   const MobileNavigationBar = () => (
-    <div
-      className="fixed lg:hidden inset-x-0 bottom-0 lg:left-0 z-[60] pb-[calc(max(env(safe-area-inset-bottom), 16px) - 16px)] bg-base-200 border-t border-base-content/10 select-none"
-      ref={props.ref}
+    <nav
+      aria-label="ניווט"
+      data-testid="mobile-side-nav"
+      className="fixed inset-y-0 right-0 z-[60] flex w-[4.25rem] flex-col border-l border-base-content/10 bg-base-200 px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-[max(env(safe-area-inset-top),0.5rem)] select-none lg:hidden"
     >
-      <div className="h-16 w-full flex flex-row">
-        {items.map(item => (
-          <Item
-            item={item}
-            key={item.href}
-            id={`navigation-bar-item-${item.label}-mobile`}
-          />
-        ))}
-      </div>
-    </div>
+      {items.map(item => (
+        <MobileItem item={item} key={item.href} />
+      ))}
+    </nav>
   );
 
   return (
