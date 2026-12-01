@@ -12,8 +12,7 @@ export function HomeView({ base }: { base?: string }) {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
       <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} />
       {!base && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-[#E2E8F0]">
-          <span className="text-sm font-bold text-[#334155]">שיתוף כל אתר הסוכנים בקישור אחד</span>
+        <div className="flex justify-start">
           <ShareButton token={CATALOG_SHARE_TOKEN} title="אתר סוכנים" basePath="/c" label="שיתוף האתר" />
         </div>
       )}
