@@ -46,6 +46,7 @@ const timeLabel = (e: CalendarEventDto) =>
   e.startTime ? (e.endTime ? `${e.startTime}–${e.endTime}` : e.startTime) : "כל היום";
 
 const SCUBA_PREF_KEY = "calendar.showScubacloud";
+const VIEW_PREF_KEY = "calendar.view";
 
 function ScubaMark({ className }: { className?: string }) {
   return <Cloud aria-label="SCUBACLOUD" className={cn("inline h-3 w-3 shrink-0 align-[-2px]", className)} strokeWidth={2.75} />;
@@ -72,8 +73,16 @@ export default function CalendarPage() {
   useEffect(() => {
     try {
       if (localStorage.getItem(SCUBA_PREF_KEY) === "0") setShowScuba(false);
+      const saved = localStorage.getItem(VIEW_PREF_KEY) as CalendarView | null;
+      if (saved === "day" || saved === "week" || saved === "month") setView(saved);
+      else if (window.matchMedia("(max-width: 767px)").matches) setView("week");
     } catch {}
   }, []);
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIEW_PREF_KEY, view);
+    } catch {}
+  }, [view]);
   const toggleScuba = () => {
     setShowScuba(v => {
       try {
@@ -246,7 +255,7 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 pb-28 font-heebo lg:pb-10" dir="rtl">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 pb-24 font-heebo lg:pb-10" dir="rtl">
       {/* Header */}
       <header className="rgb-ring rounded-[1.75rem]">
         <div className="relative overflow-hidden rounded-[1.75rem] bg-[#070B1A] px-4 pb-4 pt-5 text-white md:px-6">
@@ -259,12 +268,22 @@ export default function CalendarPage() {
               <p className="text-xs font-bold tracking-[0.25em] text-white/60">יומן פעילות</p>
               <h1 className="rgb-text mt-1 text-[1.7rem] font-black leading-tight md:text-4xl">{rangeTitle(view, anchor)}</h1>
             </div>
-            <button
-              onClick={goToday}
-              className="shrink-0 rounded-full bg-white/10 px-4 py-2 text-sm font-extrabold text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
-            >
-              היום
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                onClick={() => addNew()}
+                aria-label="הוספת פעילות"
+                className="rgb-bg flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-extrabold text-white shadow-[0_0_16px_rgba(101,31,255,0.55)] md:hidden"
+              >
+                <Plus className="h-4 w-4" strokeWidth={3} />
+                חדש
+              </button>
+              <button
+                onClick={goToday}
+                className="rounded-full bg-white/10 px-4 py-2 text-sm font-extrabold text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
+              >
+                היום
+              </button>
+            </div>
           </div>
 
           <div className="relative mt-4 flex items-center justify-between gap-3">
@@ -334,16 +353,37 @@ export default function CalendarPage() {
           onAdd={k => addNew(k)}
         />
       ) : (
-        <TimeGrid
-          days={range.days}
-          byDay={byDay}
-          now={now}
-          todayKey={todayKey}
-          wide={view === "day"}
-          onOpenDay={openDay}
-          onOpenEvent={openEvent}
-          onSlot={(k, t) => addNew(k, t)}
-        />
+        <>
+          {/* Phone: full readable lists, nothing clipped */}
+          <div className="flex flex-col gap-5 md:hidden">
+            {range.days.map(d => (
+              <DayList
+                key={toKey(d)}
+                day={d}
+                events={byDay.get(toKey(d)) ?? []}
+                now={now}
+                todayKey={todayKey}
+                showHeader={view === "week"}
+                onOpenDay={openDay}
+                onOpenEvent={openEvent}
+                onAdd={k => addNew(k)}
+              />
+            ))}
+          </div>
+          {/* Tablet / desktop: time grid */}
+          <div className="hidden md:block">
+            <TimeGrid
+              days={range.days}
+              byDay={byDay}
+              now={now}
+              todayKey={todayKey}
+              wide={view === "day"}
+              onOpenDay={openDay}
+              onOpenEvent={openEvent}
+              onSlot={(k, t) => addNew(k, t)}
+            />
+          </div>
+        </>
       )}
 
       {/* Legend */}
@@ -360,9 +400,9 @@ export default function CalendarPage() {
       <button
         onClick={() => addNew()}
         aria-label="אירוע חדש"
-        className="rgb-bg fixed bottom-24 left-5 z-[55] flex h-16 w-16 items-center justify-center rounded-full text-white shadow-[0_10px_30px_rgba(101,31,255,0.45)] transition active:scale-95 lg:bottom-10 lg:left-10"
+        className="rgb-bg fixed bottom-[5.5rem] left-4 z-[55] hidden h-14 w-14 md:flex items-center justify-center rounded-full text-white shadow-[0_8px_24px_rgba(101,31,255,0.45)] ring-4 ring-white transition active:scale-95 lg:bottom-10 lg:left-10 lg:h-16 lg:w-16"
       >
-        <Plus className="h-8 w-8" strokeWidth={3} />
+        <Plus className="h-7 w-7" strokeWidth={3} />
       </button>
 
       <ScubaEventSheet event={scubaDetail} onClose={() => setScubaDetail(null)} />
@@ -411,7 +451,7 @@ function MonthView({
                 onClick={() => (isSel ? onOpenDay(k) : onSelect(k))}
                 onDoubleClick={() => onOpenDay(k)}
                 className={cn(
-                  "relative flex min-h-[4.25rem] flex-col items-stretch gap-1 border-b border-l border-[#EEF2F7] p-1 text-right transition md:min-h-[7.5rem] md:p-1.5",
+                  "relative flex min-h-[4.5rem] flex-col items-stretch gap-1 border-b border-l border-[#EEF2F7] p-1 text-right transition md:min-h-[7.5rem] md:p-1.5",
                   !inMonth && "bg-[#FAFBFD]",
                   isSel && "bg-[#EEF4FF]",
                 )}
@@ -427,12 +467,17 @@ function MonthView({
                     {day.getDate()}
                   </span>
                 </span>
-                {/* mobile: dots */}
-                <span className="flex flex-wrap justify-center gap-[3px] md:hidden">
-                  {list.slice(0, 4).map(e => (
-                    <span key={e.id} className="h-1.5 w-1.5 rounded-full" style={{ background: eventColor(e), boxShadow: `0 0 5px ${eventColor(e)}` }} />
+                {/* mobile: one colored count per activity type */}
+                <span className="flex flex-col items-stretch gap-[3px] md:hidden">
+                  {typeCounts(list).map(t => (
+                    <span
+                      key={t.color}
+                      className="flex h-[14px] items-center justify-center rounded-full text-[10px] font-black leading-none tabular-nums text-white"
+                      style={{ background: t.color, boxShadow: `0 0 6px ${t.color}88` }}
+                    >
+                      {t.count}
+                    </span>
                   ))}
-                  {list.length > 4 && <span className="text-[9px] font-black leading-none text-[#64748B]">+</span>}
                 </span>
                 {/* desktop: chips */}
                 <span className="hidden flex-col gap-1 md:flex">
@@ -464,8 +509,13 @@ function MonthView({
       {/* Agenda for selected day */}
       <section className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-lg font-extrabold text-[#0F172A]">
-            יום {HE_WEEKDAYS_LONG[sel.getDay()]}, {sel.getDate()}/{sel.getMonth() + 1}
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#0F172A]">
+            <span>יום {HE_WEEKDAYS_LONG[sel.getDay()]}, {sel.getDate()}/{sel.getMonth() + 1}</span>
+            {selectedEvents.length > 0 && (
+              <span className="rounded-full bg-[#0F172A] px-2 py-0.5 align-middle text-xs font-extrabold text-white">
+                {selectedEvents.length}
+              </span>
+            )}
           </h2>
           <button onClick={() => onOpenDay(selectedKey)} className="text-sm font-bold text-[#2979FF]">
             לתצוגת יום
@@ -486,18 +536,38 @@ function MonthView({
   );
 }
 
+function typeCounts(list: CalendarEventDto[]): Array<{ color: string; count: number }> {
+  const order: string[] = CALENDAR_CATEGORIES.map(c => c.color);
+  const rank = (c: string) => (order.indexOf(c) < 0 ? 99 : order.indexOf(c));
+  const m = new Map<string, number>();
+  for (const e of list) m.set(eventColor(e), (m.get(eventColor(e)) || 0) + 1);
+  return Array.from(m.entries())
+    .map(([color, count]) => ({ color, count }))
+    .sort((a, b) => rank(a.color) - rank(b.color));
+}
+
 function AgendaCard({ e, onClick }: { e: CalendarEventDto; onClick: () => void }) {
   const c = eventColor(e);
   const cat = CALENDAR_CATEGORIES.find(x => x.key === e.category);
+  const [showNames, setShowNames] = useState(false);
+  const names = e.names ?? [];
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
-      className="flex items-stretch gap-3 overflow-hidden rounded-2xl bg-white p-3 text-right shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0] transition active:scale-[0.99]"
+      onKeyDown={ev => (ev.key === "Enter" || ev.key === " ") && onClick()}
+      className="flex cursor-pointer items-stretch gap-3 rounded-2xl bg-white p-3 text-right shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0] transition active:scale-[0.99]"
+      style={{ background: `linear-gradient(270deg, ${c}14, #ffffff 55%)` }}
     >
-      <span className="w-1.5 shrink-0 rounded-full" style={{ background: c, boxShadow: `0 0 10px ${c}` }} />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-center gap-1.5 truncate text-base font-extrabold text-[#0F172A]">
-          <span className="truncate">{e.title}</span>
+      <span className="flex w-[3.25rem] shrink-0 flex-col items-center justify-start gap-1 border-l border-[#EEF2F7] pl-2.5">
+        <span className="text-base font-black leading-none tabular-nums text-[#0F172A]">{e.startTime ?? "כל"}</span>
+        <span className="text-[11px] font-bold leading-none tabular-nums text-[#94A3B8]">{e.startTime ? e.endTime ?? "" : "היום"}</span>
+        <span className="mt-1 h-full min-h-[1.5rem] w-1.5 rounded-full" style={{ background: c, boxShadow: `0 0 10px ${c}` }} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="flex flex-wrap items-center gap-1.5">
+          <span className="break-words text-[1.05rem] font-extrabold leading-snug text-[#0F172A]">{e.title}</span>
           {isScuba(e) && (
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#070B1A] px-2 py-0.5 text-[10px] font-extrabold text-white">
               <ScubaMark />
@@ -505,23 +575,137 @@ function AgendaCard({ e, onClick }: { e: CalendarEventDto; onClick: () => void }
             </span>
           )}
         </span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-[#475569]">
-          <span className="flex items-center gap-1 tabular-nums"><Clock className="h-3.5 w-3.5" />{timeLabel(e)}</span>
-          {e.participants != null && (
-            <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{e.participants} משתתפים</span>
-          )}
-          {e.instructors && e.instructors.length > 0 && (
-            <span className="flex items-center gap-1"><UserRound className="h-3.5 w-3.5" />{e.instructors.join(", ")}</span>
-          )}
+        <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold text-[#334155]">
           {cat && (
-            <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{ background: `${cat.color}1f`, color: "#0F172A" }}>
+            <span className="rounded-full px-2 py-0.5 text-xs font-extrabold" style={{ background: `${cat.color}26`, color: "#0F172A" }}>
               {cat.label}
             </span>
           )}
+          {e.participants != null && (
+            <span className="flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2 py-0.5"><Users className="h-3.5 w-3.5" />{e.participants} משתתפים</span>
+          )}
         </span>
-        {e.notes && <span className="line-clamp-2 text-sm text-[#64748B]">{e.notes}</span>}
+        {e.instructors && e.instructors.length > 0 && (
+          <span className="flex items-start gap-1 text-[13px] font-semibold leading-snug text-[#475569]">
+            <UserRound className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span className="break-words">{e.instructors.join(" · ")}</span>
+          </span>
+        )}
+        {e.notes && <span className="whitespace-pre-wrap break-words text-sm text-[#64748B]">{e.notes}</span>}
+        {names.length > 0 && (
+          <span className="flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={ev => {
+                ev.stopPropagation();
+                setShowNames(v => !v);
+              }}
+              className="self-start text-[13px] font-extrabold text-[#2979FF]"
+            >
+              {showNames ? "הסתר שמות" : `הצג שמות (${names.length})`}
+            </button>
+            {showNames && (
+              <span className="flex flex-wrap gap-1">
+                {names.map(n => (
+                  <span key={n} className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold text-[#0F172A]">{n}</span>
+                ))}
+              </span>
+            )}
+          </span>
+        )}
       </span>
-    </button>
+    </div>
+  );
+}
+
+/** Phone day list: every event as a full card, ordered by time, with a "now" marker for today. */
+function DayList({
+  day, events, now, todayKey, showHeader, onOpenDay, onOpenEvent, onAdd,
+}: {
+  day: Date;
+  events: CalendarEventDto[];
+  now: Date;
+  todayKey: string;
+  showHeader: boolean;
+  onOpenDay: (k: string) => void;
+  onOpenEvent: (e: CalendarEventDto) => void;
+  onAdd: (k: string) => void;
+}) {
+  const k = toKey(day);
+  const isToday = k === todayKey;
+  const ref = useRef<HTMLElement>(null);
+  const sorted = useMemo(
+    () => events.slice().sort((a, b) => (a.startTime ?? "").localeCompare(b.startTime ?? "") || a.title.localeCompare(b.title, "he")),
+    [events],
+  );
+  const nowStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const nowIndex = isToday ? sorted.findIndex(e => e.startTime && e.startTime > nowStr) : -1;
+  const nowAt = isToday ? (nowIndex === -1 ? sorted.length : nowIndex) : -1;
+
+  useEffect(() => {
+    if (isToday && showHeader && ref.current) ref.current.scrollIntoView({ block: "start", behavior: "auto" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isToday, showHeader]);
+
+  const NowLine = () => (
+    <div className="flex items-center gap-2 py-0.5" aria-label="עכשיו">
+      <span className="rounded-full bg-[#FF1744] px-2 py-0.5 text-[11px] font-black tabular-nums text-white shadow-[0_0_10px_#FF1744]">{nowStr}</span>
+      <span className="rgb-bar h-[3px] flex-1 rounded-full shadow-[0_0_8px_rgba(255,23,68,0.6)]" />
+    </div>
+  );
+
+  return (
+    <section ref={ref} className="flex scroll-mt-4 flex-col gap-2.5">
+      {showHeader && (
+        <button onClick={() => onOpenDay(k)} className="flex items-center gap-2.5 px-1 text-right">
+          <span
+            className={cn(
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-lg font-black tabular-nums",
+              isToday ? "rgb-bg text-white shadow-[0_0_14px_rgba(255,23,68,0.45)]" : "bg-white text-[#0F172A] ring-1 ring-[#E2E8F0]",
+            )}
+          >
+            {day.getDate()}
+          </span>
+          <span className="flex flex-col">
+            <span className="text-base font-extrabold text-[#0F172A]">
+              {isToday ? "היום, " : ""}יום {HE_WEEKDAYS_LONG[day.getDay()]}
+            </span>
+            <span className="text-xs font-bold text-[#64748B]">
+              {day.getDate()}/{day.getMonth() + 1} · {sorted.length ? `${sorted.length} פעילויות` : "אין פעילויות"}
+            </span>
+          </span>
+          <span className="mr-auto flex gap-1">
+            {typeCounts(sorted).map(t => (
+              <span key={t.color} className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full px-1.5 text-[11px] font-black text-white" style={{ background: t.color }}>
+                {t.count}
+              </span>
+            ))}
+          </span>
+        </button>
+      )}
+      {sorted.length === 0 ? (
+        <>
+          {isToday && <NowLine />}
+          <button
+            onClick={() => onAdd(k)}
+            className={cn(
+              "rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-white/60 px-4 text-center text-sm font-bold text-[#94A3B8]",
+              showHeader ? "py-3" : "py-6",
+            )}
+          >
+            + הוספת פעילות
+          </button>
+        </>
+      ) : (
+        sorted.map((e, i) => (
+          <React.Fragment key={e.id}>
+            {i === nowAt && <NowLine />}
+            <AgendaCard e={e} onClick={() => onOpenEvent(e)} />
+          </React.Fragment>
+        ))
+      )}
+      {sorted.length > 0 && nowAt === sorted.length && <NowLine />}
+    </section>
   );
 }
 
