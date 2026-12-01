@@ -219,6 +219,24 @@ export function InfoView({ i }: { i: InfoPage }) {
   return (
     <div className="flex flex-col gap-4">
       {i.images.length > 0 && <Gallery images={i.images} alt={i.title} />}
+      {i.imageCredit && (
+        <p className="-mt-2 px-1 text-[11px] font-semibold text-[#94A3B8]">
+          {i.imageCredit.kind === "ai" ? (
+            "תמונה להמחשה (נוצרה ב-AI)"
+          ) : (
+            <>
+              תמונה:{" "}
+              <a href={i.imageCredit.source} target="_blank" rel="noopener noreferrer" className="underline">
+                {i.imageCredit.author || "Wikimedia Commons"}
+              </a>{" "}
+              / Wikimedia Commons,{" "}
+              <a href={i.imageCredit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline" dir="ltr">
+                {i.imageCredit.license}
+              </a>
+            </>
+          )}
+        </p>
+      )}
       {i.content.length > 0 && <section className={card}><ContentBlocks blocks={i.content} /></section>}
       <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
         המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />

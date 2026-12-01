@@ -4,6 +4,7 @@
  */
 import raw from "./data/catalog.json";
 import mergedRaw from "./data/merged.json";
+import routeImagesRaw from "./data/routeImages.json";
 
 export type Block = { t: "h" | "h3" | "p" | "li" | "a"; text: string; href?: string };
 export interface SubCat { title: string; banner: string | null; path: string }
@@ -56,7 +57,8 @@ export interface Product {
   /** the same product on deeptours.co.il (kept as one product) */
   dt?: DtExtra;
 }
-export interface InfoPage { id: string; kind: "route" | "page"; path: string; source: string; title: string; content: Block[]; images: string[] }
+export interface ImageCredit { kind: "web" | "ai"; author?: string; license?: string; licenseUrl?: string; source?: string; file?: string }
+export interface InfoPage { id: string; kind: "route" | "page"; path: string; source: string; title: string; content: Block[]; images: string[]; imageCredit?: ImageCredit }
 interface Catalog {
   promoted: { path: string; title: string; text: string; image: string | null }[];
   source: string;
@@ -92,8 +94,17 @@ export const CATALOG: Catalog = {
   },
 };
 export const NEW_CATEGORIES = MERGED.newCats.filter(c => !c.hidden);
-export const INFO_BY_ID = MERGED.info;
-export const INFO = Object.values(MERGED.info);
+/** Route cards that had no image on the source get an openly licensed photo or an AI illustration (data/routeImages.json, credits kept per card). */
+const ROUTE_IMAGES = routeImagesRaw as Record<string, ImageCredit & { image: string }>;
+export const INFO_BY_ID: Record<string, InfoPage> = Object.fromEntries(
+  Object.entries(MERGED.info).map(([k, i]) => {
+    const extra = ROUTE_IMAGES[k];
+    if (!extra || i.images.length) return [k, i];
+    const { image, ...credit } = extra;
+    return [k, { ...i, images: [image], imageCredit: credit }];
+  }),
+);
+export const INFO = Object.values(INFO_BY_ID);
 export const PRODUCTS = Object.values(CATALOG.products);
 const byPath = new Map(PRODUCTS.map(p => [p.path, p]));
 const byToken = new Map<string, Product>();
