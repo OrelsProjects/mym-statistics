@@ -75,14 +75,16 @@ export function UnhandledCallList({
                 className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="font-medium truncate">
-                    {title}
+                  <div className="flex min-w-0 items-center gap-2">
+                    <p className="font-medium truncate">
+                      <bdi>{title}</bdi>
+                    </p>
                     {group.count > 1 && (
-                      <span className="ms-2 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">
+                      <span className="inline-block shrink-0 whitespace-nowrap rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">
                         {group.count} שיחות
                       </span>
                     )}
-                  </p>
+                  </div>
                   <p className="text-sm text-muted-foreground" dir="ltr">
                     {call.number} · {formatCallTime(call.startDate)} ·{" "}
                     {callKindLabel(call.type)}
