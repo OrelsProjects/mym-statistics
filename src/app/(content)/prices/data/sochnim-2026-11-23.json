@@ -1,0 +1,1315 @@
+{
+ "id": "sochnim-2026-11-23",
+ "title": "sochnim.net – רשימת מוצרים",
+ "subtitle": "הסוכנים – אטרקציות, סדנאות ואירועים באילת",
+ "dateLine": "תאריך: 23/11/2026   |   סה\"כ 62 מוצרים   |   5 קטגוריות",
+ "banner": "/prices/sochnim/banner.jpg",
+ "contact": [
+  "לשאלות ניתן לפנות לאיציק",
+  "טלפון: 054-2444505"
+ ],
+ "categories": [
+  {
+   "id": "cat1",
+   "title": "אטרקציות ימיות",
+   "declaredCount": 7,
+   "priceColumns": [
+    "מחיר לאדם (₪)",
+    "מחיר לעד 50 איש (₪)",
+    "מחיר מעל 50 איש (₪)"
+   ],
+   "minLabel": "כמות מינימום",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "name": "צלילת היכרות באילת",
+       "link": "https://sochnim.net/he/marine-activity/introductory-dive-in-eilat.html",
+       "image": "/prices/sochnim/image2.jpg",
+       "short": "צלילה ראשונה למתחילים בים סוף",
+       "details": [],
+       "prices": [
+        [
+         "180"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "תיאור באתר: צלילת היכרות באילת – הדרך המושלמת לגלות את העולם התת-ימי המרהיב של ים סוף."
+       ]
+      },
+      {
+       "name": "שנירקול מודרך 0-10 משתתפים",
+       "link": "https://sochnim.net/he/marine-activity/guided-snorkeling-0-10-participants.html",
+       "image": "/prices/sochnim/image3.jpg",
+       "short": "שנורקלינג מודרך בקבוצה קטנה (עד 10)",
+       "details": [],
+       "prices": [
+        [
+         "100"
+        ],
+        [
+         "*"
+        ],
+        [
+         "*"
+        ]
+       ],
+       "min": [
+        "10"
+       ],
+       "notes": [
+        "ניתן להוסיף מציל: 250 ₪ לשעה, מינימום שעתיים.",
+        "תיאור באתר: שנורקלינג מודרך וייחודי בים האדום."
+       ]
+      },
+      {
+       "name": "שנירקול מודרך 11-40 משתתפים",
+       "link": "https://sochnim.net/he/marine-activity/guided-snorkeling-11-40-participants.html",
+       "image": "/prices/sochnim/image4.jpg",
+       "short": "שנורקלינג מודרך לקבוצות 11-40",
+       "details": [],
+       "prices": [
+        [
+         "60"
+        ],
+        [
+         "*"
+        ],
+        [
+         "*"
+        ]
+       ],
+       "min": [
+        "*"
+       ],
+       "notes": [
+        "ניתן להוסיף מציל: 250 ₪ לשעה, מינימום שעתיים.",
+        "תיאור באתר: שנורקלינג מודרך לקבוצות גדולות – טבע וגיבוש."
+       ]
+      },
+      {
+       "name": "שנירקול מודרך מעל 40 משתתפים",
+       "link": "https://sochnim.net/he/marine-activity/guided-snorkeling-for-over-40-participants.html",
+       "image": "/prices/sochnim/image5.jpg",
+       "short": "שנורקלינג מודרך לקבוצות גדולות (40+)",
+       "details": [],
+       "prices": [
+        [
+         "45"
+        ],
+        [
+         "*"
+        ],
+        [
+         "*"
+        ]
+       ],
+       "min": [
+        "*"
+       ],
+       "notes": [
+        "ניתן להוסיף מציל: 250 ₪ לשעה, מינימום שעתיים.",
+        "תיאור באתר: שנירקול מודרך לקבוצות מעל 40, בליווי מקצועי צמוד."
+       ]
+      },
+      {
+       "name": "סירות לנהיגה עצמית",
+       "link": "https://sochnim.net/he/marine-activity/self-driving-boats.html",
+       "image": "/prices/sochnim/image6.jpg",
+       "short": "שייט עצמאי ללא רישיון שייט",
+       "details": [],
+       "prices": [
+        [
+         "לא זמין"
+        ],
+        [
+         "*"
+        ],
+        [
+         "*"
+        ]
+       ],
+       "min": [
+        "*"
+       ],
+       "notes": [
+        "אין זמינות בשלב זה!",
+        "תיאור באתר: סירות לנהיגה עצמית – חוויה פרטית ומלאת הרפתקאות במפרץ אילת."
+       ]
+      },
+      {
+       "name": "שייט ביאכטה במפרץ אילת",
+       "link": "https://sochnim.net/he/marine-activity/yacht-cruise-in-the-gulf-of-eilat.html",
+       "image": "/prices/sochnim/image7.jpg",
+       "short": "שייט יוקרתי ביאכטה בים האדום",
+       "details": [],
+       "prices": [
+        [],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "מחירים לפי תאריך וכמות. מחיר מינימום 65 שקל.",
+        "תיאור באתר: שייט ביאכטה עם נופים מרהיבים ושירות ברמה גבוהה."
+       ]
+      },
+      {
+       "name": "חבילת ספורט ימי 360",
+       "link": "https://sochnim.net/he/marine-activity/water-sports-package.html",
+       "image": "/prices/sochnim/image8.jpg",
+       "short": "קרייזי שארק, סקוטרים, שייט ודולפינים",
+       "details": [],
+       "prices": [
+        [
+         "2400"
+        ],
+        [
+         "2200"
+        ],
+        [
+         "2000"
+        ]
+       ],
+       "min": [
+        "*"
+       ],
+       "notes": [
+        "מחיר לסירה ו־12 איש בסירה.",
+        "תיאור באתר: הפעילויות הימיות השוות ביותר במפרץ, בחבילה אחת."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cat2",
+   "title": "אטרקציות מדבר",
+   "declaredCount": 8,
+   "priceColumns": [
+    "מחיר לאדם עד 20 (₪)",
+    "מחיר לעד 50 איש (₪)",
+    "מחיר מעל 50 איש (₪)"
+   ],
+   "minLabel": "כמות מינימום",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "name": "תוואי מבצע כיבוש אילת",
+       "link": "https://sochnim.net/he/desert-trips/uvda-law360.html",
+       "image": "/prices/sochnim/image9.jpg",
+       "short": "טיול ג'יפים בעקבות מבצע עובדה (כשעתיים)",
+       "details": [],
+       "prices": [
+        [
+         "220"
+        ],
+        [
+         "200"
+        ],
+        [
+         "178"
+        ]
+       ],
+       "min": [
+        "7"
+       ],
+       "notes": [
+        "תיאור באתר: בעקבות מבצע עובדה לכיבוש אילת: טיול ג'יפים מהרי אילת לאום רשרש"
+       ]
+      },
+      {
+       "name": "טיול ג'פים באילת שעתיים",
+       "link": "https://sochnim.net/he/desert-trips/lawyers-two-hour-jeep-tour-in-eilat360.html",
+       "image": "/prices/sochnim/image10.jpg",
+       "short": "טיול ג'יפים של שעתיים בהרי אילת",
+       "details": [],
+       "prices": [
+        [
+         "150"
+        ],
+        [
+         "160"
+        ],
+        [
+         "170"
+        ]
+       ],
+       "min": [
+        "7"
+       ],
+       "notes": [
+        "תיאור באתר: טיול ג'יפים מלא אדרנלין בין הרים אדומים, קניונים ונופים פראיים של אילת."
+       ]
+      },
+      {
+       "name": "טיול ג'יפים באילת 4 שעות",
+       "link": "https://sochnim.net/he/desert-trips/lawyer-jeep-tour-in-eilat-4-hours360.html",
+       "image": "/prices/sochnim/image11.jpg",
+       "short": "טיול ג'יפים מדברי של 4 שעות",
+       "details": [],
+       "prices": [
+        [
+         "500"
+        ],
+        [
+         "450"
+        ],
+        [
+         "400"
+        ]
+       ],
+       "min": [
+        "7"
+       ],
+       "notes": [
+        "תיאור באתר: טיול ג'יפים מודרך של 4 שעות באזורים היפים והנסתרים ביותר של הרי אילת."
+       ]
+      },
+      {
+       "name": "טיול ג'יפים יום שלם באילת",
+       "link": "https://sochnim.net/he/desert-trips/lawyer-full-day-jeep-tour-in-eilat360.html",
+       "image": "/prices/sochnim/image12.jpg",
+       "short": "טיול ג'יפים יום שלם כולל ארוחות שטח",
+       "details": [],
+       "prices": [
+        [
+         "1000"
+        ],
+        [
+         "950"
+        ],
+        [
+         "850"
+        ]
+       ],
+       "min": [
+        "7"
+       ],
+       "notes": [
+        "תיאור באתר: יום שלם של נהיגה אתגרית בשטח, נופים מדבריים וארוחות שטח."
+       ]
+      },
+      {
+       "name": "טיול ג'יפים לבריכות הפלמינגו",
+       "link": "https://sochnim.net/he/desert-trips/lawyers-jeep-trip-to-the-flamingo-pools-in-the-arava360.html",
+       "image": "/prices/sochnim/image13.jpg",
+       "short": "טיול ג'יפים לבריכות הפלמינגו בערבה",
+       "details": [],
+       "prices": [
+        [
+         "220"
+        ],
+        [
+         "200"
+        ],
+        [
+         "178"
+        ]
+       ],
+       "min": [
+        "7"
+       ],
+       "notes": [
+        "תיאור באתר: טיול ג'יפים בערבה, דרך דיונות חול, אל בריכות הפלמינגו הוורודות."
+       ]
+      },
+      {
+       "name": "תצפית כוכבים",
+       "link": "https://sochnim.net/he/desert-trips/lawyers-star-obzer360.html",
+       "image": "/prices/sochnim/image14.jpg",
+       "short": "שעה וחצי תצפית כוכבים בהרי אילת",
+       "details": [],
+       "prices": [
+        [
+         "150"
+        ],
+        [],
+        []
+       ],
+       "min": [
+        "10"
+       ],
+       "notes": [
+        "תיאור באתר: נופשים באילת או בערבה? מחפשים בילוי ערב מעניין ולא שגרתי? מוכנים לחוויה בלתי נשכחת?"
+       ]
+      },
+      {
+       "name": "טיול ג׳יפים לפארק תמנע",
+       "link": "https://sochnim.net/he/desert-trips/PricelistItem19546549393241.html",
+       "image": "/prices/sochnim/image15.jpg",
+       "short": "טיול ג'יפים משפחתי בפארק תמנע",
+       "details": [],
+       "prices": [
+        [
+         "320"
+        ],
+        [
+         "350"
+        ],
+        [
+         "400"
+        ]
+       ],
+       "min": [
+        "7"
+       ],
+       "notes": [
+        "תיאור באתר: טיול ג'יפים לפארק תמנע – נופים, היסטוריה עתיקה ויום של כיף לכל המשפחה."
+       ]
+      },
+      {
+       "name": "טיול רייזרים",
+       "link": "https://sochnim.net/he/desert-trips/lawyers-razer-tour360.html",
+       "image": "/prices/sochnim/image16.jpg",
+       "short": "טיול רייזרים בהרי אילת, נהיגה עצמית",
+       "details": [],
+       "prices": [
+        [
+         "850"
+        ],
+        [
+         "780"
+        ],
+        [
+         "720"
+        ]
+       ],
+       "min": [
+        "4"
+       ],
+       "notes": [
+        "תיאור באתר: חוויה מטריפת חושים של נהיגת רייזרים בשטח, בנופים שמקיפים את אילת."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cat3",
+   "title": "מסיבות ואירועי חוף",
+   "declaredCount": 30,
+   "priceColumns": [
+    "מחיר לאדם (₪)",
+    "מחיר לעד 50 איש (₪)",
+    "מחיר מעל 50 איש (₪)"
+   ],
+   "minLabel": "כמות",
+   "sections": [
+    {
+     "title": "חוף קיסוס – אירועים ומסיבות",
+     "items": [
+      {
+       "name": "בר חוף 3 שעות עד 50 איש",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/kisus1.html",
+       "image": "/prices/sochnim/image17.jpg",
+       "short": "בר פתוח 3 שעות, קבוצות עד 50",
+       "details": [
+        "הישיבה במתחם המסעדה + חוף כולל צוות בר, ניקיון בשטח המסעדה, מנהל אירוע וחלוקת צמידים (נציג מטעם המסעדה יחד עם נציג מטעם הקבוצה למען מספור וזיהוי האורחים)",
+        "הבר יגיש: משקאות קלים, מוגזים, דיאט, מתקן מים קרים, בירה מקומית מהחבית גולדסטאר, הייניקן ונשנושי בר",
+        "בייגלה, זיתים ונאצ'וס."
+       ],
+       "prices": [
+        [],
+        [
+         "114"
+        ],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "בר חוף 3 שעות מעל 50 איש",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem12242740343422.html",
+       "image": "/prices/sochnim/image17.jpg",
+       "short": "בר פתוח 3 שעות, קבוצות מעל 50",
+       "details": [
+        "הישיבה במתחם המסעדה + חוף כולל צוות בר, ניקיון בשטח המסעדה, מנהל אירוע וחלוקת צמידים (נציג מטעם המסעדה יחד עם נציג מטעם הקבוצה למען מספור וזיהוי האורחים)",
+        "הבר יגיש: משקאות קלים, מוגזים, דיאט, מתקן מים קרים, בירה מהחבית גולדסטאר,הייניקן ונשנושי בר",
+        "בייגלה, זיתים ונאצ'וס.."
+       ],
+       "prices": [
+        [],
+        [],
+        [
+         "102"
+        ]
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "בר חוף 4 שעות עד 50 איש",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem15414979613423.html",
+       "image": "/prices/sochnim/image17.jpg",
+       "short": "בר פתוח 4 שעות, קבוצות עד 50",
+       "details": [
+        "הישיבה במתחם המסעדה + חוף כולל צוות בר, ניקיון בשטח המסעדה, מנהל אירוע וחלוקת צמידים (נציג מטעם המסעדה יחד עם נציג מטעם הקבוצה למען מספור וזיהוי האורחים).",
+        "הבר יגיש: משקאות קלים, מוגזים, דיאט, מתקן מים קרים, בירה מהחבית גולדסטאר, הייניקן ונשנושי בר",
+        "בייגלה, זיתים ונאצ'וס."
+       ],
+       "prices": [
+        [],
+        [
+         "132"
+        ],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "בר חוף 4 שעות מעל 50 איש",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem17217880743424.html",
+       "image": "/prices/sochnim/image17.jpg",
+       "short": "בר פתוח 4 שעות, קבוצות מעל 50",
+       "details": [
+        "הישיבה במתחם המסעדה + חוף כולל צוות בר, ניקיון בשטח המסעדה, מנהל אירוע וחלוקת צמידים (נציג מטעם המסעדה יחד עם נציג מטעם הקבוצה למען מספור וזיהוי האורחים).",
+        "הבר יגיש: משקאות קלים, מוגזים, דיאט, מתקן מים קרים, בירה מהחבית גולדסטאר, הייניקן ונשנושי בר",
+        "בייגלה, זיתים ונאצ'וס."
+       ],
+       "prices": [
+        [],
+        [],
+        [
+         "120"
+        ]
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "קבלת פנים עמדת קפה/ תה",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem7843580563436.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "עמדת קפה/תה עם מאפים, עד שעה",
+       "details": [
+        "קבלת פנים עמדת קפה/ תה פריצה עד שעה",
+        "כולל מאפים מתוק/ מלוח",
+        "העמדה הינה חופשית בהשגחה של הבר (שמירה על עמדה נקיה ומלאה) המאפים מוגשים לא כארוחת בוקר אלא כנשנוש על יד הקפה."
+       ],
+       "prices": [
+        [
+         "30"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "קבלת פנים עמדת קפה מכונה מקצועית",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem1013771033437.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "עמדת קפה במכונה מקצועית",
+       "details": [
+        "קבלת פנים עמדת קפה מכונה מקצועית + קפה/ תה, פריצה עד שעה",
+        "כולל מאפים מתוק/ מלוח",
+        "ללא עמדה חיצונית, יוצא מהבר בחוף בלבד במזיגה ע\"י צוות הבר והמאפים מוגשים על הבר לא כארוחת בוקר אלא כנשנוש על יד הקפה."
+       ],
+       "prices": [
+        [
+         "36"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "די ג'יי אירועי חברה - יום",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem7136561013438.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "די ג'יי לאירועי חברה ביום",
+       "details": [
+        "די ג'יי אירועי חברה - יום"
+       ],
+       "prices": [
+        [],
+        [
+         "2640"
+        ],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "ערב בני נוער בין השעות 20:00-23:00",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem15407108983441.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "ערב חוף לנוער: בר קל ודי ג'יי",
+       "details": [
+        "ערב בני נוער בין השעות 20:00-23:00",
+        "אופציה לפתיחה ב-19:30 בערב במידה ויש ארוחה",
+        "ועד 23:00 (חוק הרעש)",
+        "כולל:",
+        "מתחם החוף, בר משקאות קלים בלבד, מתקן מים קרים",
+        "די ג'יי + הגברה",
+        "אופציה לארוחת ערב"
+       ],
+       "prices": [
+        [
+         "72"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "ערב אירועי חברה בין השעות 20:00-23:00",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem9990667573442.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "ערב חברה: בר משקאות, בירה ודי ג'יי",
+       "details": [
+        "ערב אירועי חברה בין השעות 20:00-23:00 חוק הרעש",
+        "בר משקאות עד 3 שעות כולל משקאות קלים, מוגזים, דיאט, מתקן מים קרים, בירה מקומית מהחבית גולדסטאר והייניקן, יין הבית אדום לבן - ברקן, נשנושי בר בייגלה, חמוצים, בוטנים, די ג'יי + קריוקי + הגברה."
+       ],
+       "prices": [
+        [
+         "172.8"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "ערב שוטרים עד 3 שעות",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem11528930933444.html",
+       "image": "/prices/sochnim/image19.jpg",
+       "short": "ערב שוטרים: בר משקאות ודי ג'יי",
+       "details": [
+        "ערב שוטרים עד 3 שעות כולל:",
+        "בר משקאות קלים, מוגזים, דיאט, בירה מקומית מהחבית גולסדטאר, הייניקן, יין אדום, לבן, מתקן מים קרים ונשנושי בר (בייגלה, זיתים ונאצ'וס)",
+        "די ג'יי + הגברה + קריוקי",
+        "פריצת טוגנים עד שעה כולל: פסטלים, סיגרים, פלאפל חומוס וירקות חתוכים."
+       ],
+       "prices": [
+        [
+         "114"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "ארוחות צהרים לבחירה",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem15972441643445.html",
+       "image": "/prices/sochnim/image19.jpg",
+       "short": "המבורגר או שניצלונים עם צ'יפס",
+       "details": [
+        "ארוחות צהרים לבחירה בין",
+        "המבורגר וצ'יפס או שניצלונים וצ'יפס ללא הגבלת כמות.",
+        "תשובה לצמחוניים/ טבעוניים/ ללא לגלוטן",
+        "אלרגיות מסכנות חיים- אנחנו לא לוקחים אחריות"
+       ],
+       "prices": [
+        [
+         "72"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "ערב חיילים בין 3-4 שעות",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem652000373446.html",
+       "image": "/prices/sochnim/image19.jpg",
+       "short": "ערב חיילים: די ג'יי וקריוקי",
+       "details": [
+        "ערב חיילים בין 3-4 שעות כולל:",
+        "די ג'יי + הגברה + קריוקי",
+        "2 משקאות קלים (כוסות) לכל חייל + מתקן מים קרים",
+        "מינימום 50 משתתפים"
+       ],
+       "prices": [
+        [
+         "60"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "מתחם \"בריאוטבע\"",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem5011743763447.html",
+       "image": "/prices/sochnim/image19.jpg",
+       "short": "מתחם טיפולים ועיסויים במקום",
+       "details": [
+        "מתחם \"בריאוטבע\":",
+        "מתחם הכולל מגוון טעימות טיפולים ועיסויים – עיסוי תאילנדי, שיאצו, רפלקסולוגיה, עיסוי קרקפת ועוד...",
+        "בכל שעה עד 4 טיפולים לכל מטפל."
+       ],
+       "prices": [
+        [
+         "348"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      }
+     ]
+    },
+    {
+     "title": "חוף קיסוס – שוברים ותוספות",
+     "items": [
+      {
+       "name": "שובר קרטיב",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem19203807873433.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "שובר לקרטיב",
+       "details": [
+        "שובר קרטיב"
+       ],
+       "prices": [
+        [
+         "3.6"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "סירות/קייק פירות",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem9951700123454.html",
+       "image": "/prices/sochnim/image20.jpg",
+       "short": "סירות או קייק פירות העונה",
+       "details": [
+        "2סירות פירות מתאים עד 80 משתתפים",
+        "קייק פירות מתאים עד 100 משתתפים",
+        "קייק פירות מתאים עד 200 משתתפים",
+        "מגוון פירות העונה , אופציה לערבב חלק פירות וחלק סוכריות גומי ללא תוספת תשלום."
+       ],
+       "prices": [
+        [
+         "2645"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "פריצת טוגנים עד שעה וחצי",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem4230885763452.html",
+       "image": "/prices/sochnim/image20.jpg",
+       "short": "פריצת טוגנים: פסטלים, פלאפל, קובה",
+       "details": [
+        "פריצת טוגנים עד שעה וחצי כולל:",
+        "פסטלים, סיגרים, פלאפל, קובה, חומוס",
+        "ירקות חתוכים"
+       ],
+       "prices": [
+        [
+         "48"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "פריצת בר פירות עד שעה",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem18985570913450.html",
+       "image": "/prices/sochnim/image20.jpg",
+       "short": "בר פירות העונה, עד שעה",
+       "details": [
+        "פריצת בר פירות עד שעה מגוון פירות העונה לפחות 5 סוגי פירות"
+       ],
+       "prices": [
+        [
+         "24"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "אופציה לפריצת בר עד שעה אבטיח ומלון בלבד",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem15981402323449.html",
+       "image": "/prices/sochnim/image20.jpg",
+       "short": "בר אבטיח ומלון, עד שעה",
+       "details": [
+        "אופציה לפריצת בר עד שעה אבטיח ומלון בלבד."
+       ],
+       "prices": [
+        [
+         "24"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "פריצת אדממה",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem958901193440.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "פריצת אדממה, לאדם",
+       "details": [
+        "פריצת אדממה פר אדם"
+       ],
+       "prices": [
+        [
+         "12"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "גלידה סורבה בגביע",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem8395332793439.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "גלידת סורבה בגביע",
+       "details": [
+        "גלידה סורבה בגביע פסיפלורה, תות ולימון אירועי ערב/ יום"
+       ],
+       "prices": [
+        [
+         "18"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "שובר קפה / תה / אספרסו",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem6779678673435.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "שובר לקפה, תה או אספרסו",
+       "details": [
+        "שובר קפה / תה",
+        "אספרסו פר אדם"
+       ],
+       "prices": [
+        [
+         "12"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "בקבוקי שתיה גדולים",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem10842919703434.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "שובר לבקבוק שתייה גדול",
+       "details": [
+        "מכירה בקבוקי שתיה גדולים לקבוצות",
+        "עלות לבקבוק במידה ורוצים לרכוש במרוכז"
+       ],
+       "prices": [
+        [
+         "10.8"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "שובר כוס בירה גולדסטאר",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem3847735893425.html",
+       "image": "/prices/sochnim/image21.jpg",
+       "short": "שובר לכוס בירה גולדסטאר",
+       "details": [
+        "שובר כוס בירה מהחבית גולדסטאר 1/3"
+       ],
+       "prices": [
+        [
+         "25.2"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "שובר גלידה ממגוון גלידות שבמקרר",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem10618169393432.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "שובר לגלידה מהמקרר",
+       "details": [
+        "שובר גלידה ממגוון גלידות שבמקרר"
+       ],
+       "prices": [
+        [
+         "14.4"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "צ'ייסר וודקה/ ערק/ וויסקי עד 3 שעות",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem2512794793431.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "צ'ייסרים לאורך 3 שעות",
+       "details": [
+        "צ'ייסר לקבוצות וודקה/ ערק/ וויסקי עד 3 שעות"
+       ],
+       "prices": [
+        [
+         "66"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "צ'ייסר וודקה/ ערק/ וויסקי",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem3694223863430.html",
+       "image": "/prices/sochnim/image18.jpg",
+       "short": "שובר לצ'ייסר אלכוהול",
+       "details": [
+        "צ'ייסר לקבוצות וודקה/ ערק/ וויסקי"
+       ],
+       "prices": [
+        [
+         "14.4"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "שובר בקבוק שתיה קלה קטן",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem18658804113429.html",
+       "image": "/prices/sochnim/image22.jpg",
+       "short": "שובר לבקבוק שתייה קטן",
+       "details": [
+        "שובר בקבוק שתיה קלה קטן"
+       ],
+       "prices": [
+        [
+         "12"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "שובר כוס בירה הייניקן",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem4326461353428.html",
+       "image": "/prices/sochnim/image23.jpg",
+       "short": "שובר לכוס בירה הייניקן",
+       "details": [
+        "שובר כוס בירה מהחבית הייניקן 1/2"
+       ],
+       "prices": [
+        [
+         "32.4"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "שובר כוס בירה הייניקן",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem14104624713427.html",
+       "image": "/prices/sochnim/image23.jpg",
+       "short": "שובר לכוס בירה הייניקן",
+       "details": [
+        "שובר כוס בירה מהחבית הייניקן 1/3"
+       ],
+       "prices": [
+        [
+         "28.8"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      },
+      {
+       "name": "שובר כוס בירה גולדסטאר",
+       "link": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem9441942503426.html",
+       "image": "/prices/sochnim/image21.jpg",
+       "short": "שובר לכוס בירה גולדסטאר",
+       "details": [
+        "שובר כוס בירה מהחבית גולדסטאר 1/2"
+       ],
+       "prices": [
+        [
+         "30"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cat4",
+   "title": "מזון ומשקאות (מסעדות)",
+   "declaredCount": 5,
+   "priceColumns": [
+    "מחיר לאדם (₪)",
+    "מחיר לעד 50 איש (₪)",
+    "מחיר מעל 50 איש (₪)"
+   ],
+   "minLabel": "כמות",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "name": "מסעדת ברביס",
+       "link": "https://sochnim.net/he/food-and-beverage/barbis-lawyers.html",
+       "image": "/prices/sochnim/image24.jpg",
+       "short": "דיל ארוחות",
+       "details": [],
+       "prices": [
+        [
+         "75"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "מסעדת ברביס – הדיינר הראשון של אילת, מאז 2003."
+       ]
+      },
+      {
+       "name": "מסעדת עומר׳ס",
+       "link": "https://sochnim.net/he/food-and-beverage/omers-lawyers.html",
+       "image": "/prices/sochnim/image25.jpg",
+       "short": "דיל ארוחות",
+       "details": [],
+       "prices": [
+        [
+         "75"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "סנדוויץ' בר של השף טל הרשקוביץ (מאז 2015) – ארוחות שף בהשראת מטבחי העולם."
+       ]
+      },
+      {
+       "name": "עומר׳ס אקספרס",
+       "link": "https://sochnim.net/he/food-and-beverage/omersexpress-lawyers.html",
+       "image": "/prices/sochnim/image26.jpg",
+       "short": "כריכים בשרים כשרים",
+       "details": [],
+       "prices": [
+        [
+         "65"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "ארוחה מהירה, טרייה ואיכותית על הים, מחומרי גלם טריים."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cat5",
+   "title": "סדנאות – סדנאות בוטיק לקבוצות",
+   "declaredCount": 12,
+   "priceColumns": [
+    "מחיר לאדם (₪)",
+    "מחיר לעד 50 איש (₪)",
+    "מחיר מעל 50 איש (₪)"
+   ],
+   "minLabel": "כמות",
+   "sections": [
+    {
+     "title": null,
+     "items": [
+      {
+       "name": "מיינדפולנס",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem10881010883461.html",
+       "image": "/prices/sochnim/image27.jpg",
+       "short": "סדנת קשב, הרפיה וחיבור גוף-נפש",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "הקצב המהיר מכניס אותנו לפעולה אוטומטית ולשטף מחשבות ורגשות בלי לשים לב."
+       ]
+      },
+      {
+       "name": "ריפוי עצמי",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem13140958493462.html",
+       "image": "/prices/sochnim/image28.jpg",
+       "short": "כלים לוויסות רגשי, נשימה ו-EFT",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "סדנה חווייתית עם ארגז כלים מעשי ליומיום, לתמיכה בגוף ובנפש ולהשבת היציבות והרוגע."
+       ]
+      },
+      {
+       "name": "מדיטציית צ'אקרות",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem14426254813463.html",
+       "image": "/prices/sochnim/image29.jpg",
+       "short": "סדנת צ'אקרות: נשימה, תנועה ודמיון מודרך",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "היכרות חווייתית עם הצ'אקרות, מרכזי האנרגיה שבנו, להקשבה פנימית, איזון ורוגע."
+       ]
+      },
+      {
+       "name": "דמיון מודרך בתדר 'תטא'",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem4462481083464.html",
+       "image": "/prices/sochnim/image30.jpg",
+       "short": "הרפיה ודמיון מודרך בהשראת גלי תטא",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "סדנת הרפיה ודמיון מודרך במעבר העדין שבין ערנות לשינה, לריפוי והתחדשות."
+       ]
+      },
+      {
+       "name": "מגע וריפוי - תרגול בזוגות",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem13722521723465.html",
+       "image": "/prices/sochnim/image31.jpg",
+       "short": "סדנת מגע מרגיע: שיאצו, רייקי, רפלקסולוגיה",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "סדנה להעמקת החיבור דרך מגע פשוט וקשוב – תקשורת ללא מילים והורדת מתחים."
+       ]
+      },
+      {
+       "name": "אורח חיים בריא ותזונה לפי הרפואה הסינית",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem13715866373466.html",
+       "image": "/prices/sochnim/image32.jpg",
+       "short": "תזונה ואורח חיים לפי הרפואה הסינית",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "סדנה מעשית – איך שינויים קטנים בסדר היום, לפי מחזוריות הטבע, מביאים נינוחות וסדר."
+       ]
+      },
+      {
+       "name": "טאי צ'י קונג",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem7067967443467.html",
+       "image": "/prices/sochnim/image33.jpg",
+       "short": "תנועה רכה, צ'י קונג ונשימה בטבע",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "תרגול צ'י קונג רך מתחת לפני המים – חוויה יוצאת דופן לגוף ולתודעה."
+       ]
+      },
+      {
+       "name": "רוקדים עם האנרגיה",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem6959935893468.html",
+       "image": "/prices/sochnim/image34.jpg",
+       "short": "ניעור, ריקוד חופשי ורגעי שקט",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "ניעור, ריקוד חופשי ורגעי שקט – מרחב בטוח לחוויה עמוקה של התחדשות."
+       ]
+      },
+      {
+       "name": "לרקוד את החיים",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem13491151253469.html",
+       "image": "/prices/sochnim/image35.jpg",
+       "short": "סדנת ריקוד ותנועה חווייתית לקבוצות",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "סדנת ריקוד חווייתית – ריקוד אישי, בזוגות ובקבוצה, לצלילי מוזיקה מגוונת."
+       ]
+      },
+      {
+       "name": "שירת הלב",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem4085436153470.html",
+       "image": "/prices/sochnim/image36.jpg",
+       "short": "נשימה, הפקת קול ושחרור רגשי",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "תרגול אישי בישיבה נינוחה, בתוך אנרגיה קבוצתית תומכת – הקשבה פנימית ורוגע."
+       ]
+      },
+      {
+       "name": "חיים בתדר חדש",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem7138525353471.html",
+       "image": "/prices/sochnim/image37.jpg",
+       "short": "שפה חיובית, הכרת תודה ואנרגיה",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "סדנה חווייתית על הכוח של שפת הדיבור ותשומת הלב בעיצוב המציאות שלנו."
+       ]
+      },
+      {
+       "name": "זוגיות משורש הנשמה",
+       "link": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem19545808933472.html",
+       "image": "/prices/sochnim/image38.jpg",
+       "short": "סדנה ליצירת זוגיות מודעת",
+       "details": [],
+       "prices": [
+        [
+         "מינימום 20 איש",
+         "70"
+        ],
+        [],
+        []
+       ],
+       "min": [],
+       "notes": [
+        "מרחב בטוח להכנה לזוגיות חדשה, ולזוגות או יחידים שרוצים להעמיק את הקשר."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

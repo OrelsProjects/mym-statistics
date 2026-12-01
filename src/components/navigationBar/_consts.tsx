@@ -1,5 +1,5 @@
 import { ElementType } from "react";
-import { IoStatsChartOutline, IoStatsChart, IoCalendarOutline, IoCalendar, IoCalendarNumberOutline, IoCalendarNumber } from "react-icons/io5";
+import { IoStatsChartOutline, IoStatsChart, IoCalendarOutline, IoCalendar, IoCalendarNumberOutline, IoCalendarNumber, IoPricetagsOutline, IoPricetags } from "react-icons/io5";
 
 import { FaRegEnvelope } from "react-icons/fa";
 import { FaEnvelope } from "react-icons/fa6";
@@ -10,7 +10,7 @@ import { cn } from "../../lib/utils";
 export interface NavigationBarItem {
   icon: ElementType;
   iconActive: ElementType;
-  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן";
+  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "מחירונים";
   href: string;
 }
 
@@ -68,5 +68,15 @@ export const BottomBarItems: NavigationBarItem[] = [
     ),
     label: "יומן",
     href: "/calendar",
+  },
+  {
+    icon: ({ className }: { className?: string }) => (
+      <IoPricetagsOutline className={cn(classNameInActive, className)} />
+    ),
+    iconActive: ({ className }: { className?: string }) => (
+      <IoPricetags className={cn(classNameActive, className)} />
+    ),
+    label: "מחירונים",
+    href: "/prices",
   },
 ];
