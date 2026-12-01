@@ -1,0 +1,48 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { Search, X } from "lucide-react";
+import type { SearchItem } from "./catalog";
+
+export default function SearchBox({ items }: { items: SearchItem[] }) {
+  const [q, setQ] = useState("");
+  const query = q.trim().toLowerCase();
+  const found = useMemo(
+    () => (query ? items.filter(i => `${i.name} ${i.short} ${i.cat}`.toLowerCase().includes(query)).slice(0, 30) : []),
+    [items, query],
+  );
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-sm ring-1 ring-[#E2E8F0] focus-within:ring-2 focus-within:ring-[#F95C19]">
+        <Search className="h-5 w-5 shrink-0 text-[#94A3B8]" />
+        <input
+          value={q}
+          onChange={e => setQ(e.target.value)}
+          placeholder="חיפוש בכל הקטלוג"
+          className="min-w-0 flex-1 bg-transparent text-base font-semibold text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
+        />
+        {q && (
+          <button onClick={() => setQ("")} aria-label="ניקוי חיפוש" className="rounded-full p-1 text-[#64748B]">
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </label>
+      {query && (
+        <div className="flex flex-col gap-2">
+          <p className="px-1 text-sm font-semibold text-[#64748B]">{found.length ? `נמצאו ${found.length} מוצרים` : "לא נמצאו מוצרים"}</p>
+          {found.map(i => (
+            <Link key={i.id} href={i.path} className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
+              {i.thumb ? <img src={i.thumb} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="break-words text-sm font-extrabold text-[#0F172A]">{i.name}</span>
+                <span className="text-xs font-semibold text-[#94A3B8]">{i.cat}</span>
+              </span>
+              {i.price && <span className="shrink-0 text-sm font-black text-[#0F172A]" dir="ltr">{i.price}</span>}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,4089 @@
+{
+ "source": "https://sochnim.net",
+ "fetchedAt": "2026-12-01",
+ "nav": [
+  {
+   "path": "/sochnim/workshops",
+   "title": "סדנאות"
+  },
+  {
+   "path": "/sochnim/marine-activity",
+   "title": "אטרקציות ימיות"
+  },
+  {
+   "path": "/sochnim/desert-trips",
+   "title": "אטרקציות מדבר"
+  },
+  {
+   "path": "/sochnim/desert-and-sea-packages",
+   "title": "מבצעי חופשה"
+  },
+  {
+   "path": "/sochnim/accommodation-in-eilat",
+   "title": "לינה"
+  },
+  {
+   "path": "/sochnim/food-and-beverage",
+   "title": "מזומ\"ש"
+  },
+  {
+   "path": "/sochnim/beach-events-and-parties",
+   "title": "מסיבות ואירועי חוף"
+  }
+ ],
+ "footer": [
+  {
+   "path": "/sochnim/workshops",
+   "title": "סדנאות",
+   "sub": "סדנאות"
+  },
+  {
+   "path": "/sochnim/marine-activity",
+   "title": "אטרקציות ימיות",
+   "sub": "אטרקציות ימיות באילת"
+  },
+  {
+   "path": "/sochnim/desert-trips",
+   "title": "אטרקציות מדבר",
+   "sub": "אטרקציות מדבר באילת"
+  },
+  {
+   "path": "/sochnim/desert-and-sea-packages",
+   "title": "מבצעי חופשה",
+   "sub": "EXTRA-MEMBERS"
+  },
+  {
+   "path": "/sochnim/accommodation-in-eilat",
+   "title": "לינה",
+   "sub": "לינה באילת"
+  },
+  {
+   "path": "/sochnim/schools",
+   "title": "בתי ספר",
+   "sub": "בתי ספר"
+  },
+  {
+   "path": "/sochnim/rentals",
+   "title": "הזמנות",
+   "sub": "הזמנות"
+  },
+  {
+   "path": "/sochnim/food-and-beverage",
+   "title": "מזומ\"ש",
+   "sub": "מזון ומשקאות"
+  },
+  {
+   "path": "/sochnim/beach-events-and-parties",
+   "title": "מסיבות ואירועי חוף",
+   "sub": "מסיבות ואירועי חוף"
+  }
+ ],
+ "categories": {
+  "/sochnim/workshops": {
+   "path": "/sochnim/workshops",
+   "source": "https://sochnim.net/he/workshops/",
+   "title": "סדנאות",
+   "subs": [
+    {
+     "title": "סדנאות צלילה חופשית",
+     "banner": "/sochnim/img/a2be1c23e509ca.webp",
+     "path": "/sochnim/workshops/workshopfree-diving"
+    },
+    {
+     "title": "סדנאות בוטיק לקבוצות",
+     "banner": "/sochnim/img/0ff19dc014b648.webp",
+     "path": "/sochnim/workshops/WorkshopsBoutique"
+    }
+   ],
+   "iframe": null,
+   "intro": [],
+   "products": []
+  },
+  "/sochnim/marine-activity": {
+   "path": "/sochnim/marine-activity",
+   "source": "https://sochnim.net/he/marine-activity/",
+   "title": "אטרקציות ימיות",
+   "subs": [],
+   "iframe": null,
+   "intro": [],
+   "products": [
+    "2682",
+    "2683",
+    "2684",
+    "2685",
+    "2679",
+    "3298",
+    "3410"
+   ]
+  },
+  "/sochnim/desert-trips": {
+   "path": "/sochnim/desert-trips",
+   "source": "https://sochnim.net/he/desert-trips/",
+   "title": "אטרקציות מדבר",
+   "subs": [],
+   "iframe": null,
+   "intro": [],
+   "products": [
+    "3235",
+    "3236",
+    "3237",
+    "3238",
+    "3239",
+    "3240",
+    "3241",
+    "3242",
+    "3485",
+    "3486"
+   ]
+  },
+  "/sochnim/desert-and-sea-packages": {
+   "path": "/sochnim/desert-and-sea-packages",
+   "source": "https://sochnim.net/he/desert-and-sea-packages/",
+   "title": "EXTRA-MEMBERS",
+   "subs": [
+    {
+     "title": "חבילות",
+     "banner": "/sochnim/img/324eec976e957a.webp",
+     "path": "/sochnim/desert-and-sea-packages/packages"
+    },
+    {
+     "title": "מבצעי חופשה",
+     "banner": "/sochnim/img/1fd42a93d8e2ce.webp",
+     "path": "/sochnim/desert-and-sea-packages/holyday-offers"
+    }
+   ],
+   "iframe": null,
+   "intro": [],
+   "products": []
+  },
+  "/sochnim/desert-and-sea-packages/holyday-offers": {
+   "path": "/sochnim/desert-and-sea-packages/holyday-offers",
+   "source": "https://sochnim.net/he/desert-and-sea-packages/holyday-offers/",
+   "title": "מבצעי חופשה",
+   "subs": [],
+   "iframe": null,
+   "intro": [
+    {
+     "t": "h",
+     "text": "מבצעי חופשה"
+    }
+   ],
+   "products": []
+  },
+  "/sochnim/desert-and-sea-packages/packages": {
+   "path": "/sochnim/desert-and-sea-packages/packages",
+   "source": "https://sochnim.net/he/desert-and-sea-packages/packages/",
+   "title": "חבילות",
+   "subs": [],
+   "iframe": null,
+   "intro": [
+    {
+     "t": "h",
+     "text": "חבילות"
+    }
+   ],
+   "products": []
+  },
+  "/sochnim/accommodation-in-eilat": {
+   "path": "/sochnim/accommodation-in-eilat",
+   "source": "https://sochnim.net/he/accommodation-in-eilat/",
+   "title": "לינה באילת",
+   "subs": [],
+   "iframe": null,
+   "intro": [],
+   "products": [
+    "2719",
+    "2720",
+    "2721",
+    "2722"
+   ]
+  },
+  "/sochnim/food-and-beverage": {
+   "path": "/sochnim/food-and-beverage",
+   "source": "https://sochnim.net/he/food-and-beverage/",
+   "title": "מסעדות",
+   "subs": [],
+   "iframe": null,
+   "intro": [],
+   "products": [
+    "3311",
+    "3314",
+    "3320"
+   ]
+  },
+  "/sochnim/beach-events-and-parties": {
+   "path": "/sochnim/beach-events-and-parties",
+   "source": "https://sochnim.net/he/beach-events-and-parties/",
+   "title": "מסיבות וארועי חוף",
+   "subs": [
+    {
+     "title": "חוף קיסוס",
+     "banner": "/sochnim/img/b7dff60a54c4fe.webp",
+     "path": "/sochnim/beach-events-and-parties/kisuski"
+    }
+   ],
+   "iframe": null,
+   "intro": [],
+   "products": []
+  },
+  "/sochnim/rentals": {
+   "path": "/sochnim/rentals",
+   "source": "https://sochnim.net/he/rentals/",
+   "title": null,
+   "missing": true,
+   "subcats": [],
+   "products": []
+  },
+  "/sochnim/schools": {
+   "path": "/sochnim/schools",
+   "source": "https://sochnim.net/he/schools/",
+   "title": null,
+   "missing": true,
+   "subcats": [],
+   "products": []
+  },
+  "/sochnim/workshops/WorkshopsBoutique": {
+   "path": "/sochnim/workshops/WorkshopsBoutique",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/",
+   "title": "סדנאות בוטיק לקבוצות",
+   "subs": [],
+   "iframe": null,
+   "intro": [],
+   "products": [
+    "3461",
+    "3462",
+    "3463",
+    "3464",
+    "3465",
+    "3466",
+    "3467",
+    "3468",
+    "3469",
+    "3470",
+    "3471",
+    "3472"
+   ]
+  },
+  "/sochnim/workshops/workshopfree-diving": {
+   "path": "/sochnim/workshops/workshopfree-diving",
+   "source": "https://sochnim.net/he/workshops/workshopfree-diving/",
+   "title": "סדנאות צלילה חופשית",
+   "subs": [],
+   "iframe": null,
+   "intro": [],
+   "products": [
+    "3481",
+    "3482",
+    "3483"
+   ]
+  },
+  "/sochnim/beach-events-and-parties/kisuski": {
+   "path": "/sochnim/beach-events-and-parties/kisuski",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/",
+   "title": "חוף קיסוס",
+   "subs": [
+    {
+     "title": "אירועים ומסיבות",
+     "banner": "/sochnim/img/05aa335f2abf99.webp",
+     "path": "/sochnim/beach-events-and-parties/kisuski/kisos3"
+    },
+    {
+     "title": "שוברים ותוספות",
+     "banner": "/sochnim/img/c327911449975d.webp",
+     "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+    },
+    {
+     "title": "ארוחות",
+     "banner": "/sochnim/img/1a2d3f027852b0.webp",
+     "path": "/sochnim/beach-events-and-parties/kisuski/kisusmeal"
+    }
+   ],
+   "iframe": null,
+   "intro": [],
+   "products": []
+  },
+  "/sochnim/beach-events-and-parties/kisuski/kisos3": {
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/",
+   "title": "אירועים ומסיבות",
+   "subs": [],
+   "iframe": null,
+   "intro": [],
+   "products": [
+    "3322",
+    "3422",
+    "3423",
+    "3424",
+    "3436",
+    "3437",
+    "3438",
+    "3441",
+    "3442",
+    "3444",
+    "3445",
+    "3446",
+    "3447"
+   ]
+  },
+  "/sochnim/beach-events-and-parties/kisuski/kisusextra": {
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/",
+   "title": "שוברים ותוספות",
+   "subs": [],
+   "iframe": null,
+   "intro": [],
+   "products": [
+    "3433",
+    "3454",
+    "3452",
+    "3450",
+    "3449",
+    "3440",
+    "3439",
+    "3435",
+    "3434",
+    "3425",
+    "3432",
+    "3431",
+    "3430",
+    "3429",
+    "3428",
+    "3427",
+    "3426"
+   ]
+  },
+  "/sochnim/beach-events-and-parties/kisuski/kisusmeal": {
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusmeal",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusmeal/",
+   "title": "ארוחות",
+   "subs": [],
+   "iframe": null,
+   "intro": [
+    {
+     "t": "h",
+     "text": "ארוחות"
+    }
+   ],
+   "products": []
+  }
+ },
+ "products": {
+  "2721": {
+   "id": "2721",
+   "name": "יחידת אגס",
+   "source": "https://sochnim.net/he/accommodation-in-eilat/agas.html",
+   "path": "/sochnim/accommodation-in-eilat/agas",
+   "price": null,
+   "about": "יחידת אגס מכילה עד 3 אורחים וממוקם בלב שכונה שקטה, קרובה לפארק ומכולת ונמצאת כ- 5 דק נסיעה מהים והטיילת של אילת. מושלם לאורחים שבאים לטייל באילת ורוצים פינה נעימה, נקייה ויפה לנוח. גודל היחידה כ- 15 מטר מקסימום 3 אורחים חדר שינה עם מיטה זוגית. אפשרות לתוספת מזרון מטבח מאובזר במקרר ..",
+   "content": [
+    {
+     "t": "p",
+     "text": "יחידת אגס מכילה עד 3 אורחים וממוקם בלב שכונה שקטה, קרובה לפארק ומכולת ונמצאת כ- 5 דק נסיעה מהים והטיילת של אילת. מושלם לאורחים שבאים לטייל באילת ורוצים פינה נעימה, נקייה ויפה לנוח."
+    },
+    {
+     "t": "p",
+     "text": "גודל היחידה כ- 15 מטר"
+    },
+    {
+     "t": "p",
+     "text": "מקסימום 3 אורחים"
+    },
+    {
+     "t": "p",
+     "text": "חדר שינה עם מיטה זוגית. אפשרות לתוספת מזרון"
+    },
+    {
+     "t": "p",
+     "text": "מטבח מאובזר במקרר קטן, כירה חשמלית, קומקום, מכונת נספרסו"
+    },
+    {
+     "t": "p",
+     "text": "שירותים ומקלחת"
+    },
+    {
+     "t": "p",
+     "text": "טלוויזיה ומזגן"
+    },
+    {
+     "t": "p",
+     "text": "חצר עם פינת ישיבה"
+    },
+    {
+     "t": "p",
+     "text": "חניה צמודה"
+    }
+   ],
+   "categories": [
+    "/sochnim/accommodation-in-eilat"
+   ],
+   "short": "יחידת אגס מכילה עד 3 אורחים. היחידה ממוקמת במערב 7 בלב שכונה שקטה , קרובה לפארק וסופר ונמצאת כ- 5 דק נסיעה מהים והטיילת של אילת. מושלם לאורחים שבאים..",
+   "images": [
+    "/sochnim/img/fe008f5826d64f.webp"
+   ],
+   "thumb": "/sochnim/img/fe008f5826d64f.webp",
+   "shareToken": "g_L78MlEqTNYjDtZW5j1"
+  },
+  "2719": {
+   "id": "2719",
+   "name": "יחידה זוגית סטודיו רקפת",
+   "source": "https://sochnim.net/he/accommodation-in-eilat/couples-studio-room-.html",
+   "path": "/sochnim/accommodation-in-eilat/couples-studio-room-",
+   "price": null,
+   "about": "יחידת אירוח מרווחת ומאובזרת המתאימה לקבוצות של עד 4 אורחים, עם חצר קטנה ופינת ישיבה נעימה בחוץ. מה תמצאו ביחידה: שטח: כ-20 מטר מרובע חצר: חצר משותפת לינה: חדר שינה עם מיטה זוגית שני מזרנים נשלפים סלון: סלון נעים ומזמין מטבח: מטבח מאובזר הכולל מקרר קטן, כירה חשמלית, קומקום ומכונת ..",
+   "content": [
+    {
+     "t": "p",
+     "text": "יחידת אירוח מרווחת ומאובזרת המתאימה לקבוצות של עד 4 אורחים, עם חצר קטנה ופינת ישיבה נעימה בחוץ."
+    },
+    {
+     "t": "p",
+     "text": "מה תמצאו ביחידה:"
+    },
+    {
+     "t": "li",
+     "text": "שטח: כ-20 מטר מרובע"
+    },
+    {
+     "t": "li",
+     "text": "חצר: חצר משותפת"
+    },
+    {
+     "t": "li",
+     "text": "לינה:"
+    },
+    {
+     "t": "li",
+     "text": "חדר שינה עם מיטה זוגית"
+    },
+    {
+     "t": "li",
+     "text": "שני מזרנים נשלפים"
+    },
+    {
+     "t": "li",
+     "text": "סלון: סלון נעים ומזמין"
+    },
+    {
+     "t": "li",
+     "text": "מטבח: מטבח מאובזר הכולל מקרר קטן, כירה חשמלית, קומקום ומכונת נספרסו"
+    },
+    {
+     "t": "li",
+     "text": "חדר רחצה: שירותים ומקלחת"
+    },
+    {
+     "t": "li",
+     "text": "מכשירים: טלוויזיה ומזגן בכל חדר"
+    },
+    {
+     "t": "li",
+     "text": "חניה: חניה בקירבת מקום"
+    },
+    {
+     "t": "p",
+     "text": "היתרונות של מקום האירוח:"
+    },
+    {
+     "t": "li",
+     "text": "אווירה משפחתית: מקום האירוח מעוצב באווירה חמימה ומשפחתית, ומתאים לזוגות, משפחות קטנות או קבוצות חברים."
+    },
+    {
+     "t": "li",
+     "text": "מיקום: מקום האירוח ממוקם באזור שקט ונעים באילת, בקרבת אטרקציות, מסעדות וחנויות."
+    },
+    {
+     "t": "li",
+     "text": "נוחות: היחידה מאובזרת בכל מה שצריך לחופשה נוחה ונעימה, כולל מטבח מאובזר, חצר פרטית וחניה."
+    }
+   ],
+   "categories": [
+    "/sochnim/accommodation-in-eilat"
+   ],
+   "short": "יחידת אירוח מרווחת ומאובזרת המתאימה לקבוצות של עד 4 אורחים, עם חצר קטנה ופינת ישיבה נעימה בחוץ.",
+   "images": [
+    "/sochnim/img/d0e626279de296.webp"
+   ],
+   "thumb": "/sochnim/img/d0e626279de296.webp",
+   "shareToken": "d_fqYxpjuU2frx2V5Up1"
+  },
+  "2720": {
+   "id": "2720",
+   "name": "סוויטת גארדן",
+   "source": "https://sochnim.net/he/accommodation-in-eilat/garden-suite.html",
+   "path": "/sochnim/accommodation-in-eilat/garden-suite",
+   "price": null,
+   "about": "יחידות גן מרווחות ונעימות היחידות: מרווחות ונעימות מתאימות עד 8 אורחים כוללות סלון מרווח חדר שינה שירותים ומקלחת מטבחון מאובזר גינה פרטית הצופה למפרץ אילת בגינה יש בריכת שכשוך/מקלחת חוץ גודל: יחידה: 35 מ\"ר חצר: 35 מ\"ר לינה: חדר שינה עם מיטה זוגית + שני מזרנים נשלפ..",
+   "content": [
+    {
+     "t": "h",
+     "text": "יחידות גן מרווחות ונעימות"
+    },
+    {
+     "t": "p",
+     "text": "היחידות:"
+    },
+    {
+     "t": "li",
+     "text": "מרווחות ונעימות"
+    },
+    {
+     "t": "li",
+     "text": "מתאימות עד 8 אורחים"
+    },
+    {
+     "t": "li",
+     "text": "כוללות סלון מרווח"
+    },
+    {
+     "t": "li",
+     "text": "חדר שינה"
+    },
+    {
+     "t": "li",
+     "text": "שירותים ומקלחת"
+    },
+    {
+     "t": "li",
+     "text": "מטבחון מאובזר"
+    },
+    {
+     "t": "li",
+     "text": "גינה פרטית הצופה למפרץ אילת"
+    },
+    {
+     "t": "li",
+     "text": "בגינה יש בריכת שכשוך/מקלחת חוץ"
+    },
+    {
+     "t": "p",
+     "text": "גודל:"
+    },
+    {
+     "t": "li",
+     "text": "יחידה: 35 מ\"ר"
+    },
+    {
+     "t": "li",
+     "text": "חצר: 35 מ\"ר"
+    },
+    {
+     "t": "p",
+     "text": "לינה:"
+    },
+    {
+     "t": "li",
+     "text": "חדר שינה עם מיטה זוגית + שני מזרנים נשלפים"
+    },
+    {
+     "t": "li",
+     "text": "פינת ישיבה בסלון שנפתחת למספר מיטות"
+    },
+    {
+     "t": "p",
+     "text": "מטבח:"
+    },
+    {
+     "t": "li",
+     "text": "מאובזר במקרר"
+    },
+    {
+     "t": "li",
+     "text": "כיריים חשמליות"
+    },
+    {
+     "t": "li",
+     "text": "טוסטר אבן"
+    },
+    {
+     "t": "li",
+     "text": "קומקום"
+    },
+    {
+     "t": "li",
+     "text": "מכונת נספרסו"
+    },
+    {
+     "t": "p",
+     "text": "נוחיות:"
+    },
+    {
+     "t": "li",
+     "text": "טלוויזיה ומזגן בכל חדר"
+    },
+    {
+     "t": "li",
+     "text": "גינה גדולה עם בר ופינת ישיבה הצופים לים"
+    },
+    {
+     "t": "li",
+     "text": "פינת מנגל"
+    },
+    {
+     "t": "li",
+     "text": "בריכת שכשוך/מקלחת חוץ"
+    },
+    {
+     "t": "li",
+     "text": "חניה"
+    }
+   ],
+   "categories": [
+    "/sochnim/accommodation-in-eilat"
+   ],
+   "short": "יחידות גן מרווחות ונעימות המכילות עד 8 אורחים, כל יחידה כוללת סלון מרווח, חדר שינה, שירותים ומקלחת, מטבחון מאובזר וגינה הצופה למפרץ אילת.",
+   "images": [
+    "/sochnim/img/2e825d31850dfb.webp"
+   ],
+   "thumb": "/sochnim/img/2e825d31850dfb.webp",
+   "shareToken": "kU76Tj-BnwxI_aifhbCp"
+  },
+  "2722": {
+   "id": "2722",
+   "name": "סוויטת משפחה רקפת",
+   "source": "https://sochnim.net/he/accommodation-in-eilat/sea-view-family-suite.html",
+   "path": "/sochnim/accommodation-in-eilat/sea-view-family-suite",
+   "price": null,
+   "about": "סוויטה מרווחת ונעימה המכילה עד 10אורחים, בסלון הבית ישנו חלון פנורמי המשקיף לכל מפרץ אילת וקיימת יציאה למרפסת פתוחה. גודל היחידה כ-65 מטר, מרפסת 8 מטר מקסימום 10 אורחים יחידת הורים עם שירותים ומקלחת צמודים חדר שינה עם מיטה זוגית ושני מזרנים נשלפים חדר שינה זוגי סלון- פינת ישיבה גדולה שיכולה להפוך למיטות עבו..",
+   "content": [
+    {
+     "t": "p",
+     "text": "סוויטה מרווחת ונעימה המכילה עד 10אורחים, בסלון הבית ישנו חלון פנורמי המשקיף לכל מפרץ אילת וקיימת יציאה למרפסת פתוחה."
+    },
+    {
+     "t": "li",
+     "text": "גודל היחידה כ-65 מטר, מרפסת 8 מטר"
+    },
+    {
+     "t": "li",
+     "text": "מקסימום 10 אורחים"
+    },
+    {
+     "t": "li",
+     "text": "יחידת הורים עם שירותים ומקלחת צמודים"
+    },
+    {
+     "t": "li",
+     "text": "חדר שינה עם מיטה זוגית ושני מזרנים נשלפים"
+    },
+    {
+     "t": "li",
+     "text": "חדר שינה זוגי"
+    },
+    {
+     "t": "li",
+     "text": "סלון- פינת ישיבה גדולה שיכולה להפוך למיטות עבור אורחים נוספים"
+    },
+    {
+     "t": "li",
+     "text": "מטבח מאובזר במקרר, כיריים חשמליות, קומקום, מכונת נספרסו, טוסטר אובן"
+    },
+    {
+     "t": "li",
+     "text": "פינת אוכל גדולה"
+    },
+    {
+     "t": "li",
+     "text": "שירותים ומקלחת נוספים"
+    },
+    {
+     "t": "li",
+     "text": "טלוויזיה ומזגן בכל חדר"
+    },
+    {
+     "t": "li",
+     "text": "מרפסת חיצונית פתוחה"
+    },
+    {
+     "t": "li",
+     "text": "פינת מנגל במרפסת"
+    },
+    {
+     "t": "li",
+     "text": "חניה בקירבת מקום"
+    }
+   ],
+   "categories": [
+    "/sochnim/accommodation-in-eilat"
+   ],
+   "short": "סוויטת Sea View בוילה רקפת אילת מציעה לכם חווית אירוח ייחודית ומפנקת. הסוויטה מרווחת ומעוצבת בקפידה, וכוללת מרפסת פרטית עם נוף פנורמי עוצר נשימה של ..",
+   "images": [
+    "/sochnim/img/c8ce3fc9d8c96a.webp"
+   ],
+   "thumb": "/sochnim/img/c8ce3fc9d8c96a.webp",
+   "shareToken": "ZaRpdO8hwS1B6ARyfF98"
+  },
+  "3437": {
+   "id": "3437",
+   "name": "קבלת פנים עמדת קפה מכונה מקצועית",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem1013771033437.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem1013771033437",
+   "price": "₪50.00",
+   "about": "פריצה עד שעה כולל מאפים מתוק/ מלוח ללא עמדה חיצונית, יוצא מהבר בחוף בלבד במזיגה ע\"י צוות הבר והמאפים מוגשים על הבר לא כארוחת בוקר אלא כנשנוש על יד הקפה.",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "קבלת פנים עמדת קפה מכונה מקצועית + קפה/ תה",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "0kWiK5Mrghb0YbrbJwTQ"
+  },
+  "3444": {
+   "id": "3444",
+   "name": "ערב שוטרים עד 3 שעות",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem11528930933444.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem11528930933444",
+   "price": "₪160.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "כולל: בר משקאות קלים, מוגזים, דיאט, בירה מקומית מהחבית גולסדטאר, הייניקן, יין אדום, לבן, מתקן מים קרים ונשנושי בר (בייגלה, זיתים ונאצ'וס) די ג'יי + ..",
+   "images": [
+    "/sochnim/img/05aa335f2abf99.webp"
+   ],
+   "thumb": "/sochnim/img/05aa335f2abf99.webp",
+   "shareToken": "sj7BgMOyPd7_Bmkwh4tl"
+  },
+  "3422": {
+   "id": "3422",
+   "name": "בר חוף 3 שעות מעל 50 איש",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem12242740343422.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem12242740343422",
+   "price": "₪143.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "חבילת אירוח ובר פתוח לקבוצות | מידע לסוכני תיירות ומארגני קבוצות הצעה ייעודית לקבוצות המשלבת ישיבה במתחם המסעדה ורצועת החוף, שירותי בר מלאים ותפעול ..",
+   "images": [
+    "/sochnim/img/494fdc995b2882.webp"
+   ],
+   "thumb": "/sochnim/img/494fdc995b2882.webp",
+   "shareToken": "MJt9zz5TAlDmeaBv-Nis"
+  },
+  "3441": {
+   "id": "3441",
+   "name": "ערב בני נוער בין השעות 20:00-23:00",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem15407108983441.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem15407108983441",
+   "price": "₪101.00",
+   "about": "אופציה לפתיחה ב-19:30 בערב במידה ויש ארוחה ועד 23:00 (חוק הרעש) כולל: מתחם החוף, בר משקאות קלים בלבד, מתקן מים קרים די ג'יי + הגברה 72₪ לאדם אופציה לארוחת ערב תוספת 60₪ לאדם",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "אופציה לפתיחה ב-19:30 בערב במידה ויש ארוחה ועד 23:00 (חוק הרעש) כולל: מתחם החוף, בר משקאות קלים בלבד, מתקן מים קרים די ג'יי + הגברה אופציה לארוח..",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "uAtEDcIcPvGDeHTdlM-2"
+  },
+  "3423": {
+   "id": "3423",
+   "name": "בר חוף 4 שעות עד 50 איש",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem15414979613423.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem15414979613423",
+   "price": "₪185.00",
+   "about": "חבילת בר ואירוח לקבוצות - מידע לסוכני תיירות תיאור הפעילות: אירוח קבוצתי של עד 3 שעות באחריות המסעדה, הכולל ישיבה משולבת במתחם המסעדה וברצועת החוף. השירות כולל: צוות בר ייעודי לאירוע שירותי ניקיון שוטפים בשטח המסעדה מנהל אירוע צמוד מטעם המקום חלוקת צמידי זיהוי ומספור האורחים בכניסה (בשיתוף פעולה ..",
+   "content": [
+    {
+     "t": "p",
+     "text": "חבילת בר ואירוח לקבוצות - מידע לסוכני תיירות"
+    },
+    {
+     "t": "p",
+     "text": "תיאור הפעילות: אירוח קבוצתי של עד 3 שעות באחריות המסעדה, הכולל ישיבה משולבת במתחם המסעדה וברצועת החוף."
+    },
+    {
+     "t": "p",
+     "text": "השירות כולל:"
+    },
+    {
+     "t": "p",
+     "text": "צוות בר ייעודי לאירוע"
+    },
+    {
+     "t": "p",
+     "text": "שירותי ניקיון שוטפים בשטח המסעדה"
+    },
+    {
+     "t": "p",
+     "text": "מנהל אירוע צמוד מטעם המקום"
+    },
+    {
+     "t": "p",
+     "text": "חלוקת צמידי זיהוי ומספור האורחים בכניסה (בשיתוף פעולה בין נציג המסעדה לנציג הקבוצה)"
+    },
+    {
+     "t": "p",
+     "text": "תפריט הבר והכיבוד:"
+    },
+    {
+     "t": "p",
+     "text": "שתייה קלה: משקאות מוגזים, משקאות דיאט ומתקן מים קרים"
+    },
+    {
+     "t": "p",
+     "text": "בירות מהחבית: גולדסטאר והייניקן"
+    },
+    {
+     "t": "p",
+     "text": "נשנושי בר: בייגלה, זיתים ונאצ'וס"
+    },
+    {
+     "t": "p",
+     "text": "תמחור ותנאים:"
+    },
+    {
+     "t": "p",
+     "text": "מחיר למשתתף: 132 ש\"ח"
+    },
+    {
+     "t": "p",
+     "text": "תנאי כמות: לקבוצות של עד 50 איש"
+    },
+    {
+     "t": "p",
+     "text": "הנחת ילדים: 10% הנחה לילד עד גיל 12"
+    },
+    {
+     "t": "p",
+     "text": "שדרוג יין: תוספת יין אדום או לבן של יקבי ברקן בשעה האחרונה (Happy Hour) בתוספת 20 ש\"ח לאדם"
+    }
+   ],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "חבילת אירוח ובר פתוח לקבוצות | מידע לסוכני תיירות ומארגני קבוצות הצעה ייעודית לקבוצות המשלבת ישיבה במתחם המסעדה ורצועת החוף, שירותי בר מלאים ותפעול ..",
+   "images": [
+    "/sochnim/img/494fdc995b2882.webp"
+   ],
+   "thumb": "/sochnim/img/494fdc995b2882.webp",
+   "shareToken": "f918yPoNl6tlC-QJbOwF"
+  },
+  "3445": {
+   "id": "3445",
+   "name": "ארוחות צהרים לבחירה",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem15972441643445.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem15972441643445",
+   "price": "₪101.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "המבורגר וצ'יפס או שניצלונים וצ'יפס ללא הגבלת כמות. תשובה לצמחוניים/ טבעוניים/ ללא לגלוטן אלרגיות מסכנות חיים- אנחנו לא לוקחים אחריות",
+   "images": [
+    "/sochnim/img/05aa335f2abf99.webp"
+   ],
+   "thumb": "/sochnim/img/05aa335f2abf99.webp",
+   "shareToken": "XazJwCSZnAajt-m3e35y"
+  },
+  "3424": {
+   "id": "3424",
+   "name": "בר חוף 4 שעות מעל 50 איש",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem17217880743424.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem17217880743424",
+   "price": "₪168.00",
+   "about": "חבילת בר ואירוח לקבוצות - מידע לסוכני תיירות תיאור הפעילות: אירוח קבוצתי של עד 3 שעות באחריות המסעדה, הכולל ישיבה משולבת במתחם המסעדה וברצועת החוף. השירות כולל: צוות בר ייעודי לאירוע שירותי ניקיון שוטפים בשטח המסעדה מנהל אירוע צמוד מטעם המקום חלוקת צמידי זיהוי ומספור האורחים בכניסה (בשיתוף פע..",
+   "content": [
+    {
+     "t": "p",
+     "text": "חבילת בר ואירוח לקבוצות - מידע לסוכני תיירות"
+    },
+    {
+     "t": "p",
+     "text": "תיאור הפעילות: אירוח קבוצתי של עד 3 שעות באחריות המסעדה, הכולל ישיבה משולבת במתחם המסעדה וברצועת החוף."
+    },
+    {
+     "t": "p",
+     "text": "השירות כולל:"
+    },
+    {
+     "t": "p",
+     "text": "צוות בר ייעודי לאירוע"
+    },
+    {
+     "t": "p",
+     "text": "שירותי ניקיון שוטפים בשטח המסעדה"
+    },
+    {
+     "t": "p",
+     "text": "מנהל אירוע צמוד מטעם המקום"
+    },
+    {
+     "t": "p",
+     "text": "חלוקת צמידי זיהוי ומספור האורחים בכניסה (בשיתוף פעולה בין נציג המסעדה לנציג הקבוצה)"
+    },
+    {
+     "t": "p",
+     "text": "תפריט הבר והכיבוד:"
+    },
+    {
+     "t": "p",
+     "text": "שתייה קלה: משקאות מוגזים, משקאות דיאט ומתקן מים קרים"
+    },
+    {
+     "t": "p",
+     "text": "בירות מהחבית: גולדסטאר והייניקן"
+    },
+    {
+     "t": "p",
+     "text": "נשנושי בר: בייגלה, זיתים ונאצ'וס"
+    },
+    {
+     "t": "p",
+     "text": "תמחור ותנאים:"
+    },
+    {
+     "t": "p",
+     "text": "מחיר למשתתף: 120 ש\"ח"
+    },
+    {
+     "t": "p",
+     "text": "תנאי כמות: לקבוצות מעל 50 איש"
+    },
+    {
+     "t": "p",
+     "text": "הנחת ילדים: 10% הנחה לילד עד גיל 12"
+    },
+    {
+     "t": "p",
+     "text": "שדרוג יין: תוספת יין אדום או לבן של יקבי ברקן בשעה האחרונה (Happy Hour) בתוספת 20 ש\"ח לאדם"
+    }
+   ],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "חבילת אירוח ובר פתוח לקבוצות | מידע לסוכני תיירות ומארגני קבוצות הצעה ייעודית לקבוצות המשלבת ישיבה במתחם המסעדה ורצועת החוף, שירותי בר מלאים ותפעול ..",
+   "images": [
+    "/sochnim/img/494fdc995b2882.webp"
+   ],
+   "thumb": "/sochnim/img/494fdc995b2882.webp",
+   "shareToken": "iMEWP3KCtjxleJ5Udcto"
+  },
+  "3447": {
+   "id": "3447",
+   "name": "מתחם \"בריאוטבע\"",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem5011743763447.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem5011743763447",
+   "price": "₪487.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "מתחם הכולל מגוון טעימות טיפולים ועיסויים – עיסוי תאילנדי, שיאצו, רפלקסולוגיה, עיסוי קרקפת ועוד... בכל שעה עד 4 טיפולים לכל מטפל.",
+   "images": [
+    "/sochnim/img/05aa335f2abf99.webp"
+   ],
+   "thumb": "/sochnim/img/05aa335f2abf99.webp",
+   "shareToken": "4JBQdicG4xqGKymXvJCl"
+  },
+  "3446": {
+   "id": "3446",
+   "name": "ערב חיילים בין 3-4 שעות",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem652000373446.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem652000373446",
+   "price": "₪84.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "די ג'יי + הגברה + קריוקי 2 משקאות קלים (כוסות) לכל חייל + מתקן מים קרים מינימום 50 משתתפים",
+   "images": [
+    "/sochnim/img/05aa335f2abf99.webp"
+   ],
+   "thumb": "/sochnim/img/05aa335f2abf99.webp",
+   "shareToken": "a_7WOTkPW5_Ya-VcptUw"
+  },
+  "3438": {
+   "id": "3438",
+   "name": "די ג'יי אירועי חברה - יום",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem7136561013438.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem7136561013438",
+   "price": "₪3696.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "KND-SxYYkWxdhOrdzPKL"
+  },
+  "3436": {
+   "id": "3436",
+   "name": "קבלת פנים עמדת קפה/ תה",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem7843580563436.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem7843580563436",
+   "price": "₪42.00",
+   "about": "פריצה עד שעה כולל מאפים מתוק/ מלוח העמדה הינה חופשית בהשגחה של הבר (שמירה על עמדה נקיה ומלאה) המאפים מוגשים לא כארוחת בוקר אלא כנשנוש על יד הקפה.",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "פריצה עד שעה כולל מאפים מתוק/ מלוח",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "3yEgCqJqXH-OCKw0hgCH"
+  },
+  "3442": {
+   "id": "3442",
+   "name": "ערב אירועי חברה בין השעות 20:00-23:00",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/PricelistItem9990667573442.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/PricelistItem9990667573442",
+   "price": "₪242.00",
+   "about": "בר משקאות עד 3 שעות כולל משקאות קלים, מוגזים, דיאט, מתקן מים קרים, בירה מקומית מהחבית גולדסטאר והייניקן, יין הבית אדום לבן - ברקן, נשנושי בר בייגלה, חמוצים, בוטנים, די ג'יי + קריוקי + הגברה. מחיר ל אדם: 172.8 תוספת אלכוהול וודקה בלוגה/ ג'יימסון/ ערק/ ומשקה אנרגיה 60 ש\"ח לאדם.",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "בר משקאות עד 3 שעות כולל משקאות קלים, מוגזים, דיאט, מתקן מים קרים, בירה מקומית מהחבית גולדסטאר והייניקן, יין הבית אדום לבן - ברקן, נשנושי בר בייגלה,..",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "BquqKMi29YZeEEZLi3yv"
+  },
+  "3322": {
+   "id": "3322",
+   "name": "בר חוף 3 שעות עד 50 איש",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisos3/kisus1.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisos3/kisus1",
+   "price": "₪160.00",
+   "about": "חבילת בר ואירוח לקבוצות - מידע לסוכני תיירות תיאור הפעילות: אירוח קבוצתי של עד 3 שעות באחריות המסעדה, הכולל ישיבה משולבת במתחם המסעדה וברצועת החוף. השירות כולל: צוות בר ייעודי לאירוע שירותי ניקיון שוטפים בשטח המסעדה מנהל אירוע צמוד מטעם המקום חלוקת צמידי זיהוי ומספור האורח..",
+   "content": [
+    {
+     "t": "p",
+     "text": "חבילת בר ואירוח לקבוצות - מידע לסוכני תיירות"
+    },
+    {
+     "t": "p",
+     "text": "תיאור הפעילות: אירוח קבוצתי של עד 3 שעות באחריות המסעדה, הכולל ישיבה משולבת במתחם המסעדה וברצועת החוף."
+    },
+    {
+     "t": "p",
+     "text": "השירות כולל:"
+    },
+    {
+     "t": "p",
+     "text": "צוות בר ייעודי לאירוע"
+    },
+    {
+     "t": "p",
+     "text": "שירותי ניקיון שוטפים בשטח המסעדה"
+    },
+    {
+     "t": "p",
+     "text": "מנהל אירוע צמוד מטעם המקום"
+    },
+    {
+     "t": "p",
+     "text": "חלוקת צמידי זיהוי ומספור האורחים בכניסה (בשיתוף פעולה בין נציג המסעדה לנציג הקבוצה)"
+    },
+    {
+     "t": "p",
+     "text": "תפריט הבר והכיבוד:"
+    },
+    {
+     "t": "p",
+     "text": "שתייה קלה: משקאות מוגזים, משקאות דיאט ומתקן מים קרים"
+    },
+    {
+     "t": "p",
+     "text": "בירות מהחבית: גולדסטאר והייניקן"
+    },
+    {
+     "t": "p",
+     "text": "נשנושי בר: בייגלה, זיתים ונאצ'וס"
+    },
+    {
+     "t": "p",
+     "text": "תמחור ותנאים:"
+    },
+    {
+     "t": "p",
+     "text": "מחיר למשתתף: 114 ש\"ח"
+    },
+    {
+     "t": "p",
+     "text": "תנאי כמות: לקבוצות של עד 50 איש"
+    },
+    {
+     "t": "p",
+     "text": "הנחת ילדים: 10% הנחה לילד עד גיל 12"
+    },
+    {
+     "t": "p",
+     "text": "שדרוג יין: תוספת יין אדום או לבן של יקבי ברקן בשעה האחרונה (Happy Hour) בתוספת 20 ש\"ח לאדם"
+    }
+   ],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisos3"
+   ],
+   "short": "חבילת אירוח ובר פתוח לקבוצות | מידע לסוכני תיירות ומארגני קבוצות הצעה ייעודית לקבוצות המשלבת ישיבה במתחם המסעדה ורצועת החוף, שירותי בר מלאים ותפעול ..",
+   "images": [
+    "/sochnim/img/494fdc995b2882.webp"
+   ],
+   "thumb": "/sochnim/img/494fdc995b2882.webp",
+   "shareToken": "OEn79mT93LwAij0Y5HHr"
+  },
+  "3432": {
+   "id": "3432",
+   "name": "שובר גלידה ממגוון גלידות שבמקרר",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem10618169393432.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem10618169393432",
+   "price": "₪20.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "RIZTwk5epIrF55kJAn_t"
+  },
+  "3434": {
+   "id": "3434",
+   "name": "בקבוקי שתיה גדולים",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem10842919703434.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem10842919703434",
+   "price": "₪12.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "JcBF_suA6l5elC0bI-40"
+  },
+  "3427": {
+   "id": "3427",
+   "name": "שובר כוס בירה הייניקן",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem14104624713427.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem14104624713427",
+   "price": "₪40.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/714a6ab0231a43.webp"
+   ],
+   "thumb": "/sochnim/img/714a6ab0231a43.webp",
+   "shareToken": "X02ZtO7vnlbiOmWcK2oZ"
+  },
+  "3449": {
+   "id": "3449",
+   "name": "אופציה לפריצת בר עד שעה אבטיח ומלון בלבד",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem15981402323449.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem15981402323449",
+   "price": "₪34.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "אופציה לפריצת בר עד שעה אבטיח ומלון בלבד",
+   "images": [
+    "/sochnim/img/c327911449975d.webp"
+   ],
+   "thumb": "/sochnim/img/c327911449975d.webp",
+   "shareToken": "ZZIlNi5CiSC-7im5yokm"
+  },
+  "3429": {
+   "id": "3429",
+   "name": "שובר בקבוק שתיה קלה קטן",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem18658804113429.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem18658804113429",
+   "price": "₪12.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/c40769b36b08bb.webp"
+   ],
+   "thumb": "/sochnim/img/c40769b36b08bb.webp",
+   "shareToken": "aRQERabw6JffPanW9uLC"
+  },
+  "3450": {
+   "id": "3450",
+   "name": "פריצת בר פירות עד שעה",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem18985570913450.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem18985570913450",
+   "price": "₪34.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "מגוון פירות העונה לפחות 5 סוגי פירות",
+   "images": [
+    "/sochnim/img/c327911449975d.webp"
+   ],
+   "thumb": "/sochnim/img/c327911449975d.webp",
+   "shareToken": "GvZc_EHUCHLRq3zzJv0u"
+  },
+  "3433": {
+   "id": "3433",
+   "name": "שובר קרטיב",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem19203807873433.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem19203807873433",
+   "price": "₪5.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "MLdn2DxBILC_vaC8BS7x"
+  },
+  "3431": {
+   "id": "3431",
+   "name": "צ'ייסר וודקה/ ערק/ וויסקי עד 3 שעות",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem2512794793431.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem2512794793431",
+   "price": "₪92.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "97VDtU7GnbH2-xrpKlKy"
+  },
+  "3430": {
+   "id": "3430",
+   "name": "צ'ייסר וודקה/ ערק/ וויסקי",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem3694223863430.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem3694223863430",
+   "price": "₪20.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "zpp5Rq_kGM2b8HCSa8D8"
+  },
+  "3425": {
+   "id": "3425",
+   "name": "שובר כוס בירה גולדסטאר",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem3847735893425.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem3847735893425",
+   "price": "₪35.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/ffb7c980cefa6c.webp"
+   ],
+   "thumb": "/sochnim/img/ffb7c980cefa6c.webp",
+   "shareToken": "nSw63TDptz3B0cYo2Z5v"
+  },
+  "3452": {
+   "id": "3452",
+   "name": "פריצת טוגנים עד שעה וחצי",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem4230885763452.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem4230885763452",
+   "price": "₪67.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "פסטלים, סיגרים, פלאפל, קובה, חומוס ירקות חתוכים",
+   "images": [
+    "/sochnim/img/c327911449975d.webp"
+   ],
+   "thumb": "/sochnim/img/c327911449975d.webp",
+   "shareToken": "8I7DpEBUaUvwO3tbhiX6"
+  },
+  "3428": {
+   "id": "3428",
+   "name": "שובר כוס בירה הייניקן",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem4326461353428.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem4326461353428",
+   "price": "₪45.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/714a6ab0231a43.webp"
+   ],
+   "thumb": "/sochnim/img/714a6ab0231a43.webp",
+   "shareToken": "Wk78zD9A2aRuKo23N1kp"
+  },
+  "3435": {
+   "id": "3435",
+   "name": "שובר קפה / תה / אספרסו",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem6779678673435.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem6779678673435",
+   "price": "₪17.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "neoapjYY0vFciacQKxab"
+  },
+  "3439": {
+   "id": "3439",
+   "name": "גלידה סורבה בגביע",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem8395332793439.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem8395332793439",
+   "price": "₪25.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "פסיפלורה, תות ולימון אירועי ערב/ יום",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "JSmQIDy1oyHMJCV5g513"
+  },
+  "3426": {
+   "id": "3426",
+   "name": "שובר כוס בירה גולדסטאר",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem9441942503426.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem9441942503426",
+   "price": "₪42.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/ffb7c980cefa6c.webp"
+   ],
+   "thumb": "/sochnim/img/ffb7c980cefa6c.webp",
+   "shareToken": "ni1guWnFvExLm9F9sqvu"
+  },
+  "3440": {
+   "id": "3440",
+   "name": "פריצת אדממה",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem958901193440.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem958901193440",
+   "price": "₪17.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "פריצת אדממה פר אדם",
+   "images": [
+    "/sochnim/img/14f39632a10984.webp"
+   ],
+   "thumb": "/sochnim/img/14f39632a10984.webp",
+   "shareToken": "3NTKbakqRzdlWSHnBoFa"
+  },
+  "3454": {
+   "id": "3454",
+   "name": "סירות/קייק פירות",
+   "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem9951700123454.html",
+   "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem9951700123454",
+   "price": "₪3703.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/beach-events-and-parties/kisuski/kisusextra"
+   ],
+   "short": "2 סירות פירות מתאים עד 80 משתתפים קייק פירות מתאים עד 100 משתתפים קייק פירות מתאים עד 200 משתתפים מגוון פירות העונה , אופציה לערבב חלק פירות וחלק ..",
+   "images": [
+    "/sochnim/img/c327911449975d.webp"
+   ],
+   "thumb": "/sochnim/img/c327911449975d.webp",
+   "shareToken": "N_FrcumY_S_E0KV-Z7zU"
+  },
+  "3241": {
+   "id": "3241",
+   "name": "טיול ג׳יפים לפארק תמנע",
+   "source": "https://sochnim.net/he/desert-trips/PricelistItem19546549393241.html",
+   "path": "/sochnim/desert-trips/PricelistItem19546549393241",
+   "price": "₪448.00",
+   "about": "טיול ג'יפים בפארק תמנע: חוויה מדברית בלתי נשכחת לכל המשפחה! צאו איתנו למסע מרתק אל לב המדבר הקסום של פארק תמנע! טיול ג'יפים בפארק תמנע הוא לא סתם טיול, זו הרפתקה שתפגיש אתכם עם נופים עוצרי נשימה, היסטוריה עתיקה וחוויות שישאירו אתכם פעורי פה. אנו מציעים לכם לגלות את סודות המדבר האדום, במרחק נגיעה מאילת, וליהנות מיום מלא בכיף, למידה..",
+   "content": [
+    {
+     "t": "h",
+     "text": "טיול ג'יפים בפארק תמנע: חוויה מדברית בלתי נשכחת לכל המשפחה!"
+    },
+    {
+     "t": "p",
+     "text": "צאו איתנו למסע מרתק אל לב המדבר הקסום של פארק תמנע! טיול ג'יפים בפארק תמנע הוא לא סתם טיול, זו הרפתקה שתפגיש אתכם עם נופים עוצרי נשימה, היסטוריה עתיקה וחוויות שישאירו אתכם פעורי פה. אנו מציעים לכם לגלות את סודות המדבר האדום, במרחק נגיעה מאילת, וליהנות מיום מלא בכיף, למידה וריגושים לכל המשפחה."
+    },
+    {
+     "t": "h3",
+     "text": "מה מחכה לכם בטיול?"
+    },
+    {
+     "t": "p",
+     "text": "נסיעת שטח מאתגרת ומהנה: הג'יפים שלנו, המותאמים במיוחד לשטח המדברי, ייקחו אתכם בבטחה ובנוחות דרך ערוצי נחלים יבשים, דיונות חוליות ודרכים עתיקות. תרגישו את עוצמת המדבר ותתמכרו לאדרנלין של הנהיגה בשטח."
+    },
+    {
+     "t": "p",
+     "text": "מסע אל העבר הרחוק: נחשוף יחד את סיפורי ההיסטוריה העשירה של המקום. נבקר במכרות הנחושת העתיקים ביותר בעולם, נגלה את סודות \"עמודי שלמה\" המרשימים, ונשמע על התרבויות שחיו ופעלו כאן לאורך אלפי שנים, החל מהמצרים הקדמונים ועד הנבטים."
+    },
+    {
+     "t": "p",
+     "text": "תצורות סלע מרהיבות: פארק תמנע הוא מוזיאון גיאולוגי פתוח. נפגוש מקרוב תצורות סלע ייחודיות כמו \"הפטריה\", \"הקשתות\", ו\"הקרנף\", שנוצרו במשך מיליוני שנים על ידי כוחות הטבע. כל אחת מהן היא יצירת אמנות של ממש."
+    },
+    {
+     "t": "p",
+     "text": "פעילויות לכל המשפחה: בנוסף לנסיעת השטח והנופים, נשלב בטיול עצירות לפעילויות מהנות שיעסיקו את כולם. תוכלו ליהנות מניפוי חול למציאת אבני חן, שיט בסירות פדלים באגם תמנע הקסום (בעונה), ואפילו ציורי חול צבעוניים."
+    },
+    {
+     "t": "h3",
+     "text": "יתרונות הטיול איתנו:"
+    },
+    {
+     "t": "p",
+     "text": "מדריכים מנוסים ומרתקים: המדריכים שלנו הם לא רק נהגי שטח מקצועיים, אלא גם בעלי ידע נרחב על הגיאולוגיה, ההיסטוריה, הצומח והחי של האזור. הם יהפכו כל פיסת מידע לסיפור מרתק ויענו על כל שאלה."
+    },
+    {
+     "t": "p",
+     "text": "בטיחות מעל הכל: אנו מקפידים על סטנדרטים גבוהים ביותר של בטיחות. הג'יפים שלנו עוברים בדיקות קפדניות באופן שוטף, והצוות שלנו מיומן בבטיחות בשטח."
+    },
+    {
+     "t": "p",
+     "text": "מדריכים מנוסים ומרתקים: המדריכים שלנו הם לא רק נהגי שטח מקצועיים, אלא גם בעלי ידע נרחב על הגיאולוגיה, ההיסטוריה, הצומח והחי של האזור. הם יהפכו כל פיסת מידע לסיפור מרתק ויענו על כל שאלה."
+    },
+    {
+     "t": "p",
+     "text": "נוחות ונגישות: הטיולים שלנו מתאימים לכל גיל ולכל רמת כושר. הג'יפים נוחים, ומאפשרים לכם ליהנות מהנוף ברוגע."
+    },
+    {
+     "t": "p",
+     "text": "חוויה מותאמת אישית: אנו גמישים וקשובים לבקשותיכם. בין אם אתם קבוצה קטנה או משפחה גדולה, נתאים את המסלול והפעילויות כך שיתאימו בצורה מושלמת להעדפותיכם."
+    },
+    {
+     "t": "p",
+     "text": "זיכרונות בלתי נשכחים: מעבר לכיף וההרפתקה, טיול ג'יפים בפארק תמנע איתנו הוא הזדמנות ליצור רגעים משפחתיים בלתי נשכחים, להתחבר לטבע ולצאת מהשגרה."
+    },
+    {
+     "t": "p",
+     "text": "* הטיול לא כולל עלות כרטיס כניסה לפארק"
+    },
+    {
+     "t": "p",
+     "text": "*עד 7 מטיילים בג׳יפ"
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "חוויה מדברית לכל המשפחה בפארק תמנע! צאו למסע ג'יפים מרתק בין נופים עוצרי נשימה של הרי אילת והבקעה, בלב פארק תמנע הקסום",
+   "images": [
+    "/sochnim/img/4c488081073c97.webp",
+    "/sochnim/img/fd48b523292c89.webp",
+    "/sochnim/img/d67c9ce9c98189.webp",
+    "/sochnim/img/7717fd6e8d24f8.webp",
+    "/sochnim/img/24df9956af173c.webp"
+   ],
+   "thumb": "/sochnim/img/4c488081073c97.webp",
+   "shareToken": "8GYQAGugnLgUnXJpxAV_"
+  },
+  "3486": {
+   "id": "3486",
+   "name": "טיול ג׳יפים של שעה באילת",
+   "source": "https://sochnim.net/he/desert-trips/PricelistItem7098816903486.html",
+   "path": "/sochnim/desert-trips/PricelistItem7098816903486",
+   "price": "₪143.00",
+   "about": "טיול ג׳יפים של שעה באילת: נחל רודד, עין נטפים וציר הנפט אין לכם הרבה זמן ובכל זאת רוצים לטעום את המדבר? טיול הג׳יפים של שעה מאילת הוא הדרך הקצרה והמרוכזת לראות את הרי אילת מקרוב. בתוך שעה אחת עוברים בפארק הצפרות, נכנסים לנחלים מדבריים, מגיעים למעיין עין נטפים וחוזרים דרך ציר הנפט עם תצפית על המפרץ. אנחנו אוספים אתכם מהמלון ומחזירים אתכם אל..",
+   "content": [
+    {
+     "t": "h",
+     "text": "טיול ג׳יפים של שעה באילת: נחל רודד, עין נטפים וציר הנפט"
+    },
+    {
+     "t": "p",
+     "text": "אין לכם הרבה זמן ובכל זאת רוצים לטעום את המדבר? טיול הג׳יפים של שעה מאילת הוא הדרך הקצרה והמרוכזת לראות את הרי אילת מקרוב. בתוך שעה אחת עוברים בפארק הצפרות, נכנסים לנחלים מדבריים, מגיעים למעיין עין נטפים וחוזרים דרך ציר הנפט עם תצפית על המפרץ. אנחנו אוספים אתכם מהמלון ומחזירים אתכם אליו בסיום."
+    },
+    {
+     "t": "h",
+     "text": "למי מתאים טיול ג׳יפים של שעה"
+    },
+    {
+     "t": "p",
+     "text": "הטיול מושלם למשפחות עם ילדים קטנים, לזוגות, לקבוצות ולמי שמבקר באילת לחופשה קצרה. הוא לא דורש הליכה ארוכה או כושר מיוחד, ומשתלב בקלות בתוך יום של חופשה, לפני ארוחת הבוקר, בין הים לבריכה או לקראת השקיעה. זו גם היכרות ראשונה מצוינת למי שמעולם לא היה בטיול ג׳יפים."
+    },
+    {
+     "t": "h",
+     "text": "מה כולל המסלול"
+    },
+    {
+     "t": "h3",
+     "text": "איסוף מהמלון"
+    },
+    {
+     "t": "p",
+     "text": "הג׳יפ מגיע לאסוף אתכם מהמלון באילת. אין צורך לחפש חניה או נקודת מפגש, והטיול מתחיל כבר מהרגע שאתם עולים לרכב."
+    },
+    {
+     "t": "h3",
+     "text": "פארק הצפרות של אילת"
+    },
+    {
+     "t": "p",
+     "text": "התחנה הראשונה היא פארק הצפרות, אחת מנקודות התצפית החשובות בעולם על נדידת הציפורים. אילת יושבת על נתיב הנדידה בין אירופה, אסיה ואפריקה, ובעונות הנדידה אפשר לראות כאן ציפורים רבות בדרכן צפונה או דרומה."
+    },
+    {
+     "t": "h3",
+     "text": "נחל רודד"
+    },
+    {
+     "t": "p",
+     "text": "מהעיר יוצאים אל נחל רודד, אחד הנחלים שיורדים מהרי אילת. הנסיעה בערוץ הנחל מציגה את הנוף המדברי במלוא עוצמתו: מצוקים, סלעים בגוונים שונים וצמחייה שמצליחה לשרוד בתנאים קשים."
+    },
+    {
+     "t": "h3",
+     "text": "נחל אכזב"
+    },
+    {
+     "t": "p",
+     "text": "משם ממשיכים לנחל אכזב, ערוץ מדברי שקט שבו מרגישים את המעבר המהיר מהעיר אל הטבע. זו הזדמנות טובה לעצור, לצלם ולשמוע מהמדריך על סיפורם של הרי אילת."
+    },
+    {
+     "t": "h3",
+     "text": "עין נטפים התחתון"
+    },
+    {
+     "t": "p",
+     "text": "עין נטפים הוא אחד המעיינות הבודדים באזור אילת, נקודת מים נדירה בלב המדבר. במקום הזה מבינים כמה כל מקור מים חשוב לבעלי החיים ולצמחים באזור, ואיך החיים מתרכזים סביבו."
+    },
+    {
+     "t": "h3",
+     "text": "חזרה דרך ציר הנפט"
+    },
+    {
+     "t": "p",
+     "text": "הדרך חזרה עוברת בציר הנפט, דרך עפר שנסללה לאורך קו הנפט ההיסטורי. זה הקטע שבו נהנים במיוחד מהנסיעה בג׳יפ, עם עליות, ירידות ותצפית פתוחה על מפרץ אילת והרי ירדן."
+    },
+    {
+     "t": "h3",
+     "text": "החזרה למלון"
+    },
+    {
+     "t": "p",
+     "text": "בסיום השעה הג׳יפ מחזיר אתכם למלון, ואתם ממשיכים בחופשה עם חוויה מדברית ותמונות יפות."
+    },
+    {
+     "t": "h",
+     "text": "למה לבחור בטיול של שעה"
+    },
+    {
+     "t": "p",
+     "text": "טיול של שעה נותן הרבה בזמן קצר. הוא משלב ציפורים, נחלים, מעיין ונוף פתוח בלי לוותר על שאר תוכניות היום. בזכות האיסוף מהמלון, כל הזמן מוקדש לחוויה עצמה."
+    },
+    {
+     "t": "h",
+     "text": "מה כדאי להביא"
+    },
+    {
+     "t": "p",
+     "text": "מומלץ להביא כובע, משקפי שמש, קרם הגנה, בקבוק מים ונעליים נוחות. בחורף כדאי להוסיף שכבה חמה לבוקר או לערב, ואל תשכחו טלפון טעון לצילומים."
+    },
+    {
+     "t": "h",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "h3",
+     "text": "האם טיול הג׳יפים של שעה מתאים לילדים?"
+    },
+    {
+     "t": "p",
+     "text": "כן. הטיול קצר, הנסיעה כולה בג׳יפ ואין צורך בהליכה ארוכה, ולכן הוא מתאים גם למשפחות עם ילדים קטנים."
+    },
+    {
+     "t": "h3",
+     "text": "האם הטיול כולל איסוף מהמלון?"
+    },
+    {
+     "t": "p",
+     "text": "כן. אנחנו אוספים אתכם מהמלון באילת ומחזירים אתכם אליו בסוף הטיול."
+    },
+    {
+     "t": "h3",
+     "text": "האם יש מים בעין נטפים כל השנה?"
+    },
+    {
+     "t": "p",
+     "text": "עין נטפים הוא מעיין קטן, וכמות המים בו משתנה לפי העונה והשנה. גם כשיש בו מעט מים, הביקור במקום ובנחלים שסביבו הוא חלק יפה מהמסלול."
+    },
+    {
+     "t": "h",
+     "text": "הזמינו טיול ג׳יפים של שעה באילת"
+    },
+    {
+     "t": "p",
+     "text": "רוצים לצאת לשעה של מדבר, נוף והרפתקה? צרו איתנו קשר, ונתאם לכם טיול ג׳יפים בשעה שנוחה לכם."
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "טיול ג׳יפים של שעה מאילת: פארק הצפרות, נחל רודד, נחל אכזב ועין נטפים התחתון, עם חזרה בציר הנפט. כולל איסוף מהמלון והחזרה אליו.",
+   "images": [
+    "/sochnim/img/07039cd2efe530.webp",
+    "/sochnim/img/eb82774df22aa0.webp",
+    "/sochnim/img/bab6e4e5b57469.webp",
+    "/sochnim/img/7cbf279e0e19f5.webp",
+    "/sochnim/img/07c0d0b42442df.webp"
+   ],
+   "thumb": "/sochnim/img/07039cd2efe530.webp",
+   "shareToken": "sGnxdu3ks-ws47QUqzLQ"
+  },
+  "3485": {
+   "id": "3485",
+   "name": "מסלול חי בר בג׳יפים",
+   "source": "https://sochnim.net/he/desert-trips/PricelistItem8864285383485.html",
+   "path": "/sochnim/desert-trips/PricelistItem8864285383485",
+   "price": "₪271.00",
+   "about": "מסלול חי בר בג׳יפים: טיול של 3 שעות מאילת אל לב המדבר מחפשים חוויה מדברית אמיתית שלא דורשת יום שלם? מסלול חי בר בג׳יפים מחבר בשלוש שעות בין הנופים המרשימים של הרי אילת, עולם הציפורים הנודדות ושמורת הטבע הייחודית חי בר יוטבתה. אנחנו אוספים אתכם מהמלון, נוסעים בדרכי עפר ובנקיקים צבעוניים ומחזירים אתכם למלון. כל מה שנשאר לכם הוא ליהנות מהנוף. ..",
+   "content": [
+    {
+     "t": "h",
+     "text": "מסלול חי בר בג׳יפים: טיול של 3 שעות מאילת אל לב המדבר"
+    },
+    {
+     "t": "p",
+     "text": "מחפשים חוויה מדברית אמיתית שלא דורשת יום שלם? מסלול חי בר בג׳יפים מחבר בשלוש שעות בין הנופים המרשימים של הרי אילת, עולם הציפורים הנודדות ושמורת הטבע הייחודית חי בר יוטבתה. אנחנו אוספים אתכם מהמלון, נוסעים בדרכי עפר ובנקיקים צבעוניים ומחזירים אתכם למלון. כל מה שנשאר לכם הוא ליהנות מהנוף."
+    },
+    {
+     "t": "h",
+     "text": "למי מתאים טיול הג׳יפים לחי בר"
+    },
+    {
+     "t": "p",
+     "text": "הטיול מתאים למשפחות עם ילדים, לזוגות, לקבוצות חברים ולתיירים שמבקרים באילת לזמן קצר. הנסיעה בג׳יפ מאפשרת להגיע למקומות שרכב רגיל לא מגיע אליהם, בלי צורך בהליכה ארוכה או בכושר גופני מיוחד. המדריך משלב לאורך הדרך סיפורים על הגאולוגיה, ההיסטוריה והטבע של הערבה הדרומית."
+    },
+    {
+     "t": "h",
+     "text": "מה כולל המסלול"
+    },
+    {
+     "t": "h3",
+     "text": "איסוף מהמלון באילת"
+    },
+    {
+     "t": "p",
+     "text": "היום מתחיל בנוחות. הג׳יפ אוסף אתכם ישירות מהמלון, כך שאין צורך לחפש חניה או לנווט. כבר מהרגע הראשון אתם בידיים של מדריך מקומי שמכיר כל שביל."
+    },
+    {
+     "t": "h3",
+     "text": "פארק הצפרות ובריכות המלח"
+    },
+    {
+     "t": "p",
+     "text": "התחנה הראשונה היא פארק הצפרות של אילת, אחת מנקודות התצפית החשובות בעולם על נדידת הציפורים. אילת נמצאת על נתיב הנדידה בין אירופה, אסיה ואפריקה, ובעונות הנדידה אפשר לראות כאן להקות גדולות של ציפורים. בבריכות המלח הסמוכות נראים לעיתים קרובות פלמינגו ועופות מים, על רקע הרי אדום."
+    },
+    {
+     "t": "h3",
+     "text": "ציר הנפט"
+    },
+    {
+     "t": "p",
+     "text": "משם ממשיכים אל ציר הנפט, דרך עפר שנסללה לאורך קו הנפט ההיסטורי. זהו הקטע שבו מרגישים את הג׳יפ באמת: עליות, ירידות ותצפיות פתוחות על מפרץ אילת, על הרי אילת ועל ההרים של ירדן וסעודיה באופק."
+    },
+    {
+     "t": "h3",
+     "text": "קניון שחורת"
+    },
+    {
+     "t": "p",
+     "text": "קניון שחורת הוא אחד הנקיקים היפים באזור אילת. הסלעים הכהים, שעל שמם נקרא הנחל, יוצרים ניגוד מרשים לגוני האדום והחום של הסביבה. זו עצירה מצוינת לצילומים ולהסבר על היווצרות ההרים בדרום הארץ."
+    },
+    {
+     "t": "h3",
+     "text": "שמורת חי בר יוטבתה"
+    },
+    {
+     "t": "p",
+     "text": "גולת הכותרת של הטיול היא שמורת חי בר יוטבתה, שבה מגדלים ומשקמים בעלי חיים שחיו בעבר במדבריות הארץ. בשטחים הפתוחים של השמורה אפשר לפגוש ראמים, יענים, חמורי בר ובעלי חיים מדבריים נוספים, ולשמוע על פרויקט ההשבה שלהם לטבע."
+    },
+    {
+     "t": "h3",
+     "text": "חזרה למלון"
+    },
+    {
+     "t": "p",
+     "text": "בסיום הביקור בחי בר הג׳יפ מחזיר אתכם למלון, עם תמונות, חוויות ותחושה שראיתם צד אחר לגמרי של אילת."
+    },
+    {
+     "t": "h",
+     "text": "למה לבחור בטיול ג׳יפים של 3 שעות"
+    },
+    {
+     "t": "p",
+     "text": "שלוש שעות הן הזמן המדויק כדי לחוות את המדבר בלי לוותר על שאר החופשה. אפשר לצאת בבוקר ולהספיק צלילה או בריכה אחר הצהריים, או לצאת אחר הצהריים וליהנות מאור רך ונעים בנקיקים. המסלול משלב טבע, נוף, היסטוריה ובעלי חיים בטיול אחד מגוון."
+    },
+    {
+     "t": "h",
+     "text": "מה כדאי להביא"
+    },
+    {
+     "t": "p",
+     "text": "מומלץ להביא כובע, משקפי שמש, קרם הגנה, בקבוק מים ונעליים סגורות ונוחות. בחודשי החורף כדאי להוסיף שכבה חמה, כי בבוקר ובערב המדבר יכול להיות קריר. ואל תשכחו מצלמה או טלפון טעון."
+    },
+    {
+     "t": "h",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "h3",
+     "text": "האם טיול הג׳יפים לחי בר מתאים לילדים?"
+    },
+    {
+     "t": "p",
+     "text": "כן. המסלול מתאים למשפחות עם ילדים, והביקור בשמורת חי בר יוטבתה הוא בדרך כלל החלק שהילדים הכי אוהבים. הנסיעה מתבצעת בג׳יפ ואינה דורשת הליכה ארוכה."
+    },
+    {
+     "t": "h3",
+     "text": "האם יש איסוף מהמלון?"
+    },
+    {
+     "t": "p",
+     "text": "כן. הטיול כולל איסוף מהמלון באילת וחזרה אליו בסיום, כך שאין צורך להגיע עצמאית לנקודת מפגש."
+    },
+    {
+     "t": "h3",
+     "text": "מתי הזמן הטוב ביותר לטיול?"
+    },
+    {
+     "t": "p",
+     "text": "הטיול מתקיים לאורך כל השנה. בקיץ מומלץ לצאת בשעות הבוקר המוקדמות או אחר הצהריים, ובעונות נדידת הציפורים באביב ובסתיו הביקור בפארק הצפרות מרשים במיוחד."
+    },
+    {
+     "t": "h",
+     "text": "הזמינו את טיול הג׳יפים לחי בר"
+    },
+    {
+     "t": "p",
+     "text": "רוצים לצאת לחוויה מדברית בלתי נשכחת? צרו איתנו קשר עוד היום, ונתאם עבורכם את טיול הג׳יפים לחי בר במועד שנוח לכם."
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "טיול ג׳יפים של 3 שעות מאילת: פארק הצפרות, בריכות המלח, ציר הנפט, קניון שחורת ושמורת חי בר יוטבתה, עם איסוף מהמלון וחזרה אליו.",
+   "images": [
+    "/sochnim/img/7cbf279e0e19f5.webp",
+    "/sochnim/img/5310398d73a7d8.webp",
+    "/sochnim/img/bab6e4e5b57469.webp",
+    "/sochnim/img/7cbf279e0e19f5.webp",
+    "/sochnim/img/07c0d0b42442df.webp"
+   ],
+   "thumb": "/sochnim/img/7cbf279e0e19f5.webp",
+   "shareToken": "TKx-1uuHFKMVh0SZ9ubh"
+  },
+  "3238": {
+   "id": "3238",
+   "name": "טיול ג'יפים יום שלם באילת",
+   "source": "https://sochnim.net/he/desert-trips/lawyer-full-day-jeep-tour-in-eilat360.html",
+   "path": "/sochnim/desert-trips/lawyer-full-day-jeep-tour-in-eilat360",
+   "price": "₪1400.00",
+   "about": "הכירו את מדבר אילת מזווית אחרת: צאו למסע מרתק בלב המדבר עם טיול ג'יפים באילת יום שלם. חוויה עוצרת נשימה של נהיגה אתגרית בשטח, נופים מדבריים עוצרי נשימה, וארוחות שטח טעימות. הצטרפו אלינו ליום שלם של הרפתקה, גילוי וחיבור לטבע. מה מחכה לכם בטיול ג'יפים באילת יום שלם? מסלולים מרהיבים: נצא למסלולים מיוחדים בהרי אילת, נעבור דרך נחלי..",
+   "content": [
+    {
+     "t": "p",
+     "text": "הכירו את מדבר אילת מזווית אחרת:"
+    },
+    {
+     "t": "p",
+     "text": "צאו למסע מרתק בלב המדבר עם טיול ג'יפים באילת יום שלם. חוויה עוצרת נשימה של נהיגה אתגרית בשטח, נופים מדבריים עוצרי נשימה, וארוחות שטח טעימות. הצטרפו אלינו ליום שלם של הרפתקה, גילוי וחיבור לטבע."
+    },
+    {
+     "t": "p",
+     "text": "מה מחכה לכם בטיול ג'יפים באילת יום שלם?"
+    },
+    {
+     "t": "li",
+     "text": "מסלולים מרהיבים: נצא למסלולים מיוחדים בהרי אילת, נעבור דרך נחלים נסתרים, קניונים מרהיבים ונקודות תצפית פנורמיות."
+    },
+    {
+     "t": "li",
+     "text": "אתגר וריגוש: נהיגה אתגרית בשטח פתוח, במעלה הרים ובערוצי נחלים. חוויה מלאת אדרנלין!"
+    },
+    {
+     "t": "li",
+     "text": "טבע במיטבו: נופים מדבריים עוצרי נשימה, צמחייה ייחודית ובעלי חיים מדבריים."
+    },
+    {
+     "t": "li",
+     "text": "ארוחות שטח: ארוחות בוקר וצהריים עשירות ומגוונות בלב המדבר, מול הנופים המרהיבים."
+    },
+    {
+     "t": "li",
+     "text": "הדרכה מקצועית: מדריכים מנוסים ומקצועיים ילוו אתכם לאורך כל הטיול, ידאגו לבטיחותכם ויספקו הסברים מרתקים על האזור."
+    },
+    {
+     "t": "li",
+     "text": "בחירה בג'יפים: ג'יפים חדישים ובטוחים, המותאמים לנהיגת שטח מאתגרת."
+    },
+    {
+     "t": "p",
+     "text": "למי מתאים טיול ג'יפים באילת יום שלם?"
+    },
+    {
+     "t": "li",
+     "text": "זוגות המחפשים חוויה רומנטית וייחודית."
+    },
+    {
+     "t": "li",
+     "text": "משפחות עם ילדים שאוהבים הרפתקאות."
+    },
+    {
+     "t": "li",
+     "text": "קבוצות חברים שרוצים ליהנות מיום של כיף ואתגר."
+    },
+    {
+     "t": "li",
+     "text": "חברות המעוניינות ביום גיבוש לעובדים."
+    },
+    {
+     "t": "li",
+     "text": "חובבי טבע וצילום."
+    },
+    {
+     "t": "li",
+     "text": "כל מי שמחפש חוויה בלתי נשכחת באילת."
+    },
+    {
+     "t": "p",
+     "text": "יתרונות הטיול שלנו:"
+    },
+    {
+     "t": "li",
+     "text": "מסלולים ייחודיים: אנו מציעים מסלולים מגוונים המתאימים לכל רמות הקושי."
+    },
+    {
+     "t": "li",
+     "text": "מדריכים מנוסים: צוות מדריכים מקצועי ואדיב, בעל ידע רב על האזור."
+    },
+    {
+     "t": "li",
+     "text": "ג'יפים בטוחים: ג'יפים חדישים ומתוחזקים, המבטיחים נסיעה בטוחה ונוחה."
+    },
+    {
+     "t": "li",
+     "text": "ארוחות מפנקות: ארוחות עשירות וטעימות, המותאמות לטעמים שונים."
+    },
+    {
+     "t": "li",
+     "text": "שירות אישי: אנו דואגים לכל פרט ופרט, ומעניקים שירות אישי ואדיב לכל לקוח."
+    },
+    {
+     "t": "p",
+     "text": "אל תחמיצו את ההזדמנות לחוות את מדבר אילת בצורה הכי עוצמתית שיש!"
+    },
+    {
+     "t": "p",
+     "text": "הזמינו עכשיו את טיול ג'יפים באילת יום שלם וצרו זיכרונות בלתי נשכחים."
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "חוויית טיול ג'יפים באילת יום שלם בנופים עוצרי נשימה, מסלולים מאתגרים, ארוחות שטח ונופים עוצרי נשימה. הזמינו עכשיו את הרפתקת המדבר האולטימטיבית!",
+   "images": [
+    "/sochnim/img/eb82774df22aa0.webp",
+    "/sochnim/img/07039cd2efe530.webp",
+    "/sochnim/img/7cbf279e0e19f5.webp",
+    "/sochnim/img/bab6e4e5b57469.webp",
+    "/sochnim/img/a4dbe361f07d18.webp"
+   ],
+   "thumb": "/sochnim/img/eb82774df22aa0.webp",
+   "shareToken": "0swjABLPniVjo5E5azqJ"
+  },
+  "3237": {
+   "id": "3237",
+   "name": "טיול ג'יפים באילת 4 שעות",
+   "source": "https://sochnim.net/he/desert-trips/lawyer-jeep-tour-in-eilat-4-hours360.html",
+   "path": "/sochnim/desert-trips/lawyer-jeep-tour-in-eilat-4-hours360",
+   "price": "₪271.00",
+   "about": "מחפשים חוויה מדברית מרגשת? הצטרפו אלינו לטיול ג'יפים באילת 4 שעות, ותגלו את המדבר בדרך עוצרת נשימה. אנו מציעים טיולי ג'יפים מודרכים באזורים היפים והנסתרים ביותר של הרי אילת, וכל זאת בנסיעה מלאת אדרנלין וכיף. במהלך טיול הג'יפים באילת, נצא למסע בן 4 שעות בין נופים עוצרי נשימה, נחלים זורמים ונקודות תצפית מרהיבות. נבקר במקומות כמו:..",
+   "content": [
+    {
+     "t": "p",
+     "text": "מחפשים חוויה מדברית מרגשת? הצטרפו אלינו לטיול ג'יפים באילת 4 שעות, ותגלו את המדבר בדרך עוצרת נשימה. אנו מציעים טיולי ג'יפים מודרכים באזורים היפים והנסתרים ביותר של הרי אילת, וכל זאת בנסיעה מלאת אדרנלין וכיף."
+    },
+    {
+     "t": "p",
+     "text": "במהלך טיול הג'יפים באילת, נצא למסע בן 4 שעות בין נופים עוצרי נשימה, נחלים זורמים ונקודות תצפית מרהיבות. נבקר במקומות כמו:"
+    },
+    {
+     "t": "li",
+     "text": "הקניון האדום: תופעת טבע ייחודית ומרשימה."
+    },
+    {
+     "t": "li",
+     "text": "הרי אילת: נופים פנורמיים עוצרי נשימה."
+    },
+    {
+     "t": "li",
+     "text": "נחלים נסתרים: חוויה של טבע פראי ושלווה מדברית."
+    },
+    {
+     "t": "p",
+     "text": "מדריכי הטיולים שלנו הם מומחים לנהיגת שטח, ובעלי ידע רב בהיסטוריה ובגיאוגרפיה של האזור. הם ידאגו לכם לחוויה בטוחה ומהנה, תוך שהם משתפים אתכם בסיפורים מרתקים על המדבר."
+    },
+    {
+     "t": "p",
+     "text": "למי מתאים טיול ג'יפים באילת 4 שעות?"
+    },
+    {
+     "t": "li",
+     "text": "משפחות עם ילדים: חוויה מגבשת ומרתקת לכל הגילאים."
+    },
+    {
+     "t": "li",
+     "text": "זוגות: טיול רומנטי וייחודי בלב המדבר."
+    },
+    {
+     "t": "li",
+     "text": "קבוצות חברים: יום כיף מלא באדרנלין וחוויות משותפות."
+    },
+    {
+     "t": "li",
+     "text": "חובבי טבע וצילום: הזדמנות לצלם נופים מדבריים עוצרי נשימה."
+    },
+    {
+     "t": "p",
+     "text": "יתרונות הטיול שלנו:"
+    },
+    {
+     "t": "li",
+     "text": "מסלולים מגוונים ומרתקים."
+    },
+    {
+     "t": "li",
+     "text": "מדריכים מקצועיים ומנוסים."
+    },
+    {
+     "t": "li",
+     "text": "ג'יפים חדישים ומתוחזקים."
+    },
+    {
+     "t": "li",
+     "text": "חוויה בטוחה ומהנה."
+    },
+    {
+     "t": "li",
+     "text": "מחירים אטרקטיביים."
+    },
+    {
+     "t": "p",
+     "text": "הזמינו עכשיו את טיול הג'יפים שלכם באילת 4 שעות, וצאו להרפתקה מדברית בלתי נשכחת!"
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "טיול ג'יפים באילת 4 שעות – חוויה מדברית בלתי נשכחת גלו את סודות המדבר בטיול ג'יפים עוצר נשימה באילת, למשך 4 שעות של אדרנלין ונופים מרהיבים.",
+   "images": [
+    "/sochnim/img/256e04ca9a1187.webp",
+    "/sochnim/img/7cbf279e0e19f5.webp",
+    "/sochnim/img/bab6e4e5b57469.webp",
+    "/sochnim/img/351c5765ec0732.webp",
+    "/sochnim/img/248624bd4a9a15.webp"
+   ],
+   "thumb": "/sochnim/img/256e04ca9a1187.webp",
+   "shareToken": "ATMN69Gj_8qHEIJOj17C"
+  },
+  "3239": {
+   "id": "3239",
+   "name": "טיול ג'יפים לבריכות הפלמינגו",
+   "source": "https://sochnim.net/he/desert-trips/lawyers-jeep-trip-to-the-flamingo-pools-in-the-arava360.html",
+   "path": "/sochnim/desert-trips/lawyers-jeep-trip-to-the-flamingo-pools-in-the-arava360",
+   "price": "₪308.00",
+   "about": "חוויה מדברית קסומה: טיול ג'יפים לבריכות הפלמינגו בערבה הצטרפו אלינו לחוויה מדברית בלתי נשכחת – טיול ג'יפים לבריכות הפלמינגו המרהיבות בלב הערבה. נצא למסע ג'יפים מרתק בנופי בראשית עוצרי נשימה, נחצה דיונות חול זהובות, ונגיע אל פלא טבע ייחודי – בריכות פלמינגו ורודות, המהוות בית ללהקות פלמינגו מרהיבות. מה מחכה לכם בטיול? נסיעת ..",
+   "content": [
+    {
+     "t": "p",
+     "text": "חוויה מדברית קסומה: טיול ג'יפים לבריכות הפלמינגו בערבה"
+    },
+    {
+     "t": "p",
+     "text": "הצטרפו אלינו לחוויה מדברית בלתי נשכחת – טיול ג'יפים לבריכות הפלמינגו המרהיבות בלב הערבה. נצא למסע ג'יפים מרתק בנופי בראשית עוצרי נשימה, נחצה דיונות חול זהובות, ונגיע אל פלא טבע ייחודי – בריכות פלמינגו ורודות, המהוות בית ללהקות פלמינגו מרהיבות."
+    },
+    {
+     "t": "p",
+     "text": "מה מחכה לכם בטיול?"
+    },
+    {
+     "t": "li",
+     "text": "נסיעת שטח מאתגרת ומהנה: חוויית נהיגה בג'יפים חדישים ונוחים, בליווי מדריכים מנוסים ומקצועיים, שידריכו אתכם בבטחה בשבילי המדבר."
+    },
+    {
+     "t": "li",
+     "text": "מפגש עם טבע פראי: תצפית על להקות פלמינגו ורודות מרהיבות, תוך למידה על אורח חייהן הייחודי והסתגלותן לתנאי המדבר."
+    },
+    {
+     "t": "li",
+     "text": "נופים מדבריים עוצרי נשימה: מסע בנופים קדומים, הכוללים דיונות חול עצומות, הרי אדום מרשימים, ומרחבים אינסופיים."
+    },
+    {
+     "t": "li",
+     "text": "חוויה בלתי נשכחת: שילוב מושלם של אדרנלין, טבע פראי, ונופים עוצרי נשימה, שייחרטו בזיכרונכם לאורך זמן."
+    },
+    {
+     "t": "p",
+     "text": "למי מיועד הטיול?"
+    },
+    {
+     "t": "li",
+     "text": "לזוגות, משפחות, וקבוצות חברים המחפשים חוויה מדברית ייחודית."
+    },
+    {
+     "t": "li",
+     "text": "לחובבי טבע וצפרות, המעוניינים לצפות בלהקות פלמינגו בביתן הטבעי."
+    },
+    {
+     "t": "li",
+     "text": "למחפשי אדרנלין ואתגר, הרוצים לחוות נסיעת שטח מרתקת."
+    },
+    {
+     "t": "li",
+     "text": "לכל מי שרוצה לגלות את סודות המדבר וליהנות מנופים עוצרי נשימה."
+    },
+    {
+     "t": "p",
+     "text": "פרטים חשובים:"
+    },
+    {
+     "t": "li",
+     "text": "הטיול מתקיים לאורך כל השנה, בהתאם לתנאי מזג האוויר."
+    },
+    {
+     "t": "li",
+     "text": "משך הטיול: מס' שעות."
+    },
+    {
+     "t": "li",
+     "text": "יש להצטייד במים, כובע, קרם הגנה, ונעליים נוחות."
+    },
+    {
+     "t": "li",
+     "text": "מומלץ להביא מצלמה כדי לתעד את הרגעים היפים."
+    },
+    {
+     "t": "p",
+     "text": "הזמינו עוד היום את טיול הג'יפים שלכם לבריכות הפלמינגו בערבה, וצאו למסע בלתי נשכח בלב המדבר!"
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "הצטרפו אלינו לחוויה מדברית בלתי נשכחת – טיול ג'יפים לבריכות הפלמינגו המרהיבות בלב הערבה. נצא למסע ג'יפים מרתק בנופי בראשית עוצרי נשימה, נחצה דיונות ..",
+   "images": [
+    "/sochnim/img/5310398d73a7d8.webp",
+    "/sochnim/img/f7c1e752be0968.webp",
+    "/sochnim/img/9a219d7c2ca997.webp",
+    "/sochnim/img/5310398d73a7d8.webp",
+    "/sochnim/img/fd16e02aec8ae5.webp"
+   ],
+   "thumb": "/sochnim/img/5310398d73a7d8.webp",
+   "shareToken": "DOBjeICyhY5oCokjGF87"
+  },
+  "3242": {
+   "id": "3242",
+   "name": "טיול רייזרים",
+   "source": "https://sochnim.net/he/desert-trips/lawyers-razer-tour360.html",
+   "path": "/sochnim/desert-trips/lawyers-razer-tour360",
+   "price": "₪1190.00",
+   "about": "רייזרים באילת: השילוב המושלם בין אקסטרים לנופי המדבר טיולי רייזרים באילת הם הרבה מעבר לנהיגה פשוטה בשטח; זוהי חוויה מטריפת חושים ודרך בלתי נשכחת להיחשף לנופים עוצרי הנשימה שמקיפים את העיר הדרומית. השילוב המנצח בין זריקת אדרנלין לבין הטבע הפראי של הרי אדום והרי אילת, יעניק לכם טיול מדברי עוצמתי שישדרג את החופשה שלכם ויהפוך אותה ..",
+   "content": [
+    {
+     "t": "h3",
+     "text": "רייזרים באילת: השילוב המושלם בין אקסטרים לנופי המדבר"
+    },
+    {
+     "t": "p",
+     "text": "טיולי רייזרים באילת הם הרבה מעבר לנהיגה פשוטה בשטח; זוהי חוויה מטריפת חושים ודרך בלתי נשכחת להיחשף לנופים עוצרי הנשימה שמקיפים את העיר הדרומית. השילוב המנצח בין זריקת אדרנלין לבין הטבע הפראי של הרי אדום והרי אילת, יעניק לכם טיול מדברי עוצמתי שישדרג את החופשה שלכם ויהפוך אותה לחוויה עליה תדברו עוד זמן רב."
+    },
+    {
+     "t": "p",
+     "text": "המסלול הייחודי שלנו נבנה בקפידה כדי להראות לכם את הצדדים הנסתרים והיפים ביותר של האזור. אנו נתחיל את המסע בקרבת אזור עיר המלכים המפורסם, ומשם נמשיך לעבר בריכות המלח המרהיבות, שם תוכלו לחזות בהשתקפויות המים על רקע ההרים. משם נמשיך לפארק הצפרות הבינלאומי, שם נעצור לרגע כדי לחפש ולראות מיני ציפורים נודדות ונדירות בסביבתן הטבעית. את הטיול נחתום בדרום הרי אילת, בנסיעה מרגשת אל תוך נחל רודד הידוע בקניון המרשים ובקירות הסלע הזקופים שלו."
+    },
+    {
+     "t": "h3",
+     "text": "מידע חשוב על הרכבים והשירות שלנו"
+    },
+    {
+     "t": "p",
+     "text": "כדי שתוכלו לתכנן את הבילוי בצורה הטובה ביותר, חשוב להכיר את מבנה העלויות והאפשרויות העומדות בפניכם:"
+    },
+    {
+     "t": "p",
+     "text": "המחיר המוצג עבור הפעילות הינו פר כלי רכב ולא לפי מספר המשתתפים. אנו מציעים שני סוגי רכבים להתאמה מקסימלית: רייזר זוגי המיועד לעד שני אנשים, ורייזר משפחתי רחב יותר המתאים לעד ארבעה נוסעים."
+    },
+    {
+     "t": "p",
+     "text": "בנוסף, אנו מעניקים דגש רב על נוחות ובטיחות: קיימת אפשרות לליווי של מדריך צמוד לאורך כל הדרך שידריך אתכם במסלולים המאתגרים ביותר. עבור קבוצות של מעל ארבעה משתתפים, אנו מספקים שירות הסעות אל נקודת היציאה וחזרה ללא עלות נוספת. ההשתתפות בטיול מותרת לילדים החל מגיל 3 ומעלה, כך שמדובר בפעילות משפחתית מגבשת ומהנה."
+    },
+    {
+     "t": "h3",
+     "text": "תנאי נהיגה והשתתפות"
+    },
+    {
+     "t": "p",
+     "text": "הנהיגה ברייזרים באילת היא נהיגה עצמית מאתגרת ומהנה, ולכן קיימים מספר כללי סף: כל מי שמחזיק ברישיון נהיגה בתוקף (רישיון רכב רגיל מסוג ב') רשאי ומוזמן לנהוג בכלי. הרוכב בפועל חייב להציג רישיון נהיגה פיזי או דיגיטלי תקין בטרם היציאה לשטח. אין מגבלת רישיון או גיל (מעבר לגיל 3) על הנוסע המצטרף לנהג, כך שניתן לצרף בני זוג, חברים או ילדים לחוויה המשותפת."
+    },
+    {
+     "t": "h3",
+     "text": "שאלות נפוצות על טיול רייזרים באילת (FAQ)"
+    },
+    {
+     "t": "p",
+     "text": "שאלה: האם נדרש ניסיון קודם בנהיגת שטח כדי לנהוג ברייזר? תשובה: אין צורך בניסיון קודם. הרייזרים הם רכבים אוטומטיים וקלים מאוד לתפעול. לפני היציאה למסלול תקבלו תדריך בטיחות מקיף והסבר על תפעול הכלי, והמדריכים המיומנים שלנו ילוו אתכם לאורך כל הדרך."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: מה כדאי ללבוש לטיול רייזרים במדבר? תשובה: מומלץ להגיע עם בגדים נוחים שאפשר ללכלך, שכן נסיעת שטח כוללת לעיתים אבק וחול. כמו כן, מומלץ להצטייד בנעליים סגורות, משקפי שמש וקרם הגנה. בעונת החורף מומלץ להביא עליונית חמה שכן באזור הנחלים וההרים עשוי להיות קריר."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: האם המסלול בטוח לילדים קטנים? תשובה: בהחלט. כל עוד הילד מעל גיל 3, הוא יכול להצטרף כנוסע. הרייזרים מצוידים בחגורות בטיחות וקשתות הגנה חזקות, והנהיגה מתבצעת בשיירה מבוקרת המותאמת לתנאי השטח ולבטיחות המשתתפים."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: האם ניתן לעצור לצילומים במהלך הטיול? תשובה: כן, המסלול שלנו כולל נקודות עצירה מוגדרות בתצפיות הנוף היפות ביותר ובאתרים כמו פארק הצפרות ונחל רודד, שם תוכלו לצלם ולהנציח את הרגעים המיוחדים שלכם על רקע הרי אילת."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: מה קורה אם אין לי רישיון נהיגה אבל אני רוצה לצאת לטיול? תשובה: במידה ואין לכם רישיון נהיגה, תוכלו להצטרף לטיול כנוסעים ברייזר שבו נוהג אדם אחר בעל רישיון, או לתאם מראש יציאה עם מדריך שיוביל את הכלי עבורכם (בכפוף לזמינות)."
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "מחפשים רייזרים באילת? הצטרפו לטיול שטח עוצמתי בהרי אילת, נחל רודד ופארק הצפרות. רכבים ל-2 או 4 משתתפים, נהיגה עצמית לבעלי רישיון. הזמינו מקום לחוויי..",
+   "images": [
+    "/sochnim/img/c4bb9d55ea8ce6.webp",
+    "/sochnim/img/e3bb46de25c115.webp",
+    "/sochnim/img/56fed5d2f12eae.webp",
+    "/sochnim/img/2cee418f95ab27.webp",
+    "/sochnim/img/0e96e407b11531.webp"
+   ],
+   "thumb": "/sochnim/img/c4bb9d55ea8ce6.webp",
+   "shareToken": "3zL9fNqQtwt-oXS0neCG"
+  },
+  "3240": {
+   "id": "3240",
+   "name": "תצפית כוכבים",
+   "source": "https://sochnim.net/he/desert-trips/lawyers-star-obzer360.html",
+   "path": "/sochnim/desert-trips/lawyers-star-obzer360",
+   "price": "₪210.00",
+   "about": "תצפית כוכבים נופשים באילת או בערבה? מחפשים בילוי ערב מעניין ולא שגרתי? מוכנים לחוויה בלתי נשכחת? מיקומה של אילת, מבודדת ומרוחקת מכל יישוב, הררית ופראית, מזמנת הזדמנות מדהימה לטיול ולחוויות טבע עוצרות נשימה. הצטרפו אליי לערב של סיפורים מרתקים ותצפית בטלסקופים משוכללים! כל זה באווירה נעימה ושקטה. הטבעות של שבתאי, המכתשים של ..",
+   "content": [
+    {
+     "t": "h",
+     "text": "תצפית כוכבים"
+    },
+    {
+     "t": "h3",
+     "text": "נופשים באילת או בערבה? מחפשים בילוי ערב מעניין ולא שגרתי? מוכנים לחוויה בלתי נשכחת? מיקומה של אילת, מבודדת ומרוחקת מכל יישוב, הררית ופראית, מזמנת הזדמנות מדהימה לטיול ולחוויות טבע עוצרות נשימה. הצטרפו אליי לערב של סיפורים מרתקים ותצפית בטלסקופים משוכללים! כל זה באווירה נעימה ושקטה. הטבעות של שבתאי, המכתשים של הירח וגלקסיות רחוקות, סיפורים מהפנטים ועובדות מפתיעות, כולם מחכים לכם, במרחק נגיעה מאילת. מביטים לשמיים בשביל להתחבר לקרקע"
+    },
+    {
+     "t": "p",
+     "text": "תצפית כוכבים עוצרת נשימה בהרי אילת"
+    },
+    {
+     "t": "p",
+     "text": "הרי אילת מציעים לכם חוויה ייחודית ומרתקת של תצפית כוכבים ברמה אחרת. הודות למיקומם המרוחק מאזורים מיושבים ולזיהום אור מינימלי, הופכים ההרים הללו לגן עדן אמיתי עבור חובבי אסטרונומיה וטבע כאחד.מיקומה של אילת, מבודדת ומרוחקת מכל יישוב, הררית ופראית, מזמנת הזדמנות מדהימה לטיול ולחוויות טבע עוצרות נשימה. הצטרפו אליי לערב של סיפורים מרתקים ותצפית בטלסקופים משוכללים! כל זה באווירה נעימה ושקטה. הטבעות של שבתאי, המכתשים של הירח וגלקסיות רחוקות, סיפורים מהפנטים ועובדות מפתיעות, כולם מחכים לכם, במרחק נגיעה מאילת. מביטים לשמיים בשביל להתחבר לקרקע"
+    },
+    {
+     "t": "p",
+     "text": "קסם שמי הלילה במדבר"
+    },
+    {
+     "t": "p",
+     "text": "דמיינו את עצמכם עומדים תחת כיפת שמיים עצומה, זרועה במיליוני כוכבים נוצצים. בהרי אילת, תוכלו לראות בבירור את שביל החלב במלוא הדרו, קבוצות כוכבים מוכרות וגרמי שמיים רחוקים. האוויר הצלול והיבש של המדבר תורם לחדות התצפית ומאפשר לכם ליהנות ממראה פנורמי עוצר נשימה."
+    },
+    {
+     "t": "p",
+     "text": "מה תוכלו לראות?"
+    },
+    {
+     "t": "p",
+     "text": "במהלך תצפית כוכבים בהרי אילת, תוכלו להבחין בכוכבי לכת כמו מאדים ויופיטר, מטאורים חולפים, ואולי אפילו ערפיליות וגלקסיות רחוקות באמצעות טלסקופים מקצועיים (אם זמינים בסיור). מדריכים מנוסים יוכלו להעשיר את החוויה ולספר לכם על המיתולוגיה שמאחורי הכוכבים והקבוצות השונות."
+    },
+    {
+     "t": "p",
+     "text": "טיפים לחוויית תצפית כוכבים מושלמת"
+    },
+    {
+     "t": "p",
+     "text": "הגיעו בשעות הלילה המאוחרות, לאחר שהשמש שקעה לחלוטין."
+    },
+    {
+     "t": "p",
+     "text": "הצטיידו בביגוד חם, גם בקיץ, מכיוון שהטמפרטורות במדבר יכולות לצנוח בלילה."
+    },
+    {
+     "t": "p",
+     "text": "הביאו פנס עם אור אדום כדי לשמור על חדות הראייה בלילה."
+    },
+    {
+     "t": "p",
+     "text": "מומלץ להשתמש באפליקציות ייעודיות לזיהוי כוכבים וקבוצות כוכבים."
+    },
+    {
+     "t": "p",
+     "text": "אם אתם מתכננים תצפית כוכבים רצינית, שקלו להביא משקפת או טלסקופ."
+    },
+    {
+     "t": "p",
+     "text": "סיורים מודרכים ומיקומים מומלצים"
+    },
+    {
+     "t": "p",
+     "text": "קיימים סיורים מודרכים של תצפית כוכבים בהרי אילת המציעים ציוד מקצועי והדרכה. בנוסף, ישנם מספר לוקיישנים מומלצים עם תנאים אופטימליים לתצפית, כמו אזורים מרוחקים משטחים מוארים. מומלץ לבדוק מראש את תחזית מזג האוויר ולוודא שאין עננות."
+    },
+    {
+     "t": "p",
+     "text": "צאו להרפתקה קסומה אל שמי הלילה של הרי אילת ותיהנו מחוויה בלתי נשכחת של תצפית כוכבים!"
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "שעה וחצי של תצפית כוכבים בחסות החשיכה, במרכז הרי אילת, נוכל להתרשם משמי כוכבים זוהרים בזכות זיהום אור מועט הקיים באזור.",
+   "images": [
+    "/sochnim/img/de4140e844a4c2.webp",
+    "/sochnim/img/b6ef4a5790a683.webp",
+    "/sochnim/img/de4140e844a4c2.webp",
+    "/sochnim/img/49a8ac64fc2626.webp",
+    "/sochnim/img/0371452d462437.webp"
+   ],
+   "thumb": "/sochnim/img/de4140e844a4c2.webp",
+   "shareToken": "lQGOFWVBleOkmr1NbD3Y"
+  },
+  "3236": {
+   "id": "3236",
+   "name": "טיול ג'פים באילת שעתיים",
+   "source": "https://sochnim.net/he/desert-trips/lawyers-two-hour-jeep-tour-in-eilat360.html",
+   "path": "/sochnim/desert-trips/lawyers-two-hour-jeep-tour-in-eilat360",
+   "price": "₪190.00",
+   "about": "טיול ג'יפים שעתיים באילת – חוויה בלתי נשכחת בלב המדבר מחפשים הרפתקה מלאת אדרנלין בנופים עוצרי נשימה? טיול ג'יפים באילת הוא הדרך המושלמת לחוות את המדבר הישראלי במלוא הדרו. אילת, העיר הדרומית ביותר בישראל, מציעה שילוב ייחודי של הרים אדומים, קניונים מרשימים ונופים פראיים שיהפכו כל טיול לחוויה של פעם בחיים. למה לבחור בטיול ג'יפים בא..",
+   "content": [
+    {
+     "t": "h3",
+     "text": "טיול ג'יפים שעתיים באילת – חוויה בלתי נשכחת בלב המדבר"
+    },
+    {
+     "t": "p",
+     "text": "מחפשים הרפתקה מלאת אדרנלין בנופים עוצרי נשימה? טיול ג'יפים באילת הוא הדרך המושלמת לחוות את המדבר הישראלי במלוא הדרו. אילת, העיר הדרומית ביותר בישראל, מציעה שילוב ייחודי של הרים אדומים, קניונים מרשימים ונופים פראיים שיהפכו כל טיול לחוויה של פעם בחיים."
+    },
+    {
+     "t": "h3",
+     "text": "למה לבחור בטיול ג'יפים באילת?"
+    },
+    {
+     "t": "p",
+     "text": "טיול ג'יפים מאפשר לכם להגיע למקומות שרכב רגיל לא יכול להגיע אליהם. במהלך הטיול תוכלו לחצות את הרי אילת המרהיבים, לעצור בנקודות תצפית מדהימות ולגלות את הסודות של המדבר. בין אם אתם מטיילים עם משפחה, חברים או בזוג, טיול ג'יפים באילת מתאים לכל הגילאים ולכל מי שמחפש חיבור לטבע."
+    },
+    {
+     "t": "h3",
+     "text": "מסלולים מומלצים לטיול ג'יפים באילת"
+    },
+    {
+     "t": "p",
+     "text": "אחד המסלולים הפופולריים הוא דרך נחל שלמה, שם תוכלו ליהנות מנסיעה מאתגרת לצד נופים של ים סוף. מסלול נוסף הוא בקעת עובדה, המציע חוויה מדברית אותנטית עם תצפיות מרהיבות על ההרים מסביב. כל מסלול מלווה בהדרכה מקצועית שתספר לכם על ההיסטוריה, הגיאולוגיה והטבע של האזור."
+    },
+    {
+     "t": "h3",
+     "text": "מה כדאי לדעת לפני שיוצאים לטיול?"
+    },
+    {
+     "t": "p",
+     "text": "כדי ליהנות מטיול ג'יפים באילת בצורה בטוחה ונעימה, מומלץ להצטייד במים, כובע וקרם הגנה – השמש המדברית לא מרחמת! רוב החברות המציעות טיולים מספקות ג'יפים מאובזרים ומדריכים מנוסים, כך שאין צורך בניסיון קודם בנהיגת שטח."
+    },
+    {
+     "t": "h3",
+     "text": "חופשה מושלמת באילת"
+    },
+    {
+     "t": "p",
+     "text": "טיול ג'יפים הוא רק חלק מהחוויה באילת. תוכלו לשלב אותו עם שנורקלינג בריף האלמוגים, ביקור בעיר המלכים או סתם מנוחה על חוף הים. זהו היעד האידיאלי למי שרוצה גם הרפתקה וגם רגיעה."
+    },
+    {
+     "t": "p",
+     "text": "אז למה אתם מחכים? הזמינו עוד היום טיול ג'יפים באילת וצאו לגלות את הקסם של המדבר הדרומי. חופשה מלאה בהרפתקאות מחכה לכם ממש מעבר לפינה!"
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "מחפשים הרפתקה מלאת אדרנלין בנופים עוצרי נשימה? טיול ג'יפים באילת לשעתיים הוא הדרך המושלמת לחוות את המדבר הישראלי במלוא הדרו.",
+   "images": [
+    "/sochnim/img/31a420bfe672ff.webp",
+    "/sochnim/img/eb82774df22aa0.webp",
+    "/sochnim/img/07039cd2efe530.webp",
+    "/sochnim/img/7cbf279e0e19f5.webp",
+    "/sochnim/img/bab6e4e5b57469.webp"
+   ],
+   "thumb": "/sochnim/img/31a420bfe672ff.webp",
+   "shareToken": "Z5GwtI3LC0hiIL0x5oqi"
+  },
+  "3235": {
+   "id": "3235",
+   "name": "תוואי מבצע כיבוש אילת",
+   "source": "https://sochnim.net/he/desert-trips/uvda-law360.html",
+   "path": "/sochnim/desert-trips/uvda-law360",
+   "price": "₪308.00",
+   "about": "בעקבות מבצע עובדה לכיבוש אילת: טיול ג'יפים מהרי אילת לאום רשרש משך המסלול: כשעתיים הצטרפו אלינו למסע שטח מרתק בן שעתיים, המשלב טבע מדברי עוצר נשימה עם אחד הסיפורים המרגשים ביותר בתולדות מדינת ישראל, הלוא הוא כיבוש אילת בסיום מלחמת העצמאות. המסלול הייחודי שלנו לוקח אתכם עמוק אל תוך ערוצי הנחלים הקסומים של הרי אילת, דרך נק..",
+   "content": [
+    {
+     "t": "h",
+     "text": "בעקבות מבצע עובדה לכיבוש אילת: טיול ג'יפים מהרי אילת לאום רשרש"
+    },
+    {
+     "t": "p",
+     "text": "משך המסלול: כשעתיים"
+    },
+    {
+     "t": "p",
+     "text": "הצטרפו אלינו למסע שטח מרתק בן שעתיים, המשלב טבע מדברי עוצר נשימה עם אחד הסיפורים המרגשים ביותר בתולדות מדינת ישראל, הלוא הוא כיבוש אילת בסיום מלחמת העצמאות. המסלול הייחודי שלנו לוקח אתכם עמוק אל תוך ערוצי הנחלים הקסומים של הרי אילת, דרך נקודות תצפית מרהיבות המשקיפות אל נופי המדבר המרשימים, ועד לנקודת הסיום ההיסטורית על חוף הים האדום."
+    },
+    {
+     "t": "p",
+     "text": "טיול זה תוכנן בקפידה על פי הסטנדרטים הגבוהים ביותר, כך שיהיה אידיאלי לקבוצות ולמשפחות המחפשות תוכן איכותי ובלתי נשכח בערבה הדרומית. המסלול מותאם במיוחד לנסיעה מגבשת, בטיחותית ונוחה ברכבי שטח מרווחים המיועדים להסעת 7 נוסעים, כך שכולם חווים את ההרפתקה יחד, באווירה אינטימית ומשותפת, תוך נסיעה חלקה גם בתנאי השטח המאתגרים ביותר של ההרים סביב העיר."
+    },
+    {
+     "t": "h",
+     "text": "תחנות המסלול המרכזיות לאורך טיול השטח"
+    },
+    {
+     "t": "h3",
+     "text": "תחילת תנועה בנחלי ההרים"
+    },
+    {
+     "t": "p",
+     "text": "את המסע המרגש שלנו נתחיל בנסיעת שטח חווייתית ומלאת אדרנלין אל תוך ערוצו של נחל שלמה, המוכר לקהילת מטיילי השטח גם כמסלול 20560. משם נגלוש בזהירות ובמיומנות אל ערוצו של נחל רחבעם, מסלול 20563, ונתפעל מקרוב מתצורות הסלע הייחודיות, הצבעוניות והמרשימות של האזור המדברי הבראשיתי הזה."
+    },
+    {
+     "t": "h3",
+     "text": "טיפוס וחיבור ערוצים בלב המדבר"
+    },
+    {
+     "t": "p",
+     "text": "בשלב זה של הטיול נשלב הילוך נמוך ונטפס את מעלה רחבעם המאתגר, המהווה חוויית נהיגת שטח אמיתית לאוהבי האקשן. לאחר הטיפוס נמשיך אל תוך ערוצו של נחל יהושפט, מסלול 20561, וניסע בו בנחת עד לנקודת החיבור חזרה אל נחל שלמה, כשאנו מוקפים לאורך כל הדרך בנופי בראשית פראיים ושקטים שמנתקים אותנו משגרת היום יום."
+    },
+    {
+     "t": "h3",
+     "text": "הדרך העתיקה ומעלה אילת"
+    },
+    {
+     "t": "p",
+     "text": "נמשיך בנסיעה, נחצה בזהירות את כביש 12 ההיסטורי ונתחיל בטיפוס של מעלה אילת המפורסם, הידוע כמסלול 20571. בדרך נעצור להפסקה קצרה בסמוך לגשר הממלוכי העתיק, המהווה עדות אילמת ומרתקת לדרכי המסחר העתיקות שעברו כאן לפני מאות שנים בדרכן למצרים ולחצי האי ערב. משם נמשיך בטיפוס עד למפגש החוזר עם כביש 12."
+    },
+    {
+     "t": "h3",
+     "text": "פסגת המורשת מול הנוף בהר יואש"
+    },
+    {
+     "t": "p",
+     "text": "אחת מנקודות השיא של המסלול היא הטיפוס אל תצפית הר יואש. נקודה זו מעניקה פנורמה מרהיבה ועוצרת נשימה אל עבר מפרץ אילת וגבולות המדינות השכנות. בנקודה מדהימה זו, מול הנוף הפתוח והרוח המדברית, נשמע את סיפורו המרתק של מבצע עובדה. זהו המבצע הצבאי האחרון של מלחמת העצמאות, שבו נעו חטיבות גולני והנגב דרומה במרוץ היסטורי ומותח אל הים האדום."
+    },
+    {
+     "t": "h3",
+     "text": "סיום היסטורי בים האדום"
+    },
+    {
+     "t": "p",
+     "text": "מהתצפית המרהיבה של הר יואש נגלוש חזרה דרך כביש 12, וניסע ממש באותו נתיב ובאותה דרך כפי שעשו הלוחמים האמיצים במרץ 1949, עד שנגיע לנקודת הסיום המרגשת באום רשרש על חופי מפרץ אילת."
+    },
+    {
+     "t": "h",
+     "text": "סיכום וסיום המסע באום רשרש"
+    },
+    {
+     "t": "p",
+     "text": "הרחבה של אום רשרש, ממש מול פסל דגל הדיו המפורסם, היא המקום המושלם לסיכום הפעילות שלנו. כאן נערוך חלוקת חוויות וצילום תמונות קבוצתיות למזכרת מהמסע המיוחד. חשוב לציין כי נקודה זו נגישה ונוחה מאוד מבחינה לוגיסטית, מה שמאפשר הורדה בטוחה של המטיילים, התארגנות קלה, והחלפת קבוצות מסודרת ויעילה לקראת סבב הטיולים הבא."
+    },
+    {
+     "t": "h",
+     "text": "שאלות נפוצות ותשובות על טיול הג'יפים"
+    },
+    {
+     "t": "p",
+     "text": "שאלה: למי מתאים מסלול הטיול בעקבות מבצע עובדה? תשובה: המסלול מתאים מאוד למשפחות עם ילדים, קבוצות חברים, ימי גיבוש לחברות ולכל מי שאוהב לשלב טבע והיסטוריה. הנסיעה מתבצעת ברכבי שטח מרווחים ובטיחותיים המותאמים ל-7 נוסעים פלוס נהג, כך שהחוויה נעימה ומאפשרת שיחה קבוצתית לכל אורך הדרך."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: האם הטיול כולל הליכה רגלית מאומצת בהרי אילת? תשובה: לחלוטין לא. מדובר בטיול רכוב ברובו המוחלט. ישנן מספר עצירות בנקודות עניין ותצפיות, כמו הגשר הממלוכי ותצפית הר יואש, שבהן נרד מהרכבים להסברים ולצילומים, אך אין מסלולי הליכה ארוכים או מאומצים. לכן, הטיול מתאים גם לאנשים שאינם מיטיבי לכת."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: מה מומלץ להביא לסיור השטח במדבר? תשובה: אנו ממליצים להגיע עם בגדים נוחים, נעליים סגורות ונוחות לירידה קלה בתצפיות, משקפי שמש, כובע, קרם הגנה וכמובן בקבוק מים אישי לכל נוסע. בחודשי החורף או בשעות אחר הצהריים המאוחרות, מומלץ להביא גם עליונית חמה, מכיוון שבהרים ובתצפיות הגבוהות עשויות לנשב רוחות קרירות ונעימות."
+    }
+   ],
+   "categories": [
+    "/sochnim/desert-trips"
+   ],
+   "short": "עקבות מבצע עובדה לכיבוש אילת: טיול ג'יפים מהרי אילת לאום רשרש משך המסלול: כשעתיים",
+   "images": [
+    "/sochnim/img/349b3553ed5501.webp",
+    "/sochnim/img/fa5afa1f91c819.webp",
+    "/sochnim/img/72c7abc4ec5e02.webp",
+    "/sochnim/img/bb6e90f65b483d.webp",
+    "/sochnim/img/0ebad1117af9d2.webp"
+   ],
+   "thumb": "/sochnim/img/349b3553ed5501.webp",
+   "shareToken": "ORB4NOMBR6xsLSbvilFF"
+  },
+  "3311": {
+   "id": "3311",
+   "name": "מסעדת ברביס",
+   "source": "https://sochnim.net/he/food-and-beverage/barbis-lawyers.html",
+   "path": "/sochnim/food-and-beverage/barbis-lawyers",
+   "price": "₪75.00",
+   "about": "דיל ארוחות במסעדת ברביס – סטייק & בורגר באילת ברביס (Barbis Steak & Burger) פועלת באילת משנת 2003 ומגישה בורגרים, סטייקים ומנות בשרים טריות. בדיל הארוחות של ברביס אתם בוחרים מנה מהתפריט, מוסיפים צ'יפס או סלט ומקבלים שתייה קלה. זו ארוחה מלאה ומשביעה במחיר משתלם, לצהריים או לערב באילת. מה כולל הדיל? מנה מהתפריט + תוספת (צ'יפס ..",
+   "content": [
+    {
+     "t": "h",
+     "text": "דיל ארוחות במסעדת ברביס – סטייק & בורגר באילת"
+    },
+    {
+     "t": "p",
+     "text": "ברביס (Barbis Steak & Burger) פועלת באילת משנת 2003 ומגישה בורגרים, סטייקים ומנות בשרים טריות. בדיל הארוחות של ברביס אתם בוחרים מנה מהתפריט, מוסיפים צ'יפס או סלט ומקבלים שתייה קלה. זו ארוחה מלאה ומשביעה במחיר משתלם, לצהריים או לערב באילת."
+    },
+    {
+     "t": "p",
+     "text": "מה כולל הדיל?"
+    },
+    {
+     "t": "p",
+     "text": "מנה מהתפריט + תוספת (צ'יפס או סלט) + שתייה קלה."
+    },
+    {
+     "t": "p",
+     "text": "סלטים"
+    },
+    {
+     "t": "p",
+     "text": "• סלט קיסר משפחתי – חסה קיסר, רוטב קיסר של ברביס, קרוטונים ופרמזן"
+    },
+    {
+     "t": "p",
+     "text": "• סלט אמריקאי – כרוב, קולורבי, גזר, בצל ירוק, נענע, סלרי, בוטנים, חמוציות וויניגרט דבש"
+    },
+    {
+     "t": "p",
+     "text": "• סלט סינטה – רוקט, כרוב לבן, פטרוזיליה, סלרי, בצל ירוק, בצל פריך, נענע, תירס לבן ופלפל צ'ילי בוויניגרט הדרים"
+    },
+    {
+     "t": "p",
+     "text": "• אפשר להוסיף פילה עוף לכל סלט"
+    },
+    {
+     "t": "p",
+     "text": "עיקריות"
+    },
+    {
+     "t": "p",
+     "text": "• שניצל ופירה – שניצל ענק אמיתי ביתי ופריך, לצד פירה חמאה ושמנת"
+    },
+    {
+     "t": "p",
+     "text": "• פילה עוף במרינדת עשבי תיבול – צלוי על הפלנצ'ה, לצד סלט אמריקאי אישי"
+    },
+    {
+     "t": "p",
+     "text": "בורגרים"
+    },
+    {
+     "t": "p",
+     "text": "• מקסי – עגבניה, חסה, בצל סגול ומלפפון חמוץ בכבישה ביתית"
+    },
+    {
+     "t": "p",
+     "text": "• צ'יזבורגר – דאבל צ'דר, חסה ומלפפון חמוץ בכבישה ביתית"
+    },
+    {
+     "t": "p",
+     "text": "• קריספי צ'יקן – חזה עוף בציפוי פריך אמריקאי עם גליון מתקתק חריף, איולי ציר בקר, סלט קולסלאו וחמוצים"
+    },
+    {
+     "t": "p",
+     "text": "• בריס בורגר טבעוני – המבורגר על בסיס חלבון אפונה, עגבניה, חסה, בצל סגול ומלפפון חמוץ בכבישה ביתית"
+    },
+    {
+     "t": "p",
+     "text": "כריכים (מוגשים בשתי פרוסות בריוש)"
+    },
+    {
+     "t": "p",
+     "text": "• פיליז צ'יזסטייק – רצועות סינטה, צ'דר, בצל מטוגן, חלפיניו, קולסלאו, מלפפון חמוץ ורוטב בפאלו פיקנטי"
+    },
+    {
+     "t": "p",
+     "text": "• כריך אסאדו מפורק – איולי צ'יפוטלה, סלט קולסלאו, מלפפון חמוץ ובצל פריך"
+    },
+    {
+     "t": "p",
+     "text": "הזמינו את דיל הארוחות של ברביס ותיהנו מארוחה מלאה באילת."
+    }
+   ],
+   "categories": [
+    "/sochnim/food-and-beverage"
+   ],
+   "short": "דיל ארוחות במסעדת ברביס סטייק & בורגר באילת: מנה לבחירה + צ'יפס או סלט + שתייה קלה. בורגרים, שניצל, פילה עוף, סלטים וכריכים במחיר משתלם.",
+   "images": [
+    "/sochnim/img/c97878fb727ae3.webp"
+   ],
+   "thumb": "/sochnim/img/c97878fb727ae3.webp",
+   "shareToken": "0Od4_YoU0GxDIOgN-VW-"
+  },
+  "3314": {
+   "id": "3314",
+   "name": "מסעדת עומרס",
+   "source": "https://sochnim.net/he/food-and-beverage/omers-lawyers.html",
+   "path": "/sochnim/food-and-beverage/omers-lawyers",
+   "price": null,
+   "about": "דיל ארוחות במסעדת עומר'ס באילת עומר'ס מגישה באילת כריכים גדושים, צלחות עשירות, המבורגר וסלטים. כל המנות בדיל הארוחות מגיעות עם תוספת לבחירה: צ'יפס, צ'יפס בטטה או חצי חצי. זו ארוחה מלאה ומשביעה, לצהריים או לערב. מה כולל הדיל? מנה מהתפריט + תוספת לבחירה: צ'יפס, צ'יפס בטטה או חצי חצי. כריכים • כריך שניצל – שניצל ביתי עם טחינה, מטבוחה,..",
+   "content": [
+    {
+     "t": "h",
+     "text": "דיל ארוחות במסעדת עומר'ס באילת"
+    },
+    {
+     "t": "p",
+     "text": "עומר'ס מגישה באילת כריכים גדושים, צלחות עשירות, המבורגר וסלטים. כל המנות בדיל הארוחות מגיעות עם תוספת לבחירה: צ'יפס, צ'יפס בטטה או חצי חצי. זו ארוחה מלאה ומשביעה, לצהריים או לערב."
+    },
+    {
+     "t": "p",
+     "text": "מה כולל הדיל? מנה מהתפריט + תוספת לבחירה: צ'יפס, צ'יפס בטטה או חצי חצי."
+    },
+    {
+     "t": "p",
+     "text": "כריכים • כריך שניצל – שניצל ביתי עם טחינה, מטבוחה, צ'רשי, סלט עגבניות ומלפפון חמוץ • כריך עוף מפורק – עוף מפורק אפוי במרינדת סילאן, סויה, רוטב שזיפים עם איולי פלפלים, ממרח אבוקדו, סלסה ורדה, מלפפון חמוץ, עגבניה וחסה • כריך סטייק אנד אג – רצועות אנטריקוט וביצת עין עם איולי פלפלים, ממרח אבוקדו, סלסה ורדה, מלפפון חמוץ, עגבניה וחסה • כריך וינאי – שניצל עוף, אווז מעושן וביצת עין עם טחינה, סלסה ורדה, צ'רמלה, סלט עגבניות ומלפפון חמוץ • כריך תבשיל לילה – אסאדו בבישול ארוך עם איולי שפקה, מטבוחה, סלסה ורדה, מלפפון חמוץ וארוגולה • כריך מעורב – פרגית, טחול, לבבות ובצל מטוגן בתיבול הבית, טחינה, עמבה, צ'רמלה, סלט עגבניות, סלסה ורדה ומלפפון חמוץ • כריך סביח – תפו\"א קריספי, חציל מטוגן, ביצה קשה, טחינה, סלסה ורדה, עמבה, צ'רמלה, סלט עגבניות, מלפפון חמוץ וצ'רשי"
+    },
+    {
+     "t": "p",
+     "text": "המבורגר • המבורגר \"עומר'ס\" – איולי פלפלים, ממרח אבוקדו, ממרח שום קונפי, מלפפון חמוץ, עגבניה וחסה"
+    },
+    {
+     "t": "p",
+     "text": "צלחות • פסטה \"עומר'ס\" • צלחת שניצל – שניצל ביתי • צלחת וינאי – שניצל ביתי, אורז משוגע, ביצת עין, טחינה, צ'רמלה וצ'רשי • צלחת עוף מפורק – עוף מפורק אפוי במרינדת סילאן, סויה, רוטב שזיפים, שעועית ירוקה, טחינה, מטבוחה, סלסה ורדה וצ'רשי • צלחת פרגית השף – פרגית ברוטב סריראצ'ה (פיקנטי) וסלסה ורדה, מוקפצת עם שעועית ירוקה ופטריות, טחינה וצ'רשי • צלחת קבב – קבב בגריל עם עגבניות צלויות, שעועית ירוקה, בצל מטוגן על תבשיל חומוס חם ועשבי תיבול • צלחת כבד עוף – נתחי כבד עוף צרובים עם בצל מטוגן, חזה אווז ברוטב שזיפים מוגש עם ביצת עין ופירה • צלחת טבעוני – שעועית ירוקה, כרובית, פטריות צרובות, טחינה, לימון כבוש, צ'רשי, סלסה ורדה, תבשיל גרגרי חומוס, עלים ירוקים וגרעיני דלעת • צלחת מעורב – פרגית, טחול, לבבות ובצל מטוגן עם תבלין הבית, טחינה, עמבה, צ'רמלה, סלסה ורדה וצ'רשי"
+    },
+    {
+     "t": "p",
+     "text": "סלטים • סלט אנטריקוט • סלט קיסר • סלט חזה עוף"
+    },
+    {
+     "t": "p",
+     "text": "הזמינו את דיל הארוחות של עומר'ס ותיהנו מארוחה מלאה באילת."
+    }
+   ],
+   "categories": [
+    "/sochnim/food-and-beverage"
+   ],
+   "short": "דיל ארוחות במסעדת עומר'ס באילת: כריכים, צלחות, המבורגר וסלטים, כל מנה עם צ'יפס, צ'יפס בטטה או חצי חצי. שניצל, עוף מפורק, סטייק, אסאדו ועוד.",
+   "images": [
+    "/sochnim/img/eb6bb4f48a59a6.webp"
+   ],
+   "thumb": "/sochnim/img/eb6bb4f48a59a6.webp",
+   "shareToken": "xiHNizQ3cGKSNPov72vA"
+  },
+  "3320": {
+   "id": "3320",
+   "name": "עומרס אקספרס",
+   "source": "https://sochnim.net/he/food-and-beverage/omersexpress-lawyers.html",
+   "path": "/sochnim/food-and-beverage/omersexpress-lawyers",
+   "price": null,
+   "about": "חוויית אוכל מול הים עם טעמים טריים עומרס אקספרס על הים הוא המקום שבו אפשר ליהנות מארוחה טרייה, טעימה ומשביעה באווירה נעימה. התפריט נבנה כדי להתאים למי שמחפש ארוחה מהירה ואיכותית, תוך שימוש בחומרי גלם טריים ושילובי טעמים מגוונים. בין אם אתם מגיעים לארוחת בוקר מאוחרת, לארוחת צהריים או לארוחה קלה במהלך היום, תוכלו למצוא מגוון רחב של אפשרו..",
+   "content": [
+    {
+     "t": "h",
+     "text": "חוויית אוכל מול הים עם טעמים טריים"
+    },
+    {
+     "t": "p",
+     "text": "עומרס אקספרס על הים הוא המקום שבו אפשר ליהנות מארוחה טרייה, טעימה ומשביעה באווירה נעימה. התפריט נבנה כדי להתאים למי שמחפש ארוחה מהירה ואיכותית, תוך שימוש בחומרי גלם טריים ושילובי טעמים מגוונים. בין אם אתם מגיעים לארוחת בוקר מאוחרת, לארוחת צהריים או לארוחה קלה במהלך היום, תוכלו למצוא מגוון רחב של אפשרויות המתאימות לכל גיל."
+    },
+    {
+     "t": "h",
+     "text": "תפריט כריכים עשיר ומגוון"
+    },
+    {
+     "t": "p",
+     "text": "חובבי הכריכים ימצאו בתפריט מבחר רחב של אפשרויות המוכנות במקום. בין המנות ניתן למצוא כריך אסאדו בבישול ארוך עם פלפלים, סלסה ורדה, שום קונפי, חצוצים ובצל סגול. בנוסף מוגש כריך המבורק עם שניצלים, רוסטביף, אבוקדו, סרירצ'ה, בצל ירוק, עגבנייה ולאליק."
+    },
+    {
+     "t": "p",
+     "text": "לצד אלה תוכלו ליהנות גם מהמפורסם של עומרס הכולל סטייק, ריבת עין, אבוקדו, סלסה ורדה, איולי פלפלים, חמוצים ועגבנייה. תפריט הכריכים ממשיך עם המעורב, קראנץ' פיש ושווארמה כרובית, כך שכל אחד יכול למצוא את הטעם המועדף עליו – בין אם מדובר בבשר, דגים או אפשרות צמחונית."
+    },
+    {
+     "t": "h",
+     "text": "סלטים טריים ומלאי טעם"
+    },
+    {
+     "t": "p",
+     "text": "למי שמעדיף ארוחה קלילה יותר, מוצעים סלטים עשירים המורכבים מירקות טריים, גבינות איכותיות ותוספות מיוחדות. סלט אנטיריקוט משלב תערובת חסות, בצל ירוק, עגבניות שרי, ברוטב ברנדי ובשר איכותי לקבלת ארוחה מלאה ומשביעה."
+    },
+    {
+     "t": "p",
+     "text": "בנוסף מוגש סלט פריך עם שניצל, ירקות טריים, בצל ירוק, עגבניות שרי וברוטב קיסר קלאסי. הסלטים מתאימים גם לארוחת צהריים וגם לארוחת ערב קלילה."
+    },
+    {
+     "t": "h",
+     "text": "מנות ילדים ושתייה"
+    },
+    {
+     "t": "p",
+     "text": "עומר׳ס אקספרס על הים דואג גם לקטנטנים עם שניצלונים בלחמנייה המוגשים לצד צ'יפס. לצד הארוחה ניתן לבחור ממגוון משקאות קלים, מים מינרליים, קולה, קולה זירו, ענבים, פיוז טי ולימונענע."
+    },
+    {
+     "t": "h",
+     "text": "למה לבחור בעומר׳ס אקספרס על הים?"
+    },
+    {
+     "t": "p",
+     "text": "התפריט משלב בין מנות בשר איכותיות, כריכים מושקעים, סלטים טריים ואפשרויות לילדים, כך שכל בני המשפחה יכולים ליהנות מארוחה המתאימה לטעמם. ההקפדה על חומרי גלם טריים, הכנה במקום ושירות מהיר הופכים את המקום לבחירה מצוינת עבור ארוחה מול הים או לקחת לדרך."
+    },
+    {
+     "t": "h",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "h3",
+     "text": "אילו כריכים ניתן למצוא בתפריט?"
+    },
+    {
+     "t": "p",
+     "text": "התפריט כולל מגוון כריכים כמו אסאדו, המבורק, המפורסם של עומרס, המעורב, קראנץ' פיש ושווארמה כרובית, עם שילובי טעמים ותוספות שונות."
+    },
+    {
+     "t": "h3",
+     "text": "האם קיימות מנות לילדים?"
+    },
+    {
+     "t": "p",
+     "text": "כן. בתפריט קיימת מנת ילדים הכוללת שניצלונים בלחמנייה עם צ'יפס, המתאימה במיוחד לילדים."
+    },
+    {
+     "t": "h3",
+     "text": "האם ניתן להזמין גם סלטים?"
+    },
+    {
+     "t": "p",
+     "text": "בהחלט. במקום מוגשים סלט אנטיריקוט וסלט פריך, המשלבים ירקות טריים, רטבים איכותיים ותוספות עשירות המתאימים לארוחה קלה או מלאה."
+    }
+   ],
+   "categories": [
+    "/sochnim/food-and-beverage"
+   ],
+   "short": "עומרס אקספרס על הים – כריכים טריים, סלטים ומנות לכל המשפחה",
+   "images": [
+    "/sochnim/img/3a40f8c6d0e2e8.webp",
+    "/sochnim/img/9bf1cc3d611d35.webp",
+    "/sochnim/img/4b88ae0cb4dd53.webp",
+    "/sochnim/img/db3317e41d0d1a.webp",
+    "/sochnim/img/8d18304b083e49.webp"
+   ],
+   "thumb": "/sochnim/img/3a40f8c6d0e2e8.webp",
+   "shareToken": "17VuLc7v_gdzAGKf0DgH"
+  },
+  "3410": {
+   "id": "3410",
+   "name": "צילום היכרות",
+   "source": "https://sochnim.net/he/marine-activity/PricelistItem19404224973410.html",
+   "path": "/sochnim/marine-activity/PricelistItem19404224973410",
+   "price": "₪120.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/marine-activity"
+   ],
+   "short": "",
+   "images": [
+    "/sochnim/img/18352823bfaafa.webp"
+   ],
+   "thumb": "/sochnim/img/18352823bfaafa.webp",
+   "shareToken": "VzThcUXpZrfkGRD8pbFI"
+  },
+  "2683": {
+   "id": "2683",
+   "name": "שנירקול מודרך 0-10 משתתפים",
+   "source": "https://sochnim.net/he/marine-activity/guided-snorkeling-0-10-participants.html",
+   "path": "/sochnim/marine-activity/guided-snorkeling-0-10-participants",
+   "price": "₪180.00",
+   "about": "שנורקלינג מודרך במפרץ אילת בקבוצות אינטימיות הים האדום נחשב לאחד מאתרי הצלילה והשנורקלינג המרהיבים בעולם. כדי להפיק את המקסימום מהביקור הבא שלכם בדרום, אנו מזמינים אתכם להצטרף לחוויית שנורקלינג מודרכת וייחודית. הסיורים שלנו מיועדים לקבוצות קטנות של עד עשרה משתתפים בלבד, מה שמבטיח יחס אישי, בטיחות..",
+   "content": [
+    {
+     "t": "h",
+     "text": "שנורקלינג מודרך במפרץ אילת בקבוצות אינטימיות"
+    },
+    {
+     "t": "p",
+     "text": "הים האדום נחשב לאחד מאתרי הצלילה והשנורקלינג המרהיבים בעולם. כדי להפיק את המקסימום מהביקור הבא שלכם בדרום, אנו מזמינים אתכם להצטרף לחוויית שנורקלינג מודרכת וייחודית. הסיורים שלנו מיועדים לקבוצות קטנות של עד עשרה משתתפים בלבד, מה שמבטיח יחס אישי, בטיחות מקסימלית והזדמנות אמיתית להכיר את החיים העשירים שמתחת למים."
+    },
+    {
+     "t": "h",
+     "text": "היתרונות של סיור שנורקלינג בקבוצה קטנה"
+    },
+    {
+     "t": "p",
+     "text": "כאשר יוצאים לים בקבוצה גדולה, קל מאוד לפספס את הפרטים הקטנים. הגישה שלנו דוגלת באינטימיות; קבוצות של עד 10 אנשים מאפשרות למדריך להקדיש זמן לכל משתתף, לוודא שהציוד מונח בצורה נוחה ולענות על כל שאלה במהלך הפעילות. המדריכים שלנו הם חובבי ים מנוסים שמכירים כל פינה במפרץ ויודעים היכן מסתתרים הדגים המיוחדים ביותר והאלמוגים השמורים ביותר."
+    },
+    {
+     "t": "p",
+     "text": "אנו מקפידים על שימוש בציוד שנורקלינג מקצועי, מתוחזק ואיכותי, המותאם לכל גיל ולכל רמת ניסיון. בין אם זו הפעם הראשונה שאתם מניחים מסכה על הפנים ובין אם אתם שוחים מנוסים, הציוד שלנו יבטיח לכם שהייה נעימה ובטוחה במים."
+    },
+    {
+     "t": "h",
+     "text": "מה כולל המסלול התת ימי שלנו"
+    },
+    {
+     "t": "p",
+     "text": "הסיור מתחיל בהדרכה מקיפה על שפת המים. אנו עוברים על תפעול הציוד, טכניקות נשימה נכונות וכללי בטיחות חשובים. לאחר מכן, יוצאים יחד אל אתרי השנורקלינג הנבחרים ביותר באילת. אלו מקומות שנבחרו בקפידה בשל עושר הדגה ויופי שוניות האלמוגים שבהם."
+    },
+    {
+     "t": "p",
+     "text": "במהלך השחייה, המדריך יצביע על תופעות טבע מעניינות ויספק הסברים מרתקים על המערכת האקולוגית של מפרץ אילת. אנו מאמינים שחלק בלתי נפרד מהחוויה הוא הלמידה על חשיבות השמירה על הסביבה הימית, כדי שגם הדורות הבאים יוכלו ליהנות מהיופי הזה. למי שמעוניין, קיימת אפשרות לתיעוד החוויה באמצעות צילום תמונות וסרטונים תת ימיים שיישארו איתכם כמזכרת לכל החיים."
+    },
+    {
+     "t": "h",
+     "text": "למי מתאימה הפעילות באילת"
+    },
+    {
+     "t": "p",
+     "text": "הסיורים שלנו מתאימים לקהל רחב ומגוון. משפחות המחפשות פעילות ערכית ומהנה לילדים, זוגות שרוצים רגע של קסם ושקט מתחת למים, או קבוצות חברים שאוהבות טבע והרפתקאות. אין צורך בניסיון קודם, שכן המדריכים שלנו מלווים אתכם צעד אחר צעד במים. אם אתם אוהבים את הים ורוצים לראות את אילת מזווית אחרת, מקומכם איתנו."
+    },
+    {
+     "t": "h3",
+     "text": "שאלות נפוצות על סיורי השנורקלינג"
+    },
+    {
+     "t": "p",
+     "text": "שאלה: האם הציוד כלול במחיר הסיור? תשובה: כן, אנו מספקים לכל המשתתפים ציוד שנורקלינג מלא הכולל מסכה, שנורקל וסנפירים באיכות גבוהה, ללא תוספת תשלום."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: האם ילדים יכולים להשתתף בסיור המודרך? תשובה: בהחלט. הסיור מתאים לילדים ולמבוגרים כאחד. המדריכים שלנו מנוסים בעבודה עם ילדים ודואגים להם לחוויה בטוחה ומרגשת במיוחד."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: מה קורה אם מעולם לא עשיתי שנורקלינג בעבר? תשובה: אין שום בעיה. כל סיור נפתח בהדרכה טכנית מפורטת. המדריך נמצא איתכם במים לאורך כל הזמן כדי לסייע, להדגים ולהעניק ביטחון גם למתחילים גמורים."
+    }
+   ],
+   "categories": [
+    "/sochnim/marine-activity"
+   ],
+   "short": "שנורקלינג מודרך באילת בקבוצות קטנות | חוויה תת ימית בלתי נשכחת תיאור מטא: הצטרפו לסיור שנורקלינג מודרך במפרץ אילת בקבוצה אינטימית של עד 10 משתתפים. ..",
+   "images": [
+    "/sochnim/img/8b8e49d243be24.webp",
+    "/sochnim/img/1ea277b9162d42.webp",
+    "/sochnim/img/8b8e49d243be24.webp",
+    "/sochnim/img/9e1556f86dcc6f.webp",
+    "/sochnim/img/f8455ce62232fb.webp"
+   ],
+   "thumb": "/sochnim/img/8b8e49d243be24.webp",
+   "shareToken": "PuNdsXk4bhp7wUrs7P1F"
+  },
+  "2684": {
+   "id": "2684",
+   "name": "שנירקול מודרך 11-40 משתתפים",
+   "source": "https://sochnim.net/he/marine-activity/guided-snorkeling-11-40-participants.html",
+   "path": "/sochnim/marine-activity/guided-snorkeling-11-40-participants",
+   "price": "₪84.00",
+   "about": "חוויה תת ימית קבוצתית: שנורקלינג מודרך במפרץ אילת מפרץ אילת נחשב לאחד מאוצרות הטבע המרהיבים ביותר בישראל, והוא מציע הזדמנות נדירה להיחשף לעולם תת ימי עשיר וצבעוני. עבור קבוצות גדולות המחפשות פעילות המשלבת ערך מוסף, חיבור לטבע וגיבוש חברתי, סיור שנורקלינג מודרך הוא הבחירה האידיאלית. אנו מתמחים באירוח קבוצות של 11..",
+   "content": [
+    {
+     "t": "h",
+     "text": "חוויה תת ימית קבוצתית: שנורקלינג מודרך במפרץ אילת"
+    },
+    {
+     "t": "p",
+     "text": "מפרץ אילת נחשב לאחד מאוצרות הטבע המרהיבים ביותר בישראל, והוא מציע הזדמנות נדירה להיחשף לעולם תת ימי עשיר וצבעוני. עבור קבוצות גדולות המחפשות פעילות המשלבת ערך מוסף, חיבור לטבע וגיבוש חברתי, סיור שנורקלינג מודרך הוא הבחירה האידיאלית. אנו מתמחים באירוח קבוצות של 11 עד 40 משתתפים, ומספקים מעטפת מקצועית מלאה שמאפשרת לכולם ליהנות מהים בביטחון ובכיף."
+    },
+    {
+     "t": "h",
+     "text": "לצלול אל תוך עולם של צבע ואלמוגים"
+    },
+    {
+     "t": "p",
+     "text": "הקסם של מפרץ אילת טמון במגוון הביולוגי המדהים שלו. בשונה משחייה עצמאית, סיור מודרך מאפשר לקבוצה להיחשף לנקודות העניין המעניינות ביותר בשונית. המדריכים המוסמכים שלנו מכירים את מסלולי השחייה האופטימליים ויובילו אתכם בין גני אלמוגים מרהיבים, להקות דגים טרופיים ובעלי חיים ימיים ייחודיים שקשה להבחין בהם ללא עין מקצועית."
+    },
+    {
+     "t": "p",
+     "text": "במהלך הפעילות, המשתתפים מקבלים הסברים מרתקים על המערכת האקולוגית הימית. הלמידה על החיים מתחת למים מוסיפה רובד חינוכי וערכי לסיור, והופכת אותו מהנאה רגעית לחוויה מעשירה שנשארת עם המשתתפים זמן רב לאחר היציאה מהמים."
+    },
+    {
+     "t": "h",
+     "text": "פתרון מושלם לימי חברה ואירועים משפחתיים"
+    },
+    {
+     "t": "p",
+     "text": "תכנון פעילות לקבוצה גדולה דורש לוגיסטיקה קפדנית ותשומת לב לפרטים. אנו ערוכים לתת מענה מלא למשפחות מורחבות, קבוצות חברים מאורגנות ואירועי חברה המעוניינים ביום גיבוש יוצא דופן. המקצועיות שלנו באה לידי ביטוי ביכולת להתאים את קצב הפעילות ואת רמת הקושי לצרכים הספציפיים של הקבוצה, כך שגם שחיינים מנוסים וגם כאלו שזו להם הפעם הראשונה ירגישו בנוח."
+    },
+    {
+     "t": "p",
+     "text": "כחלק מהשירות, אנו מספקים ציוד שנורקלינג איכותי ומקצועי לכל משתתף. הציוד כולל מסכות נוחות המאפשרות ראייה צלולה, שנורקלים וסנפירים המקלים על התנועה במים. הבטיחות עומדת בראש סדרי העדיפויות שלנו, ואנו מקפידים על ליווי צמוד ונהלי בטיחות מחמירים לאורך כל השהות בים. המיקום המרכזי שלנו בלב המפרץ מאפשר גישה נוחה ומהירה לאטרקציות נוספות באזור בסיום הפעילות."
+    },
+    {
+     "t": "h",
+     "text": "תיעוד והתאמה אישית של החוויה במחיר משתלם"
+    },
+    {
+     "t": "p",
+     "text": "כדי להפוך את האירוע הקבוצתי לבלתי נשכח, אנו מציעים שירות צילום תת ימי מקצועי בתוספת תשלום. התמונות והסרטונים מתעדים את הרגעים היפים ביותר של הקבוצה בתוך השונית, ומהווים מזכרת נפלאה עבור כל משתתף."
+    },
+    {
+     "t": "p",
+     "text": "בנוסף, אנו מבינים שלכל קבוצה יש אופי שונה ותקציב שונה. לכן, אנו דואגים להתאמה אישית של התוכן והמסלול ומציעים מחירים תחרותיים לקבוצות עם אפשרות להתאמת חבילות לפי דרישה. בין אם מדובר בקבוצת עובדים שזקוקה לזמן איכות משותף ובין אם זו קבוצת נוער המעוניינת באתגר והרפתקה, הצוות שלנו יודע ליצור את האווירה הנכונה ולהבטיח שביעות רצון מלאה."
+    },
+    {
+     "t": "h3",
+     "text": "שאלות נפוצות על שנורקלינג קבוצתי באילת"
+    },
+    {
+     "t": "p",
+     "text": "שאלה: האם הפעילות מתאימה לאנשים ללא ניסיון קודם בשנורקלינג? תשובה: בהחלט. המדריכים שלנו מעניקים הדרכה מפורטת על שימוש בציוד וטכניקות שחייה בסיסיות בתחילת הפעילות, ומלווים את הקבוצה במים כדי להקנות ביטחון לכל משתתף."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: מהו גודל הקבוצה המקסימלי שניתן להזמין לסיור מודרך? תשובה: אנו ערוכים להדריך קבוצות של 11 עד 40 משתתפים בו זמנית, תוך שמירה על יחס נכון בין מספר המדריכים למספר המשתתפים כדי להבטיח בטיחות והנאה לכל אחד ואחת."
+    },
+    {
+     "t": "p",
+     "text": "שאלה: האם ניתן לקבל חבילות מחיר מיוחדות לאירועי חברה? תשובה: כן, אנו מציעים מחירים אטרקטיביים לקבוצות גדולות ויכולים להתאים חבילות מיוחדות הכוללות שירותים נוספים בהתאם לצורכי האירוע ולדרישות הלקוח."
+    }
+   ],
+   "categories": [
+    "/sochnim/marine-activity"
+   ],
+   "short": "שנורקלינג קבוצתי באילת | ימי גיבוש וחוויה תת ימית לכל קבוצה תיאור מטא: מחפשים פעילות לקבוצות גדולות באילת? הצטרפו לסיור שנורקלינג מודרך במפרץ אילת ל..",
+   "images": [
+    "/sochnim/img/9e1556f86dcc6f.webp",
+    "/sochnim/img/1ea277b9162d42.webp",
+    "/sochnim/img/8b8e49d243be24.webp",
+    "/sochnim/img/9e1556f86dcc6f.webp",
+    "/sochnim/img/f8455ce62232fb.webp"
+   ],
+   "thumb": "/sochnim/img/9e1556f86dcc6f.webp",
+   "shareToken": "4H-ZZczDW3RIpSedtLSO"
+  },
+  "2685": {
+   "id": "2685",
+   "name": "שנירקול מודרך מעל 40 משתתפים",
+   "source": "https://sochnim.net/he/marine-activity/guided-snorkeling-for-over-40-participants.html",
+   "path": "/sochnim/marine-activity/guided-snorkeling-for-over-40-participants",
+   "price": "₪63.00",
+   "about": "שנירקול מודרך באילת לקבוצות גדולות וארגונים אילת מציעה את אחד מאתרי הצלילה והשנירקול היפים בעולם, אך כאשר מדובר בקבוצה גדולה המונה מעל 40 משתתפים, האתגר הלוגיסטי הופך למשמעותי. תכנון נכון של שנירקול מודרך לקבוצה בסדר גודל כזה דורש מיומנות, ציוד איכותי וליווי מקצועי צמוד כדי להבטיח שכל משתתף ייהנה מהיופי של המפרץ בצורה הבטוח..",
+   "content": [
+    {
+     "t": "h",
+     "text": "שנירקול מודרך באילת לקבוצות גדולות וארגונים"
+    },
+    {
+     "t": "p",
+     "text": "אילת מציעה את אחד מאתרי הצלילה והשנירקול היפים בעולם, אך כאשר מדובר בקבוצה גדולה המונה מעל 40 משתתפים, האתגר הלוגיסטי הופך למשמעותי. תכנון נכון של שנירקול מודרך לקבוצה בסדר גודל כזה דורש מיומנות, ציוד איכותי וליווי מקצועי צמוד כדי להבטיח שכל משתתף ייהנה מהיופי של המפרץ בצורה הבטוחה ביותר."
+    },
+    {
+     "t": "h3",
+     "text": "מדוע לבחור בשנירקול קבוצתי בים האדום"
+    },
+    {
+     "t": "p",
+     "text": "הים האדום ידוע במים הצלולים שלו ובמגוון הביולוגי המרהיב שניתן למצוא כבר במרחק מטרים ספורים מהחוף. עבור קבוצות עובדים, ימי גיבוש או משפחות מורחבות, מדובר בפעילות שאינה דורשת ניסיון קודם או כושר גופני יוצא דופן. השקט שמתחת למים, השילוב של צבעי האלמוגים ותנועת הדגים יוצרים חוויה מרגיעה ומגבשת בו זמנית."
+    },
+    {
+     "t": "h3",
+     "text": "ניהול לוגיסטי לקבוצות של 40 איש ומעלה"
+    },
+    {
+     "t": "p",
+     "text": "כאשר מפיקים אירוע לקבוצה גדולה, הבטיחות היא בראש סדר העדיפויות. הדרכת קבוצה של מעל 40 איש מתבצעת באמצעות חלוקה לתת-קבוצות קטנות יותר. לכל קבוצה מוצמד מדריך מוסמך המוביל את המשתתפים לאורך מסלול השונית. חלוקה זו מאפשרת לכל משתתף לקבל יחס אישי, הסברים על החי התת ימי וסיוע בשימוש בציוד השנירקול."
+    },
+    {
+     "t": "p",
+     "text": "הציוד המסופק כולל מסכות איכותיות, קנים (שנורקלים), סנפירים ובמידת הצורך גם חליפות צלילה או חגורות ציפה. עבור קבוצות גדולות, אנו מוודאים כי כל הציוד עבר חיטוי ובדיקה קפדנית לפני הכניסה למים, וכי קיימת פריסה רחבה של אנשי צוות על החוף ובמים למתן מענה מיידי."
+    },
+    {
+     "t": "h3",
+     "text": "יתרונות הגיבוש בפעילות תת ימית"
+    },
+    {
+     "t": "p",
+     "text": "פעילות של שנירקול מודרך היא הרבה מעבר לצפייה בדגים. מדובר בהזדמנות ליצירת זיכרונות משותפים מחוץ לסביבה המשרדית או הביתית. המשתתפים חולקים את ההתרגשות מהגילויים מתחת למים, מה שמחזק את הקשרים החברתיים. בנוסף, מדובר בפעילות אקולוגית המעלה את המודעות לשמירה על הטבע והסביבה הימית של אילת."
+    },
+    {
+     "t": "h3",
+     "text": "למי הפעילות מתאימה"
+    },
+    {
+     "t": "p",
+     "text": "השנירקול המודרך מותאם לטווח גילאים רחב. גם משתתפים שאינם שחיינים מיומנים יכולים להשתתף בעזרת אביזרי ציפה וליווי צמוד של המדריכים. הקבוצה נהנית מהדרכה מוקדמת על החוף הכוללת דגשי בטיחות, טכניקות נשימה נכונות והסברים על שמירת מרחק מהאלמוגים כדי להגן על המערכת האקולוגית הרגישה."
+    },
+    {
+     "t": "h",
+     "text": "שאלות נפוצות על שנירקול קבוצתי באילת"
+    },
+    {
+     "t": "h3",
+     "text": "האם נדרש ידע מוקדם בשחייה עבור קבוצה גדולה"
+    },
+    {
+     "t": "p",
+     "text": "לא חובה להיות שחיינים מקצועיים כדי להשתתף. אנו מספקים אמצעי ציפה ומדריכים המלווים את הקבוצה מקרוב. עם זאת, נדרשת רמת נוחות בסיסית במים. עבור משתתפים החוששים מהכניסה לים, המדריכים מעניקים תשומת לב יתרה להפגת המתח ולבניית ביטחון עצמי."
+    },
+    {
+     "t": "h3",
+     "text": "איך מבטיחים שכולם רואים את השונית בקבוצה של 40 איש"
+    },
+    {
+     "t": "p",
+     "text": "הסוד טמון בפריסה נכונה. אנחנו לא נכנסים כגוש אחד למים, אלא כקבוצות קטנות שיוצאות במרווחים קצרים או למסלולים מקבילים. כך נמנעת צפיפות מעל השונית וכל משתתף יכול לצפות בדגים ובאלמוגים ללא הפרעה מחבריו לקבוצה."
+    },
+    {
+     "t": "h3",
+     "text": "מה קורה במידה ומזג האוויר אינו מאפשר שנירקול"
+    },
+    {
+     "t": "p",
+     "text": "אילת נהנית ממזג אוויר נוח רוב ימות השנה, אך במידה וישנן רוחות צפוניות חזקות או תנאי ים שאינם מאפשרים כניסה בטוחה, הפעילות תתואם למועד חלופי או למיקום מוגן יותר לאורך החוף. בטיחות המשתתפים היא הקו המנחה שלנו בכל החלטה."
+    }
+   ],
+   "categories": [
+    "/sochnim/marine-activity"
+   ],
+   "short": "מחפשים פעילות לקבוצה גדולה באילת? שנירקול מודרך המותאם למעל 40 משתתפים בים האדום. חוויה מגבשת, בטוחה ובלתי נשכחת עם מיטב המדריכים.",
+   "images": [
+    "/sochnim/img/b9e57a091eedce.webp",
+    "/sochnim/img/1ea277b9162d42.webp",
+    "/sochnim/img/8b8e49d243be24.webp",
+    "/sochnim/img/9e1556f86dcc6f.webp",
+    "/sochnim/img/f8455ce62232fb.webp"
+   ],
+   "thumb": "/sochnim/img/b9e57a091eedce.webp",
+   "shareToken": "eS57ZCHK6vOtKM1R4ePK"
+  },
+  "2682": {
+   "id": "2682",
+   "name": "צלילת היכרות באילת",
+   "source": "https://sochnim.net/he/marine-activity/introductory-dive-in-eilat.html",
+   "path": "/sochnim/marine-activity/introductory-dive-in-eilat",
+   "price": "₪330.00",
+   "about": "צלילת היכרות באילת - חוויה בלתי נשכחת מתחת למים ברוכים הבאים לאחת החוויות המרתקות ביותר שתוכלו לחוות בישראל. אם תמיד חלמתם לגלות את העולם התת-ימי המרהיב של ים סוף, צלילת היכרות באילת היא הדרך המושלמת להתחיל את המסע שלכם. אילת, עם שוניות האלמוגים הצבעוניות והחיי..",
+   "content": [
+    {
+     "t": "h",
+     "text": "צלילת היכרות באילת - חוויה בלתי נשכחת מתחת למים"
+    },
+    {
+     "t": "p",
+     "text": "ברוכים הבאים לאחת החוויות המרתקות ביותר שתוכלו לחוות בישראל. אם תמיד חלמתם לגלות את העולם התת-ימי המרהיב של ים סוף, צלילת היכרות באילת היא הדרך המושלמת להתחיל את המסע שלכם. אילת, עם שוניות האלמוגים הצבעוניות והחיים הימיים העשירים שלה, נחשבת ליעד מוביל עבור צוללנים מתחילים ומנוסים כאחד, המגיעים מכל העולם כדי לחזות בפלאי הטבע החבויים מתחת לפני המים."
+    },
+    {
+     "t": "h",
+     "text": "מהי צלילת היכרות וכיצד היא מתבצעת"
+    },
+    {
+     "t": "p",
+     "text": "צלילת היכרות באילת היא פעילות המיועדת באופן ספציפי לאנשים שאין להם ניסיון קודם בצלילה ורוצים לטעום מהעולם הזה ללא צורך בקורס ארוך. במהלך הפעילות, תלווה אתכם מדריך מוסמך ומקצועי שידריך אתכם צעד אחר צעד, מרגע ההגעה למועדון ועד היציאה מהמים."
+    },
+    {
+     "t": "p",
+     "text": "התהליך מתחיל בהסבר קצר ותמציתי על הציוד שבו תשתמשו, טכניקות נשימה נכונות וכללי בטיחות בסיסיים. לאחר מכן, תרדו למים בליווי צמוד של המדריך, המנחה אתכם פיזית לאורך כל הדרך. הצלילה מתבצעת לעומק מבוקר של עד 6 מטרים, מה שמאפשר לכם לגלות מקרוב את היופי העוצר נשימה של המפרץ - החל מדגים טרופיים בשלל צבעים ועד למבני אלמוגים מרשימים ומורכבים."
+    },
+    {
+     "t": "h",
+     "text": "היתרונות של צלילת היכרות באילת"
+    },
+    {
+     "t": "p",
+     "text": "העיר אילת מציעה תנאים אידיאליים לצלילה שקשה למצוא במקומות אחרים בעולם. המים צלולים מאוד עם ראות מצוינת, הטמפרטורות נעימות לאורך כל עונות השנה, וישנה נגישות נוחה וקלה לשונית האלמוגים היישר מקו החוף."
+    },
+    {
+     "t": "p",
+     "text": "אחד היתרונות המרכזיים הוא שאין צורך ברישיון צלילה או בידע מוקדם כדי להשתתף. הפעילות מתאימה כמעט לכולם, החל מילדים מגיל 8 ומעלה ועד למבוגרים המחפשים ריגוש חדש. מעבר להנאה המיידית, זוהי הזדמנות נהדרת לבחון את רמת הנוחות שלכם במים ולהחליט אם תרצו להמשיך לקורס צלילה מלא בעתיד כדי להפוך לצוללנים מוסמכים."
+    },
+    {
+     "t": "h",
+     "text": "מה כוללת חוויית הצלילה המלאה"
+    },
+    {
+     "t": "p",
+     "text": "כאשר אתם נרשמים לצלילת היכרות באילת, אתם מקבלים חבילה שלמה של שירותים. החוויה כולה נמשכת כארבעים וחמש דקות, הכוללות את זמן ההתארגנות, ההדרכה והצלילה עצמה. זמן השהייה הממשי מתחת למים אורך לרוב בין עשרים וחמש לשלושים דקות, זמן מספק בהחלט כדי לספוג את המראות ולהתרגל לתחושת הציפה."
+    },
+    {
+     "t": "p",
+     "text": "השירות כולל ציוד מקצועי מלא: מסכה איכותית, סנפירים, ווסת לנשימה ובלון חמצן. בנוסף, מועדוני צלילה רבים באילת מציעים שירותי צילום תת-ימי בתוספת תשלום, כך שתוכלו לתעד את הרגעים המיוחדים ולשמור מזכרת ויזואלית מהמפגש הראשון שלכם עם דגי השונית."
+    },
+    {
+     "t": "h",
+     "text": "טיפים חשובים לפני שקופצים למים"
+    },
+    {
+     "t": "p",
+     "text": "כדי להבטיח שהחוויה שלכם תהיה חלקה ומהנה ככל האפשר, כדאי לשים לב למספר דברים:"
+    },
+    {
+     "t": "p",
+     "text": "תכנון מוקדם: מומלץ להזמין מקום מראש, במיוחד בעונת התיירות ובחגים, כדי להבטיח לעצמכם מדריך פנוי."
+    },
+    {
+     "t": "p",
+     "text": "ציוד אישי: אל תשכחו להביא אתכם בגד ים, מגבת וקרם הגנה למפגש שלפני ואחרי הירידה למים."
+    },
+    {
+     "t": "p",
+     "text": "קשב והנאה: הדבר החשוב ביותר הוא להקשיב היטב להוראות המדריך. ברגע שמרגישים בטוחים בטכניקה, ניתן להתפנות באמת ליהנות מהשקט ומהיופי שסביבכם."
+    },
+    {
+     "t": "h",
+     "text": "הרפתקה קבוצתית ומשפחתית"
+    },
+    {
+     "t": "p",
+     "text": "צלילת היכרות באילת היא פעילות נפלאה לא רק ליחידים, אלא גם לזוגות המחפשים חוויה רומנטית ושונה, למשפחות עם ילדים או לקבוצות חברים. המים השקטים של מפרץ אילת והחיים הימיים העשירים הופכים כל צלילה לסיפור חדש ומרגש. זוהי הזדמנות להתנתק מהרעש שמעל לפני השטח ולהתחבר לטבע בדרך ייחודית שתישאר אתכם זמן רב לאחר שתחזרו לחוף."
+    },
+    {
+     "t": "h3",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "p",
+     "text": "מאיזה גיל ניתן לבצע צלילת היכרות באילת? צלילת ההיכרות מתאימה לילדים ולמבוגרים החל מגיל 8 ומעלה, בתנאי שהם מרגישים בנוח במים ובריאותם תקינה."
+    },
+    {
+     "t": "p",
+     "text": "האם אני חייב לדעת לשחות כדי לצלול צלילת היכרות? אמנם נדרשת נוחות בסיסית במים, אך מכיוון שהמדריך מלווה אתכם צמוד ומחזיק אתכם לאורך כל הצלילה, אין צורך בכישורי שחייה מתקדמים. המדריך הוא זה ששולט בציפה ובתנועה."
+    },
+    {
+     "t": "p",
+     "text": "כמה זמן נמצאים ממש מתחת למים? בעוד שהפעילות כולה אורכת כארבעים וחמש דקות, זמן הצלילה הממשי בתוך המים נע לרוב בין עשרים וחמש לשלושים דקות."
+    }
+   ],
+   "categories": [
+    "/sochnim/marine-activity"
+   ],
+   "short": "רוצים לגלות את העולם התת-ימי של ים סוף? צלילת היכרות באילת היא החוויה המושלמת למתחילים. גלו מה כוללת הצלילה, למי היא מתאימה וטיפים חשובים לפני שיורד..",
+   "images": [
+    "/sochnim/img/55864d7dd8da78.webp",
+    "/sochnim/img/6b4c489417e2f3.webp",
+    "/sochnim/img/565aa7b9d59bf2.webp",
+    "/sochnim/img/3027cbe7ce6a90.webp",
+    "/sochnim/img/9051661f30050c.webp"
+   ],
+   "thumb": "/sochnim/img/55864d7dd8da78.webp",
+   "shareToken": "jgXHqUkZWI7_1uNmwE1k"
+  },
+  "3298": {
+   "id": "3298",
+   "name": "חבילת ספורט ימי 360",
+   "source": "https://sochnim.net/he/marine-activity/water-sports-package.html",
+   "path": "/sochnim/marine-activity/water-sports-package",
+   "price": "₪2400.00",
+   "about": "חבילת ספורט ימי באילת: אדרנלין, שייט קסום ומפגש עם דולפינים מחפשים את השילוב המושלם בין אדרנלין טהור, רוגע ימי וטבע מדהים? חבילת ספורט ימי באילת מציעה לכם חוויה מרגשת, ייחודית ומשתלמת המרכזת את הפעילויות השוות ביותר במפרץ אילת לחופשה בלתי נשכחת. מה כוללת החבילה? אבוב שכיבה או \"קרייזי שארק\": חוויית אדרנלי..",
+   "content": [
+    {
+     "t": "h",
+     "text": "חבילת ספורט ימי באילת: אדרנלין, שייט קסום ומפגש עם דולפינים"
+    },
+    {
+     "t": "h3",
+     "text": "מחפשים את השילוב המושלם בין אדרנלין טהור, רוגע ימי וטבע מדהים? חבילת ספורט ימי באילת מציעה לכם חוויה מרגשת, ייחודית ומשתלמת המרכזת את הפעילויות השוות ביותר במפרץ אילת לחופשה בלתי נשכחת."
+    },
+    {
+     "t": "h3",
+     "text": "מה כוללת החבילה?"
+    },
+    {
+     "t": "h3",
+     "text": "אבוב שכיבה או \"קרייזי שארק\": חוויית אדרנלין מרגשת, קצבית ומגניבה הכוללת 2 סיבובים מלאים לאדם על גבי גלי הים האדום."
+    },
+    {
+     "t": "p",
+     "text": "חווית שייט קסומה: הפלגה הלוך וחזור לריף הדולפינים מול הנופים עוצרי הנשימה של חופי אילת, לצד מוסיקה מעולה ברקע ואווירת חופש בלתי נשכחת."
+    },
+    {
+     "t": "p",
+     "text": "שנורקלינג וסקוטר תת-ימי: קפיצה למים הכחולים והצלולים עם שנורקלים ומסכות מקצועיים."
+    },
+    {
+     "t": "p",
+     "text": "שימוש בסקוטר תת-ימי: טכנולוגיה מדהימה המאפשרת שחייה קלה, חלקה ומרהיבה ליד ריף הדולפינים."
+    },
+    {
+     "t": "p",
+     "text": "חווית הדולפינים: צפייה מרתקת מלווה בהסבר מרענן ומצחיק על הדולפינים המדהימים שבריף."
+    },
+    {
+     "t": "h3",
+     "text": "למה כדאי לבחור בחבילה הזו?"
+    },
+    {
+     "t": "p",
+     "text": "הזמנת חבילת ספורט ימי באילת מעניקה לכם בדיוק את מה שצריך כדי ליהנות ממיטב העולמות: גם שייט חווייתי באווירה משחררת, גם אקשן ומהירות על המים, וגם היכרות קרובה, ייחודית ומלאת הומור עם עולם החי הימי. החבילה מתאימה באופן מושלם למשפחות, זוגות וחברים שרוצים ליהנות מחוויות שיא במינימום מאמץ."
+    },
+    {
+     "t": "h3",
+     "text": "מוכנים להרפתקה בים האדום?"
+    },
+    {
+     "t": "p",
+     "text": "אל תפספסו את החוויה! צרו עמנו קשר עכשיו והבטיחו לעצמכם מקום בחבילת ספורט ימי באילת שתעשה לכם את החופשה."
+    }
+   ],
+   "categories": [
+    "/sochnim/marine-activity"
+   ],
+   "short": "חבילת ספורט ימי באילת: קרייזי שארק, שנולקנים, סקוטרים ושייט קסום ומפגש עם דולפינים",
+   "images": [
+    "/sochnim/img/a0f85da01c1461.webp"
+   ],
+   "thumb": "/sochnim/img/a0f85da01c1461.webp",
+   "shareToken": "y_6zKYgGUE-HOiH5wHc-"
+  },
+  "2679": {
+   "id": "2679",
+   "name": "שייט ביאכטה במפרץ אילת",
+   "source": "https://sochnim.net/he/marine-activity/yacht-cruise-in-the-gulf-of-eilat.html",
+   "path": "/sochnim/marine-activity/yacht-cruise-in-the-gulf-of-eilat",
+   "price": "₪110.00",
+   "about": "שייט ביאכטה במפרץ אילת - החוויה היוקרתית שלך בים האדום ברוכים הבאים לחופשה של פעם בחיים! שייט ביאכטה במפרץ אילת מציע לכם הזדמנות ליהנות מנופים מרהיבים, מים צלולים ושירות ברמה הגבוהה ביותר. בין אם אתם מחפשים רומנטיקה, הרפתקה משפחתית או חגיגה עם חברים, השייט שלנו הוא הבחירה המושלמת עבורכם. למה לבחור בשי..",
+   "content": [
+    {
+     "t": "h",
+     "text": "שייט ביאכטה במפרץ אילת - החוויה היוקרתית שלך בים האדום"
+    },
+    {
+     "t": "p",
+     "text": "ברוכים הבאים לחופשה של פעם בחיים! שייט ביאכטה במפרץ אילת מציע לכם הזדמנות ליהנות מנופים מרהיבים, מים צלולים ושירות ברמה הגבוהה ביותר. בין אם אתם מחפשים רומנטיקה, הרפתקה משפחתית או חגיגה עם חברים, השייט שלנו הוא הבחירה המושלמת עבורכם."
+    },
+    {
+     "t": "h",
+     "text": "למה לבחור בשייט ביאכטה באילת?"
+    },
+    {
+     "t": "p",
+     "text": "מפרץ אילת, השוכן בלב ים האדום, הוא אחד היעדים היפים ביותר בישראל. המים התכולים, שוניות האלמוגים וההרים המקיפים יוצרים תפאורה קסומה שמשדרגת כל רגע על היאכטה. השייט מאפשר לכם להתנתק משגרת היום-יום, לנשום אוויר ים צלול וליהנות מחוויה יוקרתית ובלתי נשכחת."
+    },
+    {
+     "t": "p",
+     "text": "היאכטות שלנו מצוידות בכל מה שצריך לחופשה מושלמת: סיפון מרווח לשיזוף, פינות ישיבה נוחות, ואפשרות לעצור לשחייה או שנורקלינג בלב הים. הצוות המקצועי שלנו ידאג לכל פרט, כדי שתוכלו פשוט להירגע ולהתענג על הרגע."
+    },
+    {
+     "t": "h",
+     "text": "מה כולל השייט במפרץ אילת?"
+    },
+    {
+     "t": "p",
+     "text": "אנו מציעים מגוון חבילות שייט בהתאמה אישית: החל משייט קצר של שעתיים ועד ליום שלם של הנאה. תוכלו ליהנות מארוחות גורמה על הסיפון, ארוחות על האש, משקאות קרים ואפילו פעילויות מים כמו שנורקלינג או צלילה (בתיאום מראש). השייט מתאים לזוגות, משפחות, קבוצות ואירועים מיוחדים כמו ימי הולדת או הצעות נישואין."
+    },
+    {
+     "t": "h",
+     "text": "הזמן עכשיו את השייט שלך!"
+    },
+    {
+     "t": "p",
+     "text": "אל תחמיצו את ההזדמנות לחוות את מפרץ אילת בדרך המיוחדת ביותר. היאכטות שלנו זמינות להשכרה בכל ימות השנה, והמחירים נוחים ומשתלמים. צרו קשר עוד היום והבטיחו את מקומכם לשייט חלומי בים האדום. חופשה יוקרתית מחכה לכם ממש מעבר לפינה!"
+    }
+   ],
+   "categories": [
+    "/sochnim/marine-activity"
+   ],
+   "short": "שייט ביאכטה במפרץ אילת - חוויה יוקרתית בים האדום\"",
+   "images": [
+    "/sochnim/img/9eb92213b412ec.webp",
+    "/sochnim/img/324eec976e957a.webp",
+    "/sochnim/img/9eb92213b412ec.webp",
+    "/sochnim/img/f6b75bd75be51d.webp",
+    "/sochnim/img/aa53a337b2caee.webp"
+   ],
+   "thumb": "/sochnim/img/9eb92213b412ec.webp",
+   "shareToken": "rNaqmwky-uOgUFB6nkKe"
+  },
+  "3461": {
+   "id": "3461",
+   "name": "מיינדפולנס",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem10881010883461.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem10881010883461",
+   "price": "₪98.00",
+   "about": "חיי היומיום המודרניים דורשים מאיתנו לפזר את הקשב בין אינספור משימות, אנשים ומסכים, ולעיתים קרובות לעשות הכל במקביל. בתוך הקצב המהיר הזה, קל מאוד להיכנס למצב של פעולה אוטומטית ולהיסחף אחר שטף המחשבות והרגשות מבלי לשים לב. הסדנה שלנו מציעה הפוגה נעימה שמחזירה אותנו אל עצמנו ואל הרגע הנוכחי. במהלך המפגש נלמד לה..",
+   "content": [
+    {
+     "t": "p",
+     "text": "חיי היומיום המודרניים דורשים מאיתנו לפזר את הקשב בין אינספור משימות, אנשים ומסכים, ולעיתים קרובות לעשות הכל במקביל. בתוך הקצב המהיר הזה, קל מאוד להיכנס למצב של פעולה אוטומטית ולהיסחף אחר שטף המחשבות והרגשות מבלי לשים לב."
+    },
+    {
+     "t": "p",
+     "text": "הסדנה שלנו מציעה הפוגה נעימה שמחזירה אותנו אל עצמנו ואל הרגע הנוכחי. במהלך המפגש נלמד להפנות את תשומת הלב בחזרה אל הגוף ואל הכאן ועכשיו, ונתרגל חזרה אל החוויה הנוכחית בעדינות ובסקרנות."
+    },
+    {
+     "t": "p",
+     "text": "איך עובד התרגול בסדנה?"
+    },
+    {
+     "t": "p",
+     "text": "באמצעות עבודה עם הנשימה וחיבור לחמשת החושים, נלמד להקשיב לתחושות הפיזיות שלנו, למקד את הקשב ולהכניס רגע של בחירה מודעת גם אל תוך פעולות יומיומיות מוכרות. התרגול המעשי מזמין הרפיה עמוקה, נוכחות מלאה וחיבור מחודש בין הראש לגוף."
+    },
+    {
+     "t": "p",
+     "text": "המשתתפים בסדנה יוצאים עם ארגז כלים פשוט וישים לשילוב בשגרה. כלים אלו מאפשרים לפנות יותר מקום לשקט פנימי, להנאה מפעולות פשוטות ולתחושת רווחה בגוף ובנפש, אפילו בתוך סדר יום פעיל ועמוס במיוחד."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "p",
+     "text": "למי מתאימה סדנת הקשב והנוכחות? הסדנה מתאימה לכל מי שמרגיש עומס מנטלי או שחיקה משגרת היום, ומחפש דרכים פשוטות ומעשיות להכניס יותר שקט, ריכוז ורוגע לחיי היומיום, ללא צורך בניסיון קודם."
+    },
+    {
+     "t": "p",
+     "text": "אילו כלים מעשיים מקבלים במהלך המפגש? בסדנה נרכוש טכניקות מבוססות נשימה והפעלת חמשת החושים, שעוזרות לזהות מצבים של פעולה אוטומטית ומאפשרות לעצור, להרפות את הגוף ולבחור מחדש כיצד להגיב ולפעול."
+    },
+    {
+     "t": "p",
+     "text": "האם התרגול דורש פינוי זמן מיוחד במהלך היום? לא. מטרת הסדנה היא ללמד כיצד לשלב נוכחות והקשבה לגוף בתוך הפעולות הפשוטות והמוכרות שאנחנו ממילא עושים בכל יום, כך שהתרגול משתלב באופן טבעי גם בלוח זמנים צפוף."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "מרגישים על טייס אוטומטי? הצטרפו לסדנה מעשית למיקוד הקשב, הרפיה וחיבור בין הראש לגוף. קבלו כלים פשוטים לשקט ורווחה נפשית גם ביום עמוס.",
+   "images": [
+    "/sochnim/img/904e62fe1b8b15.webp"
+   ],
+   "thumb": "/sochnim/img/904e62fe1b8b15.webp",
+   "shareToken": "UxLTrkAEDrMBm7YQ7kOP"
+  },
+  "3462": {
+   "id": "3462",
+   "name": "ריפוי עצמי",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem13140958493462.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem13140958493462",
+   "price": "₪98.00",
+   "about": "חיי היומיום והתקופות המאתגרות במישור האישי והמשפחתי דורשים מאיתנו לעצור ולמצוא עוגנים של שקט. הסדנה החווייתית שלנו מעניקה ארגז כלים מעשי ונגיש לשימוש יומיומי, שמטרתו לתמוך בגוף ובנפש ולהשיב את תחושת היציבות והרוגע בדיוק כשזקוקים לה. שיטות תרגול מותאמות אישית לשגרה שלכם במהלך המפגש נלמד ונתנסה בטכניקות מוכחות לוויסות רגשי והו..",
+   "content": [
+    {
+     "t": "p",
+     "text": "חיי היומיום והתקופות המאתגרות במישור האישי והמשפחתי דורשים מאיתנו לעצור ולמצוא עוגנים של שקט. הסדנה החווייתית שלנו מעניקה ארגז כלים מעשי ונגיש לשימוש יומיומי, שמטרתו לתמוך בגוף ובנפש ולהשיב את תחושת היציבות והרוגע בדיוק כשזקוקים לה."
+    },
+    {
+     "t": "p",
+     "text": "שיטות תרגול מותאמות אישית לשגרה שלכם"
+    },
+    {
+     "t": "p",
+     "text": "במהלך המפגש נלמד ונתנסה בטכניקות מוכחות לוויסות רגשי והורדת מתחים. נתרגל נשימה מודעת בקצב של 5, 2 ו-8 בהתאמה מלאה לנוחות האישית של כל אחד ואחת, ונשלב טפיחות EFT עדינות בנקודות מוגדרות בגוף. התרגול המעשי מזמין אותנו לעצור את המרוץ, להקשיב לתחושות הפנימיות ולגלות מה באמת מסייע לנו לחזור לאיזון בבית, במהלך יום העבודה או בזמן שאנו מקדישים לעצמנו."
+    },
+    {
+     "t": "p",
+     "text": "חיבור, נוכחות ושפה משפחתית רגועה בבית"
+    },
+    {
+     "t": "p",
+     "text": "הכלים שנרכשים בסדנה אינם נשארים רק אצלכם. נלמד יחד כיצד לשתף את בני המשפחה בתרגילים פשוטים ונעימים, ואיך להנגיש לילדים תרגולי נשימה והרגעה המותאמים בדיוק לגילם. כך נוכל ליצור שפה משפחתית משותפת של הקשבה ותמיכה, להעניק מקום של כבוד לנוכחות ולחיבור, ולחזק את תחושת המסוגלות המשפחתית בתוך שגרת הבית."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות על הסדנה"
+    },
+    {
+     "t": "p",
+     "text": "למי הסדנה מתאימה והאם נדרש ניסיון קודם? הסדנה מתאימה לכל מי שמחפש כלים מעשיים להפחתת מתחים וחיזוק הרוגע בשגרה. אין צורך בשום ניסיון קודם בתרגולי נשימה או בשיטת EFT, שכן הכל נלמד בצורה הדרגתית ומותאם לנוחות האישית."
+    },
+    {
+     "t": "p",
+     "text": "האם הכלים שנלמדים בסדנה מתאימים גם לילדים? בהחלט. חלק מרכזי בסדנה מוקדש לדרכים שבהן ניתן להעביר את התרגילים הלאה לבני המשפחה, כולל התאמת תרגולי הנשימה וההרגעה לגילאי הילדים כדי ליצור שגרה תומכת בבית."
+    },
+    {
+     "t": "p",
+     "text": "איך ניתן לשלב את הטכניקות במהלך יום עמוס? הטכניקות הנלמדות, כמו נשימה בקצב מובנה וטפיחות עדינות, הן קצרות ופשוטות ליישום. ניתן לבצע אותן בכל מקום ובכל זמן, בין אם מדובר בהפסקה קצרה בעבודה או ברגעי מעבר בבית, תוך דקות ספורות בלבד."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "הצטרפו לסדנה מעשית המקנה כלים יומיומיים לוויסות רגשי, תרגילי נשימה וטפיחות EFT להפחתת מתחים, חיזוק החוסן האישי ויצירת רוגע ושפה תומכת בבית ובמשפחה.",
+   "images": [
+    "/sochnim/img/f9a8272228404f.webp"
+   ],
+   "thumb": "/sochnim/img/f9a8272228404f.webp",
+   "shareToken": "sEGCszl6YxLUbdfftHBV"
+  },
+  "3469": {
+   "id": "3469",
+   "name": "לרקוד את החיים",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem13491151253469.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem13491151253469",
+   "price": "₪98.00",
+   "about": "סדנת ריקוד חווייתית מציעה מרחב ייחודי עם תרגילים מגבשים ומשמחים לצלילי מוזיקה מגוונת ומפתיעה, שמשנה בכל פעם את הקצב ואת האווירה. דרך שילוב של ריקוד אישי, מפגשים בזוגות ותנועה קבוצתית, נוצר חיבור טבעי בין אנשים המבוסס על משחקיות והנאה פשוטה מהרגע. הקסם קורה כאשר המוזיקה פוגשת את הרגש. במפגש כזה, הגוף מקבל הזדמנות לנוע בחופשי..",
+   "content": [
+    {
+     "t": "p",
+     "text": "סדנת ריקוד חווייתית מציעה מרחב ייחודי עם תרגילים מגבשים ומשמחים לצלילי מוזיקה מגוונת ומפתיעה, שמשנה בכל פעם את הקצב ואת האווירה. דרך שילוב של ריקוד אישי, מפגשים בזוגות ותנועה קבוצתית, נוצר חיבור טבעי בין אנשים המבוסס על משחקיות והנאה פשוטה מהרגע."
+    },
+    {
+     "t": "p",
+     "text": "הקסם קורה כאשר המוזיקה פוגשת את הרגש. במפגש כזה, הגוף מקבל הזדמנות לנוע בחופשיות ולגלות דרכים חדשות להשתתף, להוביל ולהצטרף לאחרים. החוויה בנויה בהדרגה ומשלבת רגעים מלאי חיים וקצב עם תנועה רכה וקשובה, כך שכל משתתף יכול למצוא את מקומו הבטוח והנוח בתוך הקבוצה."
+    },
+    {
+     "t": "p",
+     "text": "למי מיועדת הפעילות ואיך היא תורמת לגיבוש"
+    },
+    {
+     "t": "p",
+     "text": "הפעילות אידיאלית עבור יום גיבוש לצוותים, חגיגה מיוחדת או ריטריט עומק. זוהי הזדמנות נדירה לצחוק יחד, להכיר את האנשים שלצידנו מזווית חדשה ולהרגיש את השמחה המדבקת שנוצרת כשנעים יחד במרחב. כל מפגש מביא איתו צבע, קצב ואנרגיה מתחדשת שמאפשרת למשתתפים להשתחרר ולהתרגש מחדש."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות על הסדנה"
+    },
+    {
+     "t": "p",
+     "text": "האם צריך ניסיון קודם בריקוד כדי להשתתף? ממש לא. הסדנה מתאימה במיוחד גם למשתתפים שמגיעים לראשונה בחייהם לסדנת ריקוד. התרגילים מונחים בצורה נגישה ומאפשרים לכל אחד לנוע בקצב ובסגנון האישי שלו ללא צורך בצעדים מוכתבים."
+    },
+    {
+     "t": "p",
+     "text": "לאילו סוגי אירועים הסדנה מתאימה? הפעילות מותאמת לימי גיבוש בארגונים וחברות, אירועים פרטיים, חגיגות, ימי הולדת וריטריטים שמחפשים תוכן מחבר, מעורר ומרים אנרגיה."
+    },
+    {
+     "t": "p",
+     "text": "מה סגנון המוזיקה שמתנגן במהלך המפגש? הפסקול מורכב ממוזיקה מגוונת ומפתיעה מכל העולם, שמשתנה לאורך הסדנה בין מקצבים שמחים ומלאי חיים לבין מנגינות רכות שמזמינות הקשבה ורוגע."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "מחפשים פעילות שוברת שגרה? סדנת ריקוד ותנועה חווייתית לצלילי מוזיקה מגוונת. חיבור טבעי, שמחה ואנרגיה מתחדשת לכל קבוצה, גם ללא ניסיון קודם.",
+   "images": [
+    "/sochnim/img/1a6d3dfb61c80f.webp"
+   ],
+   "thumb": "/sochnim/img/1a6d3dfb61c80f.webp",
+   "shareToken": "x-DNbNyxdh7gdDAQQpl_"
+  },
+  "3466": {
+   "id": "3466",
+   "name": "אורח חיים בריא ותזונה לפי הרפואה הסינית",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem13715866373466.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem13715866373466",
+   "price": "₪98.00",
+   "about": "הגוף שלנו פועל כחלק בלתי נפרד ממחזוריות הטבע, וסדר היום שלנו מהווה הזדמנות יומיומית לתמוך בחוסן הגופני והרגשי. בסדנת העשרה מעשית זו נגלה כיצד שינויים קטנים בהתנהלות היומית יכולים לייצר תחושת נינוחות, סדר והנאה גם בתוך שגרה עמוסה. הקשר בין אור, חושך והרפואה הסינית במהלך המפגש נלמד על ההשפעה הישירה של שעות האור והחושך על השעון..",
+   "content": [
+    {
+     "t": "p",
+     "text": "הגוף שלנו פועל כחלק בלתי נפרד ממחזוריות הטבע, וסדר היום שלנו מהווה הזדמנות יומיומית לתמוך בחוסן הגופני והרגשי. בסדנת העשרה מעשית זו נגלה כיצד שינויים קטנים בהתנהלות היומית יכולים לייצר תחושת נינוחות, סדר והנאה גם בתוך שגרה עמוסה."
+    },
+    {
+     "t": "p",
+     "text": "הקשר בין אור, חושך והרפואה הסינית"
+    },
+    {
+     "t": "p",
+     "text": "במהלך המפגש נלמד על ההשפעה הישירה של שעות האור והחושך על השעון הביולוגי שלנו. נכיר את הזווית הייחודית של הרפואה הסינית לגבי חלוקת הזמנים הנכונה לאכילה, לפעילות ולמנוחה. נבין כיצד ירידת האור בשעות הערב מזמינה אותנו להאטה הדרגתית, לסיום נכון של הארוחות ולהכנת הגוף והנפש לשינה איכותית ומרפאת."
+    },
+    {
+     "t": "p",
+     "text": "כלים מעשיים למטבח ולשגרת היום"
+    },
+    {
+     "t": "p",
+     "text": "הסדנה מעניקה למשתתפים רעיונות נגישים לבחירת מזונות מותאמים לאורך היום ולשילוב ארוחות מבושלות ומזינות. באמצעות דוגמאות פשוטות מהמטבח והבית, נחבר בין העקרונות העתיקים לבין החיים המודרניים. תצאו עם טיפים מעשיים שמאפשרים להקשיב לגוף ולבחור בכל פעם הרגל אחד חדש שמתאים בדיוק לקצב שלכם."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "p",
+     "text": "למי מתאימה הסדנה? הסדנה מתאימה לכל מי שרוצה לשפר את רמת האנרגיה, איכות השינה והתזונה דרך הקשבה לגוף וחיבור למחזוריות הטבע, ללא צורך בידע מוקדם."
+    },
+    {
+     "t": "p",
+     "text": "האם הטיפים מתאימים גם לאנשים עם סדר יום עמוס? בהחלט. הדגש בסדנה הוא על פשטות ונגישות, כך שניתן לשלב את ההרגלים והדוגמאות בקלות גם בלוח זמנים צפוף, צעד אחר צעד."
+    },
+    {
+     "t": "p",
+     "text": "אילו כלים מעשיים מקבלים במפגש? תקבלו הנחיות לתזמון נכון של ארוחות, רעיונות לשילוב אוכל מבושל וכלים ליצירת שגרת ערב רגועה התומכת בשינה טובה ובחוסן האישי."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "סדנת העשרה ייחודית לחיזוק החוסן הגופני והרגשי. בואו ללמוד כיצד להתאים את שעות האכילה, הפעילות והמנוחה למחזוריות הטבע ולשעון הביולוגי שלכם.",
+   "images": [
+    "/sochnim/img/eae31f27d36a18.webp"
+   ],
+   "thumb": "/sochnim/img/eae31f27d36a18.webp",
+   "shareToken": "SBT6YXnoMO17eOYoqxnC"
+  },
+  "3465": {
+   "id": "3465",
+   "name": "מגע וריפוי - תרגול בזוגות",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem13722521723465.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem13722521723465",
+   "price": "₪98.00",
+   "about": "עצרו לרגע את המרוץ היומיומי לטובת זמן משותף של הקשבה, רוגע ואכפתיות. הסדנה החווייתית שלנו נועדה להעמיק את החיבור האנושי באמצעות מגע פשוט וקשוב, בתוך אווירה קבוצתית נעימה ומחברת. זוהי הזדמנות ייחודית לתקשר ללא מילים, להוריד מתחים וליצור חוויה מגבשת שנשארת איתכם זמן רב אחרי שהמפגש מסתיים. תקשורת מקרבת דרך הידיים בהתאמה אישית ..",
+   "content": [
+    {
+     "t": "p",
+     "text": "עצרו לרגע את המרוץ היומיומי לטובת זמן משותף של הקשבה, רוגע ואכפתיות. הסדנה החווייתית שלנו נועדה להעמיק את החיבור האנושי באמצעות מגע פשוט וקשוב, בתוך אווירה קבוצתית נעימה ומחברת. זוהי הזדמנות ייחודית לתקשר ללא מילים, להוריד מתחים וליצור חוויה מגבשת שנשארת איתכם זמן רב אחרי שהמפגש מסתיים."
+    },
+    {
+     "t": "p",
+     "text": "תקשורת מקרבת דרך הידיים בהתאמה אישית"
+    },
+    {
+     "t": "p",
+     "text": "לפני המפגש תוכלו לבחור את השיטה שתוביל את הסדנה מתוך שלושה עולמות תוכן: שיאצו, רייקי או רפלקסולוגיה. במהלך הפעילות המשתתפים לומדים להכיר הנחות ידיים מרגיעות או לחיצות עדינות בהתאם לשיטה שנבחרה. הדגש המרכזי הוא תרגול הקשבה והתאמת המגע לנוחות המדויקת של האדם שמולנו. ההחלפה הטבעית בין נתינה לקבלה פותחת פתח לתקשורת חדשה דרך הידיים, כאשר כל צמד מוצא את הקצב הנעים לו. בנוסף לזמן האיכות המשותף, תקבלו כלים מעשיים ורעיונות לתרגול פשוט שאפשר להמשיך וליישם גם בבית."
+    },
+    {
+     "t": "p",
+     "text": "למי מתאימה הסדנה"
+    },
+    {
+     "t": "p",
+     "text": "הסדנה גמישה ומועברת תוך התאמה מלאה לגיל המשתתפים ולסוג הקשר ביניהם:"
+    },
+    {
+     "t": "p",
+     "text": "בני ובנות זוג המבקשים להעמיק את הקרבה והאינטימיות."
+    },
+    {
+     "t": "p",
+     "text": "קולגות וצוותים בעבודה המחפשים פעילות גיבוש רגועה, מכבדת ומפיגת מתחים."
+    },
+    {
+     "t": "p",
+     "text": "חברים, משפחות, הורים וילדים הרוצים ליהנות מזמן איכות ערכי ומרגיע יחד."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות על הסדנה"
+    },
+    {
+     "t": "p",
+     "text": "האם נדרש ניסיון קודם במגע או בטיפול כדי להשתתף? ממש לא. הסדנה מבוססת על מגע פשוט, טבעי וקשוב שכל אחד יכול לתרגל בקלות, בהנחיה צמודה ובהתאם לשיטה שנבחרה."
+    },
+    {
+     "t": "p",
+     "text": "איך שומרים על מרחב נוח ובטוח לכל המשתתפים? כל משתתף בוחר בכל רגע את אופן המגע ורמת ההשתתפות המתאימים לו. התרגול נעשה בלבוש מלא, מתוך כבוד הדדי, הקשבה לגבולות והתאמה מלאה לסוג הקשר."
+    },
+    {
+     "t": "p",
+     "text": "האם אפשר לשלב בסדנה ילדים ובני משפחה בגילאים שונים? בהחלט. תכני הסדנה ואופן התרגול מותאמים במיוחד לגיל המשתתפים, כך שגם הורים וילדים יכולים לחוות יחד זמן משותף ומהנה של הקשבה ואכפתיות."
+    },
+    {
+     "t": "p",
+     "text": "רוצים לתאם סדנה מרגיעה ומחברת לקבוצה או למשפחה שלכם? השאירו פרטים בטופס ונחזור אליכם להתאמת המפגש המדויק עבורכם."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "מחפשים זמן איכות משותף? סדנת גיבוש מרגיעה ומחברת המשלבת מגע קשוב, שיאצו, רייקי או רפלקסולוגיה לבחירתכם. מותאם לזוגות, משפחות וצוותים בעבודה.",
+   "images": [
+    "/sochnim/img/94dc4e035ed036.webp"
+   ],
+   "thumb": "/sochnim/img/94dc4e035ed036.webp",
+   "shareToken": "8XEHQ0fcCuD56gL_a6cX"
+  },
+  "3463": {
+   "id": "3463",
+   "name": "מדיטציית צ'אקרות",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem14426254813463.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem14426254813463",
+   "price": "₪98.00",
+   "about": "מסורות רוחניות עתיקות מתארות את הצ׳אקרות כמרכזי אנרגיה הפועלים בתוכנו ומשפיעים באופן ישיר על היבטים שונים בחיי הגוף והנפש. סדנה זו מזמינה אתכם להיכרות עמוקה וחווייתית עם מרכזי האנרגיה הללו, מתוך מטרה ליצור הקשבה פנימית ולהביא איזון ורוגע לחיי היומיום. למה כדאי להשתתף במפגש היכרות עם מרכזי האנרגיה במהלך המפגש נלמד מה מאפיין כ..",
+   "content": [
+    {
+     "t": "p",
+     "text": "מסורות רוחניות עתיקות מתארות את הצ׳אקרות כמרכזי אנרגיה הפועלים בתוכנו ומשפיעים באופן ישיר על היבטים שונים בחיי הגוף והנפש. סדנה זו מזמינה אתכם להיכרות עמוקה וחווייתית עם מרכזי האנרגיה הללו, מתוך מטרה ליצור הקשבה פנימית ולהביא איזון ורוגע לחיי היומיום."
+    },
+    {
+     "t": "p",
+     "text": "למה כדאי להשתתף במפגש היכרות עם מרכזי האנרגיה"
+    },
+    {
+     "t": "p",
+     "text": "במהלך המפגש נלמד מה מאפיין כל צ׳אקרה, אילו תחומי חיים ונושאים רגשיים מקושרים אליה, וכיצד ניתן להעניק להם ביטוי ומקום באמצעות פעולות פשוטות ונגישות בשגרה. השילוב בין ידע עיוני לבין התנסות מעשית וזמן שקט מאפשר לכל משתתף לעצור ממרוץ החיים, להתבונן פנימה ולגלות איזו איכות אישית מבקשת צמיחה וטיפוח בתקופה הנוכחית של חייו."
+    },
+    {
+     "t": "p",
+     "text": "כלים מעשיים להתנסות אישית ודמיון מודרך"
+    },
+    {
+     "t": "p",
+     "text": "הסדנה בנויה כמרחב בטוח, צבעוני ומרגיע של עבודה אישית בתוך קבוצה. כדי לפתוח שער לחוויה בלתי אמצעית, אנו נעזרים בכלים מגוונים הכוללים צבע, קול, תנועה, נשימה ותשומת לב מודעת. באמצעות תהליך עמוק של דמיון מודרך נעבור יחד בין הצ׳אקרות השונות, נחווה את הדימויים והתחושות הטבעיות שעולים מתוכנו, ונפנה מקום לאיכויות חיוניות כמו יציבות, יצירתיות, שמחה, אהבה ותקשורת פתוחה. בסיום המפגש תקבלו רעיונות מעשיים להמשך תרגול אישי בבית, כדי שתוכלו להמשיך ולפגוש מחדש את האיכויות הללו בכל יום."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "p",
+     "text": "האם נדרש ניסיון קודם בעולם הרוח או המדיטציה כדי להשתתף בסדנה? אין צורך בניסיון קודם. הסדנה מותאמת לכל אדם הסקרן להכיר את עולם הצ׳אקרות, והתרגול מועבר בצורה נגישה, הדרגתית ונעימה המתאימה גם למתחילים."
+    },
+    {
+     "t": "p",
+     "text": "אילו כלים מעשיים אקבל בסדנה להמשך תרגול בבית? במהלך הסדנה תתנסו בתרגילי נשימה, תנועה, קול ושימוש בצבעים ותשומת לב. בסיום המפגש תקבלו רעיונות פשוטים לשילוב פעולות אלו בשגרה היומיומית שלכם לחיזוק האיכות שבחרתם לטפח."
+    },
+    {
+     "t": "p",
+     "text": "מה כוללת החוויה הקבוצתית במפגש? המפגש משלב למידה משותפת, תרגול מונחה בדמיון מודרך וזמן שקט להתבוננות אישית. הקבוצה מהווה מרחב תומך ומרגיע המאפשר לכל אחד לחוות תהליך פנימי בקצב שלו."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "גלו את עולם הצ׳אקרות בסדנה חווייתית המשלבת נשימה, תנועה, צבע ודמיון מודרך. כלים פשוטים לאיזון פנימי, יציבות ושמחה בחיי היומיום. הירשמו עכשיו.",
+   "images": [
+    "/sochnim/img/3850348db803c4.webp"
+   ],
+   "thumb": "/sochnim/img/3850348db803c4.webp",
+   "shareToken": "FnY6iqyI6t8G89zB52-e"
+  },
+  "3472": {
+   "id": "3472",
+   "name": "זוגיות משורש הנשמה",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem19545808933472.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem19545808933472",
+   "price": "₪98.00",
+   "about": "מערכות יחסים דורשות התבוננות פנימית ובחירה יומיומית. הסדנה שלנו מעניקה מרחב אישי וקבוצתי בטוח לכל מי שמבקש להכין את עצמו לזוגיות חדשה ומדויקת, ולזוגות או יחידים הרוצים לשפר, לרענן ולהעמיק את הקשר הקיים בחייהם. חיבור בין רוחניות למציאות הזוגית במהלך המפגש נצלול אל התפיסה הרוחנית של עולם היחסים ונכיר לעומק את המושגים נשמה תאומה ונ..",
+   "content": [
+    {
+     "t": "p",
+     "text": "מערכות יחסים דורשות התבוננות פנימית ובחירה יומיומית. הסדנה שלנו מעניקה מרחב אישי וקבוצתי בטוח לכל מי שמבקש להכין את עצמו לזוגיות חדשה ומדויקת, ולזוגות או יחידים הרוצים לשפר, לרענן ולהעמיק את הקשר הקיים בחייהם."
+    },
+    {
+     "t": "p",
+     "text": "חיבור בין רוחניות למציאות הזוגית"
+    },
+    {
+     "t": "p",
+     "text": "במהלך המפגש נצלול אל התפיסה הרוחנית של עולם היחסים ונכיר לעומק את המושגים נשמה תאומה ונשמה תואמת. נבחן את האיכויות והבחירות שאנו מביאים איתנו אל תוך המרחב הזוגי, ונלמד כיצד לזהות בן או בת זוג שבאמת מתאימים למהות שלנו. העבודה המשותפת תאפשר לנו להשתחרר מבחירות אוטומטיות שמעכבות אותנו, ולהרחיב את היכולת להתחבר מתוך נתינה כנה, הקשבה והבנת הצד השני."
+    },
+    {
+     "t": "p",
+     "text": "כלים מעשיים ודמיון מודרך ליצירת קרבה"
+    },
+    {
+     "t": "p",
+     "text": "המשתתפים בסדנה מוזמנים לדייק את הרצונות האישיים שלהם, ובמקביל לפנות מקום בלב ובמחשבה לנקודת המבט של האדם שעומד מולם. באמצעות תהליך עמוק של דמיון מודרך, נחווה תמונה חיה של זוגיות עתידית רצויה או של קשר קיים שמתחדש ומתמלא בחיות. זהו מקום לפגוש מחדש תקווה, שמחה משותפת ובחירה מודעת באהבה, ולהעמיק את החיבור הזוגי בדרך המדויקת עבורכם."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "p",
+     "text": "למי מתאימה הסדנה? הסדנה מיועדת הן לאנשים פנויים המחפשים הכוונה וכלים ליצירת זוגיות חדשה ומדויקת, והן לאנשים הנמצאים במערכת יחסים ומעוניינים להעמיק את הקרבה, התקשורת והחיבור הרגשי בקשר הקיים."
+    },
+    {
+     "t": "p",
+     "text": "מה ההבדל בין נשמה תאומה לנשמה תואמת בסדנה? בסדנה נלמד כיצד התפיסה הרוחנית מבחינה בין קשרים אינטנסיביים המבוססים על שיעורים קרמתיים לבין קשרים הרמוניים המבוססים על התאמה, צמיחה משותפת ובחירה מודעת זה בזה."
+    },
+    {
+     "t": "p",
+     "text": "אילו כלים מעשיים מקבלים במפגש? המשתתפים רוכשים כלים לזיהוי ושחרור דפוסי בחירה אוטומטיים, פיתוח הקשבה אמפתית לצורכי הצד השני, ותרגול דמיון מודרך ליצירת בהירות ומיקוד במטרות הזוגיות שלהם."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "גלו את ההבדל בין נשמה תאומה לנשמה תואמת בסדנה חווייתית ליצירת זוגיות מודעת, שחרור דפוסים אוטומטיים והעמקת הקרבה והאהבה באמצעות דמיון מודרך.",
+   "images": [
+    "/sochnim/img/ceaefe3aedc745.webp"
+   ],
+   "thumb": "/sochnim/img/ceaefe3aedc745.webp",
+   "shareToken": "faDhgVGTjqbOFHHkU_Mi"
+  },
+  "3470": {
+   "id": "3470",
+   "name": "שירת הלב",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem4085436153470.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem4085436153470",
+   "price": "₪98.00",
+   "about": "עצרו לרגע את מרוץ החיים והעניקו לעצמכם מרחב של הקשבה פנימית, התרככות ורוגע. הסדנה שלנו מציעה תרגול אישי עמוק בתוך אנרגיה קבוצתית תומכת, המתקיים כולו בישיבה נינוחה. יחד ניצור זמן איכות להרגיש, להקשיב ולנשום בקצב המדויק והנעים לכל משתתף ומשתתפת. המדע והחוכמה העתיקה שמאחורי פעימות הלב במהלך המפגש נצלול אל תפקידו המרתק של הלב בגוף ה..",
+   "content": [
+    {
+     "t": "p",
+     "text": "עצרו לרגע את מרוץ החיים והעניקו לעצמכם מרחב של הקשבה פנימית, התרככות ורוגע. הסדנה שלנו מציעה תרגול אישי עמוק בתוך אנרגיה קבוצתית תומכת, המתקיים כולו בישיבה נינוחה. יחד ניצור זמן איכות להרגיש, להקשיב ולנשום בקצב המדויק והנעים לכל משתתף ומשתתפת."
+    },
+    {
+     "t": "p",
+     "text": "המדע והחוכמה העתיקה שמאחורי פעימות הלב"
+    },
+    {
+     "t": "p",
+     "text": "במהלך המפגש נצלול אל תפקידו המרתק של הלב בגוף האדם. נלמד על הקשר ההדדי והרציף בין הלב למוח, ונכיר את המערכת העצבית הפנימית של הלב, המכילה עשרות אלפי תאי עצב עצמאיים. לצד ההבנה הפיזיולוגית, נגלה כיצד הרפואה הסינית מחברת בין איברי הגוף השונים לבין עולם הרגשות שלנו, ואיך ניתן להשפיע עליהם לטובה."
+    },
+    {
+     "t": "p",
+     "text": "לנשום, להשמיע קול ולהרגיש את הרטט"
+    },
+    {
+     "t": "p",
+     "text": "החלק המעשי של הסדנה משלב נשימה מעגלית עם הפקת קול טבעית. מתוך הנחת הידיים על הלב, נתנסה בסנכרון עדין בין הנשימה לקול ונקשיב לרטט המורגש באזור החזה. השמעת הקול מתוך קשב פנימי מאפשרת שחרור רגשי, פותחת דלת לחיבור מחודש לשמחה ומהווה עוגן יציב ותומך, במיוחד בתקופות של שינוי והתחדשות בחיים."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות על הסדנה"
+    },
+    {
+     "t": "p",
+     "text": "האם נדרש ניסיון קודם בנשימה מעגלית או בשירה? ממש לא. התרגול מבוסס על הקשבה פנימית והפקת קול טבעית. כל אחד מתרגל בקצב הנעים לו, ללא צורך בידע מוקדם."
+    },
+    {
+     "t": "p",
+     "text": "איך מתבצע התרגול הפיזי במפגש? הסדנה כולה מתקיימת בישיבה נוחה, תוך הנחת הידיים על אזור הלב והחזה, ללא מאמץ גופני חריג."
+    },
+    {
+     "t": "p",
+     "text": "למי הסדנה יכולה להתאים? המפגש מתאים לכל מי שמחפש זמן של תשומת לב עצמית, הפחתת מתחים, שחרור רגשי ומרחב בטוח בתקופות של שינוי והתחדשות."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "הצטרפו לסדנה חווייתית המשלבת נשימה מעגלית, הפקת קול וידע מהרפואה הסינית. מרחב תומך לרוגע, שחרור רגשי וחיבור מחודש לשמחה בקצב האישי שלכם.",
+   "images": [
+    "/sochnim/img/9b2ece95779b9f.webp"
+   ],
+   "thumb": "/sochnim/img/9b2ece95779b9f.webp",
+   "shareToken": "g4XsNdPxBqQcsFahWUOU"
+  },
+  "3464": {
+   "id": "3464",
+   "name": "דמיון מודרך בתדר 'תטא'",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem4462481083464.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem4462481083464",
+   "price": "₪98.00",
+   "about": "החיים המודרניים דורשים מאיתנו ערנות מתמדת, אך דווקא במעבר העדין שבין ערנות לשינה טמון פוטנציאל אדיר לריפוי והתחדשות. סדנת הרפיה ודמיון מודרך מציעה לכם מרחב אישי שבו הדמיון מקבל מקום מרכזי, והלב נפתח לאפשרויות חדשות בתוך זמן נעים של נוכחות, השראה ושמחה. החיבור בין גלי המוח לדמיון מודרך במהלך הסדנה נערוך היכרות מעמיקה עם גלי ה..",
+   "content": [
+    {
+     "t": "p",
+     "text": "החיים המודרניים דורשים מאיתנו ערנות מתמדת, אך דווקא במעבר העדין שבין ערנות לשינה טמון פוטנציאל אדיר לריפוי והתחדשות. סדנת הרפיה ודמיון מודרך מציעה לכם מרחב אישי שבו הדמיון מקבל מקום מרכזי, והלב נפתח לאפשרויות חדשות בתוך זמן נעים של נוכחות, השראה ושמחה."
+    },
+    {
+     "t": "p",
+     "text": "החיבור בין גלי המוח לדמיון מודרך"
+    },
+    {
+     "t": "p",
+     "text": "במהלך הסדנה נערוך היכרות מעמיקה עם גלי המוח השונים הקשורים למצבי ערנות, מנוחה ושינה. נתמקד במיוחד בהבנת גלי תטא, המופיעים באופן טבעי במעבר לשינה ובמהלך שנת חלום. בהשראת מצבים מוחיים אלו, נתנסה בתרגול דמיון מודרך בזמן ערות מלאה. תרגול זה מאפשר לנו לעקוף את המחשבות היומיומיות ולפגוש תמונות פנימיות, משאלות לב ואפשרויות חדשות שטרם גילינו."
+    },
+    {
+     "t": "p",
+     "text": "מה חווים ומקבלים במהלך המפגש?"
+    },
+    {
+     "t": "p",
+     "text": "ההנחיה המקצועית בסדנה מזמינה הקשבה משותפת לגוף, לרגש ולתודעה, ותומכת באופן ישיר בתחושת רוגע ורווחה נפשית. בתוך המרחב המוגן ניצור יחד רגעים של תקווה וחיבור:"
+    },
+    {
+     "t": "p",
+     "text": "נלמד לדמיין ולשרטט עתיד רצוי ומיטיב."
+    },
+    {
+     "t": "p",
+     "text": "נשלח ברכה פנימית לאנשים אהובים בחיינו."
+    },
+    {
+     "t": "p",
+     "text": "נקבל תרגילים מעשיים להמשך תרגול עצמאי בבית, כדי שתוכלו לשוב אל הדימויים הנעימים ולטפח בחיי היומיום תחושת ביטחון, חיוניות וחיבור עמוק לעצמכם."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות על הסדנה"
+    },
+    {
+     "t": "p",
+     "text": "האם צריך ניסיון קודם בדמיון מודרך או מדיטציה כדי להשתתף? ממש לא. הסדנה מתאימה לכל אדם, גם למי שמעולם לא התנסה בתרגולי הרפיה. ההנחיה מובנית, הדרגתית ומאפשרת לכל משתתף להתחבר בקצב האישי שלו."
+    },
+    {
+     "t": "p",
+     "text": "מה הקשר בין גלי תטא לתרגול בזמן ערות? גלי תטא מאפיינים מצב תודעתי של רגיעה עמוקה ויצירתיות, כמו רגע לפני ההירדמות. באמצעות הרפיה מכוונת בזמן ערות, אנו מדמים מצב קרוב המאפשר לתודעה להיפתח לדימויים חיוביים ולחוויה שלווה."
+    },
+    {
+     "t": "p",
+     "text": "איך הסדנה תורמת לחיי היומיום לאחר שהיא מסתיימת? מעבר לחוויה המרגיעה במפגש עצמו, כל משתתף יוצא עם ארגז כלים ותרגילים פשוטים ליישום בבית. תרגול חוזר של הדימויים הנעימים מסייע בשימור תחושת הביטחון, החיוניות והשקט הפנימי בשגרה."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "הצטרפו לסדנת הרפיה ודמיון מודרך המשלבת היכרות עם גלי המוח וגלי תטא. מרחב אישי לחיבור לגוף ולתודעה, יצירת עתיד רצוי וקבלת כלים מעשיים לרוגע ביומיום.",
+   "images": [
+    "/sochnim/img/429c94ccc1dc95.webp"
+   ],
+   "thumb": "/sochnim/img/429c94ccc1dc95.webp",
+   "shareToken": "qgDp9qcNwOYJDlG_pB8d"
+  },
+  "3468": {
+   "id": "3468",
+   "name": "רוקדים עם האנרגיה",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem6959935893468.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem6959935893468",
+   "price": "₪98.00",
+   "about": "החיים המודרניים דורשים מאיתנו לעצור מדי פעם, לנשום ולתת לגוף להוביל. הסדנה שלנו מציעה מרחב בטוח המשלב ניעור, ריקוד חופשי ורגעי שקט ליצירת חוויה עמוקה של התחדשות. דרך תנועה אינטואיטיבית, אנו לומדים להרפות מאחיזה, לחוש את הגוף מבפנים ולאפשר לקצב הטבעי להתפשט בחופשיות דרך הרגליים, האגן, הידיים והכתפיים. המסע בתוך הסדנה מלווה במוזי..",
+   "content": [
+    {
+     "t": "p",
+     "text": "החיים המודרניים דורשים מאיתנו לעצור מדי פעם, לנשום ולתת לגוף להוביל. הסדנה שלנו מציעה מרחב בטוח המשלב ניעור, ריקוד חופשי ורגעי שקט ליצירת חוויה עמוקה של התחדשות. דרך תנועה אינטואיטיבית, אנו לומדים להרפות מאחיזה, לחוש את הגוף מבפנים ולאפשר לקצב הטבעי להתפשט בחופשיות דרך הרגליים, האגן, הידיים והכתפיים."
+    },
+    {
+     "t": "p",
+     "text": "המסע בתוך הסדנה מלווה במוזיקה מותאמת התומכת במעבר הדרגתי בין שיאים של חיוניות ותנועה לבין רגעים של הקשבה פנימית ומנוחה. במהלך המפגש נפתחת הזדמנות לפגוש תחושות של חום, זרימה וערנות, ולגלות מחדש כיצד הגוף מרגיש כשהוא מקבל חופש לנוע בדרך הטבעית והמדויקת לו."
+    },
+    {
+     "t": "p",
+     "text": "כוחו של השקט שאחרי התנועה"
+    },
+    {
+     "t": "p",
+     "text": "הייחודיות של התרגול טמונה בשילוב שבין האנרגיה המתפרצת לבין הדממה. רגעי השקט המובנים בסדנה מאפשרים להקשיב לתחושות העדינות שנותרו בגוף אחרי הריקוד, ולהתמסר לנוכחות מתחדשת. זהו תרגול אישי עמוק המתקיים בתוך אנרגיה תומכת של קבוצה. המפגש מתאים במיוחד עבור ריטריטים, ימי גיבוש ומפגשי התחדשות, ומעניק שילוב נדיר של תנועה משחררת, שמחה טבעית ושלווה. כאן כל תנועה הופכת להזמנה פשוטה להקשיב לעצמכם."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "p",
+     "text": "האם נדרש ניסיון קודם בריקוד כדי להשתתף בסדנה? לא נדרש שום ניסיון קודם. התרגול מבוסס על תנועה טבעית ואינטואיטיבית שמתאימה לכל אדם ולכל גוף, ללא צעדים מוכתבים או צורך בידע טכני."
+    },
+    {
+     "t": "p",
+     "text": "לאילו אירועים ומסגרות הסדנה מתאימה? הסדנה מותאמת עבור ריטריטים, סופי שבוע של התחדשות, כנסים ואירועים קבוצתיים המחפשים תוכן חווייתי המחבר בין אנרגיה גבוהה לשקט פנימי."
+    },
+    {
+     "t": "p",
+     "text": "מה מומלץ ללבוש ולהביא למפגש? מומלץ להגיע בבגדים נוחים ומאווררים המאפשרים תנועה חופשית ללא הגבלה, ולהצטייד בבקבוק מים אישי. התרגול עצמו מתבצע לרוב ברגליים יחפות."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "חוויה של שחרור והתחדשות בסדנה המשלבת ניעור, ריקוד חופשי ורגעי שקט. מרחב לתרגול אישי בקבוצה המעניק חיוניות, זרימה ושלווה עמוקה.",
+   "images": [
+    "/sochnim/img/2b9ba765fd3e8a.webp"
+   ],
+   "thumb": "/sochnim/img/2b9ba765fd3e8a.webp",
+   "shareToken": "GZPmZgNtxFEgoPABQR1I"
+  },
+  "3467": {
+   "id": "3467",
+   "name": "טאי צ'י קונג",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem7067967443467.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem7067967443467",
+   "price": "₪98.00",
+   "about": "המפגש בין התנועה הרכה של הצ'י קונג לבין העולם השקט שמתחת לפני המים יוצר חוויה יוצאת דופן לגוף ולתודעה. כאשר הגוף והראש שקועים לחלוטין במים, מתאפשר תרגול ייחודי שבו תשומת הלב מופנית במלואה לתנועות העדינות, למגע העוטף של המים ולתחושות החדשות שמתעוררות כשמבצעים מחווה איטית בסביבה השונה כל כך מהיבשה. היתרונות של תנועה מודעת בסביבה ..",
+   "content": [
+    {
+     "t": "p",
+     "text": "המפגש בין התנועה הרכה של הצ'י קונג לבין העולם השקט שמתחת לפני המים יוצר חוויה יוצאת דופן לגוף ולתודעה. כאשר הגוף והראש שקועים לחלוטין במים, מתאפשר תרגול ייחודי שבו תשומת הלב מופנית במלואה לתנועות העדינות, למגע העוטף של המים ולתחושות החדשות שמתעוררות כשמבצעים מחווה איטית בסביבה השונה כל כך מהיבשה."
+    },
+    {
+     "t": "p",
+     "text": "היתרונות של תנועה מודעת בסביבה תת ימית"
+    },
+    {
+     "t": "p",
+     "text": "התנגדות המים הטבעית מעניקה לכל תנועה איכות מיוחדת. המעבר מתרגול ביבשה אל המרחב התת ימי מזמין דיוק רב יותר, ריכוז עמוק והקשבה פנימית. זוהי הזדמנות לחוות את הגוף מזווית חדשה, לגלות את היופי הטמון בתנועה פשוטה וליהנות מרגעים של סקרנות ונוכחות מלאה. לצד החוויה האישית, התרגול המשותף במים מוסיף תחושת חיבור עמוקה והרפתקה מגבשת לכל קבוצה."
+    },
+    {
+     "t": "p",
+     "text": "בטיחות וליווי מקצועי בהתאמה אישית"
+    },
+    {
+     "t": "p",
+     "text": "הפעילות מתקיימת במסגרת צלילה מקצועית ובהשגחה ייעודית מלאה. כדי להבטיח חוויה מיטבית ובטוחה, התרגול מותאם לרמת הניסיון של המשתתפים ולתנאי המקום. אופן הצלילה, הציוד הנדרש וכל פרטי ההשתתפות נקבעים בתיאום מראש מול הצוות המקצועי המלווה את הפעילות."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות על צ'י קונג בצלילה"
+    },
+    {
+     "t": "p",
+     "text": "האם נדרש ניסיון קודם בצ'י קונג או בצלילה כדי להשתתף? הפעילות מותאמת באופן אישי לניסיון המשתתפים. בתיאום מראש עם הצוות המקצועי נגדיר את אופן הצלילה והתרגול כך שיתאימו בדיוק לרמתכם."
+    },
+    {
+     "t": "p",
+     "text": "כיצד מתבצעת השמירה על הבטיחות בזמן השהייה מתחת למים? התרגול נערך אך ורק במסגרת צלילה מקצועית ובהשגחה ייעודית צמודה, תוך התאמה מלאה לתנאי השטח ושימוש בציוד צלילה מתאים שנקבע מראש."
+    },
+    {
+     "t": "p",
+     "text": "מה הופך את תרגול הצ'י קונג במים לשונה מתרגול על היבשה? התנגדות המים ותחושת השקיעה המלאה מאטות את התנועה הטבעית, מה שמעצים את הריכוז, מחדד את הדיוק ומאפשר לחוות תנועות מוכרות מזווית חדשה."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "הזמינו סדנת תנועה רכה המשלבת צ'י קונג, נשימה וצלילים סיניים מרפאים. פעילות מגבשת ומרגיעה בטבע, מול הים או במדבר. מותאם לכל רמה, בעמידה או בישיבה.",
+   "images": [
+    "/sochnim/img/2f14607ba36ac8.webp"
+   ],
+   "thumb": "/sochnim/img/2f14607ba36ac8.webp",
+   "shareToken": "vVsfn83FOFKdefWSAqka"
+  },
+  "3471": {
+   "id": "3471",
+   "name": "חיים בתדר חדש",
+   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/PricelistItem7138525353471.html",
+   "path": "/sochnim/workshops/WorkshopsBoutique/PricelistItem7138525353471",
+   "price": "₪98.00",
+   "about": "המילים שבהן אנו בוחרים להשתמש מדי יום מעצבות את המציאות שלנו. סדנה חווייתית זו מזמינה אתכם לגלות כיצד שפת הדיבור ותשומת הלב שלנו משפיעות באופן ישיר על החוויה היומיומית ועל הבחירות שאנחנו עושים. הדיבור אינו רק אמצעי תקשורת, אלא כלי רב עוצמה ליצירת כוונה ולבניית המציאות שאנו מבקשים לקדם בחיינו. איך משנים הרגלי חשיבה ודיבור הלכה למעשה..",
+   "content": [
+    {
+     "t": "p",
+     "text": "המילים שבהן אנו בוחרים להשתמש מדי יום מעצבות את המציאות שלנו. סדנה חווייתית זו מזמינה אתכם לגלות כיצד שפת הדיבור ותשומת הלב שלנו משפיעות באופן ישיר על החוויה היומיומית ועל הבחירות שאנחנו עושים. הדיבור אינו רק אמצעי תקשורת, אלא כלי רב עוצמה ליצירת כוונה ולבניית המציאות שאנו מבקשים לקדם בחיינו."
+    },
+    {
+     "t": "p",
+     "text": "איך משנים הרגלי חשיבה ודיבור הלכה למעשה?"
+    },
+    {
+     "t": "p",
+     "text": "במהלך המפגש נלמד לזהות ניסוחים אוטומטיים שמצמצמים לנו אפשרויות, ונתרגל מעבר לשפה חיובית, מדויקת ומחזקת. באמצעות דוגמאות חיות ומשחקי מילים יצירתיים, נבדוק אילו ביטויים מעוררים תקווה, מעודדים פעולה ומרימים את האנרגיה בשיחה הפנימית שלנו עם עצמנו ובשיח עם הסובבים אותנו."
+    },
+    {
+     "t": "p",
+     "text": "לצד העבודה המעשית עם השפה, נתנסה בהפניית תשומת הלב למה שכבר עובד ונוכח בחיינו. נתרגל הכרת תודה פשוטה ונלמד איך להזמין רגעי שמחה קטנים לתוך העשייה השוטפת. הסדנה מעניקה כלים יישומיים לטיפוח הסתכלות על חצי הכוס המלאה, ומלמדת כיצד להפוך גישה זו להרגל קבוע. זוהי הזדמנות ייחודית לפגוש אפשרויות חדשות בשפה ובמעשה, ולהכניס רוח רעננה ושמחה אל השגרה."
+    },
+    {
+     "t": "p",
+     "text": "שאלות נפוצות על הסדנה"
+    },
+    {
+     "t": "p",
+     "text": "למי מתאימה סדנת שפה חיובית ותשומת לב? הסדנה מתאימה לכל אדם, צוות או ארגון המעוניינים לשפר את התקשורת הפנימית והבינאישית, לרכוש כלים מעשיים לחשיבה חיובית ולהגביר את תחושת המסוגלות והשמחה ביומיום."
+    },
+    {
+     "t": "p",
+     "text": "אילו כלים מעשיים מקבלים במהלך המפגש? המשתתפים מתנסים במשחקי מילים, לומדים לזהות ולהחליף ביטויים מעכבים בניסוחים מקדמים, ומתרגלים טכניקות להפניית קשב להצלחות ולהכרת תודה."
+    },
+    {
+     "t": "p",
+     "text": "האם נדרש ניסיון קודם כדי להשתתף בסדנה? לא נדרש כל ניסיון קודם. התכנים מועברים בגובה העיניים, בצורה חווייתית ונגישה שמתאימה לכל אחד ואחת ליישום מיידי."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/WorkshopsBoutique"
+   ],
+   "short": "הצטרפו לסדנה חווייתית ומעשית על כוחה של שפת הדיבור ותשומת הלב. למדו לתרגל שפה חיובית, להכיר תודה ולהכניס יותר אנרגיה ושמחה לשגרה שלכם.",
+   "images": [
+    "/sochnim/img/454c22845bd3f6.webp"
+   ],
+   "thumb": "/sochnim/img/454c22845bd3f6.webp",
+   "shareToken": "uzdPOQJaaTSGQX2WML3W"
+  },
+  "3482": {
+   "id": "3482",
+   "name": "ריטריט צלילה חופשית",
+   "source": "https://sochnim.net/he/workshops/workshopfree-diving/PricelistItem11667372453482.html",
+   "path": "/sochnim/workshops/workshopfree-diving/PricelistItem11667372453482",
+   "price": "₪2800.00",
+   "about": "סדנת צלילה חופשית: שלושה ימים של חיבור לנשימה, לים ולעצמך אנו מזמינים אתכם לצאת למסע ייחודי אל תוך עולם המים והשקט הפנימי. הסדנה שלנו מציעה הזדמנות נדירה להתנתק משגרת היום יום ולהתחבר אל הטבע העוצמתי של הים. במהלך שלושה ימים מרתקים, אנו ניצור יחד שילוב הרמוני של תאוריה מעמיקה, תרגולי יוגה ממוקדים ונשימה מודעת, לצד תרגול ימי..",
+   "content": [
+    {
+     "t": "h",
+     "text": "סדנת צלילה חופשית: שלושה ימים של חיבור לנשימה, לים ולעצמך"
+    },
+    {
+     "t": "p",
+     "text": "אנו מזמינים אתכם לצאת למסע ייחודי אל תוך עולם המים והשקט הפנימי. הסדנה שלנו מציעה הזדמנות נדירה להתנתק משגרת היום יום ולהתחבר אל הטבע העוצמתי של הים. במהלך שלושה ימים מרתקים, אנו ניצור יחד שילוב הרמוני של תאוריה מעמיקה, תרגולי יוגה ממוקדים ונשימה מודעת, לצד תרגול ימי מעשי בסביבה בטוחה ותומכת לאורך חופי אילת המדהימים."
+    },
+    {
+     "t": "h",
+     "text": "למי מתאימה החוויה התת ימית שלנו?"
+    },
+    {
+     "t": "p",
+     "text": "התוכנית המקיפה שבנינו מתאימה לכל מי שרוצה להעמיק את הקשר עם הגוף, עם הנשימה ועם הים הגדול. אין כל דרישה לניסיון קודם או רקע מקצועי כדי לקחת חלק בפעילות זו. כל מה שנדרש מכם הוא רצון לחוות, ללמוד ולהכיר את עצמכם מחדש דרך כוחם של המים. הכלים שתרכשו יעזרו לכם לשפר את הריכוז, להפחית מתחים ולגלות תנועה חופשית וזורמת יותר."
+    },
+    {
+     "t": "h",
+     "text": "הדרכה מקצועית מאת גיל פוקס שיאן ישראל"
+    },
+    {
+     "t": "p",
+     "text": "ההצלחה שלכם במים תלויה במידה רבה באיכות ההדרכה. בסדנה זו תזכו ללמוד ישירות מהטובים ביותר בתחום. התוכנית מועברת בהדרכתו האישית של גיל פוקס, מדריך צלילה חופשית מוסמך ומנוסה המדריך כבר 5 שנים ברציפות, אשר אוחז בתואר היוקרתי של שיאן ישראל בצלילה חופשית. בזכות הניסיון העשיר והגישה המכילה של גיל, כל משתתף מקבל יחס אישי והכוונה מדויקת המאפשרת התקדמות בקצב הנכון לו."
+    },
+    {
+     "t": "h",
+     "text": "לינה בוילת רקפת למטיילים וארוחות מסודרות"
+    },
+    {
+     "t": "p",
+     "text": "חלק בלתי נפרד מהחוויה הוא המנוחה והתזונה שלכם. כדי שתוכלו להתרכז נטו בתהליך, החבילה כוללת אירוח ולינה מפנקת בוילת רקפת למטיילים, מקום שבו תוכלו לאגור כוחות בין צלילה לצלילה. השהות מלווה בפנסיון הכולל ארוחות בוקר, צהריים וערב טריות ומזינות. ניתן להתרשם מחדרי האירוח דרך הקישור הבא: https://deepsiam.co.il/he/promotions/lina-pratit/rakefet-garden.html"
+    },
+    {
+     "t": "h",
+     "text": "לוח זמנים מפורט של הסדנה"
+    },
+    {
+     "t": "p",
+     "text": "הימים שלנו מתוכננים בקפידה על מנת לשלב בצורה אופטימלית בין למידה עיונית למנוחה ופעילות מעשית."
+    },
+    {
+     "t": "h3",
+     "text": "יום ראשון: צעדים ראשונים בעולם הנשימה"
+    },
+    {
+     "t": "p",
+     "text": "17:00 עד 19:00 - שיעור תאוריה ראשון. נלמד עקרונות בסיסיים של צלילה חופשית, חוקי בטיחות קריטיים וטכניקות נשימה התחלתיות שישמשו אותנו במים. 19:00 - התכנסות לארוחת ערב משותפת ומגבשת לקראת הימים הבאים."
+    },
+    {
+     "t": "h3",
+     "text": "יום שני: מעבר מהתאוריה אל תרגול בים"
+    },
+    {
+     "t": "p",
+     "text": "08:00 עד 08:30 - ארוחת בוקר קלה ומותאמת הכוללת פודינג צייה או גרנולה פירות. 08:30 עד 09:30 - תרגול נשימה ויוגה להכנת הגוף והתודעה לצלילה חופשית. 09:30 עד 12:30 - סשן צלילה ראשון בים שבו נבצע יישום מעשי של הכלים שנלמדו בכיתה. 12:30 עד 13:00 - הפסקת צהריים וארוחה מזינה. 17:00 עד 19:00 - שיעור תאוריה שני הממוקד בהעמקה בטכניקה והבנת הגוף במים. 19:00 - ארוחת ערב לסיכום היום."
+    },
+    {
+     "t": "h3",
+     "text": "יום שלישי: העמקה, שקט ושחרור תת ימי"
+    },
+    {
+     "t": "p",
+     "text": "08:00 עד 08:30 - ארוחת בוקר קלה של פודינג צייה או גרנולה פירות. 08:30 עד 09:30 - סשן נשימה ויוגה בדגש על שחרור מוחלט והעמקה. 09:30 עד 12:30 - סשן צלילה חופשית מסכם בים לחוויה מלאה של עומק, שקט ותנועה חופשית ללא מגבלות. 12:30 עד 13:00 - ארוחת צהריים מסכמת. בסיום הפעילות, משתתפי הסדנה יזכו לקבל תעודה בין לאומית רשמית של ארגון הצלילה החופשית Apnea Total."
+    },
+    {
+     "t": "h",
+     "text": "שאלות נפוצות"
+    },
+    {
+     "t": "h3",
+     "text": "האם הסדנה מתאימה לאנשים ללא רקע ימי קודם?"
+    },
+    {
+     "t": "p",
+     "text": "בהחלט. התוכנית תוכננה כך שהיא מתאימה לכל אדם, גם אם מעולם לא התנסה בים או ביוגה בעבר. ההדרכה מתחילה ממש מהבסיס, בקצב רגוע ותומך, תוך ליווי צמוד של מדריך מנוסה."
+    },
+    {
+     "t": "h3",
+     "text": "מהם היתרונות של התעודה שאנו מקבלים בסיום?"
+    },
+    {
+     "t": "p",
+     "text": "בסיום התוכנית, תוענק לכם תעודה בין לאומית מטעם ארגון Apnea Total. תעודה זו מוכרת ברחבי העולם ומאפשרת לכם להוכיח את ההסמכה שלכם, להמשיך לצלול בחופשיות ולהתקדם במסגרות מקצועיות נוספות בעתיד."
+    },
+    {
+     "t": "h3",
+     "text": "איזה סוג של ארוחות מוגש במהלך ימי הפעילות?"
+    },
+    {
+     "t": "p",
+     "text": "אנו מספקים ארוחות בוקר, צהריים וערב לאורך כל ימי הסדנה. התזונה מותאמת במיוחד לפעילות הימית, ולכן ארוחות הבוקר לפני הכניסה למים מוגשות כארוחות קלות, כגון פודינג צייה וגרנולה פירות, כדי להבטיח קלילות ואנרגיה זמינה למניעת כבדות בזמן השהות מתחת למים."
+    }
+   ],
+   "categories": [
+    "/sochnim/workshops/workshopfree-diving"
+   ],
+   "short": "מחפשים סדנת צלילה חופשית? הצטרפו למסע של 3 ימים עם גיל פוקס. יוגה, נשימות ותרגול מעשי בים. כולל לינה בוילת רקפת, ארוחות ותעודת Apnea Total.",
+   "images": [
+    "/sochnim/img/21541dcc64458e.webp",
+    "/sochnim/img/697b70f2eced0a.webp",
+    "/sochnim/img/aa81cab0a7cdc7.webp",
+    "/sochnim/img/c007ff932314a0.webp",
+    "/sochnim/img/2b521ca2f1a598.webp"
+   ],
+   "thumb": "/sochnim/img/21541dcc64458e.webp",
+   "shareToken": "EtyiAfTSKfK3PLWkV0NB"
+  },
+  "3481": {
+   "id": "3481",
+   "name": "קורס צלילה חופשית בסיסי",
+   "source": "https://sochnim.net/he/workshops/workshopfree-diving/PricelistItem13952030443481.html",
+   "path": "/sochnim/workshops/workshopfree-diving/PricelistItem13952030443481",
+   "price": "₪2500.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/workshops/workshopfree-diving"
+   ],
+   "short": "שער הכניסה אל עולם הצלילה החופשית. קורס הצלילה מתאים למי שמגיע ללא כל ניסיון. מטרת הקורס היא לחשוף את החניכים, תוך 3 ימים, אל הקסם שיש בזמן צלילה מת..",
+   "images": [
+    "/sochnim/img/f3bfb4464d9806.webp",
+    "/sochnim/img/a2be1c23e509ca.webp",
+    "/sochnim/img/f3bfb4464d9806.webp",
+    "/sochnim/img/4e1824a58f9365.webp",
+    "/sochnim/img/2d8c8140ec538c.webp"
+   ],
+   "thumb": "/sochnim/img/f3bfb4464d9806.webp",
+   "shareToken": "NH6PZH_Z-dNWTiAyYuVw"
+  },
+  "3483": {
+   "id": "3483",
+   "name": "סדנת צלילה חופשית",
+   "source": "https://sochnim.net/he/workshops/workshopfree-diving/PricelistItem2496838923483.html",
+   "path": "/sochnim/workshops/workshopfree-diving/PricelistItem2496838923483",
+   "price": "₪980.00",
+   "about": "",
+   "content": [],
+   "categories": [
+    "/sochnim/workshops/workshopfree-diving"
+   ],
+   "short": "סדנת צלילה חופשית חד יומית שיעור תאוריה - טכניקה בצלילה חופשית נשימה מודעת ונכונה השוואת לחצים בצלילה חופשית סשן מים סיכום וסיום",
+   "images": [
+    "/sochnim/img/29da874fca4f1b.webp",
+    "/sochnim/img/ebaa7358caec3b.webp",
+    "/sochnim/img/9e6b3d944d4bd6.webp",
+    "/sochnim/img/e0c06e670c685f.webp",
+    "/sochnim/img/82d9fc950f2c12.webp"
+   ],
+   "thumb": "/sochnim/img/29da874fca4f1b.webp",
+   "shareToken": "YzaW1IBSlz8sv-yq82qZ"
+  }
+ }
+}
