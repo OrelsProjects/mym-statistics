@@ -8,7 +8,7 @@ import type { SearchItem } from "./catalog";
 // ignore geresh/quote variants so "ג'יפים", "ג׳יפים" and "גיפים" all match
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
 
-export default function SearchBox({ items }: { items: SearchItem[] }) {
+export default function SearchBox({ items, base }: { items: SearchItem[]; base?: string }) {
   const [q, setQ] = useState("");
   const query = norm(q.trim());
   const found = useMemo(
@@ -35,7 +35,7 @@ export default function SearchBox({ items }: { items: SearchItem[] }) {
         <div className="flex flex-col gap-2">
           <p className="px-1 text-sm font-semibold text-[#64748B]">{found.length ? `נמצאו ${found.length} מוצרים` : "לא נמצאו מוצרים"}</p>
           {found.map(i => (
-            <Link key={i.id} href={i.path} className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
+            <Link key={i.id} href={base && i.path.startsWith("/sochnim") ? base + i.path.slice(8) : i.path} className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
               {i.thumb ? <img src={i.thumb} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />}
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="break-words text-sm font-extrabold text-[#0F172A]">{i.name}</span>

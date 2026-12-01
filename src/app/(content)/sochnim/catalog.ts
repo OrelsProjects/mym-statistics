@@ -232,3 +232,12 @@ export const searchIndex = () => [
   ...INFO.map(i => ({ id: i.id, name: i.title, short: "", path: i.path, price: null as string | null, thumb: i.images[0] ?? null, cat: "מידע ומסלולים בים ובהרים" })),
 ];
 export type SearchItem = ReturnType<typeof searchIndex>[number];
+
+/** Unguessable token of the public read-only copy of the whole catalog: /c/<CATALOG_SHARE_TOKEN>. */
+export const CATALOG_SHARE_TOKEN = "uiMqxpklD6CyuyT6Hw6FAi_4";
+/** All in-catalog paths (categories, products, info pages) — shared by /sochnim and the public /c/<token> copy. */
+export const allCatalogPaths = () => [
+  ...Object.values(CATALOG.categories).filter(c => !c.missing).map(c => c.path),
+  ...PRODUCTS.map(p => p.path),
+  ...INFO.map(i => i.path),
+];

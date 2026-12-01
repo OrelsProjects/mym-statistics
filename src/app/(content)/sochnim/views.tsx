@@ -7,6 +7,9 @@ import { INFO_BY_ID, coverOf, crumbs, getCategory, productsOf, promotedOf, type 
 
 export const ORANGE = "#F95C19";
 
+/** In the public catalog copy (/c/<token>) every internal /sochnim link is rewritten to stay inside it. */
+export const L = (path: string, base?: string) => (base && path.startsWith("/sochnim") ? base + path.slice("/sochnim".length) : path);
+
 export function SochnimHeader({ title, subtitle, small }: { title: string; subtitle?: string; small?: boolean }) {
   return (
     <header className="rgb-ring rounded-[1.75rem]">
@@ -26,25 +29,25 @@ export function SochnimHeader({ title, subtitle, small }: { title: string; subti
   );
 }
 
-export function Crumbs({ path }: { path: string }) {
+export function Crumbs({ path, base }: { path: string; base?: string }) {
   const list = crumbs(path);
   return (
     <nav aria-label="ניווט" className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 text-sm font-bold text-[#64748B] scrollbar-hide">
       {list.map((c, i) => (
         <React.Fragment key={c.path}>
           {i > 0 && <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />}
-          <Link href={c.path} className="shrink-0 rounded-full bg-white px-3 py-1 ring-1 ring-[#E2E8F0]">{c.title}</Link>
+          <Link href={L(c.path, base)} className="shrink-0 rounded-full bg-white px-3 py-1 ring-1 ring-[#E2E8F0]">{c.title}</Link>
         </React.Fragment>
       ))}
     </nav>
   );
 }
 
-export function CategoryTile({ path, title, banner }: { path: string; title: string; banner?: string | null; text?: string }) {
+export function CategoryTile({ path, title, banner, base }: { path: string; title: string; banner?: string | null; text?: string; base?: string }) {
   const c = getCategory(path);
   const img = banner ?? promotedOf(path)?.image ?? (c ? coverOf(c) : null);
   return (
-    <Link href={path} className="group relative block overflow-hidden rounded-[1.25rem] bg-white shadow-[0_6px_22px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0]">
+    <Link href={L(path, base)} className="group relative block overflow-hidden rounded-[1.25rem] bg-white shadow-[0_6px_22px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0]">
       <span className="rgb-bar absolute inset-x-0 top-0 z-10 h-1" />
       {img ? (
         <img src={img} alt="" loading="lazy" className="block aspect-[16/10] w-full object-cover" />
@@ -56,10 +59,10 @@ export function CategoryTile({ path, title, banner }: { path: string; title: str
   );
 }
 
-export function ProductCard({ p }: { p: Product }) {
+export function ProductCard({ p, base }: { p: Product; base?: string }) {
   return (
     <article className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
-      <Link href={p.path} className="block">
+      <Link href={L(p.path, base)} className="block">
         {p.thumb ? (
           <img src={p.thumb} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
         ) : (
@@ -202,9 +205,9 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
   );
 }
 
-function InfoLink({ i }: { i: InfoPage }) {
+function InfoLink({ i, base }: { i: InfoPage; base?: string }) {
   return (
-    <Link href={i.path} className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
+    <Link href={L(i.path, base)} className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
       {i.images[0] ? <img src={i.images[0]} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />}
       <span className="min-w-0 flex-1 break-words text-sm font-extrabold text-[#0F172A]">{i.title}</span>
       <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />
@@ -224,30 +227,30 @@ export function InfoView({ i }: { i: InfoPage }) {
   );
 }
 
-function InfoLists({ c }: { c: Category }) {
+function InfoLists({ c, base }: { c: Category; base?: string }) {
   const info = (c.info ?? []).map(id => INFO_BY_ID[id]).filter(Boolean);
   const pages = (c.pages ?? []).map(id => INFO_BY_ID[id]).filter(Boolean);
   if (!info.length && !pages.length) return null;
   return (
     <div className="flex flex-col gap-4">
-      {info.length > 0 && <div className="flex flex-col gap-2">{info.map(i => <InfoLink key={i.id} i={i} />)}</div>}
+      {info.length > 0 && <div className="flex flex-col gap-2">{info.map(i => <InfoLink key={i.id} i={i} base={base} />)}</div>}
       {pages.length > 0 && (
         <div className="flex flex-col gap-2">
           <h2 className="px-1 pt-1 text-lg font-black text-[#0F172A]">דיפ טורס – עוד מידע</h2>
-          {pages.map(i => <InfoLink key={i.id} i={i} />)}
+          {pages.map(i => <InfoLink key={i.id} i={i} base={base} />)}
         </div>
       )}
     </div>
   );
 }
 
-export function CategoryView({ c, title }: { c: Category; title: string }) {
+export function CategoryView({ c, title, base }: { c: Category; title: string; base?: string }) {
   const subs = c.subs ?? [];
   return (
     <div className="flex flex-col gap-4">
       {subs.length > 0 && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {subs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.banner} />)}
+          {subs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.banner} base={base} />)}
         </div>
       )}
       {c.intro && c.intro.length > 0 && (
@@ -261,8 +264,8 @@ export function CategoryView({ c, title }: { c: Category; title: string }) {
           </a>
         </section>
       )}
-      <ProductsGrid c={c} />
-      <InfoLists c={c} />
+      <ProductsGrid c={c} base={base} />
+      <InfoLists c={c} base={base} />
       {!subs.length && !c.products.length && !c.iframe && !(c.intro && c.intro.length) && !(c.info ?? []).length && (
         <p className="rounded-[1.5rem] bg-white px-5 py-8 text-center text-sm font-semibold text-[#94A3B8] ring-1 ring-[#E2E8F0]">אין כרגע מוצרים בקטגוריה הזו באתר המקורי.</p>
       )}
@@ -270,8 +273,8 @@ export function CategoryView({ c, title }: { c: Category; title: string }) {
   );
 }
 
-function ProductsGrid({ c }: { c: Category }) {
+function ProductsGrid({ c, base }: { c: Category; base?: string }) {
   const list = productsOf(c);
   if (!list.length) return null;
-  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{list.map(p => <ProductCard key={p.id} p={p} />)}</div>;
+  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{list.map(p => <ProductCard key={p.id} p={p} base={base} />)}</div>;
 }
