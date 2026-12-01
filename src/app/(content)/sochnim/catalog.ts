@@ -71,15 +71,34 @@ export function sections(): { path: string; title: string }[] {
 /** The category image the original home page shows for this path (its "promoted" tiles), if any. */
 export const promotedOf = (path: string) => CATALOG.promoted.find(p => p.path === path);
 
-/** Home tiles exactly as the original home page lists them, then any other section that has products and isn't covered. */
-export function homeTiles(): { path: string; title: string; text?: string; image?: string | null }[] {
-  const out: { path: string; title: string; text?: string; image?: string | null }[] = CATALOG.promoted.filter(p => getCategory(p.path) && !getCategory(p.path).missing);
-  const covered = (path: string): boolean => {
-    if (out.some(o => o.path === path)) return true;
-    const subs = getCategory(path)?.subs ?? [];
-    return subs.length > 0 && subs.every(s => covered(s.path));
+/** Home order requested by Itzik (names = the original site's top menu). */
+const HOME_ORDER = [
+  "/sochnim/marine-activity", // אטרקציות ימיות
+  "/sochnim/desert-trips", // אטרקציות מדבר
+  "/sochnim/beach-events-and-parties", // מסיבות וארועי חוף
+  "/sochnim/food-and-beverage", // מזומ"ש
+  "/sochnim/accommodation-in-eilat", // לינה
+  "/sochnim/workshops", // סדנאות
+  "/sochnim/desert-and-sea-packages", // מבצעי חופשה
+];
+
+type Tile = { path: string; title: string; text?: string; image?: string | null };
+/** Home tiles: Itzik's order, the original menu names, and the original home-page category images; any other section after. */
+export function homeTiles(): Tile[] {
+  const tile = (path: string, fallbackTitle?: string): Tile | null => {
+    const c = getCategory(path);
+    if (!c || c.missing) return null;
+    const nav = CATALOG.nav.find(n => n.path === path);
+    const promo = promotedOf(path) ?? (c.subs ?? []).map(s => promotedOf(s.path)).find(Boolean);
+    return { path, title: nav?.title ?? fallbackTitle ?? titleOf(path), text: promotedOf(path)?.text || undefined, image: promo?.image ?? null };
   };
-  sections().forEach(s => { if (!covered(s.path)) out.push(s); });
+  const out = HOME_ORDER.map(p => tile(p)).filter((t): t is Tile => !!t);
+  sections().forEach(s => {
+    if (!out.some(o => o.path === s.path)) {
+      const t = tile(s.path, s.title);
+      if (t) out.push(t);
+    }
+  });
   return out;
 }
 
