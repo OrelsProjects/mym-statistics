@@ -1,0 +1,812 @@
+[
+ {
+  "source": "/deeptours",
+  "destination": "/sochnim",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/7892",
+  "destination": "/sochnim/dt/7892",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/7869",
+  "destination": "/sochnim/accommodation-in-eilat/sea-view-family-suite",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/7870",
+  "destination": "/sochnim/accommodation-in-eilat/couples-studio-room-",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/7871",
+  "destination": "/sochnim/accommodation-in-eilat/garden-suite",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/7546",
+  "destination": "/sochnim/dt/7546",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/7529",
+  "destination": "/sochnim/dt/7529",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/7171",
+  "destination": "/sochnim/dt/7171",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/7151",
+  "destination": "/sochnim/dt/7151",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/7115",
+  "destination": "/sochnim/dt/7115",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6759",
+  "destination": "/sochnim/dt/6759",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6730",
+  "destination": "/sochnim/dt/6730",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6714",
+  "destination": "/sochnim/dt/6714",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6709",
+  "destination": "/sochnim/dt/6709",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6641",
+  "destination": "/sochnim/dt/6641",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6639",
+  "destination": "/sochnim/dt/6639",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6638",
+  "destination": "/sochnim/dt/6638",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6637",
+  "destination": "/sochnim/dt/6637",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6616",
+  "destination": "/sochnim/dt/6616",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6614",
+  "destination": "/sochnim/dt/6614",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6613",
+  "destination": "/sochnim/dt/6613",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6609",
+  "destination": "/sochnim/dt/6609",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6546",
+  "destination": "/sochnim/dt/6546",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6545",
+  "destination": "/sochnim/dt/6545",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6541",
+  "destination": "/sochnim/dt/6541",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6539",
+  "destination": "/sochnim/dt/6539",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6388",
+  "destination": "/sochnim/dt/6388",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6368",
+  "destination": "/sochnim/dt/6368",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6365",
+  "destination": "/sochnim/dt/6365",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6364",
+  "destination": "/sochnim/dt/6364",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6363",
+  "destination": "/sochnim/dt/6363",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6362",
+  "destination": "/sochnim/dt/6362",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6361",
+  "destination": "/sochnim/dt/6361",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6359",
+  "destination": "/sochnim/dt/6359",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6358",
+  "destination": "/sochnim/dt/6358",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6356",
+  "destination": "/sochnim/dt/6356",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6354",
+  "destination": "/sochnim/dt/6354",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6353",
+  "destination": "/sochnim/marine-activity/yacht-cruise-in-the-gulf-of-eilat",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6352",
+  "destination": "/sochnim/dt/6352",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6351",
+  "destination": "/sochnim/dt/6351",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6346",
+  "destination": "/sochnim/dt/6346",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6345",
+  "destination": "/sochnim/dt/6345",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6344",
+  "destination": "/sochnim/dt/6344",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6343",
+  "destination": "/sochnim/dt/6343",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6341",
+  "destination": "/sochnim/dt/6341",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6339",
+  "destination": "/sochnim/dt/6339",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6337",
+  "destination": "/sochnim/dt/6337",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6334",
+  "destination": "/sochnim/dt/6334",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6332",
+  "destination": "/sochnim/dt/6332",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6331",
+  "destination": "/sochnim/dt/6331",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6330",
+  "destination": "/sochnim/dt/6330",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6329",
+  "destination": "/sochnim/dt/6329",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6328",
+  "destination": "/sochnim/dt/6328",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6326",
+  "destination": "/sochnim/dt/6326",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6325",
+  "destination": "/sochnim/dt/6325",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6324",
+  "destination": "/sochnim/dt/6324",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6323",
+  "destination": "/sochnim/dt/6323",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6322",
+  "destination": "/sochnim/dt/6322",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6321",
+  "destination": "/sochnim/dt/6321",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6320",
+  "destination": "/sochnim/dt/6320",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6317",
+  "destination": "/sochnim/dt/6317",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6316",
+  "destination": "/sochnim/dt/6316",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6315",
+  "destination": "/sochnim/dt/6315",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6254",
+  "destination": "/sochnim/dt/6254",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6246",
+  "destination": "/sochnim/dt/6246",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6242",
+  "destination": "/sochnim/dt/6242",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6241",
+  "destination": "/sochnim/dt/6241",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6240",
+  "destination": "/sochnim/dt/6240",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6239",
+  "destination": "/sochnim/dt/6239",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6238",
+  "destination": "/sochnim/dt/6238",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6237",
+  "destination": "/sochnim/dt/6237",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6232",
+  "destination": "/sochnim/desert-trips/lawyers-star-obzer360",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6231",
+  "destination": "/sochnim/dt/6231",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6230",
+  "destination": "/sochnim/dt/6230",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6229",
+  "destination": "/sochnim/dt/6229",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6227",
+  "destination": "/sochnim/dt/6227",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6226",
+  "destination": "/sochnim/dt/6226",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6225",
+  "destination": "/sochnim/dt/6225",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6222",
+  "destination": "/sochnim/dt/6222",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6162",
+  "destination": "/sochnim/dt/6162",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6154",
+  "destination": "/sochnim/accommodation-in-eilat/agas",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6146",
+  "destination": "/sochnim/dt/6146",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6141",
+  "destination": "/sochnim/dt/6141",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6139",
+  "destination": "/sochnim/dt/6139",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6138",
+  "destination": "/sochnim/dt/6138",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6137",
+  "destination": "/sochnim/dt/6137",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6136",
+  "destination": "/sochnim/dt/6136",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6135",
+  "destination": "/sochnim/dt/6135",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6133",
+  "destination": "/sochnim/dt/6133",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6132",
+  "destination": "/sochnim/dt/6132",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6131",
+  "destination": "/sochnim/dt/6131",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6130",
+  "destination": "/sochnim/dt/6130",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6124",
+  "destination": "/sochnim/desert-trips/lawyers-jeep-trip-to-the-flamingo-pools-in-the-arava360",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6123",
+  "destination": "/sochnim/desert-trips/lawyer-full-day-jeep-tour-in-eilat360",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6122",
+  "destination": "/sochnim/desert-trips/lawyer-jeep-tour-in-eilat-4-hours360",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6121",
+  "destination": "/sochnim/desert-trips/lawyers-two-hour-jeep-tour-in-eilat360",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6120",
+  "destination": "/sochnim/dt/6120",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6119",
+  "destination": "/sochnim/dt/6119",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6118",
+  "destination": "/sochnim/dt/6118",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/6067",
+  "destination": "/sochnim/dt/6067",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/5375",
+  "destination": "/sochnim/dt/5375",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/5371",
+  "destination": "/sochnim/dt/5371",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/item/4991",
+  "destination": "/sochnim/dt/4991",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/77",
+  "destination": "/sochnim/accommodation-in-eilat",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/65",
+  "destination": "/sochnim/desert-trips",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/70",
+  "destination": "/sochnim/marine-activity",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/94",
+  "destination": "/sochnim",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/84",
+  "destination": "/sochnim",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/81",
+  "destination": "/sochnim/more/81",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/64",
+  "destination": "/sochnim/desert-and-sea-packages",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/62",
+  "destination": "/sochnim/desert-and-sea-packages",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/91",
+  "destination": "/sochnim/desert-trips",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/92",
+  "destination": "/sochnim/desert-and-sea-packages",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/67",
+  "destination": "/sochnim/desert-trips",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/63",
+  "destination": "/sochnim/desert-and-sea-packages",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/66",
+  "destination": "/sochnim/desert-trips",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/76",
+  "destination": "/sochnim/accommodation-in-eilat",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/74",
+  "destination": "/sochnim/accommodation-in-eilat",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/93",
+  "destination": "/sochnim/accommodation-in-eilat",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/87",
+  "destination": "/sochnim",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/78",
+  "destination": "/sochnim/more/78",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/82",
+  "destination": "/sochnim/more/82",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/88",
+  "destination": "/sochnim",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/83",
+  "destination": "/sochnim/more/83",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/95",
+  "destination": "/sochnim/more/95",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/79",
+  "destination": "/sochnim/more/79",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/69",
+  "destination": "/sochnim/workshops",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/73",
+  "destination": "/sochnim/marine-activity",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/75",
+  "destination": "/sochnim/accommodation-in-eilat",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/110",
+  "destination": "/sochnim",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/71",
+  "destination": "/sochnim/marine-activity",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/80",
+  "destination": "/sochnim/more/80",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/90",
+  "destination": "/sochnim/marine-activity",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/111",
+  "destination": "/sochnim/accommodation-in-eilat",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/cat/72",
+  "destination": "/sochnim/marine-activity",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6577",
+  "destination": "/sochnim/info/p6577",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6574",
+  "destination": "/sochnim/info/p6574",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6572",
+  "destination": "/sochnim/info/p6572",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6570",
+  "destination": "/sochnim/info/p6570",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6566",
+  "destination": "/sochnim/info/p6566",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6564",
+  "destination": "/sochnim/info/p6564",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6562",
+  "destination": "/sochnim/info/p6562",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6558",
+  "destination": "/sochnim/info/p6558",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6555",
+  "destination": "/sochnim/info/p6555",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6553",
+  "destination": "/sochnim/info/p6553",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6454",
+  "destination": "/sochnim/info/p6454",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6451",
+  "destination": "/sochnim/info/p6451",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6450",
+  "destination": "/sochnim/info/p6450",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6377",
+  "destination": "/sochnim/info/p6377",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6376",
+  "destination": "/sochnim/info/p6376",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6285",
+  "destination": "/sochnim/info/p6285",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6148",
+  "destination": "/sochnim/info/p6148",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6147",
+  "destination": "/sochnim/info/p6147",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6144",
+  "destination": "/sochnim/info/p6144",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/p6143",
+  "destination": "/sochnim/info/p6143",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/g8135",
+  "destination": "/sochnim/info/g8135",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/g7954",
+  "destination": "/sochnim/info/g7954",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/g7802",
+  "destination": "/sochnim/info/g7802",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/g7548",
+  "destination": "/sochnim/info/g7548",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/g4460",
+  "destination": "/sochnim/info/g4460",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/info/g4446",
+  "destination": "/sochnim/info/g4446",
+  "permanent": false
+ },
+ {
+  "source": "/deeptours/:path*",
+  "destination": "/sochnim",
+  "permanent": false
+ }
+]

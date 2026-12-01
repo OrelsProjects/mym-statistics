@@ -1,9 +1,9 @@
 import React from "react";
 import Link from "next/link";
-import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
+import { ChevronLeft, ExternalLink, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import Gallery from "./gallery";
-import { coverOf, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type Product } from "./catalog";
+import { INFO_BY_ID, coverOf, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
 
 export const ORANGE = "#F95C19";
 
@@ -75,6 +75,10 @@ export function ProductCard({ p }: { p: Product }) {
           <span className="rounded-xl px-3 py-1 text-lg font-black tabular-nums text-[#0F172A]" style={{ background: `${ORANGE}17`, boxShadow: `inset 0 0 0 1px ${ORANGE}40` }} dir="ltr">
             {p.price}
           </span>
+        ) : levelOf(p) ? (
+          <span className="rounded-xl px-3 py-1 text-sm font-black text-[#0F172A]" style={{ background: `${ORANGE}17`, boxShadow: `inset 0 0 0 1px ${ORANGE}40` }}>
+            {levelOf(p)}
+          </span>
         ) : (
           <span className="text-xs font-semibold text-[#94A3B8]">ללא מחיר באתר</span>
         )}
@@ -83,6 +87,9 @@ export function ProductCard({ p }: { p: Product }) {
     </article>
   );
 }
+
+/** Public price level copied from deeptours.co.il ("רמת מחירים"), used when sochnim.net shows no price. */
+const levelOf = (p: Product) => p.priceLevel ?? p.dt?.priceLevel ?? null;
 
 export function ContentBlocks({ blocks }: { blocks: Block[] }) {
   const out: React.ReactNode[] = [];
@@ -96,26 +103,44 @@ export function ContentBlocks({ blocks }: { blocks: Block[] }) {
     flush(k);
     if (b.t === "h") out.push(<h2 key={k} className="pt-2 text-lg font-black leading-snug text-[#0F172A]">{b.text}</h2>);
     else if (b.t === "h3") out.push(<h3 key={k} className="pt-1 text-base font-extrabold text-[#0F172A]">{b.text}</h3>);
+    else if (b.t === "a" && b.href) out.push(
+      <a key={k} href={b.href} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1 font-bold text-[#0284C7] underline">
+        {b.text} <ExternalLink className="h-3.5 w-3.5" />
+      </a>,
+    );
     else out.push(<p key={k} className="whitespace-pre-line">{b.text}</p>);
   });
   flush(blocks.length);
   return <div className="flex flex-col gap-2 text-[0.95rem] leading-relaxed text-[#334155]">{out}</div>;
 }
 
-/** Full product view; used inside the site and on the public share page. */
+const card = "rounded-[1.5rem] bg-white px-4 py-4 shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0]";
+
+/** Full product view; used inside the site and on the public share page (standalone: no internal links). */
 export function ProductDetail({ p, standalone }: { p: Product; standalone?: boolean }) {
+  const images = Array.from(new Set([...p.images, ...(p.dt?.images ?? [])])).slice(0, 12);
+  const level = levelOf(p);
+  const specs = p.specs ?? p.dt?.specs ?? [];
+  const qa = p.qa ?? p.dt?.qa ?? [];
+  const map = p.map ?? p.dt?.map ?? null;
+  const main = p.content.length ? p.content : p.about ? [{ t: "p", text: p.about } as Block] : [];
+  const extra = p.dt?.content ?? [];
+  const sources = [
+    { href: p.source, label: p.origin === "deeptours" ? "deeptours.co.il" : "sochnim.net" },
+    ...(p.dt ? [{ href: p.dt.source, label: "deeptours.co.il" }] : []),
+  ];
   return (
     <div className="flex flex-col gap-4">
-      <Gallery images={p.images.length ? p.images : p.thumb ? [p.thumb] : []} alt={p.name} />
+      <Gallery images={images.length ? images : p.thumb ? [p.thumb] : []} alt={p.name} />
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
         <div className="rgb-bar h-1.5 w-full" />
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
           <h1 className="break-words text-2xl font-black leading-tight text-[#0F172A]">{p.name}</h1>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            {p.price ? (
+            {p.price || level ? (
               <span className="flex flex-col rounded-2xl px-4 py-2" style={{ background: `${ORANGE}14`, boxShadow: `inset 0 0 0 1px ${ORANGE}40` }}>
-                <span className="text-[0.7rem] font-bold text-[#64748B]">מחיר</span>
-                <span className="text-2xl font-black tabular-nums text-[#0F172A]" dir="ltr">{p.price}</span>
+                <span className="text-[0.7rem] font-bold text-[#64748B]">{p.price ? "מחיר" : "רמת מחירים"}</span>
+                <span className={`${p.price ? "text-2xl tabular-nums" : "text-xl"} font-black text-[#0F172A]`} dir={p.price ? "ltr" : undefined}>{p.price ?? level}</span>
               </span>
             ) : (
               <span className="text-sm font-semibold text-[#94A3B8]">ללא מחיר באתר</span>
@@ -123,12 +148,37 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
             <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" />
           </div>
           {p.short && <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>}
+          {specs.length > 0 && (
+            <dl className="grid grid-cols-2 gap-2">
+              {specs.map(s => (
+                <div key={s.label} className="rounded-xl bg-[#F8FAFC] px-3 py-2 ring-1 ring-[#E2E8F0]">
+                  <dt className="text-[0.7rem] font-bold text-[#64748B]">{s.label}</dt>
+                  <dd className="break-words text-sm font-extrabold text-[#0F172A]">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </section>
-      {(p.content.length > 0 || p.about) && (
-        <section className="rounded-[1.5rem] bg-white px-4 py-4 shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0]">
-          <ContentBlocks blocks={p.content.length ? p.content : [{ t: "p", text: p.about }]} />
+      {main.length > 0 && <section className={card}><ContentBlocks blocks={main} /></section>}
+      {extra.length > 0 && <section className={card}><ContentBlocks blocks={extra} /></section>}
+      {qa.length > 0 && (
+        <section className={card}>
+          <div className="flex flex-col gap-2">
+            {qa.map((q, i) => (
+              <details key={i} className="rounded-xl bg-[#F8FAFC] px-3 py-2 ring-1 ring-[#E2E8F0]">
+                <summary className="cursor-pointer font-extrabold text-[#0F172A]">{q.q}</summary>
+                <div className="pt-2"><ContentBlocks blocks={q.a} /></div>
+              </details>
+            ))}
+          </div>
         </section>
+      )}
+      {map && (
+        <a href={`https://maps.google.com/maps?q=${encodeURIComponent(map)}`} target="_blank" rel="noopener noreferrer" className={`${card} flex items-center gap-3 !py-3`}>
+          <MapPin className="h-5 w-5 shrink-0 text-[#0284C7]" />
+          <span className="text-sm font-extrabold text-[#0F172A]">מיקום במפה</span>
+        </a>
       )}
       <a href="tel:0542444505" className="rgb-ring rounded-[1.5rem]">
         <span className="flex items-center gap-3 rounded-[1.5rem] bg-[#070B1A] px-4 py-4 text-white">
@@ -142,10 +192,50 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
       <a href="https://wa.me/972542444505" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 text-base font-extrabold text-white shadow-[0_6px_18px_rgba(37,211,102,0.35)]">
         <MessageCircle className="h-5 w-5" /> WhatsApp
       </a>
-      {!standalone && (
-        <a href={p.source} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
-          המקור באתר sochnim.net <ExternalLink className="h-3.5 w-3.5" />
-        </a>
+      {!standalone &&
+        sources.map(s => (
+          <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
+            המקור באתר {s.label} <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        ))}
+    </div>
+  );
+}
+
+function InfoLink({ i }: { i: InfoPage }) {
+  return (
+    <Link href={i.path} className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
+      {i.images[0] ? <img src={i.images[0]} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />}
+      <span className="min-w-0 flex-1 break-words text-sm font-extrabold text-[#0F172A]">{i.title}</span>
+      <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />
+    </Link>
+  );
+}
+
+export function InfoView({ i }: { i: InfoPage }) {
+  return (
+    <div className="flex flex-col gap-4">
+      {i.images.length > 0 && <Gallery images={i.images} alt={i.title} />}
+      {i.content.length > 0 && <section className={card}><ContentBlocks blocks={i.content} /></section>}
+      <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
+        המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />
+      </a>
+    </div>
+  );
+}
+
+function InfoLists({ c }: { c: Category }) {
+  const info = (c.info ?? []).map(id => INFO_BY_ID[id]).filter(Boolean);
+  const pages = (c.pages ?? []).map(id => INFO_BY_ID[id]).filter(Boolean);
+  if (!info.length && !pages.length) return null;
+  return (
+    <div className="flex flex-col gap-4">
+      {info.length > 0 && <div className="flex flex-col gap-2">{info.map(i => <InfoLink key={i.id} i={i} />)}</div>}
+      {pages.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h2 className="px-1 pt-1 text-lg font-black text-[#0F172A]">דיפ טורס – עוד מידע</h2>
+          {pages.map(i => <InfoLink key={i.id} i={i} />)}
+        </div>
       )}
     </div>
   );
@@ -172,7 +262,8 @@ export function CategoryView({ c, title }: { c: Category; title: string }) {
         </section>
       )}
       <ProductsGrid c={c} />
-      {!subs.length && !c.products.length && !c.iframe && !(c.intro && c.intro.length) && (
+      <InfoLists c={c} />
+      {!subs.length && !c.products.length && !c.iframe && !(c.intro && c.intro.length) && !(c.info ?? []).length && (
         <p className="rounded-[1.5rem] bg-white px-5 py-8 text-center text-sm font-semibold text-[#94A3B8] ring-1 ring-[#E2E8F0]">אין כרגע מוצרים בקטגוריה הזו באתר המקורי.</p>
       )}
     </div>
