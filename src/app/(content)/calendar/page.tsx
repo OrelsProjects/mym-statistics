@@ -11,6 +11,7 @@ import ScubaEventSheet from "./scubaEventSheet";
 import {
   CalendarEventDto,
   CalendarView,
+  HE_MONTHS,
   HE_WEEKDAYS_LONG,
   HE_WEEKDAYS_SHORT,
   ScubaApiEvent,
@@ -69,20 +70,28 @@ export default function CalendarPage() {
   const [scubaError, setScubaError] = useState(false);
   const [scubaConfigured, setScubaConfigured] = useState(true);
   const scubaRun = useRef(0);
+  // Wait for the phone/desktop view choice before loading anything.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
       if (localStorage.getItem(SCUBA_PREF_KEY) === "0") setShowScuba(false);
       const saved = localStorage.getItem(VIEW_PREF_KEY) as CalendarView | null;
-      if (saved === "day" || saved === "week" || saved === "month") setView(saved);
-      else if (window.matchMedia("(max-width: 767px)").matches) setView("week");
+      // Phones always open on today's day view (swipe for the next/previous day).
+      if (window.matchMedia("(max-width: 767px)").matches) {
+        setView("day");
+        setAnchor(new Date());
+        setSelectedKey(toKey(new Date()));
+      } else if (saved === "day" || saved === "week" || saved === "month") setView(saved);
     } catch {}
+    setReady(true);
   }, []);
   useEffect(() => {
+    if (!ready) return;
     try {
       localStorage.setItem(VIEW_PREF_KEY, view);
     } catch {}
-  }, [view]);
+  }, [view, ready]);
   const toggleScuba = () => {
     setShowScuba(v => {
       try {
@@ -96,25 +105,42 @@ export default function CalendarPage() {
   const fromKeyStr = toKey(range.from);
   const toKeyStr = toKey(range.to);
 
+  // Day view loads the surrounding weeks (Sunday-aligned) so swiping between days is instant.
+  const dayWeekStart = view === "day" ? toKey(visibleRange("week", anchor).from) : "";
+  const fetchWindow = useMemo(() => {
+    if (view !== "day") return { from: range.from, to: range.to };
+    const ws = fromKey(dayWeekStart);
+    return { from: addDays(ws, -7), to: addDays(ws, 13) };
+  }, [view, dayWeekStart, range]);
+  const fetchFrom = toKey(fetchWindow.from);
+  const fetchTo = toKey(fetchWindow.to);
+  const loadRun = useRef(0);
+
   const load = useCallback(async () => {
+    const run = ++loadRun.current;
     setLoading(true);
     try {
-      const res = await fetch(`/api/calendar-events?from=${fromKeyStr}&to=${toKeyStr}`, { cache: "no-store" });
+      const res = await fetch(`/api/calendar-events?from=${fetchFrom}&to=${fetchTo}`, { cache: "no-store" });
       if (!res.ok) throw new Error(String(res.status));
       const json = await res.json();
-      setEvents(json.events ?? []);
+      if (run === loadRun.current) setEvents(json.events ?? []);
     } catch {
-      toast.error("לא הצלחתי לטעון את היומן");
+      if (run === loadRun.current) toast.error("לא הצלחתי לטעון את היומן");
     } finally {
-      setLoading(false);
+      if (run === loadRun.current) setLoading(false);
     }
-  }, [fromKeyStr, toKeyStr]);
+  }, [fetchFrom, fetchTo]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (ready) load();
+  }, [load, ready]);
 
-  const chunks = useMemo(() => chunkRange(range.from, range.to, 7), [range]);
+  const chunks = useMemo(() => {
+    if (view !== "day") return chunkRange(range.from, range.to, 7);
+    // Current week first, then the next and previous weeks (prefetch for swiping).
+    const all = chunkRange(fetchWindow.from, fetchWindow.to, 7);
+    return [all[1], all[2], all[0]].filter(Boolean);
+  }, [view, range, fetchWindow]);
 
   const loadScuba = useCallback(
     async (force = false) => {
@@ -123,18 +149,19 @@ export default function CalendarPage() {
       if (!todo.length) return;
       setScubaLoading(true);
       setScubaError(false);
-      // Today's week first, so the part he looks at fills in first.
-      const tk = toKey(new Date());
+      // The week on screen first, so the part he looks at fills in first.
+      const tk = view === "day" ? toKey(anchor) : toKey(new Date());
       todo.sort((a, b) => Number(!(a.from <= tk && tk <= a.to)) - Number(!(b.from <= tk && tk <= b.to)));
       for (const c of todo) {
         try {
           const res = await fetch(`/api/calendar-events/scubacloud?from=${c.from}&to=${c.to}`, { cache: "no-store" });
           if (!res.ok) throw new Error(String(res.status));
           const json = await res.json();
+          const list: CalendarEventDto[] = (json.events ?? []).map((e: ScubaApiEvent) => fromScuba(e));
+          // Keep results even if the view moved on: they are cached for swiping back.
+          setScubaChunks(prev => ({ ...prev, [`${c.from}|${c.to}`]: list }));
           if (run !== scubaRun.current) return;
           setScubaConfigured(json.configured !== false);
-          const list: CalendarEventDto[] = (json.events ?? []).map((e: ScubaApiEvent) => fromScuba(e));
-          setScubaChunks(prev => ({ ...prev, [`${c.from}|${c.to}`]: list }));
         } catch {
           if (run !== scubaRun.current) return;
           setScubaError(true);
@@ -147,26 +174,27 @@ export default function CalendarPage() {
   );
 
   useEffect(() => {
+    if (!ready) return;
     if (showScuba) loadScuba();
     else {
       scubaRun.current++;
       setScubaLoading(false);
     }
-  }, [loadScuba, showScuba]);
+  }, [loadScuba, showScuba, ready]);
 
   const scubaEvents = useMemo(() => {
     if (!showScuba) return [];
     const seen = new Set<string>();
     const out: CalendarEventDto[] = [];
-    for (const c of chunks) {
-      for (const e of scubaChunks[`${c.from}|${c.to}`] ?? []) {
+    for (const list of Object.values(scubaChunks)) {
+      for (const e of list) {
         if (seen.has(e.id) || e.date < fromKeyStr || e.date > toKeyStr) continue;
         seen.add(e.id);
         out.push(e);
       }
     }
     return out;
-  }, [showScuba, chunks, scubaChunks, fromKeyStr, toKeyStr]);
+  }, [showScuba, scubaChunks, fromKeyStr, toKeyStr]);
 
   const byDay = useMemo(() => {
     const m = new Map<string, CalendarEventDto[]>();
@@ -354,8 +382,24 @@ export default function CalendarPage() {
         />
       ) : (
         <>
-          {/* Phone: full readable lists, nothing clipped */}
-          <div className="flex flex-col gap-5 md:hidden">
+          {/* Phone: full readable lists, nothing clipped. Day view swipes day by day. */}
+          {view === "day" && (
+            <SwipeDays className="md:hidden" dayKey={toKey(anchor)} onSwipe={dir => move(dir)}>
+              <DayList
+                key={toKey(anchor)}
+                day={anchor}
+                events={byDay.get(toKey(anchor)) ?? []}
+                now={now}
+                todayKey={todayKey}
+                showHeader
+                big
+                onOpenDay={openDay}
+                onOpenEvent={openEvent}
+                onAdd={k => addNew(k)}
+              />
+            </SwipeDays>
+          )}
+          <div className={cn("flex flex-col gap-5 md:hidden", view === "day" && "hidden")}>
             {range.days.map(d => (
               <DayList
                 key={toKey(d)}
@@ -618,15 +662,114 @@ function AgendaCard({ e, onClick }: { e: CalendarEventDto; onClick: () => void }
   );
 }
 
+/**
+ * Horizontal swipe between days on phones. Finger moving right = next day,
+ * left = previous day. Mostly-vertical gestures are ignored so the page still
+ * scrolls (touch-action: pan-y). The content follows the finger, slides out,
+ * and the new day slides in from the other side.
+ */
+function SwipeDays({
+  children, dayKey, onSwipe, className,
+}: {
+  children: React.ReactNode;
+  dayKey: string;
+  onSwipe: (dir: 1 | -1) => void;
+  className?: string;
+}) {
+  const [dx, setDx] = useState(0);
+  const [anim, setAnim] = useState(false);
+  const g = useRef<{ x: number; y: number; t: number; lock: "h" | "v" | null } | null>(null);
+  const pending = useRef<number | null>(null);
+  const busy = useRef(false);
+
+  useEffect(() => {
+    // After the day changed: enter from the opposite side, then settle at 0.
+    if (pending.current === null) return;
+    const from = pending.current;
+    pending.current = null;
+    setAnim(false);
+    setDx(from);
+    const id = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        setAnim(true);
+        setDx(0);
+        setTimeout(() => (busy.current = false), 200);
+      }),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [dayKey]);
+
+  const width = () => (typeof window !== "undefined" ? window.innerWidth : 400);
+
+  const onStart = (e: React.TouchEvent) => {
+    if (busy.current || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    g.current = { x: t.clientX, y: t.clientY, t: Date.now(), lock: null };
+    setAnim(false);
+  };
+  const onMove = (e: React.TouchEvent) => {
+    const s = g.current;
+    if (!s) return;
+    const t = e.touches[0];
+    const mx = t.clientX - s.x;
+    const my = t.clientY - s.y;
+    if (!s.lock && (Math.abs(mx) > 10 || Math.abs(my) > 10)) s.lock = Math.abs(mx) > Math.abs(my) * 1.3 ? "h" : "v";
+    if (s.lock === "h") setDx(mx);
+  };
+  const onEnd = () => {
+    const s = g.current;
+    g.current = null;
+    if (!s || s.lock !== "h") return;
+    const v = Math.abs(dx) / Math.max(1, Date.now() - s.t);
+    if (Math.abs(dx) > 70 || (Math.abs(dx) > 30 && v > 0.45)) {
+      const right = dx > 0;
+      const w = width();
+      busy.current = true;
+      setAnim(true);
+      setDx(right ? w : -w);
+      setTimeout(() => {
+        pending.current = right ? -w * 0.6 : w * 0.6;
+        onSwipe(right ? 1 : -1);
+      }, 170);
+    } else {
+      setAnim(true);
+      setDx(0);
+    }
+  };
+
+  return (
+    <div className={cn("min-h-[calc(100dvh-22rem)] overflow-x-clip", className)}>
+      <div
+        data-testid="swipe-days"
+        onTouchStart={onStart}
+        onTouchMove={onMove}
+        onTouchEnd={onEnd}
+        onTouchCancel={onEnd}
+        className="min-h-[calc(100dvh-22rem)]"
+        style={{
+          transform: `translate3d(${dx}px,0,0)`,
+          opacity: 1 - Math.min(0.5, Math.abs(dx) / (width() * 1.6)),
+          transition: anim ? "transform 180ms cubic-bezier(.2,.8,.2,1), opacity 180ms" : "none",
+          touchAction: "pan-y",
+          willChange: "transform",
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /** Phone day list: every event as a full card, ordered by time, with a "now" marker for today. */
 function DayList({
-  day, events, now, todayKey, showHeader, onOpenDay, onOpenEvent, onAdd,
+  day, events, now, todayKey, showHeader, big = false, onOpenDay, onOpenEvent, onAdd,
 }: {
   day: Date;
   events: CalendarEventDto[];
   now: Date;
   todayKey: string;
   showHeader: boolean;
+  big?: boolean;
   onOpenDay: (k: string) => void;
   onOpenEvent: (e: CalendarEventDto) => void;
   onAdd: (k: string) => void;
@@ -643,7 +786,11 @@ function DayList({
   const nowAt = isToday ? (nowIndex === -1 ? sorted.length : nowIndex) : -1;
 
   useEffect(() => {
-    if (isToday && showHeader && ref.current) ref.current.scrollIntoView({ block: "start", behavior: "auto" });
+    if (!ref.current) return;
+    if (big) {
+      // New day after a swipe: start from its top if the old day was scrolled down.
+      if (ref.current.getBoundingClientRect().top < 0) ref.current.scrollIntoView({ block: "start", behavior: "auto" });
+    } else if (isToday && showHeader) ref.current.scrollIntoView({ block: "start", behavior: "auto" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isToday, showHeader]);
 
@@ -656,7 +803,43 @@ function DayList({
 
   return (
     <section ref={ref} className="flex scroll-mt-4 flex-col gap-2.5">
-      {showHeader && (
+      {showHeader && big && (
+        <div className="rgb-ring rounded-[1.4rem]">
+          <div className="flex items-center gap-3 rounded-[1.4rem] bg-white px-3 py-3">
+            <span
+              className={cn(
+                "flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl leading-none",
+                isToday ? "rgb-bg text-white shadow-[0_0_16px_rgba(255,23,68,0.45)]" : "bg-[#070B1A] text-white",
+              )}
+            >
+              <span className="text-2xl font-black tabular-nums">{day.getDate()}</span>
+              <span className="mt-0.5 text-[10px] font-bold opacity-90">{HE_MONTHS[day.getMonth()]}</span>
+            </span>
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex items-center gap-1.5 text-lg font-black text-[#0F172A]">
+                {isToday && <span className="rgb-bg rounded-full px-2 py-0.5 text-[11px] font-black text-white">היום</span>}
+                יום {HE_WEEKDAYS_LONG[day.getDay()]}
+              </span>
+              <span className="text-sm font-bold text-[#475569]">
+                {day.getDate()} ב{HE_MONTHS[day.getMonth()]} {day.getFullYear()} · {sorted.length ? `${sorted.length} פעילויות` : "אין פעילויות"}
+              </span>
+            </span>
+            <span className="mr-auto flex flex-wrap justify-end gap-1">
+              {typeCounts(sorted).map(t => (
+                <span key={t.color} className="flex h-6 min-w-[1.5rem] items-center justify-center rounded-full px-1.5 text-xs font-black text-white" style={{ background: t.color, boxShadow: `0 0 8px ${t.color}88` }}>
+                  {t.count}
+                </span>
+              ))}
+            </span>
+          </div>
+        </div>
+      )}
+      {showHeader && big && (
+        <p className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
+          החלק ימינה ליום הבא · שמאלה ליום הקודם
+        </p>
+      )}
+      {showHeader && !big && (
         <button onClick={() => onOpenDay(k)} className="flex items-center gap-2.5 px-1 text-right">
           <span
             className={cn(
