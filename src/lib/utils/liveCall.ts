@@ -81,7 +81,15 @@ export function sameLiveCall(
 }
 
 export function liveCallLabel(call: LiveCall): string {
-  return call.contactName
+  return call.contactName && !isSameNumber(call.contactName, call.number)
     ? `${call.contactName} · ${call.number}`
     : call.number;
+}
+
+/** True when the contact "name" is really just the phone number (any format: +972 / 0 / spaces / dashes), so it is shown once. */
+export function isSameNumber(name: string, number?: string | null): boolean {
+  const d = (v: string) => v.replace(/\D/g, "").replace(/^972/, "0").replace(/^0+/, "");
+  const n = d(name);
+  if (!n || /[^\d\s+\-().]/.test(name)) return false;
+  return !!number && n === d(number);
 }

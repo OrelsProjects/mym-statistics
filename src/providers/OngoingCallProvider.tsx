@@ -7,7 +7,7 @@ import Loading from "@/components/ui/loading";
 import { useAppSelector } from "@/lib/hooks/redux";
 import { selectAuth } from "@/lib/features/auth/authSlice";
 import usePhonecall from "@/lib/hooks/usePhonecall";
-import { LIVE_CALL_POLL_MS, liveCallLabel } from "@/lib/utils/liveCall";
+import { LIVE_CALL_POLL_MS, liveCallLabel, isSameNumber } from "@/lib/utils/liveCall";
 import { cn } from "@/lib/utils";
 
 /**
@@ -76,7 +76,7 @@ export function OngoingCallProvider() {
           <span className="shrink-0">
             {active ? "שיחה פעילה:" : "שיחה אחרונה:"}
           </span>
-          {ongoingCall.contactName ? (
+          {ongoingCall.contactName && !isSameNumber(ongoingCall.contactName, ongoingCall.number) ? (
             <span className="truncate min-w-0">{ongoingCall.contactName}</span>
           ) : null}
           <span className="shrink-0 tabular-nums" dir="ltr">
@@ -104,3 +104,4 @@ export function OngoingCallProvider() {
     </div>
   );
 }
+
