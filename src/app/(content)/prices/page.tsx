@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { ChevronDown, ExternalLink, Phone, Search, Tags, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PRICE_LISTS, type PriceCategory, type PriceItem, type PriceList } from "./priceLists";
+import { PRICE_LISTS, isSimple, type AnyPriceList, type PriceCategory, type PriceItem, type PriceList, type SimplePriceList } from "./priceLists";
 
 const ACCENTS = ["#00C2FF", "#FF2D55", "#FF8A00", "#00D97E", "#7C3AED", "#FFB300", "#2563FF"];
 
@@ -24,7 +24,7 @@ export default function PricesPage() {
   const lists = PRICE_LISTS;
   const [active, setActive] = useState(lists[0]?.id ?? "");
   const current = lists.find(l => l.id === active) ?? lists[0];
-  const color = (l: PriceList) => l.color ?? ACCENTS[lists.indexOf(l) % ACCENTS.length];
+  const color = (l: AnyPriceList) => l.color ?? ACCENTS[lists.indexOf(l) % ACCENTS.length];
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-24 font-heebo lg:pb-10" dir="rtl">
@@ -67,7 +67,7 @@ export default function PricesPage() {
               })}
             </nav>
           )}
-          <PriceListView key={current.id} list={current} />
+          {isSimple(current) ? <SimpleListView key={current.id} list={current} color={color(current)} /> : <PriceListView key={current.id} list={current} />}
         </>
       )}
     </div>
@@ -265,5 +265,53 @@ function ItemCard({ item, category, color }: { item: PriceItem; category: PriceC
         </div>
       )}
     </article>
+  );
+}
+
+function SimpleListView({ list, color }: { list: SimplePriceList; color: string }) {
+  const accents = [color, "#00C2FF", "#FF8A00", "#00D97E", "#7C3AED", "#FFB300", "#2563FF"];
+  return (
+    <div className="flex flex-col gap-3">
+      <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
+        <div className="rgb-bar h-1.5 w-full" />
+        <div className="px-4 pb-4 pt-3">
+          <h2 className="text-xl font-black leading-tight text-[#0F172A]">{list.title}</h2>
+          {list.subtitle && <p className="mt-1 text-sm font-bold" style={{ color }}>{list.subtitle}</p>}
+          <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+            <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[#334155]">{list.groups.length} פריטים</span>
+          </div>
+        </div>
+      </section>
+
+      {list.groups.map((g, gi) => {
+        const col = accents[gi % accents.length];
+        const priced = g.rows.some(r => r.price);
+        return (
+          <article key={gi} className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.07)] ring-1 ring-[#E2E8F0]">
+            <div className="flex">
+              <span className="w-1.5 shrink-0" style={{ background: col, boxShadow: `0 0 12px ${col}` }} />
+              <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
+                <h3 className="text-base font-extrabold leading-snug text-[#0F172A]">{g.title}</h3>
+                {g.rows.length === 0 && <p className="text-sm font-semibold text-[#94A3B8]">לא צוין מחיר בקובץ</p>}
+                {g.rows.map((r, ri) =>
+                  r.price ? (
+                    <div key={ri} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2" style={{ background: `${col}12`, boxShadow: `inset 0 0 0 1px ${col}33` }}>
+                      <span className="min-w-0 break-words text-sm font-bold text-[#334155]">{r.label}</span>
+                      <span className="shrink-0 text-lg font-black tabular-nums text-[#0F172A]">{r.price} ₪</span>
+                    </div>
+                  ) : (
+                    <p key={ri} className="break-words rounded-xl bg-[#F8FAFC] px-3 py-2 text-sm font-semibold text-[#334155]">{r.text}</p>
+                  ),
+                )}
+                {g.rows.length > 0 && !priced && g.rows.some(r => r.price === null) && (
+                  <p className="text-xs font-semibold text-[#94A3B8]">לא צוינו מחירים בקובץ</p>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+
+    </div>
   );
 }

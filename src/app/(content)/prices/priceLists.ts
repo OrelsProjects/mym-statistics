@@ -4,6 +4,7 @@
  * files (see data/*.json), never retyped by hand.
  */
 import sochnim from "./data/sochnim-2026-11-23.json";
+import suppliers from "./data/suppliers-2026.json";
 
 export interface PriceItem {
   name: string;
@@ -33,6 +34,7 @@ export interface PriceCategory {
 
 export interface PriceList {
   id: string;
+  kind?: "catalog";
   title: string;
   /** Short name for the tab when there are several lists. */
   tab?: string;
@@ -44,6 +46,30 @@ export interface PriceList {
   categories: PriceCategory[];
 }
 
-export const PRICE_LISTS: PriceList[] = [
-  { ...(sochnim as Omit<PriceList, "tab" | "color">), tab: "הסוכנים", color: "#00C2FF" },
+/** A plain price list: headings, each with the lines written under it (verbatim). */
+export interface SimpleRow {
+  text: string;
+  label?: string;
+  price?: string | null;
+}
+export interface SimpleGroup {
+  title: string;
+  rows: SimpleRow[];
+}
+export interface SimplePriceList {
+  id: string;
+  kind: "simple";
+  title: string;
+  tab?: string;
+  subtitle?: string | null;
+  color?: string;
+  groups: SimpleGroup[];
+}
+
+export type AnyPriceList = PriceList | SimplePriceList;
+export const isSimple = (l: AnyPriceList): l is SimplePriceList => l.kind === "simple";
+
+export const PRICE_LISTS: AnyPriceList[] = [
+  { ...(sochnim as Omit<PriceList, "tab" | "color">), kind: "catalog", tab: "הסוכנים", color: "#00C2FF" },
+  { ...(suppliers as Omit<SimplePriceList, "tab" | "color" | "kind">), kind: "simple", tab: "אטלנטיס", color: "#FF2D55" },
 ];
