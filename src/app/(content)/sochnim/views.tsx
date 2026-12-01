@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import Gallery from "./gallery";
-import { coverOf, countProducts, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type Product } from "./catalog";
+import { coverOf, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type Product } from "./catalog";
 
 export const ORANGE = "#F95C19";
 
@@ -40,10 +40,9 @@ export function Crumbs({ path }: { path: string }) {
   );
 }
 
-export function CategoryTile({ path, title, banner, text }: { path: string; title: string; banner?: string | null; text?: string }) {
+export function CategoryTile({ path, title, banner }: { path: string; title: string; banner?: string | null; text?: string }) {
   const c = getCategory(path);
   const img = banner ?? promotedOf(path)?.image ?? (c ? coverOf(c) : null);
-  const n = c ? countProducts(c) : 0;
   return (
     <Link href={path} className="group relative block overflow-hidden rounded-[1.25rem] bg-white shadow-[0_6px_22px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0]">
       <span className="rgb-bar absolute inset-x-0 top-0 z-10 h-1" />
@@ -52,13 +51,7 @@ export function CategoryTile({ path, title, banner, text }: { path: string; titl
       ) : (
         <span className="block aspect-[16/10] w-full bg-[#F1F5F9]" />
       )}
-      <span className="flex items-start justify-between gap-2 px-3.5 py-2.5">
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-lg font-black leading-tight text-[#0F172A]">{title}</span>
-          {text && <span className="line-clamp-2 text-xs font-semibold leading-snug text-[#64748B]">{text}</span>}
-        </span>
-        {n > 0 && <span className="mt-0.5 shrink-0 rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs font-extrabold text-[#334155] ring-1 ring-[#E2E8F0]">{n}</span>}
-      </span>
+      <span className="block px-3.5 py-2.5 text-lg font-black leading-tight text-[#0F172A]">{title}</span>
     </Link>
   );
 }
