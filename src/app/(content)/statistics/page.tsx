@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import CustomPieChart from "@/components/ui/chart/pieChart";
 import { UnhandledCallList } from "@/app/(content)/statistics/unhandledCallList";
+import { groupUnhandledCalls } from "@/lib/utils/unhandledCalls";
 import { ScubacloudStatisticsSections } from "@/app/(content)/statistics/scubacloudCards";
 import { CourseOrdersBanner, useSundayCourseOrders } from "@/app/(content)/statistics/courseOrders";
 import type { ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
@@ -546,7 +547,8 @@ export default function StatisticsDashboard() {
                 items={[
                   {
                     label: "שיחות שלא טופלו",
-                    value: callsData.unhandled || 0,
+                    value: groupUnhandledCalls(callsData.unhandledCalls || [])
+                      .length,
                     fill: CALL_ACCENTS.unhandled.accent,
                   },
                 ]}

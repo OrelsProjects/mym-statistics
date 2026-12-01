@@ -274,3 +274,30 @@ test("handled ids that are not in the call list are ignored", () => {
     ["m1"],
   );
 });
+
+test("groups unhandled calls by number, latest first", async () => {
+  const { groupUnhandledCalls } = await import("./unhandledCalls");
+  const calls = findUnhandledCalls([
+    call({ id: "a", number: "054-111-2222", startDate: new Date("2026-11-30T09:28:00Z") }),
+    call({ id: "b", number: "+972541112222", startDate: new Date("2026-11-30T12:29:00Z") }),
+    call({ id: "c", number: "0529998888", startDate: new Date("2026-11-30T10:00:00Z") }),
+    call({ id: "d", number: "", startDate: new Date("2026-11-30T11:00:00Z") }),
+    call({ id: "e", number: "", startDate: new Date("2026-11-30T11:05:00Z") }),
+  ]);
+  const groups = groupUnhandledCalls(calls);
+  assert.deepEqual(groups.map(g => [g.latest.id, g.ids, g.count]), [
+    ["b", ["b", "a"], 2],
+    ["e", ["e"], 1],
+    ["d", ["d"], 1],
+    ["c", ["c"], 1],
+  ]);
+});
+
+test("a later outgoing call clears every earlier call from that number", () => {
+  const calls = findUnhandledCalls([
+    call({ id: "m1", number: "0541112222", startDate: new Date("2026-12-01T08:00:00Z") }),
+    call({ id: "i1", number: "054-111-2222", type: "INCOMING", startDate: new Date("2026-12-01T08:10:00Z") }),
+    call({ id: "o1", number: "+972541112222", type: "OUTGOING", isAnswered: false, startDate: new Date("2026-12-01T09:00:00Z") }),
+  ]);
+  assert.deepEqual(calls, []);
+});

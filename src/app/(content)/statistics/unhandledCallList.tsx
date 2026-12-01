@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   UnhandledCall,
+  groupUnhandledCalls,
   toTelHref,
   toWhatsAppHref,
 } from "@/lib/utils/unhandledCalls";
@@ -37,6 +38,8 @@ export function UnhandledCallList({
     });
   };
 
+  const groups = groupUnhandledCalls(calls);
+
   return (
     <div className="w-full mt-6 flex flex-col gap-3" dir="rtl">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -44,7 +47,7 @@ export function UnhandledCallList({
           <h3 className="text-lg 4k:text-4xl font-bold">שיחות שלא טופלו</h3>
           <p className="text-sm 4k:text-2xl text-muted-foreground">
             שיחה נכנסת או שלא נענתה, בלי הודעה שנשלחה ובלי חזרה לאותו מספר אחר
-            כך.
+            כך. לחיצה על התקשר או וואטסאפ מסמנת את המספר כטופל.
           </p>
         </div>
         {calls.length > 0 && (
@@ -63,15 +66,23 @@ export function UnhandledCallList({
         <p className="text-muted-foreground">אין שיחות שלא טופלו בתקופה הזו</p>
       ) : (
         <ul className="flex flex-col divide-y rounded-md border max-h-96 overflow-y-auto">
-          {calls.map(call => {
+          {groups.map(group => {
+            const call = group.latest;
             const title = call.contactName?.trim() || call.number;
             return (
               <li
-                key={call.id}
+                key={group.key}
                 className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="font-medium truncate">{title}</p>
+                  <p className="font-medium truncate">
+                    {title}
+                    {group.count > 1 && (
+                      <span className="ms-2 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">
+                        {group.count} שיחות
+                      </span>
+                    )}
+                  </p>
                   <p className="text-sm text-muted-foreground" dir="ltr">
                     {call.number} · {formatCallTime(call.startDate)} ·{" "}
                     {callKindLabel(call.type)}
@@ -79,13 +90,16 @@ export function UnhandledCallList({
                 </div>
                 <div className="flex gap-2 shrink-0">
                   <Button variant="outline" size="sm" asChild>
-                    <a href={toTelHref(call.number)}>התקשר</a>
+                    <a href={toTelHref(call.number)} onClick={() => mark(group.ids)}>
+                      התקשר
+                    </a>
                   </Button>
                   <Button variant="outline" size="sm" asChild>
                     <a
                       href={toWhatsAppHref(call.number)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => mark(group.ids)}
                     >
                       וואטסאפ
                     </a>
@@ -94,7 +108,7 @@ export function UnhandledCallList({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => mark([call.id])}
+                    onClick={() => mark(group.ids)}
                   >
                     סמן כטופל
                   </Button>

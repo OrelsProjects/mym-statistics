@@ -14,9 +14,13 @@
  *   The mark is per call id. A later call from the same number is unhandled
  *   again until something handles that new call.
  *
+ * In the list, calls are grouped per number (see groupUnhandledCalls): one
+ * row per number, showing the latest call and how many calls it covers.
+ * Marking a row, or tapping its call / WhatsApp button, marks every call
+ * in that row as handled.
+ *
  * Follow-up is checked through now, including after the selected period, so
  * the list is "still unhandled" rather than "was unhandled at the time".
- * Each call is listed separately (not collapsed to one row per number).
  * A call with an empty number is never matched to another call.
  */
 
@@ -129,4 +133,40 @@ export function findUnhandledCalls(
     return a.startDate < b.startDate ? 1 : -1;
   });
   return unhandled;
+}
+
+export interface UnhandledCallGroup {
+  /** Normalized number, or `id:<callId>` for a call without a number. */
+  key: string;
+  /** The latest unhandled call from this number. */
+  latest: UnhandledCall;
+  /** Ids of every unhandled call from this number, newest first. */
+  ids: string[];
+  count: number;
+}
+
+/**
+ * One row per number. Expects calls sorted newest first (as returned by
+ * findUnhandledCalls); groups keep that order.
+ */
+export function groupUnhandledCalls(
+  calls: readonly UnhandledCall[],
+): UnhandledCallGroup[] {
+  const groups = new Map<string, UnhandledCallGroup>();
+  for (const call of calls) {
+    const normalized = normalizePhoneNumber(call.number);
+    const key = normalized || `id:${call.id}`;
+    const group = groups.get(key);
+    if (group) {
+      group.ids.push(call.id);
+      group.count += 1;
+      if (call.startDate > group.latest.startDate) group.latest = call;
+    } else {
+      groups.set(key, { key, latest: call, ids: [call.id], count: 1 });
+    }
+  }
+  return Array.from(groups.values()).sort((a, b) => {
+    if (a.latest.startDate === b.latest.startDate) return 0;
+    return a.latest.startDate < b.latest.startDate ? 1 : -1;
+  });
 }
