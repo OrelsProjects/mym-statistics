@@ -1,5 +1,5 @@
 import { ElementType } from "react";
-import { IoStatsChartOutline, IoStatsChart, IoCalendarOutline, IoCalendar, IoCalendarNumberOutline, IoCalendarNumber, IoPricetagsOutline, IoPricetags, IoGlobeOutline, IoGlobe } from "react-icons/io5";
+import { IoStatsChartOutline, IoStatsChart, IoCalendarOutline, IoCalendar, IoCalendarNumberOutline, IoCalendarNumber, IoPricetagsOutline, IoPricetags, IoGlobeOutline, IoGlobe, IoCompassOutline, IoCompass } from "react-icons/io5";
 
 import { FaRegEnvelope } from "react-icons/fa";
 import { FaEnvelope } from "react-icons/fa6";
@@ -10,7 +10,7 @@ import { cn } from "../../lib/utils";
 export interface NavigationBarItem {
   icon: ElementType;
   iconActive: ElementType;
-  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "מחירונים" | "sochnim";
+  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "מחירונים" | "sochnim" | "deeptours";
   href: string;
 }
 
@@ -88,5 +88,15 @@ export const BottomBarItems: NavigationBarItem[] = [
     ),
     label: "sochnim",
     href: "/sochnim",
+  },
+  {
+    icon: ({ className }: { className?: string }) => (
+      <IoCompassOutline className={cn(classNameInActive, className)} />
+    ),
+    iconActive: ({ className }: { className?: string }) => (
+      <IoCompass className={cn(classNameActive, className)} />
+    ),
+    label: "deeptours",
+    href: "/deeptours",
   },
 ];

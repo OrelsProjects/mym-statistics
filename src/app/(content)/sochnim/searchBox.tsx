@@ -5,11 +5,14 @@ import Link from "next/link";
 import { Search, X } from "lucide-react";
 import type { SearchItem } from "./catalog";
 
+// ignore geresh/quote variants so "ג'יפים", "ג׳יפים" and "גיפים" all match
+const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
+
 export default function SearchBox({ items }: { items: SearchItem[] }) {
   const [q, setQ] = useState("");
-  const query = q.trim().toLowerCase();
+  const query = norm(q.trim());
   const found = useMemo(
-    () => (query ? items.filter(i => `${i.name} ${i.short} ${i.cat}`.toLowerCase().includes(query)).slice(0, 30) : []),
+    () => (query ? items.filter(i => norm(`${i.name} ${i.short} ${i.cat}`).includes(query)).slice(0, 30) : []),
     [items, query],
   );
   return (
