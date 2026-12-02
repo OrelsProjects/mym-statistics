@@ -53,14 +53,16 @@ export default function SharedPackagePage({
   searchParams,
 }: {
   params: { token: string };
-  searchParams: { d?: string };
+  searchParams: { d?: string; y?: string; h?: string };
 }) {
   const f = find(params.token);
   if (!f) notFound();
-  const dates =
-    typeof searchParams.d === "string" ? searchParams.d.slice(0, 40) : null;
+  const clip = (v?: string) => (typeof v === "string" ? v.slice(0, 40) : null);
+  const dates = clip(searchParams.d);
+  const days = clip(searchParams.y);
+  const hours = clip(searchParams.h);
   const t = totalOf(f.items);
-  const text = summaryText(f.items, { people: f.people, dates });
+  const text = summaryText(f.items, { people: f.people, dates, days, hours });
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">
@@ -70,7 +72,7 @@ export default function SharedPackagePage({
             החבילה שלכם באילת
           </span>
         </div>
-        {(f.people || dates) && (
+        {(f.people || dates || days || hours) && (
           <div className="flex flex-wrap justify-center gap-2 text-sm font-bold">
             {f.people && (
               <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">
@@ -80,6 +82,16 @@ export default function SharedPackagePage({
             {dates && (
               <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">
                 📅 {dates}
+              </span>
+            )}
+            {days && (
+              <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">
+                📆 {days}
+              </span>
+            )}
+            {hours && (
+              <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">
+                ⏰ {hours}
               </span>
             )}
           </div>

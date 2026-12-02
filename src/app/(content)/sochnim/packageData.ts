@@ -67,13 +67,55 @@ export function totalOf(items: PackageItem[]) {
   return { sum: priced.reduce((s, i) => s + (i.amount ?? 0), 0), priced: priced.length, unpriced: items.length - priced.length };
 }
 
-export interface BuildAnswers { interests: string[]; who: string | null }
+export const DAYS_CHIPS = [
+  { label: "יום אחד", score: 1 },
+  { label: "2 ימים", score: 2 },
+  { label: "3 ימים", score: 3 },
+  { label: "4+ ימים", score: 4 },
+];
+export const HOURS_CHIPS = [
+  { label: "עד 3 שעות", score: 1 },
+  { label: "3-5 שעות", score: 2 },
+  { label: "5-8 שעות", score: 3 },
+  { label: "יום מלא", score: 4 },
+];
+
+const scoreDays = (label: string | null | undefined): number => {
+  const c = DAYS_CHIPS.find(x => x.label === label);
+  if (c) return c.score;
+  if (!label) return 2;
+  const n = parseInt(label.replace(/\D/g, ""), 10);
+  if (!n) return 2;
+  return Math.min(4, Math.max(1, n));
+};
+const scoreHours = (label: string | null | undefined): number => {
+  const c = HOURS_CHIPS.find(x => x.label === label);
+  if (c) return c.score;
+  if (!label) return 2;
+  const n = parseInt(label.replace(/\D/g, ""), 10);
+  if (!n) return 2;
+  if (n <= 3) return 1;
+  if (n <= 5) return 2;
+  if (n <= 8) return 3;
+  return 4;
+};
+
+export interface BuildAnswers {
+  interests: string[];
+  who: string | null;
+  days?: string | null;
+  hours?: string | null;
+}
 
 /** Rule-based pick over the catalog: per chosen interest the most substantial products, varied across sub-categories, softly matched to the group. The package is a starting point for a separate price quote. */
 export function buildPackage(all: PackageItem[], a: BuildAnswers): PackageItem[] {
   const keys = a.interests.filter(k => k !== "weather");
   if (!keys.length) return [];
-  const per = keys.length === 1 ? 4 : keys.length === 2 ? 3 : 2;
+  const scaled = !!(a.days || a.hours);
+  const target = Math.min(20, Math.max(2, scoreDays(a.days) * scoreHours(a.hours)));
+  const per = scaled
+    ? Math.max(1, Math.ceil(target / keys.length))
+    : keys.length === 1 ? 4 : keys.length === 2 ? 3 : 2;
   const who = WHO_CHIPS.find(w => w.label === a.who);
   const chosen: PackageItem[] = [];
   const seen = new Set<string>();
@@ -150,12 +192,23 @@ export function decodePackageToken(token: string, all: PackageItem[]): { items: 
   return { items, people: codeToPeople(parts[1]) };
 }
 
-export function summaryText(items: PackageItem[], opts: { people?: string | null; dates?: string | null; url?: string }): string {
+export function packageQuery(opts: { dates?: string | null; days?: string | null; hours?: string | null }): string {
+  const q = new URLSearchParams();
+  if (opts.dates) q.set("d", opts.dates.slice(0, 40));
+  if (opts.days) q.set("y", opts.days.slice(0, 40));
+  if (opts.hours) q.set("h", opts.hours.slice(0, 40));
+  const s = q.toString();
+  return s ? `?${s}` : "";
+}
+
+export function summaryText(items: PackageItem[], opts: { people?: string | null; dates?: string | null; days?: string | null; hours?: string | null; url?: string }): string {
   const t = totalOf(items);
   const lines = ["החבילה שהרכבתי באתר הסוכנים 🌴", ""];
   if (opts.people) lines.push(`👥 מספר אנשים: ${opts.people}`);
   if (opts.dates) lines.push(`📅 תאריכים: ${opts.dates}`);
-  if (opts.people || opts.dates) lines.push("");
+  if (opts.days) lines.push(`📆 משך החבילה: ${opts.days}`);
+  if (opts.hours) lines.push(`⏰ שעות ביום: ${opts.hours}`);
+  if (opts.people || opts.dates || opts.days || opts.hours) lines.push("");
   items.forEach(i => lines.push(`• ${i.name}${i.price ? ` – ${i.price.replace(/\.00$/, "")}` : i.level ? ` – ${i.level}` : ""}`));
   lines.push("");
   if (t.priced) lines.push(`סה״כ (מחירים כפי שמופיעים באתר): ${fmtShekel(t.sum)}${t.unpriced ? ` + ${t.unpriced} פריטים ללא מחיר קבוע` : ""}`);

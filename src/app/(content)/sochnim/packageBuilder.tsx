@@ -3,12 +3,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, MessageCircle, Plus, RotateCcw, Search, Share2, Sparkles, X } from "lucide-react";
 import {
-  INTERESTS, PEOPLE_CHIPS, WEATHER_URL, WHO_CHIPS,
-  buildPackage, encodePackageToken, fmtShekel, newNonce, summaryText, totalOf,
+  DAYS_CHIPS, HOURS_CHIPS, INTERESTS, PEOPLE_CHIPS, WEATHER_URL, WHO_CHIPS,
+  buildPackage, encodePackageToken, fmtShekel, newNonce, packageQuery, summaryText, totalOf,
   type PackageItem,
 } from "./packageData";
 
-type Step = "interests" | "who" | "people" | "dates" | "built";
+type Step = "interests" | "who" | "people" | "dates" | "days" | "hours" | "built";
 type Msg = { from: "bot" | "user"; text: string; weather?: boolean };
 
 const ORANGE = "#F95C19";
@@ -54,11 +54,15 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [who, setWho] = useState<string | null>(null);
   const [people, setPeople] = useState<string | null>(null);
   const [dates, setDates] = useState("");
+  const [days, setDays] = useState<string | null>(null);
+  const [hours, setHours] = useState<string | null>(null);
   const [pkg, setPkg] = useState<PackageItem[]>([]);
   const [adding, setAdding] = useState(false);
   const [q, setQ] = useState("");
   const [peopleInput, setPeopleInput] = useState("");
   const [datesInput, setDatesInput] = useState("");
+  const [daysInput, setDaysInput] = useState("");
+  const [hoursInput, setHoursInput] = useState("");
   const [shared, setShared] = useState(false);
   const [copied, setCopied] = useState(false);
   const [nonce, setNonce] = useState("");
@@ -120,18 +124,34 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const answerDates = (text: string | null) => {
     const t = text?.trim().slice(0, 40) || "";
     setDates(t);
-    const built = buildPackage(items, { interests: picked, who });
+    say({ from: "user", text: t || "עוד לא נקבע" }, { from: "bot", text: "לכמה ימים תרצו את החבילה?" });
+    setStep("days");
+  };
+
+  const finish = (nextDays: string | null, nextHours: string | null) => {
+    const built = buildPackage(items, { interests: picked, who, days: nextDays, hours: nextHours });
     setPkg(built);
-    say(
-      { from: "user", text: t || "עוד לא נקבע" },
-      {
-        from: "bot",
-        text: built.length
-          ? `הרכבתי לכם חבילה של ${built.length} פריטים מהקטלוג. אפשר להסיר פריטים, להוסיף עוד, ובסוף לשלוח את החבילה.`
-          : "לא מצאתי מוצרים מתאימים בקטלוג. אפשר להוסיף פריטים ידנית.",
-      },
-    );
+    say({
+      from: "bot",
+      text: built.length
+        ? `הרכבתי לכם חבילה של ${built.length} פריטים מהקטלוג. אפשר להסיר פריטים, להוסיף עוד, ובסוף לשלוח את החבילה.`
+        : "לא מצאתי מוצרים מתאימים בקטלוג. אפשר להוסיף פריטים ידנית.",
+    });
     setStep("built");
+  };
+
+  const answerDays = (label: string | null) => {
+    const t = label?.trim().slice(0, 40) || null;
+    setDays(t);
+    say({ from: "user", text: t || "לא משנה" }, { from: "bot", text: "כמה שעות ביום תרצו להקדיש לפעילויות?" });
+    setStep("hours");
+  };
+
+  const answerHours = (label: string | null) => {
+    const t = label?.trim().slice(0, 40) || null;
+    setHours(t);
+    say({ from: "user", text: t || "לא משנה" });
+    finish(days, t);
   };
 
   const restart = () => {
@@ -144,6 +164,10 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setWho(null);
     setPeople(null);
     setDates("");
+    setDays(null);
+    setHours(null);
+    setDaysInput("");
+    setHoursInput("");
     setPkg([]);
     setAdding(false);
     setShared(false);
@@ -156,11 +180,12 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const total = totalOf(pkg);
   const link = useMemo(() => {
     if (!shared || !pkg.length || typeof window === "undefined") return "";
-    const d = dates ? `?d=${encodeURIComponent(dates)}` : "";
-    return `${window.location.origin}/k/${encodePackageToken(nonce, people, pkg)}${d}`;
-  }, [shared, pkg, nonce, people, dates]);
+    const q = packageQuery({ dates, days, hours });
+    return `${window.location.origin}/k/${encodePackageToken(nonce, people, pkg)}${q}`;
+  }, [shared, pkg, nonce, people, dates, days, hours]);
 
-  const waUrl = link ? `https://wa.me/?text=${encodeURIComponent(summaryText(pkg, { people, dates, url: link }))}` : "";
+  const meta = { people, dates, days, hours };
+  const waUrl = link ? `https://wa.me/?text=${encodeURIComponent(summaryText(pkg, { ...meta, url: link }))}` : "";
 
   const copyLink = async () => {
     try {
@@ -173,7 +198,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   };
   const nativeShare = async () => {
     try {
-      await navigator.share({ title: "החבילה שלי באילת", text: summaryText(pkg, { people, dates }), url: link });
+      await navigator.share({ title: "החבילה שלי באילת", text: summaryText(pkg, meta), url: link });
     } catch {
       /* cancelled */
     }
@@ -282,12 +307,64 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
         )}
 
 
+        {step === "days" && (
+          <div className="flex flex-col gap-2 pt-1">
+            <div className="flex flex-wrap gap-2">
+              {DAYS_CHIPS.map(d => <button key={d.label} onClick={() => answerDays(d.label)} className={chip}>{d.label}</button>)}
+              <button onClick={() => answerDays(null)} className={`${chip} !bg-transparent !text-[#64748B]`}>דלג</button>
+            </div>
+            <form
+              className="flex gap-2"
+              onSubmit={e => {
+                e.preventDefault();
+                if (daysInput.trim()) answerDays(daysInput);
+              }}
+            >
+              <input
+                value={daysInput}
+                onChange={e => setDaysInput(e.target.value)}
+                maxLength={40}
+                placeholder="או מספר ימים, לדוגמה 5"
+                className="min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-base font-semibold outline-none ring-1 ring-[#CBD5E1] focus:ring-2 focus:ring-[#F95C19]"
+              />
+              <button type="submit" className={`${cta} rgb-bg`}>אישור</button>
+            </form>
+          </div>
+        )}
+
+        {step === "hours" && (
+          <div className="flex flex-col gap-2 pt-1">
+            <div className="flex flex-wrap gap-2">
+              {HOURS_CHIPS.map(h => <button key={h.label} onClick={() => answerHours(h.label)} className={chip}>{h.label}</button>)}
+              <button onClick={() => answerHours(null)} className={`${chip} !bg-transparent !text-[#64748B]`}>דלג</button>
+            </div>
+            <form
+              className="flex gap-2"
+              onSubmit={e => {
+                e.preventDefault();
+                if (hoursInput.trim()) answerHours(hoursInput);
+              }}
+            >
+              <input
+                value={hoursInput}
+                onChange={e => setHoursInput(e.target.value)}
+                maxLength={40}
+                placeholder="או מספר שעות, לדוגמה 6"
+                className="min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-base font-semibold outline-none ring-1 ring-[#CBD5E1] focus:ring-2 focus:ring-[#F95C19]"
+              />
+              <button type="submit" className={`${cta} rgb-bg`}>אישור</button>
+            </form>
+          </div>
+        )}
+
         {step === "built" && (
           <div className="flex flex-col gap-2.5 pt-1" data-testid="package">
-            {(people || dates) && (
+            {(people || dates || days || hours) && (
               <div className="flex flex-wrap gap-2 text-xs font-bold">
                 {people && <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">👥 {people} אנשים</span>}
                 {dates && <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">📅 {dates}</span>}
+                {days && <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">📆 {days}</span>}
+                {hours && <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">⏰ {hours}</span>}
               </div>
             )}
             {pkg.map(i => (
