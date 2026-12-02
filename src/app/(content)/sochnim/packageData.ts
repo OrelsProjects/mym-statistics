@@ -55,13 +55,6 @@ export const WHO_CHIPS = [
   { label: "חברים", re: /חברים|חבר'ה|צעירים|מסיב/ },
   { label: "קבוצה / חברה", re: /קבוצ|חברה|צוות|כנס|ארגון|אירוע/ },
 ];
-export const BUDGET_CHIPS = [
-  { label: "עד ₪200 לפריט", min: 0, max: 200 },
-  { label: "₪200–₪500", min: 200, max: 500 },
-  { label: "מעל ₪500", min: 500, max: Infinity },
-  { label: "לא משנה", min: 0, max: Infinity },
-];
-
 export const parseAmount = (price: string | null | undefined): number | null => {
   if (!price) return null;
   const m = price.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
@@ -74,9 +67,9 @@ export function totalOf(items: PackageItem[]) {
   return { sum: priced.reduce((s, i) => s + (i.amount ?? 0), 0), priced: priced.length, unpriced: items.length - priced.length };
 }
 
-export interface BuildAnswers { interests: string[]; who: string | null; budget: { min: number; max: number } | null }
+export interface BuildAnswers { interests: string[]; who: string | null }
 
-/** Rule-based pick over the catalog: per chosen interest the most substantial products, varied across sub-categories, softly matched to the group and budget. */
+/** Rule-based pick over the catalog: per chosen interest the most substantial products, varied across sub-categories, softly matched to the group. The package is a starting point for a separate price quote. */
 export function buildPackage(all: PackageItem[], a: BuildAnswers): PackageItem[] {
   const keys = a.interests.filter(k => k !== "weather");
   if (!keys.length) return [];
@@ -89,9 +82,6 @@ export function buildPackage(all: PackageItem[], a: BuildAnswers): PackageItem[]
       let s = i.rank;
       if (who && who.re.test(`${i.name} ${i.short}`)) s += 2;
       if (who?.label !== "קבוצה / חברה" && /(?:מעל|עד) \d+ איש/.test(i.name)) s -= 3;
-      if (a.budget && (a.budget.min > 0 || a.budget.max < Infinity)) {
-        if (i.amount != null) s += i.amount >= a.budget.min && i.amount <= a.budget.max ? 3 : -4;
-      }
       return s;
     };
     const isAddon = (i: PackageItem) => /שוברים|תוספות/.test(i.cat) || /^שובר|גלידה|קרטיב|בקבוק|צ'ייסר|כוס בירה/.test(i.name);

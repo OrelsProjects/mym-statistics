@@ -3,12 +3,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, MessageCircle, Plus, RotateCcw, Search, Share2, Sparkles, X } from "lucide-react";
 import {
-  BUDGET_CHIPS, INTERESTS, PEOPLE_CHIPS, WEATHER_URL, WHO_CHIPS,
+  INTERESTS, PEOPLE_CHIPS, WEATHER_URL, WHO_CHIPS,
   buildPackage, encodePackageToken, fmtShekel, newNonce, summaryText, totalOf,
   type PackageItem,
 } from "./packageData";
 
-type Step = "interests" | "who" | "people" | "dates" | "budget" | "built";
+type Step = "interests" | "who" | "people" | "dates" | "built";
 type Msg = { from: "bot" | "user"; text: string; weather?: boolean };
 
 const ORANGE = "#F95C19";
@@ -111,15 +111,10 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const answerDates = (text: string | null) => {
     const t = text?.trim().slice(0, 40) || "";
     setDates(t);
-    say({ from: "user", text: t || "עוד לא נקבע" }, { from: "bot", text: "ומה התקציב בערך לכל פריט?" });
-    setStep("budget");
-  };
-
-  const finish = (b: (typeof BUDGET_CHIPS)[number] | null) => {
-    const built = buildPackage(items, { interests: picked, who, budget: b ? { min: b.min, max: b.max } : null });
+    const built = buildPackage(items, { interests: picked, who });
     setPkg(built);
     say(
-      { from: "user", text: b?.label ?? "לא משנה" },
+      { from: "user", text: t || "עוד לא נקבע" },
       {
         from: "bot",
         text: built.length
@@ -277,11 +272,6 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
           </div>
         )}
 
-        {step === "budget" && (
-          <div className="flex flex-wrap gap-2 pt-1">
-            {BUDGET_CHIPS.map(b => <button key={b.label} onClick={() => finish(b)} className={chip}>{b.label}</button>)}
-          </div>
-        )}
 
         {step === "built" && (
           <div className="flex flex-col gap-2.5 pt-1" data-testid="package">
