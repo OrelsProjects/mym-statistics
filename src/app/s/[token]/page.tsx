@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import * as soch from "@/app/(content)/sochnim/catalog";
 import * as ds from "@/app/(content)/deepsiam/catalog";
-import { ProductDetail } from "@/app/(content)/sochnim/views";
+import { InfoView, ProductDetail } from "@/app/(content)/sochnim/views";
 import { ProductDetail as DsProductDetail } from "@/app/(content)/deepsiam/views";
 
 /**
  * Public, login-free page for ONE product, reached only by its unguessable share token.
- * Covers sochnim.net products (incl. the merged deeptours.co.il ones) and deepsiam.co.il products.
+ * Covers sochnim.net products (incl. the merged deeptours.co.il ones), deeptours info/route pages, and deepsiam.co.il products.
  * No site navigation and no links into the rest of the app.
  */
 // sochnim tokens are pre-rendered; Deep Siam tokens (~1,500) render on first visit, unknown tokens 404.
@@ -23,18 +23,23 @@ function find(token: string) {
   if (s) return { kind: "sochnim" as const, p: s };
   const d = ds.getProductByToken(token);
   if (d) return { kind: "deepsiam" as const, p: d };
+  const i = soch.getInfoByToken(token);
+  if (i) return { kind: "info" as const, i };
   return null;
 }
 
 export function generateMetadata({ params }: { params: { token: string } }): Metadata {
   const f = find(params.token);
   const brand = f?.kind === "deepsiam" ? "דיפ סיאם" : "הסוכנים";
-  const title = f ? `${f.p.name} | ${brand}` : brand;
+  const name = f?.kind === "info" ? f.i.title : f?.p.name;
+  const title = name ? `${name} | ${brand}` : brand;
+  const description = f?.kind === "info" ? undefined : f?.p.short;
+  const image = f?.kind === "info" ? f.i.images[0] : f?.p.thumb;
   return {
     title: { absolute: title },
-    description: f?.p.short,
+    description,
     robots: { index: false, follow: false },
-    openGraph: { title, description: f?.p.short, images: f?.p.thumb ? [f.p.thumb] : undefined },
+    openGraph: { title, description, images: image ? [image] : undefined },
   };
 }
 
@@ -57,7 +62,7 @@ export default function SharedProductPage({ params }: { params: { token: string 
               <img src="/sochnim/logo.svg" alt="הסוכנים" className="h-9 w-9" />
               <span className="text-lg font-black text-[#0F172A]">הסוכנים</span>
             </div>
-            <ProductDetail p={f.p} standalone />
+            {f.kind === "info" ? <InfoView i={f.i} standalone /> : <ProductDetail p={f.p} standalone />}
           </>
         )}
       </div>

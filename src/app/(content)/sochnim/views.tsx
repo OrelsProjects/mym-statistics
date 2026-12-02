@@ -207,18 +207,24 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
 
 function InfoLink({ i, base }: { i: InfoPage; base?: string }) {
   return (
-    <Link href={L(i.path, base)} className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
-      {i.images[0] ? <img src={i.images[0]} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />}
-      <span className="min-w-0 flex-1 break-words text-sm font-extrabold text-[#0F172A]">{i.title}</span>
-      <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />
-    </Link>
+    <div className="flex items-center gap-2 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
+      <Link href={L(i.path, base)} className="flex min-w-0 flex-1 items-center gap-3">
+        {i.images[0] ? <img src={i.images[0]} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />}
+        <span className="min-w-0 flex-1 break-words text-sm font-extrabold text-[#0F172A]">{i.title}</span>
+        <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />
+      </Link>
+      <ShareButton token={i.shareToken} title={i.title} basePath="/s" />
+    </div>
   );
 }
 
-export function InfoView({ i }: { i: InfoPage }) {
+export function InfoView({ i, standalone }: { i: InfoPage; standalone?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       {i.images.length > 0 && <Gallery images={i.images} alt={i.title} />}
+      <div className="flex justify-start">
+        <ShareButton token={i.shareToken} title={i.title} basePath="/s" />
+      </div>
       {i.imageCredit && (
         <p className="-mt-2 px-1 text-[11px] font-semibold text-[#94A3B8]">
           {i.imageCredit.kind === "ai" ? (

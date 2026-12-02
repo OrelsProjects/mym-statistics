@@ -5,6 +5,7 @@
 import raw from "./data/catalog.json";
 import mergedRaw from "./data/merged.json";
 import routeImagesRaw from "./data/routeImages.json";
+import infoShareTokensRaw from "./data/infoShareTokens.json";
 
 export type Block = { t: "h" | "h3" | "p" | "li" | "a"; text: string; href?: string };
 export interface SubCat { title: string; banner: string | null; path: string }
@@ -58,7 +59,7 @@ export interface Product {
   dt?: DtExtra;
 }
 export interface ImageCredit { kind: "web" | "ai" | "site"; author?: string; license?: string; licenseUrl?: string; source?: string; file?: string }
-export interface InfoPage { id: string; kind: "route" | "page"; path: string; source: string; title: string; content: Block[]; images: string[]; imageCredit?: ImageCredit }
+export interface InfoPage { id: string; kind: "route" | "page"; path: string; source: string; title: string; content: Block[]; images: string[]; imageCredit?: ImageCredit; shareToken: string }
 interface Catalog {
   promoted: { path: string; title: string; text: string; image: string | null }[];
   source: string;
@@ -96,12 +97,16 @@ export const CATALOG: Catalog = {
 export const NEW_CATEGORIES = MERGED.newCats.filter(c => !c.hidden);
 /** Route cards that had no image on the source get an openly licensed photo or an AI illustration (data/routeImages.json, credits kept per card). */
 const ROUTE_IMAGES = routeImagesRaw as Record<string, ImageCredit & { image: string }>;
+const INFO_TOKENS = infoShareTokensRaw as Record<string, string>;
 export const INFO_BY_ID: Record<string, InfoPage> = Object.fromEntries(
   Object.entries(MERGED.info).map(([k, i]) => {
     const extra = ROUTE_IMAGES[k];
-    if (!extra || i.images.length) return [k, i];
+    const token = INFO_TOKENS[k];
+    if (!token) throw new Error(`missing share token for info page ${k}`);
+    const page: InfoPage = { ...i, shareToken: token };
+    if (!extra || i.images.length) return [k, page];
     const { image, ...credit } = extra;
-    return [k, { ...i, images: [image], imageCredit: credit }];
+    return [k, { ...page, images: [image], imageCredit: credit }];
   }),
 );
 export const INFO = Object.values(INFO_BY_ID);
@@ -113,12 +118,14 @@ PRODUCTS.forEach(p => {
   if (p.dt) byToken.set(p.dt.shareToken, p); // old deeptours share links open the merged product
 });
 const infoByPath = new Map(INFO.map(i => [i.path, i]));
+const infoByToken = new Map(INFO.map(i => [i.shareToken, i]));
 
 export const getCategory = (path: string) => CATALOG.categories[path];
 export const getProductByPath = (path: string) => byPath.get(path);
 export const getProductByToken = (token: string) => byToken.get(token);
 export const getInfoByPath = (path: string) => infoByPath.get(path);
-export const allShareTokens = () => Array.from(byToken.keys());
+export const getInfoByToken = (token: string) => infoByToken.get(token);
+export const allShareTokens = () => Array.from(byToken.keys()).concat(Array.from(infoByToken.keys()));
 export const productsOf = (c: Category) => c.products.map(id => CATALOG.products[id]).filter(Boolean);
 
 /** Top-level sections in the order of the original menu, plus the other public sections from its footer. */

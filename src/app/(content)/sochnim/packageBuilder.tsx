@@ -20,22 +20,31 @@ const PRICE_NOTE = "המחירים כפי שמופיעים בעמוד כל מו�
 
 function Bubble({ m }: { m: Msg }) {
   return (
-  <div className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}>
-    <div
-      className={`max-w-[88%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-[15px] font-semibold leading-snug ${
-        m.from === "user" ? "rounded-bl-md text-white" : "rounded-br-md bg-white text-[#0F172A] ring-1 ring-[#E2E8F0]"
-      }`}
-      style={m.from === "user" ? { background: ORANGE } : undefined}
-    >
-      {m.text}
-      {m.weather && (
-        <a href={WEATHER_URL} target="_blank" rel="noopener noreferrer" className="mt-1.5 flex items-center gap-1 font-extrabold text-[#2979FF] underline">
-          <ExternalLink className="h-4 w-4" /> תחזית מזג האוויר באילת
-        </a>
+    <div className={`flex items-end gap-2 ${m.from === "user" ? "justify-end" : "justify-start"}`}>
+      {m.from === "bot" && (
+        <img
+          src="/moran-avatar.jpg"
+          alt="מורן"
+          width={36}
+          height={36}
+          className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-[#E2E8F0]"
+        />
       )}
+      <div
+        className={`max-w-[88%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-[15px] font-semibold leading-snug ${
+          m.from === "user" ? "rounded-bl-md text-white" : "rounded-br-md bg-white text-[#0F172A] ring-1 ring-[#E2E8F0]"
+        }`}
+        style={m.from === "user" ? { background: ORANGE } : undefined}
+      >
+        {m.text}
+        {m.weather && (
+          <a href={WEATHER_URL} target="_blank" rel="noopener noreferrer" className="mt-1.5 flex items-center gap-1 font-extrabold text-[#2979FF] underline">
+            <ExternalLink className="h-4 w-4" /> תחזית מזג האוויר באילת
+          </a>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
 }
 
 export default function PackageBuilder({ items }: { items: PackageItem[] }) {
@@ -63,7 +72,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     started.current = true;
     setNonce(newNonce());
     setMsgs([
-      { from: "bot", text: "היי! אני עוזר החבילות של הסוכנים 🌴" },
+      { from: "bot", text: "היי, אני מורן, איך אני יכולה לעזור לכם להרכיב חבילה?" },
       { from: "bot", text: "ספרו לי מה מעניין אתכם באילת, אפשר לבחור כמה נושאים, ואבנה לכם חבילה מהמוצרים שבקטלוג." },
     ]);
   }, []);
