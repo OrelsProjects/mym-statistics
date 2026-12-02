@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Send } from "lucide-react";
 import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
 import { packageItems } from "@/app/(content)/sochnim/packageItems";
 import {
   decodePackageToken,
   fmtShekel,
+  quoteText,
+  quoteUrl,
   summaryText,
   totalOf,
 } from "@/app/(content)/sochnim/packageData";
@@ -53,7 +55,7 @@ export default function SharedPackagePage({
   searchParams,
 }: {
   params: { token: string };
-  searchParams: { d?: string; y?: string; h?: string };
+  searchParams: { d?: string; y?: string; h?: string; g?: string; t?: string };
 }) {
   const f = find(params.token);
   if (!f) notFound();
@@ -61,6 +63,8 @@ export default function SharedPackagePage({
   const dates = clip(searchParams.d);
   const days = clip(searchParams.y);
   const hours = clip(searchParams.h);
+  const group = clip(searchParams.g);
+  const tier = clip(searchParams.t);
   const t = totalOf(f.items);
   const text = summaryText(f.items, { people: f.people, dates, days, hours });
   return (
@@ -72,8 +76,18 @@ export default function SharedPackagePage({
             החבילה שלכם באילת
           </span>
         </div>
-        {(f.people || dates || days || hours) && (
+        {(f.people || dates || days || hours || group || tier) && (
           <div className="flex flex-wrap justify-center gap-2 text-sm font-bold">
+            {group && (
+              <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">
+                🧭 {group}
+              </span>
+            )}
+            {tier && (
+              <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">
+                🏷️ {tier}
+              </span>
+            )}
             {f.people && (
               <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">
                 👥 {f.people} אנשים
@@ -153,6 +167,13 @@ export default function SharedPackagePage({
             הפירוט שבו). מוצרים ללא מחיר קבוע לא נכללים בסכום.
           </p>
         </div>
+        <a
+          href={quoteUrl(quoteText(f.items, { group, tier, people: f.people, dates, days, hours }))}
+          className="flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-base font-black text-white shadow-[0_8px_22px_rgba(37,211,102,0.45)]"
+          style={{ background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)" }}
+        >
+          <Send className="h-5 w-5" /> בקשת הצעת מחיר בוואטסאפ
+        </a>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(text)}`}
           className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-base font-extrabold text-white"

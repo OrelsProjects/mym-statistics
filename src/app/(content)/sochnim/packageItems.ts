@@ -1,5 +1,6 @@
 import { PRODUCTS, titleOf } from "./catalog";
-import { INTERESTS, parseAmount, type PackageItem } from "./packageData";
+import { INTERESTS, parseAmount, slotOf, type PackageItem } from "./packageData";
+import { placeOf } from "./places";
 
 const textLen = (blocks: { text: string }[] | undefined) => (blocks ?? []).reduce((n, b) => n + b.text.length, 0);
 
@@ -7,6 +8,7 @@ const textLen = (blocks: { text: string }[] | undefined) => (blocks ?? []).reduc
 export function packageItems(): PackageItem[] {
   return PRODUCTS.map(p => {
     const cats = p.categories ?? [];
+    const head = [p.name, p.short ?? "", ...(p.specs ?? []).map(x => `${x.label} ${x.value}`), p.map ?? "", p.dt?.map ?? ""].join(" ");
     const interests = INTERESTS.filter(i => i.paths.some(root => cats.some(c => c === root || c.startsWith(root + "/")))).map(i => i.key);
     const amount = parseAmount(p.price);
     const content = textLen(p.content) + textLen(p.dt?.content);
@@ -25,6 +27,8 @@ export function packageItems(): PackageItem[] {
       interests,
       cat: titleOf(cats[0] ?? ""),
       rank,
+      place: placeOf(head, interests),
+      slot: slotOf(`${p.name} ${p.short ?? ""}`, interests),
     };
   });
 }

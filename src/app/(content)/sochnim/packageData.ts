@@ -24,7 +24,12 @@ export interface PackageItem {
   cat: string;
   /** how "main" the product is (image, price, amount of copied text) */
   rank: number;
+  /** gazetteer id (places.ts) when the product's own title/short/specs name a known place; never guessed */
+  place?: string | null;
+  /** preferred time of day: m morning, n noon, e evening, stay = lodging */
+  slot?: Slot;
 }
+export type Slot = "m" | "n" | "e" | "stay";
 
 export interface Interest { key: string; label: string; icon: string; paths: string[] }
 
@@ -100,11 +105,19 @@ const scoreHours = (label: string | null | undefined): number => {
   return 4;
 };
 
+/** product meant only for big groups (e.g. "מעל 40 משתתפים", "11-40 משתתפים", "עד 50 איש") */
+export function bigGroupOnly(name: string): boolean {
+  if (/(?:מעל|עד) \d+ (?:איש|משתתפים)/.test(name) && !/עד 10 /.test(name)) return true;
+  const r = name.match(/(\d+)\s*-\s*(\d+) משתתפים/);
+  return !!r && parseInt(r[1], 10) >= 11;
+}
+
 export interface BuildAnswers {
   interests: string[];
   who: string | null;
   days?: string | null;
   hours?: string | null;
+  season?: Season | null;
 }
 
 /** Rule-based pick over the catalog: per chosen interest the most substantial products, varied across sub-categories, softly matched to the group. The package is a starting point for a separate price quote. */
@@ -123,10 +136,10 @@ export function buildPackage(all: PackageItem[], a: BuildAnswers): PackageItem[]
     const score = (i: PackageItem) => {
       let s = i.rank;
       if (who && who.re.test(`${i.name} ${i.short}`)) s += 2;
-      if (who?.label !== "קבוצה / חברה" && /(?:מעל|עד) \d+ איש/.test(i.name)) s -= 3;
+      if (who?.label !== "קבוצה / חברה" && bigGroupOnly(i.name)) s -= 3;
+      s += seasonBoost(i, a.season);
       return s;
     };
-    const isAddon = (i: PackageItem) => /שוברים|תוספות/.test(i.cat) || /^שובר|גלידה|קרטיב|בקבוק|צ'ייסר|כוס בירה/.test(i.name);
     const all0 = all.filter(i => i.interests.includes(k) && !seen.has(i.id));
     const main = all0.filter(i => !isAddon(i));
     // vouchers and add-ons (single drinks, ice cream...) are not package anchors: used only when nothing else is left
@@ -192,8 +205,10 @@ export function decodePackageToken(token: string, all: PackageItem[]): { items: 
   return { items, people: codeToPeople(parts[1]) };
 }
 
-export function packageQuery(opts: { dates?: string | null; days?: string | null; hours?: string | null }): string {
+export function packageQuery(opts: { dates?: string | null; days?: string | null; hours?: string | null; group?: string | null; tier?: string | null }): string {
   const q = new URLSearchParams();
+  if (opts.group) q.set("g", opts.group.slice(0, 40));
+  if (opts.tier) q.set("t", opts.tier.slice(0, 20));
   if (opts.dates) q.set("d", opts.dates.slice(0, 40));
   if (opts.days) q.set("y", opts.days.slice(0, 40));
   if (opts.hours) q.set("h", opts.hours.slice(0, 40));
@@ -215,3 +230,208 @@ export function summaryText(items: PackageItem[], opts: { people?: string | null
   if (opts.url) lines.push("", opts.url);
   return lines.join("\n");
 }
+
+/* ================= package engine extras (all rule-based over the copied public catalog) ================= */
+
+export const isAddon = (i: PackageItem) => /שוברים|תוספות/.test(i.cat) || /^שובר|גלידה|קרטיב|בקבוק|צ'ייסר|כוס בירה/.test(i.name);
+const CAMPING = /ציוד קמפינג|מנהלות שטח|הקפצות ציוד|משהו קר/;
+/** one coarse "kind" per product, used for pairing and swaps */
+export const kindOf = (i: PackageItem): string => i.interests.find(k => k !== "deals") ?? i.interests[0] ?? (CAMPING.test(i.cat) ? "camping" : "other");
+
+/** preferred time of day, from the product's own title/short text */
+export function slotOf(text: string, interests: string[]): Slot {
+  if (interests.includes("lodging") && !interests.includes("marine") && !interests.includes("desert")) return "stay";
+  if (/(?<![א-ת])[בהל]?(?:ערב|לילה)(?![א-ת])|שקיעה|כוכבים|מסיב|חשיכה|קריוקי|בר חוף/.test(text)) return "e";
+  if (interests.includes("food") || /ארוח|צהרי/.test(text)) return "n";
+  if (/בוקר|זריחה|צליל|שנורקל|שנירקול|סנפלינג|טיפוס|טיול רגלי|מסלול|קניון|נחל|הר /.test(text)) return "m";
+  return "n";
+}
+export const SLOT_LABEL: Record<"m" | "n" | "e", string> = { m: "בוקר", n: "צהריים", e: "ערב" };
+export const SLOT_ICON: Record<"m" | "n" | "e", string> = { m: "🌅", n: "☀️", e: "🌙" };
+
+/* ---------- season (idea 8): no weather numbers, only the month ---------- */
+export type Season = "summer" | "winter";
+const MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+/** month (1-12) named in the free-text dates, else a guess from the quick chips, else the current month */
+export function monthOf(dates: string | null | undefined, now = new Date()): { month: number; fromDates: boolean } {
+  const cur = now.getMonth() + 1;
+  const t = (dates ?? "").trim();
+  if (t) {
+    for (let m = 0; m < 12; m++) if (t.includes(MONTHS[m]) || t.includes(MONTHS[m].replace("מרץ", "מרס"))) return { month: m + 1, fromDates: true };
+    const num = t.match(/\d{1,2}\s*[./]\s*(\d{1,2})(?!\d)/);
+    if (num) {
+      const m = parseInt(num[1], 10);
+      if (m >= 1 && m <= 12) return { month: m, fromDates: true };
+    }
+    if (/חודש הקרוב/.test(t)) return { month: (cur % 12) + 1, fromDates: true };
+    if (/כמה חודשים/.test(t)) return { month: ((cur + 2) % 12) + 1, fromDates: true };
+  }
+  return { month: cur, fromDates: false };
+}
+export const seasonOfMonth = (m: number): Season => (m >= 5 && m <= 10 ? "summer" : "winter");
+export function seasonNote(season: Season, fromDates: boolean): string {
+  const when = fromDates ? "לפי התאריכים שבחרתם" : "לפי החודש הנוכחי (לא נבחרו תאריכים)";
+  return season === "summer"
+    ? `☀️ ${when} זו עונת הקיץ באילת (מאי–אוקטובר): העדפנו פעילויות ים, ופעילויות מדבר ושטח שובצו לבוקר המוקדם.`
+    : `🍂 ${when} זו עונת החורף באילת (נובמבר–אפריל): עונה נוחה למדבר, לכן העדפנו אטרקציות מדבר וטיולי שטח.`;
+}
+export function seasonBoost(i: PackageItem, season?: Season | null): number {
+  if (!season) return 0;
+  const k = i.interests;
+  if (season === "summer") return (k.includes("marine") ? 1.5 : 0) - (/טיול רגלי|הליכה/.test(i.name) ? 1 : 0);
+  return k.includes("desert") ? 1.5 : 0;
+}
+
+/* ---------- itinerary (idea 1) ---------- */
+export function daysCount(label: string | null | undefined): number | null {
+  if (!label) return null;
+  const c = DAYS_CHIPS.find(x => x.label === label);
+  if (c) return c.score;
+  const n = parseInt(label.replace(/\D/g, ""), 10);
+  return n ? Math.min(7, Math.max(1, n)) : null;
+}
+export function slotsFor(hours: string | null | undefined): ("m" | "n" | "e")[] {
+  const s = hours ? scoreHours(hours) : 3;
+  return s <= 1 ? ["m"] : s === 2 ? ["m", "e"] : ["m", "n", "e"];
+}
+export interface Itinerary {
+  stay: PackageItem[];
+  days: { n: number; slots: { slot: "m" | "n" | "e"; items: PackageItem[] }[] }[];
+  extra: PackageItem[];
+}
+export function buildItinerary(items: PackageItem[], o: { days?: string | null; hours?: string | null; season?: Season | null }): Itinerary {
+  const stay = items.filter(i => i.slot === "stay");
+  const addons = items.filter(i => i.slot !== "stay" && isAddon(i));
+  const meals = items.filter(i => i.slot !== "stay" && !isAddon(i) && i.interests.includes("food"));
+  const acts = items.filter(i => i.slot !== "stay" && !isAddon(i) && !i.interests.includes("food"));
+  const slots = slotsFor(o.hours);
+  const D = daysCount(o.days) ?? Math.min(7, Math.max(1, Math.ceil(acts.length / slots.length), meals.length ? 1 : 0));
+  const ALL: ("m" | "n" | "e")[] = ["m", "n", "e"];
+  const grid = Array.from({ length: D }, (_, d) => ({ n: d + 1, slots: ALL.map(slot => ({ slot, items: [] as PackageItem[] })) }));
+  const order = (i: PackageItem): ("m" | "n" | "e")[] => {
+    let p = (i.slot ?? "n") as "m" | "n" | "e";
+    // summer: desert / field activities move to the early morning
+    if (o.season === "summer" && p === "n" && (i.interests.includes("desert") || kindOf(i) === "camping")) p = "m";
+    const rest = (p === "n" ? ["m", "e"] : p === "m" ? ["n", "e"] : ["n", "m"]) as ("m" | "n" | "e")[];
+    return [p, ...rest].filter(x => slots.includes(x));
+  };
+  const extra: PackageItem[] = [];
+  for (const i of acts) {
+    let cell: { slot: string; items: PackageItem[] } | undefined;
+    for (const s of order(i)) {
+      for (const d of grid) {
+        cell = d.slots.find(x => x.slot === s && x.items.length === 0);
+        if (cell) break;
+      }
+      if (cell) break;
+    }
+    if (cell) cell.items.push(i);
+    else extra.push(i);
+  }
+  // meals don't use activity hours: one per day at noon, spread over the days
+  meals.forEach((m, n) => {
+    if (n < D) grid[n].slots[1].items.push(m);
+    else extra.push(m);
+  });
+  return {
+    stay,
+    days: grid.map(d => ({ n: d.n, slots: d.slots.filter(x => x.items.length || slots.includes(x.slot)) })),
+    extra: extra.concat(addons),
+  };
+}
+
+/* ---------- swap (idea 3) ---------- */
+export function alternativesFor(item: PackageItem, all: PackageItem[], pkg: PackageItem[], n = 3, group?: string | null): PackageItem[] {
+  const inPkg = new Set(pkg.map(p => p.id));
+  const addon = isAddon(item);
+  const ok = (i: PackageItem) => !inPkg.has(i.id) && isAddon(i) === addon && (group === "קבוצה / חברה" || !bigGroupOnly(i.name) || bigGroupOnly(item.name));
+  const same = all.filter(i => ok(i) && i.cat === item.cat).sort((a, b) => b.rank - a.rank);
+  const kind = kindOf(item);
+  const near = all.filter(i => ok(i) && i.cat !== item.cat && kindOf(i) === kind).sort((a, b) => b.rank - a.rank);
+  return same.concat(near).slice(0, n);
+}
+
+/* ---------- goes well together (idea 2) ---------- */
+export const PAIRS: Record<string, string[]> = {
+  marine: ["food", "parties", "lodging"],
+  desert: ["food", "camping", "workshops"],
+  parties: ["marine", "food"],
+  workshops: ["desert", "food"],
+  lodging: ["marine", "desert"],
+  deals: ["lodging", "food"],
+  food: ["parties", "marine"],
+  camping: ["desert", "food"],
+};
+export const KIND_LABEL: Record<string, string> = { ...INTEREST_LABEL, camping: "ציוד ושטח", other: "נוסף" };
+export function suggestFor(pkg: PackageItem[], all: PackageItem[], focus?: PackageItem | null, n = 3, group?: string | null): PackageItem[] {
+  const inPkg = new Set(pkg.map(p => p.id));
+  const present = new Set(pkg.map(kindOf));
+  let kinds: string[];
+  if (focus) kinds = PAIRS[kindOf(focus)] ?? [];
+  else {
+    const all0 = Array.from(present).flatMap(k => PAIRS[k] ?? []);
+    kinds = all0.filter(k => !present.has(k));
+    if (!kinds.length) kinds = all0;
+  }
+  const uniq = Array.from(new Set(kinds));
+  const out: PackageItem[] = [];
+  // round-robin across the paired kinds so the suggestions vary
+  const pools = uniq.map(k => all.filter(i => !inPkg.has(i.id) && !isAddon(i) && kindOf(i) === k && (group === "קבוצה / חברה" || !bigGroupOnly(i.name))).sort((a, b) => b.rank - a.rank));
+  for (let r = 0; out.length < n && r < 6; r++) for (const p of pools) if (p[r] && out.length < n && !out.includes(p[r])) out.push(p[r]);
+  return out;
+}
+
+/* ---------- three tiers (idea 4) ---------- */
+export type TierKey = "eco" | "rec" | "prem";
+export const TIERS: { key: TierKey; label: string; icon: string }[] = [
+  { key: "eco", label: "חסכונית", icon: "💰" },
+  { key: "rec", label: "מומלצת", icon: "⭐" },
+  { key: "prem", label: "פרימיום", icon: "💎" },
+];
+/** price used only to ORDER alternatives: the fixed site price, else the "from" number in deeptours' price hint */
+const sortPrice = (i: PackageItem): number | null => i.amount ?? parseAmount(i.level);
+export function tiersFrom(base: PackageItem[], all: PackageItem[], group?: string | null): Record<TierKey, PackageItem[]> {
+  const fits = (i: PackageItem) => group === "קבוצה / חברה" || !bigGroupOnly(i.name);
+  const baseIds = new Set(base.map(b => b.id));
+  const pick = (cheap: boolean) => {
+    const used = new Set<string>();
+    const out: PackageItem[] = [];
+    for (const item of base) {
+      const pool = all.filter(i => i.id !== item.id && !baseIds.has(i.id) && i.cat === item.cat && isAddon(i) === isAddon(item) && fits(i) && !used.has(i.id));
+      const priced = pool.concat(used.has(item.id) ? [] : [item]).filter(i => sortPrice(i) != null);
+      priced.sort((a, b) => (cheap ? 1 : -1) * ((sortPrice(a) ?? 0) - (sortPrice(b) ?? 0)) || b.rank - a.rank);
+      const chosen = priced[0] ?? (used.has(item.id) ? null : item);
+      if (!chosen) continue;
+      used.add(chosen.id);
+      out.push(chosen);
+    }
+    return out;
+  };
+  return { eco: pick(true), rec: base.slice(), prem: pick(false) };
+}
+
+/* ---------- ready-made starters by audience (idea 5) ---------- */
+export interface Starter { key: string; label: string; icon: string; interests: string[]; who: string; days: string; hours: string }
+export const STARTERS: Starter[] = [
+  { key: "family", label: "משפחות", icon: "👨‍👩‍👧", interests: ["marine", "desert", "food"], who: "משפחה עם ילדים", days: "2 ימים", hours: "3-5 שעות" },
+  { key: "couple", label: "זוגות", icon: "💑", interests: ["marine", "desert", "lodging"], who: "זוג", days: "2 ימים", hours: "3-5 שעות" },
+  { key: "team", label: "גיבוש לחברות", icon: "🤝", interests: ["desert", "workshops", "marine", "food"], who: "קבוצה / חברה", days: "יום אחד", hours: "יום מלא" },
+  { key: "bach", label: "מסיבת רווקים/ות", icon: "🥂", interests: ["parties", "marine", "desert"], who: "חברים", days: "2 ימים", hours: "5-8 שעות" },
+];
+
+/* ---------- quote request to Itzik on WhatsApp (idea 7): a link the visitor presses, nothing is sent automatically ---------- */
+export const QUOTE_PHONE = "972542444505";
+export function quoteText(items: PackageItem[], o: { group?: string | null; tier?: string | null; people?: string | null; dates?: string | null; days?: string | null; hours?: string | null; url?: string }): string {
+  const lines = ["שלום איציק, אשמח לקבל הצעת מחיר לחבילה שהרכבתי באתר 🌴", ""];
+  if (o.group) lines.push(`🧭 סוג הקבוצה: ${o.group}`);
+  if (o.tier) lines.push(`🏷️ רמת החבילה: ${o.tier}`);
+  if (o.people) lines.push(`👥 מספר אנשים: ${o.people}`);
+  if (o.dates) lines.push(`📅 תאריכים: ${o.dates}`);
+  if (o.days) lines.push(`📆 משך החבילה: ${o.days}`);
+  if (o.hours) lines.push(`⏰ שעות ביום: ${o.hours}`);
+  lines.push("", "הפריטים:");
+  items.forEach((i, n) => lines.push(`${n + 1}. ${i.name}${i.price ? ` – ${i.price.replace(/\.00$/, "")}` : i.level ? ` – ${i.level}` : ""}`));
+  if (o.url) lines.push("", `קישור לחבילה: ${o.url}`);
+  return lines.join("\n");
+}
+export const quoteUrl = (text: string) => `https://wa.me/${QUOTE_PHONE}?text=${encodeURIComponent(text)}`;

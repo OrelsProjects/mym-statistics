@@ -1,12 +1,21 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, MessageCircle, Plus, RotateCcw, Search, Share2, Sparkles, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { ArrowLeftRight, CalendarDays, Check, Copy, ExternalLink, List, Map as MapIcon, MapPin, MessageCircle, Plus, RotateCcw, Search, Send, Share2, Sparkles, X } from "lucide-react";
 import {
-  DAYS_CHIPS, HOURS_CHIPS, INTERESTS, PEOPLE_CHIPS, WEATHER_URL, WHO_CHIPS,
-  buildPackage, encodePackageToken, fmtShekel, newNonce, packageQuery, summaryText, totalOf,
-  type PackageItem,
+  DAYS_CHIPS, HOURS_CHIPS, INTERESTS, KIND_LABEL, PEOPLE_CHIPS, SLOT_ICON, SLOT_LABEL, STARTERS, TIERS, WEATHER_URL, WHO_CHIPS,
+  alternativesFor, buildItinerary, buildPackage, encodePackageToken, fmtShekel, kindOf, monthOf, newNonce, packageQuery,
+  quoteText, quoteUrl, seasonNote, seasonOfMonth, suggestFor, summaryText, tiersFrom, totalOf,
+  type PackageItem, type Season, type Starter, type TierKey,
 } from "./packageData";
+import { PLACE_BY_ID } from "./places";
+
+// the map (Leaflet + OpenStreetMap) is downloaded only when the visitor opens it
+const PackageMap = dynamic(() => import("./packageMap"), {
+  ssr: false,
+  loading: () => <div className="flex h-72 items-center justify-center rounded-2xl bg-white text-sm font-bold text-[#94A3B8] ring-1 ring-[#E2E8F0]">טוענת מפה…</div>,
+});
 
 type Step = "interests" | "who" | "people" | "dates" | "days" | "hours" | "built";
 type Msg = { from: "bot" | "user"; text: string; weather?: boolean };
@@ -16,18 +25,20 @@ const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, ""
 const chip = "rounded-full bg-white px-3.5 py-2 text-sm font-extrabold text-[#0F172A] ring-1 ring-[#CBD5E1] transition active:scale-95";
 const cta = "flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-extrabold text-white transition active:scale-95";
 
+const GREETING = "היי, אני מורן ורוצה לעזור לכם לבנות חבילת חופשה, בואו נתחיל עם נושא.";
 const PRICE_NOTE = "המחירים כפי שמופיעים בעמוד כל מוצר (לאדם, ליחידה או לקבוצה, לפי הפירוט שבו). מוצרים ללא מחיר קבוע לא נכללים בסכום.";
 
-function Bubble({ m }: { m: Msg }) {
+function Bubble({ m, avatar }: { m: Msg; avatar?: boolean }) {
   return (
     <div className={`flex items-end gap-2 ${m.from === "user" ? "justify-end" : "justify-start"}`}>
-      {m.from === "bot" && (
+      {m.from === "bot" && avatar && (
         <img
           src="/moran-avatar.jpg"
           alt="מורן"
-          width={36}
-          height={36}
-          className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-[#E2E8F0]"
+          width={72}
+          height={72}
+          data-testid="moran-avatar"
+          className="h-[72px] w-[72px] shrink-0 rounded-full object-cover shadow-md ring-2 ring-white"
         />
       )}
       <div
@@ -66,6 +77,13 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [shared, setShared] = useState(false);
   const [copied, setCopied] = useState(false);
   const [nonce, setNonce] = useState("");
+  const [starter, setStarter] = useState<Starter | null>(null);
+  const [base, setBase] = useState<PackageItem[]>([]);
+  const [tier, setTier] = useState<TierKey | null>(null);
+  const [view, setView] = useState<"plan" | "list" | "map">("plan");
+  const [swapFor, setSwapFor] = useState<string | null>(null);
+  const [focus, setFocus] = useState<PackageItem | null>(null);
+  const [season, setSeason] = useState<{ s: Season; fromDates: boolean } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
@@ -75,10 +93,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     if (started.current) return;
     started.current = true;
     setNonce(newNonce());
-    setMsgs([
-      { from: "bot", text: "היי, אני מורן, איך אני יכולה לעזור לכם להרכיב חבילה?" },
-      { from: "bot", text: "ספרו לי מה מעניין אתכם באילת, אפשר לבחור כמה נושאים, ואבנה לכם חבילה מהמוצרים שבקטלוג." },
-    ]);
+    setMsgs([{ from: "bot", text: GREETING }]);
   }, []);
 
   useEffect(() => {
@@ -109,6 +124,19 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setStep("who");
   };
 
+  const chooseStarter = (st: Starter) => {
+    setStarter(st);
+    setPicked(st.interests);
+    setWho(st.who);
+    setDays(st.days);
+    setHours(st.hours);
+    say(
+      { from: "user", text: `${st.icon} חבילה מוכנה: ${st.label}` },
+      { from: "bot", text: `מעולה! הכנתי בסיס לחבילת ${st.label} (${st.days}, ${st.hours} ביום), ואחר כך אפשר לערוך הכול. כמה אנשים אתם?` },
+    );
+    setStep("people");
+  };
+
   const answerWho = (label: string | null) => {
     setWho(label);
     say({ from: "user", text: label ?? "מעדיפים לא לציין" }, { from: "bot", text: "וכמה אנשים אתם?" });
@@ -124,17 +152,28 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const answerDates = (text: string | null) => {
     const t = text?.trim().slice(0, 40) || "";
     setDates(t);
+    if (starter) {
+      say({ from: "user", text: t || "עוד לא נקבע" });
+      finish(starter.days, starter.hours, t);
+      return;
+    }
     say({ from: "user", text: t || "עוד לא נקבע" }, { from: "bot", text: "לכמה ימים תרצו את החבילה?" });
     setStep("days");
   };
 
-  const finish = (nextDays: string | null, nextHours: string | null) => {
-    const built = buildPackage(items, { interests: picked, who, days: nextDays, hours: nextHours });
+  const finish = (nextDays: string | null, nextHours: string | null, nextDates: string = dates) => {
+    const mo = monthOf(nextDates);
+    const se = seasonOfMonth(mo.month);
+    setSeason({ s: se, fromDates: mo.fromDates });
+    const built = buildPackage(items, { interests: picked, who, days: nextDays, hours: nextHours, season: se });
     setPkg(built);
+    setBase(built);
+    setTier("rec");
+    setView("plan");
     say({
       from: "bot",
       text: built.length
-        ? `הרכבתי לכם חבילה של ${built.length} פריטים מהקטלוג. אפשר להסיר פריטים, להוסיף עוד, ובסוף לשלוח את החבילה.`
+        ? `הרכבתי לכם חבילה של ${built.length} פריטים מהקטלוג, מסודרת כלו״ז יומי. אפשר להחליף או להסיר פריטים, לבחור רמת חבילה, ובסוף לבקש הצעת מחיר.`
         : "לא מצאתי מוצרים מתאימים בקטלוג. אפשר להוסיף פריטים ידנית.",
     });
     setStep("built");
@@ -151,14 +190,18 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     const t = label?.trim().slice(0, 40) || null;
     setHours(t);
     say({ from: "user", text: t || "לא משנה" });
-    finish(days, t);
+    finish(days, t, dates);
   };
 
   const restart = () => {
-    setMsgs([
-      { from: "bot", text: "מתחילים מחדש 🙂" },
-      { from: "bot", text: "מה מעניין אתכם באילת? אפשר לבחור כמה נושאים." },
-    ]);
+    setMsgs([{ from: "bot", text: "מתחילים מחדש 🙂 " + GREETING }]);
+    setStarter(null);
+    setBase([]);
+    setTier(null);
+    setSwapFor(null);
+    setFocus(null);
+    setSeason(null);
+    setView("plan");
     setStep("interests");
     setPicked([]);
     setWho(null);
@@ -174,15 +217,39 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setNonce(newNonce());
   };
 
-  const remove = (id: string) => setPkg(p => p.filter(i => i.id !== id));
-  const add = (i: PackageItem) => setPkg(p => (p.some(x => x.id === i.id) ? p : [...p, i]));
+  const remove = (id: string) => {
+    setPkg(p => p.filter(i => i.id !== id));
+    setSwapFor(null);
+  };
+  const add = (i: PackageItem) => {
+    setPkg(p => (p.some(x => x.id === i.id) ? p : [...p, i]));
+    setFocus(i);
+  };
+  const replace = (oldId: string, i: PackageItem) => {
+    setPkg(p => p.map(x => (x.id === oldId ? i : x)));
+    setSwapFor(null);
+  };
+
+  const group = starter?.label ?? who;
+  const tierLabel = tier ? TIERS.find(t => t.key === tier)?.label ?? null : null;
+  const tiers = useMemo(() => (base.length ? tiersFrom(base, items, who) : null), [base, items, who]);
+  const pickTier = (k: TierKey) => {
+    if (!tiers) return;
+    setTier(k);
+    setPkg(tiers[k]);
+    setSwapFor(null);
+  };
+  const plan = useMemo(() => buildItinerary(pkg, { days, hours, season: season?.s }), [pkg, days, hours, season]);
+  const suggestions = useMemo(() => (pkg.length ? suggestFor(pkg, items, focus && pkg.some(p => p.id === focus.id) ? focus : null, 3, who) : []), [pkg, items, focus, who]);
+  const noPlace = pkg.filter(i => !i.place);
 
   const total = totalOf(pkg);
   const link = useMemo(() => {
-    if (!shared || !pkg.length || typeof window === "undefined") return "";
-    const q = packageQuery({ dates, days, hours });
+    if (!pkg.length || !nonce || typeof window === "undefined") return "";
+    const q = packageQuery({ dates, days, hours, group, tier: tierLabel });
     return `${window.location.origin}/k/${encodePackageToken(nonce, people, pkg)}${q}`;
-  }, [shared, pkg, nonce, people, dates, days, hours]);
+  }, [pkg, nonce, people, dates, days, hours, group, tierLabel]);
+  const quoteHref = pkg.length ? quoteUrl(quoteText(pkg, { group, tier: tierLabel, people, dates, days, hours, url: link })) : "";
 
   const meta = { people, dates, days, hours };
   const waUrl = link ? `https://wa.me/?text=${encodeURIComponent(summaryText(pkg, { ...meta, url: link }))}` : "";
@@ -210,6 +277,73 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     return (query ? free.filter(i => norm(`${i.name} ${i.short} ${i.cat}`).includes(query)) : free.sort((a, b) => b.rank - a.rank)).slice(0, 25);
   }, [items, pkg, query]);
 
+  const pill = "rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]";
+
+  const swapPanel = (i: PackageItem) => {
+    const alts = alternativesFor(i, items, pkg, 3, who);
+    return (
+      <div className="flex flex-col gap-1.5 rounded-xl bg-[#FFF7ED] p-2 ring-1 ring-[#FED7AA]" data-testid="swap-panel">
+        <p className="text-xs font-extrabold text-[#9A3412]">{alts.length ? "להחליף ב:" : "אין חלופות נוספות בקטגוריה הזו"}</p>
+        {alts.map(a => (
+          <button key={a.id} onClick={() => replace(i.id, a)} className="flex items-center gap-2 rounded-lg bg-white p-1.5 text-right ring-1 ring-[#FFEDD5] active:scale-[0.98]">
+            {a.thumb ? <img src={a.thumb} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md object-cover" /> : <span className="h-10 w-10 shrink-0 rounded-md bg-[#F1F5F9]" />}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="break-words text-xs font-extrabold text-[#0F172A]">{a.name}</span>
+              <span className="text-[11px] font-semibold text-[#94A3B8]">{a.price ? a.price.replace(/\.00$/, "") : a.level ?? a.cat}</span>
+            </span>
+            <span className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black text-white" style={{ background: ORANGE }}>בחירה</span>
+          </button>
+        ))}
+      </div>
+    );
+  };
+  const actions = (i: PackageItem) => (
+    <span className="flex shrink-0 items-center gap-1 self-center">
+      <button
+        onClick={() => setSwapFor(s => (s === i.id ? null : i.id))}
+        aria-label={`החלפת ${i.name}`}
+        aria-expanded={swapFor === i.id}
+        className={`flex h-8 items-center gap-1 rounded-full px-2 text-[11px] font-black active:scale-90 ${swapFor === i.id ? "bg-[#F95C19] text-white" : "bg-[#FFF7ED] text-[#C2410C]"}`}
+      >
+        <ArrowLeftRight className="h-3.5 w-3.5" /> החלף
+      </button>
+      <button onClick={() => remove(i.id)} aria-label={`הסרת ${i.name}`} className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FEE2E2] text-[#DC2626] active:scale-90">
+        <X className="h-4 w-4" />
+      </button>
+    </span>
+  );
+  const row = (i: PackageItem) => (
+    <div key={i.id} className="flex flex-col gap-1.5">
+      <div className="flex items-center gap-2 rounded-xl bg-[#F8FAFC] p-1.5 ring-1 ring-[#EEF2F6]">
+        {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-lg bg-[#F1F5F9]" />}
+        <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col">
+          <span className="break-words text-[13px] font-extrabold leading-snug text-[#0F172A]">{i.name}</span>
+          <span className="text-[11px] font-semibold text-[#94A3B8]">{i.price ? i.price.replace(/\.00$/, "") : i.level ?? "מחיר לפי פנייה"}</span>
+        </a>
+        {actions(i)}
+      </div>
+      {swapFor === i.id && swapPanel(i)}
+    </div>
+  );
+  const card = (i: PackageItem) => (
+    <div key={i.id} className="flex flex-col gap-1.5">
+      <article className="flex items-stretch gap-2.5 overflow-hidden rounded-2xl bg-white p-2 shadow-sm ring-1 ring-[#E2E8F0]">
+        {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-xl object-cover" /> : <span className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-xl bg-[#F1F5F9]" />}
+        <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+          <span className="break-words text-sm font-extrabold leading-snug text-[#0F172A]">{i.name}</span>
+          <span className="text-xs font-semibold text-[#94A3B8]">{i.cat}</span>
+          {i.price ? (
+            <span className="text-base font-black tabular-nums text-[#0F172A]" dir="ltr" style={{ textAlign: "right" }}>{i.price.replace(/\.00$/, "")}</span>
+          ) : (
+            <span className="text-xs font-bold text-[#64748B]">{i.level ?? "מחיר לפי פנייה"}</span>
+          )}
+        </a>
+        {actions(i)}
+      </article>
+      {swapFor === i.id && swapPanel(i)}
+    </div>
+  );
+
   return (
     <section aria-label="הרכיבו חבילה" className="overflow-hidden rounded-[1.25rem] bg-[#F1F5F9] shadow-sm ring-1 ring-[#E2E8F0]">
       <div className="flex items-center gap-2 bg-[#070B1A] px-3.5 py-2.5 text-white">
@@ -223,7 +357,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       </div>
 
       <div className="flex flex-col gap-2 p-3">
-        {msgs.map((m, i) => <Bubble key={i} m={m} />)}
+        {msgs.map((m, i) => <Bubble key={i} m={m} avatar={m.from === "bot" && msgs[i - 1]?.from !== "bot"} />)}
 
         {step === "interests" && (
           <div className="flex flex-col gap-2 pt-1">
@@ -245,6 +379,17 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
             <button onClick={confirmInterests} disabled={!picked.length} className={`${cta} rgb-bg self-start disabled:opacity-40`}>
               המשך
             </button>
+            <div className="mt-1 flex flex-col gap-2 rounded-2xl bg-white p-2.5 ring-1 ring-[#E2E8F0]" data-testid="starters">
+              <p className="text-sm font-extrabold text-[#0F172A]">או התחילו מחבילה מוכנה, ותערכו אותה אחר כך:</p>
+              <div className="grid grid-cols-2 gap-2">
+                {STARTERS.map(st => (
+                  <button key={st.key} onClick={() => chooseStarter(st)} className="flex items-center gap-2 rounded-xl bg-[#FFF7ED] px-3 py-2.5 text-right text-sm font-extrabold text-[#9A3412] ring-1 ring-[#FED7AA] active:scale-95">
+                    <span className="text-xl">{st.icon}</span>
+                    <span className="leading-tight">{st.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
@@ -359,31 +504,140 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
 
         {step === "built" && (
           <div className="flex flex-col gap-2.5 pt-1" data-testid="package">
-            {(people || dates || days || hours) && (
+            {(people || dates || days || hours || group || tierLabel) && (
               <div className="flex flex-wrap gap-2 text-xs font-bold">
-                {people && <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">👥 {people} אנשים</span>}
-                {dates && <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">📅 {dates}</span>}
-                {days && <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">📆 {days}</span>}
-                {hours && <span className="rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]">⏰ {hours}</span>}
+                {group && <span className={pill}>🧭 {group}</span>}
+                {people && <span className={pill}>👥 {people} אנשים</span>}
+                {dates && <span className={pill}>📅 {dates}</span>}
+                {days && <span className={pill}>📆 {days}</span>}
+                {hours && <span className={pill}>⏰ {hours}</span>}
+                {tierLabel && <span className={pill}>🏷️ {tierLabel}</span>}
               </div>
             )}
-            {pkg.map(i => (
-              <article key={i.id} className="flex items-stretch gap-2.5 overflow-hidden rounded-2xl bg-white p-2 shadow-sm ring-1 ring-[#E2E8F0]">
-                {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-xl object-cover" /> : <span className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-xl bg-[#F1F5F9]" />}
-                <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
-                  <span className="break-words text-sm font-extrabold leading-snug text-[#0F172A]">{i.name}</span>
-                  <span className="text-xs font-semibold text-[#94A3B8]">{i.cat}</span>
-                  {i.price ? (
-                    <span className="text-base font-black tabular-nums text-[#0F172A]" dir="ltr" style={{ textAlign: "right" }}>{i.price.replace(/\.00$/, "")}</span>
-                  ) : (
-                    <span className="text-xs font-bold text-[#64748B]">{i.level ?? "מחיר לפי פנייה"}</span>
-                  )}
-                </a>
-                <button onClick={() => remove(i.id)} aria-label={`הסרת ${i.name}`} className="flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full bg-[#FEE2E2] text-[#DC2626] active:scale-90">
-                  <X className="h-4 w-4" />
+
+            {season && (
+              <p className="rounded-2xl bg-[#FFFBEB] px-3 py-2 text-xs font-bold leading-relaxed text-[#92400E] ring-1 ring-[#FDE68A]" data-testid="season">
+                {seasonNote(season.s, season.fromDates)}{" "}
+                <a href={WEATHER_URL} target="_blank" rel="noopener noreferrer" className="underline">לתחזית העדכנית</a>
+              </p>
+            )}
+
+            {tiers && (
+              <div className="flex flex-col gap-1.5" data-testid="tiers">
+                <p className="text-sm font-extrabold text-[#0F172A]">בחרו רמת חבילה</p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {TIERS.map(t => {
+                    const tt = totalOf(tiers[t.key]);
+                    const on = tier === t.key;
+                    return (
+                      <button
+                        key={t.key}
+                        onClick={() => pickTier(t.key)}
+                        aria-pressed={on}
+                        className={`flex flex-col items-center gap-0.5 rounded-2xl px-1.5 py-2 text-center ring-1 transition active:scale-95 ${on ? "text-white ring-transparent shadow-md" : "bg-white text-[#0F172A] ring-[#E2E8F0]"}`}
+                        style={on ? { background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" } : undefined}
+                      >
+                        <span className="text-sm font-black">{t.icon} {t.label}</span>
+                        <span className="text-base font-black tabular-nums" dir="ltr">{tt.priced ? fmtShekel(tt.sum) : "—"}</span>
+                        <span className={`text-[11px] font-bold ${on ? "text-white/85" : "text-[#94A3B8]"}`}>
+                          {tiers[t.key].length} פריטים{tt.unpriced ? ` · ${tt.unpriced} בהצעה` : ""}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] font-semibold text-[#94A3B8]">הרמות נבנות מאותן קטגוריות לפי המחירים שבאתר. מוצרים בלי מחיר קבוע נשארים כמו שהם. אחרי הבחירה אפשר לערוך הכול.</p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-1 rounded-full bg-white p-1 ring-1 ring-[#E2E8F0]" role="tablist" aria-label="תצוגת החבילה">
+              {([
+                ["plan", "לו״ז יומי", CalendarDays],
+                ["list", "רשימה", List],
+                ["map", "מפה", MapIcon],
+              ] as const).map(([k, label, Icon]) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={view === k}
+                  onClick={() => setView(k)}
+                  className={`flex items-center justify-center gap-1 rounded-full py-2 text-sm font-extrabold transition ${view === k ? "bg-[#070B1A] text-white" : "text-[#334155]"}`}
+                >
+                  <Icon className="h-4 w-4" /> {label}
                 </button>
-              </article>
-            ))}
+              ))}
+            </div>
+
+            {view === "plan" && (
+              <div className="flex flex-col gap-2" data-testid="itinerary">
+                {plan.stay.length > 0 && (
+                  <div className="rounded-2xl bg-white p-2.5 ring-1 ring-[#E2E8F0]">
+                    <p className="mb-1.5 text-sm font-black text-[#0F172A]">🛏️ לינה</p>
+                    <div className="flex flex-col gap-1.5">{plan.stay.map(i => row(i))}</div>
+                  </div>
+                )}
+                {plan.days.map(d => (
+                  <div key={d.n} className="rounded-2xl bg-white p-2.5 ring-1 ring-[#E2E8F0]">
+                    <p className="mb-1.5 text-base font-black text-[#0F172A]">יום {d.n}</p>
+                    <div className="flex flex-col gap-1.5">
+                      {d.slots.map(sl => (
+                        <div key={sl.slot} className="flex flex-col gap-1">
+                          <span className="text-xs font-extrabold text-[#64748B]">
+                            {SLOT_ICON[sl.slot]} {sl.slot === "m" && season?.s === "summer" ? "בוקר מוקדם" : SLOT_LABEL[sl.slot]}
+                          </span>
+                          <div className="flex min-w-0 flex-col gap-1.5">
+                            {sl.items.length ? sl.items.map(i => row(i)) : <span className="rounded-xl bg-[#F8FAFC] px-2.5 py-2 text-xs font-semibold text-[#94A3B8] ring-1 ring-dashed ring-[#E2E8F0]">זמן חופשי</span>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                {plan.extra.length > 0 && (
+                  <div className="rounded-2xl bg-white p-2.5 ring-1 ring-[#E2E8F0]">
+                    <p className="mb-1.5 text-sm font-black text-[#0F172A]">➕ תוספות ופריטים לבחירה</p>
+                    <div className="flex flex-col gap-1.5">{plan.extra.map(i => row(i))}</div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {view === "list" && <div className="flex flex-col gap-2.5" data-testid="list">{pkg.map(i => card(i))}</div>}
+
+            {view === "map" && (
+              <div className="flex flex-col gap-2" data-testid="map-view">
+                <PackageMap items={pkg} />
+                <p className="text-[11px] font-semibold text-[#94A3B8]">המיקומים משוערים, לפי שם המקום שמופיע בתיאור המוצר. אזורים כלליים מסומנים בעיגול.</p>
+                <div className="flex flex-col gap-1">
+                  {pkg.filter(i => i.place).map(i => (
+                    <span key={i.id} className="flex items-center gap-1.5 text-xs font-bold text-[#334155]"><MapPin className="h-3.5 w-3.5 text-[#F95C19]" />{i.name} · {PLACE_BY_ID[i.place!]?.label}</span>
+                  ))}
+                  {noPlace.length > 0 && (
+                    <p className="mt-1 text-xs font-semibold text-[#64748B]">ללא מיקום במפה ({noPlace.length}): {noPlace.map(i => i.name).join(" · ")}</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {suggestions.length > 0 && (
+              <div className="flex flex-col gap-1.5 rounded-2xl bg-[#F0F9FF] p-2.5 ring-1 ring-[#BAE6FD]" data-testid="suggestions">
+                <p className="text-sm font-black text-[#0C4A6E]">
+                  ✨ {focus && pkg.some(p => p.id === focus.id) ? `הולך טוב יחד עם "${focus.name}"` : "הולך טוב יחד עם החבילה שלכם"}
+                </p>
+                {suggestions.map(i => (
+                  <div key={i.id} className="flex items-center gap-2.5 rounded-xl bg-white p-1.5 ring-1 ring-[#E0F2FE]">
+                    {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-lg bg-[#F1F5F9]" />}
+                    <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col">
+                      <span className="break-words text-sm font-extrabold text-[#0F172A]">{i.name}</span>
+                      <span className="text-xs font-semibold text-[#64748B]">{KIND_LABEL[kindOf(i)] ?? i.cat} · {i.price ? i.price.replace(/\.00$/, "") : i.level ?? "מחיר לפי פנייה"}</span>
+                    </a>
+                    <button onClick={() => add(i)} aria-label={`הוספת ${i.name}`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white active:scale-90" style={{ background: ORANGE }}>
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="rounded-2xl bg-[#070B1A] p-3.5 text-white">
               <div className="flex items-baseline justify-between gap-2">
@@ -393,6 +647,19 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
               {total.unpriced > 0 && <p className="mt-1 text-xs font-semibold text-white/60">{total.unpriced} פריטים ללא מחיר קבוע, המחיר בהצעה אישית.</p>}
               <p className="mt-1 text-xs font-semibold text-white/50">{PRICE_NOTE}</p>
             </div>
+
+            {pkg.length > 0 && (
+              <a
+                href={quoteHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="quote"
+                className="flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-base font-black text-white shadow-[0_8px_22px_rgba(37,211,102,0.45)] transition active:scale-95"
+                style={{ background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)" }}
+              >
+                <Send className="h-5 w-5" /> בקשת הצעת מחיר בוואטסאפ
+              </a>
+            )}
 
             <button onClick={() => setAdding(a => !a)} className={`${cta} bg-white !text-[#0F172A] ring-1 ring-[#CBD5E1]`}>
               <Plus className="h-4 w-4" /> {adding ? "סגירה" : "הוספת פריט מהקטלוג"}
