@@ -3,7 +3,6 @@ import { CATALOG, CATALOG_SHARE_TOKEN, getCategory, getInfoByPath, getProductByP
 import { CategoryTile, CategoryView, Crumbs, InfoView, ProductDetail, SochnimHeader } from "./views";
 import SearchBox from "./searchBox";
 import { packageItems } from "./packageItems";
-import { ShareButton } from "../prices/priceViews";
 
 /** Catalog home. `base` set = public copy (/c/<token>): links stay inside it, no share-the-catalog button. */
 export function HomeView({ base }: { base?: string }) {
@@ -12,12 +11,13 @@ export function HomeView({ base }: { base?: string }) {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
       <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} />
-      {!base && (
-        <div className="flex justify-start">
-          <ShareButton token={CATALOG_SHARE_TOKEN} title="אתר סוכנים" basePath="/c" label="שיתוף האתר" />
-        </div>
-      )}
-      <SearchBox items={searchIndex()} base={base} packageItems={packageItems()} />
+      <SearchBox
+        items={searchIndex()}
+        base={base}
+        packageItems={packageItems()}
+        shareToken={base ? undefined : CATALOG_SHARE_TOKEN}
+        shareTitle="אתר סוכנים"
+      />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {secs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.image} text={s.text} base={base} />)}
       </div>

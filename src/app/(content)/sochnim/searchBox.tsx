@@ -6,6 +6,7 @@ import { Search, Sparkles, X } from "lucide-react";
 import PackageBuilder from "./packageBuilder";
 import type { PackageItem } from "./packageData";
 import type { SearchItem } from "./catalog";
+import { ShareButton } from "../prices/priceViews";
 
 // ignore geresh/quote variants so "ג'יפים", "ג׳יפים" and "גיפים" all match
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
@@ -15,11 +16,15 @@ export default function SearchBox({
   base,
   root = "/sochnim",
   packageItems,
+  shareToken,
+  shareTitle,
 }: {
   items: SearchItem[];
   base?: string;
   root?: string;
   packageItems?: PackageItem[];
+  shareToken?: string;
+  shareTitle?: string;
 }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"search" | "package">("search");
@@ -35,54 +40,56 @@ export default function SearchBox({
     [items, query],
   );
   return (
-    <div className="flex flex-col gap-2">
-      <div
-        className="flex items-stretch gap-2"
-        role="tablist"
-        aria-label="חיפוש או הרכבת חבילה"
-      >
-        <label
-          role="tab"
-          aria-selected={tab === "search"}
-          className={`flex min-w-0 flex-1 items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-sm ring-1 focus-within:ring-2 focus-within:ring-[#F95C19] ${tab === "search" ? "ring-[#E2E8F0]" : "opacity-70 ring-[#E2E8F0]"}`}
-        >
-          <Search className="h-5 w-5 shrink-0 text-[#94A3B8]" />
-          <input
-            value={q}
-            onChange={e => setQ(e.target.value)}
-            onFocus={() => setTab("search")}
-            placeholder="חיפוש בכל הקטלוג"
-            className="min-w-0 flex-1 bg-transparent text-base font-semibold text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
-          />
-          {q && (
+    <div className="flex flex-col gap-2" role="tablist" aria-label="חיפוש או הרכבת חבילה">
+      {(packageItems || shareToken) && (
+        <div className="flex flex-wrap items-center justify-start gap-2">
+          {packageItems && (
             <button
-              onClick={() => setQ("")}
-              aria-label="ניקוי חיפוש"
-              className="rounded-full p-1 text-[#64748B]"
+              type="button"
+              role="tab"
+              aria-selected={tab === "package"}
+              onClick={() => {
+                setTab(tab === "package" ? "search" : "package");
+                setOpened(true);
+              }}
+              className="flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-black leading-none text-white transition active:scale-95"
+              style={{
+                background: tab === "package"
+                  ? "linear-gradient(135deg, #E03900 0%, #FF2D55 100%)"
+                  : "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)",
+                boxShadow: "0 8px 22px rgba(255, 61, 20, 0.45)",
+              }}
             >
-              <X className="h-4 w-4" />
+              <Sparkles className="h-5 w-5 shrink-0" />
+              <span className="whitespace-nowrap">הרכיבו חבילה</span>
             </button>
           )}
-        </label>
-        {packageItems && (
+          {shareToken && <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" />}
+        </div>
+      )}
+      <label
+        role="tab"
+        aria-selected={tab === "search"}
+        className={`flex min-w-0 items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-sm ring-1 focus-within:ring-2 focus-within:ring-[#F95C19] ${tab === "search" ? "ring-[#E2E8F0]" : "opacity-70 ring-[#E2E8F0]"}`}
+      >
+        <Search className="h-5 w-5 shrink-0 text-[#94A3B8]" />
+        <input
+          value={q}
+          onChange={e => setQ(e.target.value)}
+          onFocus={() => setTab("search")}
+          placeholder="חיפוש בכל הקטלוג"
+          className="min-w-0 flex-1 bg-transparent text-base font-semibold text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
+        />
+        {q && (
           <button
-            role="tab"
-            aria-selected={tab === "package"}
-            onClick={() => {
-              setTab(tab === "package" ? "search" : "package");
-              setOpened(true);
-            }}
-            className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3 text-sm font-black shadow-sm transition active:scale-95 ${tab === "package" ? "rgb-bg text-white shadow-[0_0_14px_rgba(101,31,255,0.45)]" : "bg-white text-[#F95C19] ring-2 ring-[#F95C19]"}`}
+            onClick={() => setQ("")}
+            aria-label="ניקוי חיפוש"
+            className="rounded-full p-1 text-[#64748B]"
           >
-            <Sparkles className="h-4 w-4" />
-            <span className="leading-tight">
-              הרכיבו
-              <br />
-              חבילה
-            </span>
+            <X className="h-4 w-4" />
           </button>
         )}
-      </div>
+      </label>
       {packageItems && opened && (
         <div hidden={tab !== "package"}>
           <PackageBuilder items={packageItems} />
