@@ -74,8 +74,8 @@ export default function AuthProvider({
     setUserLogger(currentUser);
   }, [currentUser]);
 
-  // Shared price lists (/p/<token>) and shared products (/s/<token>) are public and standalone: never redirect them.
-  const isPublicShare = pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/");
+  // Shared price lists (/p/<token>) and shared products (/s/<token>), shared packages (/k/<token>) are public and standalone: never redirect them.
+  const isPublicShare = pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/");
 
   useEffect(() => {
     if (status === "loading" || isPublicShare) return;

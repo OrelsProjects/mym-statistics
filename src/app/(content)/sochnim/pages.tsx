@@ -2,6 +2,7 @@ import React from "react";
 import { CATALOG, CATALOG_SHARE_TOKEN, getCategory, getInfoByPath, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
 import { CategoryTile, CategoryView, Crumbs, InfoView, ProductDetail, SochnimHeader } from "./views";
 import SearchBox from "./searchBox";
+import { packageItems } from "./packageItems";
 import { ShareButton } from "../prices/priceViews";
 
 /** Catalog home. `base` set = public copy (/c/<token>): links stay inside it, no share-the-catalog button. */
@@ -16,7 +17,7 @@ export function HomeView({ base }: { base?: string }) {
           <ShareButton token={CATALOG_SHARE_TOKEN} title="אתר סוכנים" basePath="/c" label="שיתוף האתר" />
         </div>
       )}
-      <SearchBox items={searchIndex()} base={base} />
+      <SearchBox items={searchIndex()} base={base} packageItems={packageItems()} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {secs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.image} text={s.text} base={base} />)}
       </div>

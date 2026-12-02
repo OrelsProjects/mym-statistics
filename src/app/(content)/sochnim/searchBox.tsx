@@ -2,46 +2,133 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, X } from "lucide-react";
+import { Search, Sparkles, X } from "lucide-react";
+import PackageBuilder from "./packageBuilder";
+import type { PackageItem } from "./packageData";
 import type { SearchItem } from "./catalog";
 
 // ignore geresh/quote variants so "ג'יפים", "ג׳יפים" and "גיפים" all match
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
 
-export default function SearchBox({ items, base, root = "/sochnim" }: { items: SearchItem[]; base?: string; root?: string }) {
+export default function SearchBox({
+  items,
+  base,
+  root = "/sochnim",
+  packageItems,
+}: {
+  items: SearchItem[];
+  base?: string;
+  root?: string;
+  packageItems?: PackageItem[];
+}) {
   const [q, setQ] = useState("");
+  const [tab, setTab] = useState<"search" | "package">("search");
+  const [opened, setOpened] = useState(false);
   const query = norm(q.trim());
   const found = useMemo(
-    () => (query ? items.filter(i => norm(`${i.name} ${i.short} ${i.cat}`).includes(query)).slice(0, 30) : []),
+    () =>
+      query
+        ? items
+            .filter(i => norm(`${i.name} ${i.short} ${i.cat}`).includes(query))
+            .slice(0, 30)
+        : [],
     [items, query],
   );
   return (
     <div className="flex flex-col gap-2">
-      <label className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-sm ring-1 ring-[#E2E8F0] focus-within:ring-2 focus-within:ring-[#F95C19]">
-        <Search className="h-5 w-5 shrink-0 text-[#94A3B8]" />
-        <input
-          value={q}
-          onChange={e => setQ(e.target.value)}
-          placeholder="חיפוש בכל הקטלוג"
-          className="min-w-0 flex-1 bg-transparent text-base font-semibold text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
-        />
-        {q && (
-          <button onClick={() => setQ("")} aria-label="ניקוי חיפוש" className="rounded-full p-1 text-[#64748B]">
-            <X className="h-4 w-4" />
+      <div
+        className="flex items-stretch gap-2"
+        role="tablist"
+        aria-label="חיפוש או הרכבת חבילה"
+      >
+        <label
+          role="tab"
+          aria-selected={tab === "search"}
+          className={`flex min-w-0 flex-1 items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-sm ring-1 focus-within:ring-2 focus-within:ring-[#F95C19] ${tab === "search" ? "ring-[#E2E8F0]" : "opacity-70 ring-[#E2E8F0]"}`}
+        >
+          <Search className="h-5 w-5 shrink-0 text-[#94A3B8]" />
+          <input
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            onFocus={() => setTab("search")}
+            placeholder="חיפוש בכל הקטלוג"
+            className="min-w-0 flex-1 bg-transparent text-base font-semibold text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
+          />
+          {q && (
+            <button
+              onClick={() => setQ("")}
+              aria-label="ניקוי חיפוש"
+              className="rounded-full p-1 text-[#64748B]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </label>
+        {packageItems && (
+          <button
+            role="tab"
+            aria-selected={tab === "package"}
+            onClick={() => {
+              setTab(tab === "package" ? "search" : "package");
+              setOpened(true);
+            }}
+            className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3 text-sm font-black shadow-sm transition active:scale-95 ${tab === "package" ? "rgb-bg text-white shadow-[0_0_14px_rgba(101,31,255,0.45)]" : "bg-white text-[#F95C19] ring-2 ring-[#F95C19]"}`}
+          >
+            <Sparkles className="h-4 w-4" />
+            <span className="leading-tight">
+              הרכיבו
+              <br />
+              חבילה
+            </span>
           </button>
         )}
-      </label>
-      {query && (
+      </div>
+      {packageItems && opened && (
+        <div hidden={tab !== "package"}>
+          <PackageBuilder items={packageItems} />
+        </div>
+      )}
+      {tab === "search" && query && (
         <div className="flex flex-col gap-2">
-          <p className="px-1 text-sm font-semibold text-[#64748B]">{found.length ? `נמצאו ${found.length} מוצרים` : "לא נמצאו מוצרים"}</p>
+          <p className="px-1 text-sm font-semibold text-[#64748B]">
+            {found.length ? `נמצאו ${found.length} מוצרים` : "לא נמצאו מוצרים"}
+          </p>
           {found.map(i => (
-            <Link key={i.id} href={base && i.path.startsWith(root) ? base + i.path.slice(root.length) : i.path} className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
-              {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />}
+            <Link
+              key={i.id}
+              href={
+                base && i.path.startsWith(root)
+                  ? base + i.path.slice(root.length)
+                  : i.path
+              }
+              className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]"
+            >
+              {i.thumb ? (
+                <img
+                  src={i.thumb}
+                  alt=""
+                  loading="lazy"
+                  className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                />
+              ) : (
+                <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />
+              )}
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="break-words text-sm font-extrabold text-[#0F172A]">{i.name}</span>
-                <span className="text-xs font-semibold text-[#94A3B8]">{i.cat}</span>
+                <span className="break-words text-sm font-extrabold text-[#0F172A]">
+                  {i.name}
+                </span>
+                <span className="text-xs font-semibold text-[#94A3B8]">
+                  {i.cat}
+                </span>
               </span>
-              {i.price && <span className="shrink-0 text-sm font-black text-[#0F172A]" dir="ltr">{i.price}</span>}
+              {i.price && (
+                <span
+                  className="shrink-0 text-sm font-black text-[#0F172A]"
+                  dir="ltr"
+                >
+                  {i.price}
+                </span>
+              )}
             </Link>
           ))}
         </div>
