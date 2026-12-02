@@ -283,7 +283,7 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 pb-24 font-heebo lg:pb-10" dir="rtl">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 pb-8 font-heebo" dir="rtl">
       {/* Header */}
       <header className="rgb-ring rounded-[1.75rem]">
         <div className="relative overflow-hidden rounded-[1.75rem] bg-[#070B1A] px-4 pb-4 pt-5 text-white md:px-6">
@@ -300,7 +300,7 @@ export default function CalendarPage() {
               <button
                 onClick={() => addNew()}
                 aria-label="הוספת פעילות"
-                className="rgb-bg flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-extrabold text-white shadow-[0_0_16px_rgba(101,31,255,0.55)] md:hidden"
+                className="rgb-bg flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-extrabold text-white shadow-[0_0_16px_rgba(101,31,255,0.55)]"
               >
                 <Plus className="h-4 w-4" strokeWidth={3} />
                 חדש
@@ -440,14 +440,6 @@ export default function CalendarPage() {
         ))}
       </div>
 
-      {/* FAB */}
-      <button
-        onClick={() => addNew()}
-        aria-label="אירוע חדש"
-        className="rgb-bg fixed bottom-[5.5rem] left-4 z-[55] hidden h-14 w-14 md:flex items-center justify-center rounded-full text-white shadow-[0_8px_24px_rgba(101,31,255,0.45)] ring-4 ring-white transition active:scale-95 lg:bottom-10 lg:left-10 lg:h-16 lg:w-16"
-      >
-        <Plus className="h-7 w-7" strokeWidth={3} />
-      </button>
 
       <ScubaEventSheet event={scubaDetail} onClose={() => setScubaDetail(null)} />
       <EventSheet draft={draft} saving={saving} onClose={() => setDraft(null)} onSave={save} onDelete={remove} />

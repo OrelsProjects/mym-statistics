@@ -60,12 +60,12 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
   const SideNavigationBar = () => (
     <div
       className={cn(
-        "hidden lg:sticky lg:flex lg:w-60 4k:w-[24rem] inset-x-0 bottom-0 lg:left-0 z-40 bg-base-200 border-base-content/10 select-none",
+        "hidden lg:sticky lg:top-0 lg:flex lg:h-full lg:w-60 4k:w-[24rem] z-40 bg-base-200 border-base-content/10 select-none",
         props.className,
       )}
       ref={props.ref}
     >
-      <div className="h-16 4k:h-80 4k:w-[40rem] w-fit flex flex-col gap-2">
+      <div className="flex h-full min-h-0 w-full flex-col gap-2 4k:gap-4">
         {items.map(item => (
           <Item
             item={item}
@@ -103,7 +103,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     <nav
       aria-label="ניווט"
       data-testid="mobile-side-nav"
-      className="fixed inset-y-0 right-0 z-[60] flex w-[4.25rem] flex-col border-l border-base-content/10 bg-base-200 px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-[max(env(safe-area-inset-top),0.5rem)] select-none lg:hidden"
+      className="fixed inset-y-0 right-0 z-[60] flex w-[4.25rem] flex-col overflow-y-auto border-l border-base-content/10 bg-base-200 px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-[max(env(safe-area-inset-top),0.5rem)] select-none lg:hidden"
     >
       {items.map(item => (
         <MobileItem item={item} key={item.href} />
