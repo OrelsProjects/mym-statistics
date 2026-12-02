@@ -198,6 +198,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setStarter(null);
     setBase([]);
     setTier(null);
+    setAskKeep(null);
     setSwapFor(null);
     setFocus(null);
     setSeason(null);
@@ -233,11 +234,32 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const group = starter?.label ?? who;
   const tierLabel = tier ? TIERS.find(t => t.key === tier)?.label ?? null : null;
   const tiers = useMemo(() => (base.length ? tiersFrom(base, items, who) : null), [base, items, who]);
+  // items the visitor added or swapped in by hand = in the package but not in the current tier's own list
+  const manual = useMemo(() => {
+    if (!tiers || !tier) return [];
+    const own = new Set(tiers[tier].map(i => i.id));
+    return pkg.filter(i => !own.has(i.id));
+  }, [pkg, tiers, tier]);
+  const [askKeep, setAskKeep] = useState<TierKey | null>(null);
+  const applyTier = (k: TierKey, keep: boolean) => {
+    if (!tiers) return;
+    const next = tiers[k].slice();
+    if (keep) manual.forEach(m => { if (!next.some(x => x.id === m.id)) next.push(m); });
+    setTier(k);
+    setPkg(next);
+    setSwapFor(null);
+    setAskKeep(null);
+    const lbl = TIERS.find(t => t.key === k)?.label;
+    if (keep && manual.length) say({ from: "user", text: "כן, לשמור" }, { from: "bot", text: `עברנו לחבילה ה${lbl}, ושמרתי את ${manual.length} הפריטים שבחרתם ידנית.` });
+    else if (manual.length) say({ from: "user", text: "לא" }, { from: "bot", text: `בניתי מחדש את החבילה ה${lbl}.` });
+  };
   const pickTier = (k: TierKey) => {
     if (!tiers) return;
-    setTier(k);
-    setPkg(tiers[k]);
-    setSwapFor(null);
+    if (manual.length) {
+      setAskKeep(k);
+      return;
+    }
+    applyTier(k, false);
   };
   const plan = useMemo(() => buildItinerary(pkg, { days, hours, season: season?.s }), [pkg, days, hours, season]);
   const suggestions = useMemo(() => (pkg.length ? suggestFor(pkg, items, focus && pkg.some(p => p.id === focus.id) ? focus : null, 3, who) : []), [pkg, items, focus, who]);
@@ -546,6 +568,19 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                     );
                   })}
                 </div>
+                {askKeep && (
+                  <div className="flex items-end gap-2" data-testid="keep-manual">
+                    <img src="/moran-avatar.jpg" alt="מורן" width={72} height={72} className="h-[72px] w-[72px] shrink-0 rounded-full object-cover shadow-md ring-2 ring-white" />
+                    <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-2xl rounded-br-md bg-white px-3.5 py-2.5 ring-2 ring-[#F95C19]">
+                      <p className="text-[15px] font-extrabold leading-snug text-[#0F172A]">האם לשמור על הפריטים שנבחרו ידנית?</p>
+                      <p className="text-xs font-semibold text-[#64748B]">{manual.map(i => i.name).join(" · ")}</p>
+                      <div className="flex gap-2">
+                        <button onClick={() => applyTier(askKeep, true)} className={`${cta} flex-1`} style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}>כן</button>
+                        <button onClick={() => applyTier(askKeep, false)} className={`${cta} flex-1 bg-white !text-[#0F172A] ring-1 ring-[#CBD5E1]`}>לא</button>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <p className="text-[11px] font-semibold text-[#94A3B8]">הרמות נבנות מאותן קטגוריות לפי המחירים שבאתר. מוצרים בלי מחיר קבוע נשארים כמו שהם. אחרי הבחירה אפשר לערוך הכול.</p>
               </div>
             )}
