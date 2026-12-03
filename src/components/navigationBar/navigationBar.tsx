@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { NavigationBarItem, BottomBarItems } from "./_consts";
 import { cn } from "../../lib/utils";
@@ -82,10 +82,18 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
   );
 
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tab = searchParams?.get("tab");
 
   useEffect(() => {
-    setActiveItem(items.find(i => pathname.includes(i.href)));
-  }, [pathname, items]);
+    setActiveItem(
+      items.find(i => {
+        if (i.href === "/prices?tab=suppliers") return pathname === "/prices" && tab === "suppliers";
+        if ((i.href === "/prices" || i.href === "/catalog-prices") && pathname === "/prices" && tab === "suppliers") return false;
+        return pathname === i.href || pathname.startsWith(i.href + "/") || (pathname.includes(i.href) && i.href !== "/prices" && i.href !== "/catalog-prices");
+      }),
+    );
+  }, [pathname, tab, items]);
 
   const isItemActive = (item: NavigationBarItem) =>
     item.href === activeItem?.href;
@@ -114,7 +122,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
       )}
       key={item.href}
       data-onboarding-id={id}
-      data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : undefined}
+      data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined}
     >
       <div className="flex flex-col lg:flex-row gap-2 4k:gap-4 justify-center items-center">
         <span className="indicator relative">
@@ -173,7 +181,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
           alert && "bg-[#7C3AED]/15",
         )}
         data-onboarding-id={`navigation-bar-item-${item.label}-mobile`}
-        data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : undefined}
+        data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined}
         aria-label={
           isQuotes(item)
             ? alert

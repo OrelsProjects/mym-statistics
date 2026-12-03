@@ -1,14 +1,43 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Tags } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PRICE_LISTS, isSimple, type AnyPriceList } from "./priceLists";
 import { ACCENTS, PriceListView, SimpleListView } from "./priceViews";
 
-export default function PricesPage() {
+const tabToId = (tab: string | null): string | undefined => {
+  if (!tab) return undefined;
+  const t = tab.trim().toLowerCase();
+  if (t === "suppliers" || t === "ספקים" || t === "suppliers-2026") return "suppliers-2026";
+  if (t === "agents" || t === "sochnim" || t === "סוכנים" || t === "sochnim-2026-11-23") return "sochnim-2026-11-23";
+  return PRICE_LISTS.some(l => l.id === tab) ? tab : undefined;
+};
+
+const idToTab = (id: string) => {
+  if (id === "suppliers-2026") return "suppliers";
+  if (id === "sochnim-2026-11-23") return "agents";
+  return id;
+};
+
+function PricesPageInner() {
   const lists = PRICE_LISTS;
-  const [active, setActive] = useState(lists[0]?.id ?? "");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const fromUrl = tabToId(searchParams.get("tab"));
+  const [active, setActive] = useState(fromUrl ?? lists[0]?.id ?? "");
+
+  useEffect(() => {
+    if (fromUrl && fromUrl !== active) setActive(fromUrl);
+  }, [fromUrl, active]);
+
+  const select = (id: string) => {
+    setActive(id);
+    router.replace(`${pathname}?tab=${idToTab(id)}`, { scroll: false });
+  };
+
   const current = lists.find(l => l.id === active) ?? lists[0];
   const color = (l: AnyPriceList) => l.color ?? ACCENTS[lists.indexOf(l) % ACCENTS.length];
 
@@ -43,7 +72,7 @@ export default function PricesPage() {
                 return (
                   <button
                     key={l.id}
-                    onClick={() => setActive(l.id)}
+                    onClick={() => select(l.id)}
                     className={cn("shrink-0 rounded-full px-4 py-2 text-sm font-extrabold transition", on ? "text-white" : "bg-white text-[#334155] ring-1 ring-[#E2E8F0]")}
                     style={on ? { background: c, boxShadow: `0 4px 14px ${c}66` } : undefined}
                   >
@@ -57,5 +86,13 @@ export default function PricesPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function PricesPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto w-full max-w-3xl py-16" />}>
+      <PricesPageInner />
+    </Suspense>
   );
 }

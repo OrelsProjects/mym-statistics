@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import SizeContext from "../lib/context/sizeContext";
 import NavigationBar from "../components/navigationBar";
@@ -56,7 +57,7 @@ const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
           maxHeight: contentHeight,
         }}
       >
-        <NavigationBar ref={bottomBarRef} />
+        <Suspense fallback={null}><NavigationBar ref={bottomBarRef} /></Suspense>
 
         <ThemeProvider>
           <div className="relative z-[51]">
