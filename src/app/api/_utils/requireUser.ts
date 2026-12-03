@@ -8,7 +8,6 @@ import {
   parseBearerToken,
   verifyCognitoAccessToken,
 } from "./cognitoAccessToken";
-import { isStaffEmail } from "@/lib/staffAllowlist.server";
 
 export type AuthorizedUser =
   | { ok: true; session: Session; userId: string }
@@ -31,11 +30,9 @@ function unauthorizedResult(): AuthorizedUser {
 async function defaultFindUserById(id: string): Promise<{ id: string } | null> {
   const appUser = await prisma.appUser.findUnique({
     where: { id },
-    select: { id: true, email: true },
+    select: { id: true },
   });
-  if (!appUser) return null;
-  if (!(await isStaffEmail(appUser.email))) return null;
-  return { id: appUser.id };
+  return appUser;
 }
 
 function sessionForUserId(userId: string): Session {
