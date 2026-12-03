@@ -133,18 +133,7 @@
    "path": "/sochnim/workshops",
    "source": "https://sochnim.net/he/workshops/",
    "title": "סדנאות ופעילויות",
-   "subs": [
-    {
-     "title": "סדנאות צלילה חופשית",
-     "banner": "/sochnim/img/a2be1c23e509ca.webp",
-     "path": "/sochnim/workshops/workshopfree-diving"
-    },
-    {
-     "title": "סדנאות גוף ונפש",
-     "banner": "/sochnim/img/0ff19dc014b648.webp",
-     "path": "/sochnim/workshops/WorkshopsBoutique"
-    }
-   ],
+   "subs": [],
    "iframe": null,
    "intro": [],
    "products": []
@@ -292,41 +281,8 @@
    "subcats": [],
    "products": []
   },
-  "/sochnim/workshops/WorkshopsBoutique": {
-   "path": "/sochnim/workshops/WorkshopsBoutique",
-   "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/",
-   "title": "סדנאות גוף ונפש",
-   "subs": [],
-   "iframe": null,
-   "intro": [],
-   "products": [
-    "3461",
-    "3462",
-    "3463",
-    "3464",
-    "3465",
-    "3466",
-    "3467",
-    "3468",
-    "3469",
-    "3470",
-    "3471",
-    "3472"
-   ]
-  },
-  "/sochnim/workshops/workshopfree-diving": {
-   "path": "/sochnim/workshops/workshopfree-diving",
-   "source": "https://sochnim.net/he/workshops/workshopfree-diving/",
-   "title": "סדנאות צלילה חופשית",
-   "subs": [],
-   "iframe": null,
-   "intro": [],
-   "products": [
-    "3481",
-    "3482",
-    "3483"
-   ]
-  },
+
+
   "/sochnim/beach-events-and-parties/kisuski": {
    "path": "/sochnim/beach-events-and-parties/kisuski",
    "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/",
@@ -3345,7 +3301,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "מרגישים על טייס אוטומטי? הצטרפו לסדנה מעשית למיקוד הקשב, הרפיה וחיבור בין הראש לגוף. קבלו כלים פשוטים לשקט ורווחה נפשית גם ביום עמוס.",
    "images": [
@@ -3400,7 +3356,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "הצטרפו לסדנה מעשית המקנה כלים יומיומיים לוויסות רגשי, תרגילי נשימה וטפיחות EFT להפחתת מתחים, חיזוק החוסן האישי ויצירת רוגע ושפה תומכת בבית ובמשפחה.",
    "images": [
@@ -3451,7 +3407,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "מחפשים פעילות שוברת שגרה? סדנת ריקוד ותנועה חווייתית לצלילי מוזיקה מגוונת. חיבור טבעי, שמחה ואנרגיה מתחדשת לכל קבוצה, גם ללא ניסיון קודם.",
    "images": [
@@ -3506,7 +3462,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "סדנת העשרה ייחודית לחיזוק החוסן הגופני והרגשי. בואו ללמוד כיצד להתאים את שעות האכילה, הפעילות והמנוחה למחזוריות הטבע ולשעון הביולוגי שלכם.",
    "images": [
@@ -3577,7 +3533,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "מחפשים זמן איכות משותף? סדנת גיבוש מרגיעה ומחברת המשלבת מגע קשוב, שיאצו, רייקי או רפלקסולוגיה לבחירתכם. מותאם לזוגות, משפחות וצוותים בעבודה.",
    "images": [
@@ -3632,7 +3588,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "גלו את עולם הצ׳אקרות בסדנה חווייתית המשלבת נשימה, תנועה, צבע ודמיון מודרך. כלים פשוטים לאיזון פנימי, יציבות ושמחה בחיי היומיום. הירשמו עכשיו.",
    "images": [
@@ -3687,7 +3643,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "גלו את ההבדל בין נשמה תאומה לנשמה תואמת בסדנה חווייתית ליצירת זוגיות מודעת, שחרור דפוסים אוטומטיים והעמקת הקרבה והאהבה באמצעות דמיון מודרך.",
    "images": [
@@ -3742,7 +3698,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "הצטרפו לסדנה חווייתית המשלבת נשימה מעגלית, הפקת קול וידע מהרפואה הסינית. מרחב תומך לרוגע, שחרור רגשי וחיבור מחודש לשמחה בקצב האישי שלכם.",
    "images": [
@@ -3809,7 +3765,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "הצטרפו לסדנת הרפיה ודמיון מודרך המשלבת היכרות עם גלי המוח וגלי תטא. מרחב אישי לחיבור לגוף ולתודעה, יצירת עתיד רצוי וקבלת כלים מעשיים לרוגע ביומיום.",
    "images": [
@@ -3860,7 +3816,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "חוויה של שחרור והתחדשות בסדנה המשלבת ניעור, ריקוד חופשי ורגעי שקט. מרחב לתרגול אישי בקבוצה המעניק חיוניות, זרימה ושלווה עמוקה.",
    "images": [
@@ -3915,7 +3871,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "הזמינו סדנת תנועה רכה המשלבת צ'י קונג, נשימה וצלילים סיניים מרפאים. פעילות מגבשת ומרגיעה בטבע, מול הים או במדבר. מותאם לכל רמה, בעמידה או בישיבה.",
    "images": [
@@ -3966,7 +3922,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/WorkshopsBoutique"
+    "/sochnim/workshops"
    ],
    "short": "הצטרפו לסדנה חווייתית ומעשית על כוחה של שפת הדיבור ותשומת הלב. למדו לתרגל שפה חיובית, להכיר תודה ולהכניס יותר אנרגיה ושמחה לשגרה שלכם.",
    "images": [
@@ -4077,7 +4033,7 @@
     }
    ],
    "categories": [
-    "/sochnim/workshops/workshopfree-diving"
+    "/sochnim/workshops"
    ],
    "short": "מחפשים סדנת צלילה חופשית? הצטרפו למסע של 3 ימים עם גיל פוקס. יוגה, נשימות ותרגול מעשי בים. כולל לינה בוילת רקפת, ארוחות ותעודת Apnea Total.",
    "images": [
@@ -4099,7 +4055,7 @@
    "about": "",
    "content": [],
    "categories": [
-    "/sochnim/workshops/workshopfree-diving"
+    "/sochnim/workshops"
    ],
    "short": "שער הכניסה אל עולם הצלילה החופשית. קורס הצלילה מתאים למי שמגיע ללא כל ניסיון. מטרת הקורס היא לחשוף את החניכים, תוך 3 ימים, אל הקסם שיש בזמן צלילה מת..",
    "images": [
@@ -4121,7 +4077,7 @@
    "about": "",
    "content": [],
    "categories": [
-    "/sochnim/workshops/workshopfree-diving"
+    "/sochnim/workshops"
    ],
    "short": "סדנת צלילה חופשית חד יומית שיעור תאוריה - טכניקה בצלילה חופשית נשימה מודעת ונכונה השוואת לחצים בצלילה חופשית סשן מים סיכום וסיום",
    "images": [
