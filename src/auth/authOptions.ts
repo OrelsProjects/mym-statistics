@@ -35,6 +35,12 @@ export const authOptions: AuthOptions = {
     // }),
   ],
   callbacks: {
+    // keep Google's "email is verified" flag so agent accounts can only be linked by a verified email
+    async jwt({ token, profile }) {
+      const verified = (profile as { email_verified?: unknown } | undefined)?.email_verified;
+      if (typeof verified === "boolean") (token as Record<string, unknown>).emailVerified = verified;
+      return token;
+    },
     session: getSession,
     signIn,
   },

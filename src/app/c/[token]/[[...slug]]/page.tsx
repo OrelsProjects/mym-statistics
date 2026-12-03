@@ -1,4 +1,5 @@
 import React from "react";
+import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -46,7 +47,10 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
   if (!view) notFound();
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">{view}</div>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">
+        {params.token === CATALOG_SHARE_TOKEN && <AgentCircleRow />}
+        {view}
+      </div>
     </div>
   );
 }

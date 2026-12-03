@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { useSession } from "next-auth/react";
 import { ArrowLeftRight, CalendarDays, Check, Copy, ExternalLink, List, Map as MapIcon, MapPin, MessageCircle, Plus, RotateCcw, Search, Send, Share2, Sparkles, X } from "lucide-react";
 import {
   DAYS_CHIPS, HOURS_CHIPS, INTERESTS, KIND_LABEL, PEOPLE_CHIPS, SLOT_ICON, SLOT_LABEL, STARTERS, TIERS, WEATHER_URL, WHO_CHIPS,
@@ -95,6 +96,8 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [agentCode, setAgentCode] = useState("");
   const [codeBad, setCodeBad] = useState(false);
   const [codePrefill, setCodePrefill] = useState(false);
+  const { status: authStatus } = useSession();
+  const [boundAgent, setBoundAgent] = useState(false);
   const prefillRef = useRef<{ name: string; phone: string; email: string } | null>(null);
   const [qErr, setQErr] = useState<string | null>(null);
   const [qFile, setQFile] = useState<{ url: string; name: string } | null>(null);
@@ -109,6 +112,23 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setNonce(newNonce());
     setMsgs([{ from: "bot", text: GREETING }]);
   }, []);
+
+  // A signed-in agent whose Google account is bound to a code: prefill their own details; the server applies their price list.
+  useEffect(() => {
+    if (authStatus !== "authenticated") { setBoundAgent(false); return; }
+    let cancelled = false;
+    fetch("/api/agent/me", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (cancelled || !d?.linked || !d.contact) return;
+        setBoundAgent(true);
+        setAgentName(v => v.trim() ? v : d.contact.agentName ?? "");
+        setAgentPhone(v => v.trim() ? v : d.contact.agentPhone ?? "");
+        setAgentEmail(v => v.trim() ? v : d.contact.agentEmail ?? "");
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [authStatus]);
 
   // After the server confirms a code, prefill this agent's own contact (never another agent's). Don't overwrite edits.
   useEffect(() => {
@@ -893,6 +913,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                       <span className="text-xs font-bold text-[#64748B]">אימייל</span>
                       <input value={agentEmail} onChange={e => { setAgentEmail(e.target.value); setQErr(null); }} maxLength={120} inputMode="email" autoComplete="email" dir="ltr" className={`${input} text-right`} placeholder="name@example.com" />
                     </label>
+                    {boundAgent && <p className="text-xs font-bold text-[#16A34A]" data-testid="bound-agent">מחוברים כסוכן: הפרטים והמחירון האישי שלכם מופעלים אוטומטית.</p>}
                     <label className="flex flex-col gap-1">
                       <span className="text-xs font-bold text-[#64748B]">קוד סוכן (אם קיבלתם מאיתנו)</span>
                       <input value={agentCode} onChange={e => { setAgentCode(e.target.value); setQErr(null); setCodeBad(false); setCodePrefill(false); }} maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} dir="ltr" className={`${input} text-right`} placeholder="קוד סוכן" data-testid="agent-code" />

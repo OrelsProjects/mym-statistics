@@ -4,6 +4,7 @@ import { JWT } from "next-auth/jwt";
 import prisma from "../app/api/_db/db";
 import loggerServer from "../loggerServer";
 import { hash } from "bcrypt";
+import { cookies } from "next/headers";
 import { InvalidCredentialsError } from "../models/errors/InvalidCredentialsError";
 import { UnknownUserError } from "../models/errors/UnknownUserError";
 import UserAlreadyExistsError from "../models/errors/UserAlreadyExistsError";
@@ -30,6 +31,7 @@ export const getSession = async ({
 }) => {
   if (session?.user) {
     session.user.webUserId = token.sub!;
+    (session.user as { emailVerified?: boolean }).emailVerified = (token as { emailVerified?: boolean }).emailVerified === true;
   }
 
   const appUser = await prisma.appUser.findFirst({
@@ -45,6 +47,15 @@ export const getSession = async ({
       userId: appUser?.id,
     },
   };
+};
+
+/** The public "כניסת סוכן" button sets this short-lived cookie before the Google round trip. */
+const isAgentLogin = () => {
+  try {
+    return cookies().get("agent_login")?.value === "1";
+  } catch {
+    return false;
+  }
 };
 
 export const signIn = async (session: any) => {
@@ -78,6 +89,10 @@ export const signIn = async (session: any) => {
         } catch (e: any) {
           loggerServer.error("Error signing in", session.user.id, { error: e });
         }
+      } else if (isAgentLogin()) {
+        // A travel agent signing in from the public pages is NOT staff: no app_users row, so no session userId,
+        // so every staff/owner API (requireUser / requireOwner) keeps answering 401 for them.
+        return { ...session };
       } else {
         const newUser = await prisma.appUser.create({
           data: {

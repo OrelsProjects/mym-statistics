@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import { MessageCircle, Send } from "lucide-react";
 import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
@@ -72,6 +73,7 @@ export default async function SharedPackagePage({
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">
+        <AgentCircleRow />
         <div className="flex items-center justify-center gap-2 pt-1">
           <img src="/sochnim/logo.svg" alt="הסוכנים" className="h-9 w-9" />
           <span className="text-lg font-black text-[#0F172A]">

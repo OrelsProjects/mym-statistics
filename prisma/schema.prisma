@@ -237,6 +237,12 @@ model AgentCode {
   agentPhone String?  @map("agent_phone")
   agentEmail String?  @map("agent_email")
   notes      String?
+  /// Google account the agent signed in with and bound to this code (lowercase email); one account per code
+  googleEmail String?   @unique @map("google_email")
+  googleName  String?   @map("google_name")
+  googlePhoto String?   @map("google_photo")
+  linkedAt    DateTime? @map("linked_at")
+  lastLoginAt DateTime? @map("last_login_at")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 

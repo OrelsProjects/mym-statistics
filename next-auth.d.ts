@@ -4,6 +4,7 @@ declare module "next-auth" {
   interface SessionUser {
     userId: string;
     webUserId: string;
+    emailVerified?: boolean;
   }
 
   interface Session {

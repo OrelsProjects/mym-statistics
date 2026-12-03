@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Copy, Pencil, Trash2 } from "lucide-react";
 import { CONTACT_ERR, parseRequiredContact } from "@/lib/agentContact";
+import { successChime } from "@/lib/successChime";
 
 interface Code {
   id: string;
@@ -12,6 +13,11 @@ interface Code {
   agentPhone: string | null;
   agentEmail: string | null;
   notes: string | null;
+  googleEmail: string | null;
+  googleName: string | null;
+  googlePhoto: string | null;
+  linkedAt: string | null;
+  lastLoginAt: string | null;
   createdAt: string;
 }
 const LISTS = [
@@ -74,6 +80,7 @@ export default function AgentCodesPage() {
   const [edit, setEdit] = useState<(Form & { id: string }) | null>(null);
   const [editErr, setEditErr] = useState("");
   const [copied, setCopied] = useState("");
+  const [created, setCreated] = useState<{ code: string; name: string } | null>(null);
 
   useEffect(() => {
     fetch("/api/agent-codes", { cache: "no-store" })
@@ -94,6 +101,19 @@ export default function AgentCodesPage() {
     if (!r?.ok) return setFormErr(ERR[d?.error] ?? "היצירה נכשלה, נסו שוב.");
     setCodes(c => [d.code, ...(c ?? [])]);
     setForm(empty);
+    setCreated({ code: d.code.code, name: d.code.agentName ?? "" });
+    successChime();
+  };
+  useEffect(() => {
+    if (!created) return;
+    const t = setTimeout(() => setCreated(null), 6000);
+    return () => clearTimeout(t);
+  }, [created]);
+  const unlink = async (c: Code) => {
+    if (!window.confirm(`לנתק את חשבון הגוגל מהקוד ${c.code}?`)) return;
+    const r = await fetch("/api/agent-codes/unlink", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: c.id }) }).catch(() => null);
+    const d = await r?.json().catch(() => null);
+    if (r?.ok) setCodes(cs => (cs ?? []).map(x => (x.id === c.id ? d.code : x)));
   };
   const saveEdit = async () => {
     if (!edit) return;
@@ -119,6 +139,27 @@ export default function AgentCodesPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-24 font-heebo" dir="rtl">
+      <style>{`
+        @keyframes ac-pop { 0% { transform: translate(-50%, -24px) scale(.85); opacity: 0 } 60% { transform: translate(-50%, 0) scale(1.04); opacity: 1 } 100% { transform: translate(-50%, 0) scale(1); opacity: 1 } }
+        @keyframes ac-ring { 0% { transform: scale(.4); opacity: .8 } 100% { transform: scale(1.7); opacity: 0 } }
+        @keyframes ac-draw { to { stroke-dashoffset: 0 } }
+        @media (prefers-reduced-motion: reduce) { .ac-anim, .ac-anim * { animation-duration: 1ms !important; animation-delay: 0s !important } }
+      `}</style>
+      {created && (
+        <div role="status" aria-live="polite" data-testid="code-created" onClick={() => setCreated(null)} className="ac-anim fixed left-1/2 top-4 z-[100] flex w-[min(92vw,22rem)] cursor-pointer items-center gap-3 rounded-2xl bg-white p-3.5 shadow-[0_12px_40px_rgba(22,163,74,0.35)] ring-2 ring-[#16A34A]" style={{ animation: "ac-pop .45s cubic-bezier(.2,.9,.3,1.2) both" }}>
+          <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#16A34A]">
+            <span className="absolute inset-0 rounded-full bg-[#16A34A]" style={{ animation: "ac-ring .9s ease-out .1s both" }} />
+            <svg viewBox="0 0 24 24" className="relative h-7 w-7" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" strokeDasharray="24" strokeDashoffset="24" style={{ animation: "ac-draw .45s ease-out .25s forwards" }} />
+            </svg>
+          </span>
+          <div className="min-w-0">
+            <p className="text-base font-black text-[#15803D]">הקוד נרשם בהצלחה</p>
+            <p className="truncate font-mono text-lg font-black text-[#0F172A]" dir="ltr">{created.code}</p>
+            {created.name && <p className="truncate text-xs font-semibold text-[#64748B]">{created.name}</p>}
+          </div>
+        </div>
+      )}
       <div className="flex items-start justify-between gap-2">
         <div>
           <h1 className="text-2xl font-extrabold text-[#0F172A]">קוד סוכן</h1>
@@ -177,6 +218,14 @@ export default function AgentCodesPage() {
                   </div>
                 )}
                 {c.notes && <p className="text-sm font-semibold text-[#64748B]">{c.notes}</p>}
+                {c.googleEmail ? (
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F0FDF4] px-2.5 py-1.5 text-xs font-bold text-[#15803D]" data-testid="code-linked">
+                    <span className="min-w-0 truncate">מקושר לגוגל · <span dir="ltr">{c.googleEmail}</span>{c.lastLoginAt ? ` · כניסה אחרונה ${new Date(c.lastLoginAt).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : ""}</span>
+                    <button onClick={() => unlink(c)} className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#DC2626] ring-1 ring-[#FECACA]">ניתוק</button>
+                  </div>
+                ) : (
+                  <p className="text-xs font-semibold text-[#94A3B8]" data-testid="code-unlinked">לא מקושר לחשבון גוגל</p>
+                )}
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#94A3B8]">נוצר {new Date(c.createdAt).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })}</span>
                   <div className="flex gap-1">

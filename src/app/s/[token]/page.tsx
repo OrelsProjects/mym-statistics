@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import * as soch from "@/app/(content)/sochnim/catalog";
 import * as ds from "@/app/(content)/deepsiam/catalog";
@@ -51,6 +52,7 @@ export default async function SharedProductPage({ params }: { params: { token: s
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 pb-12 pt-3 font-heebo">
+        {f.kind !== "deepsiam" && <AgentCircleRow />}
         {f.kind === "deepsiam" ? (
           <>
             <div className="flex items-center justify-center pt-1">

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "../_db/db";
 import Logger from "../../../loggerServer";
 import { requireOwner } from "../_utils/requireOwner";
+import { getAgentIdentity, resolveAgentCode } from "@/lib/agentAccount.server";
 import { LIST_NAMES, applyConsumerPrices, listPrices, normCode, type ListNo } from "@/lib/catalogPrices/server";
 import { packageItems } from "@/app/(content)/sochnim/packageItems";
 import { decodePackageToken, monthOf, seasonOfMonth, totalOf } from "@/app/(content)/sochnim/packageData";
@@ -38,9 +39,14 @@ export async function POST(req: NextRequest) {
     let codeName: string | null = null;
     let codePhone: string | null = null;
     let codeEmail: string | null = null;
-    if (typedCode) {
-      const c = await prisma.agentCode.findUnique({ where: { code: normCode(typedCode) } });
-      if (!c) return NextResponse.json({ error: "code" }, { status: 400 });
+    // no typed code: a signed-in agent whose Google account is bound to a code gets that code automatically (server-side)
+    let c = typedCode ? await prisma.agentCode.findUnique({ where: { code: normCode(typedCode) } }) : null;
+    if (typedCode && !c) return NextResponse.json({ error: "code" }, { status: 400 });
+    if (!typedCode) {
+      const who = await getAgentIdentity().catch(() => null);
+      if (who && !who.isStaff) c = await resolveAgentCode(who).catch(() => null);
+    }
+    if (c) {
       agentCode = c.code;
       list = (c.list === 2 || c.list === 3 ? c.list : 1) as ListNo;
       codeName = c.agentName;

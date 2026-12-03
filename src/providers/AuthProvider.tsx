@@ -52,7 +52,8 @@ export default function AuthProvider({
   useEffect(() => {
     switch (status) {
       case "authenticated":
-        if (session.user) {
+        // A travel agent (Google sign-in from the public pages) has no app_users row => no userId: not staff.
+        if (session.user?.userId) {
           setUser(session.user);
         } else {
           setUser(undefined);
@@ -75,11 +76,15 @@ export default function AuthProvider({
   }, [currentUser]);
 
   // Shared price lists (/p/<token>) and shared products (/s/<token>), shared packages (/k/<token>) are public and standalone: never redirect them.
-  const isPublicShare = pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/");
+  const isPublicShare = pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/agent" || pathname.startsWith("/agent/");
+  const isAgentOnly = status === "authenticated" && !session?.user?.userId;
 
   useEffect(() => {
     if (status === "loading" || isPublicShare) return;
-    if (status === "authenticated") {
+    if (status === "authenticated" && isAgentOnly) {
+      // agents never see the staff app: send them to the public agents' catalog
+      router.push("/c/uiMqxpklD6CyuyT6Hw6FAi_4");
+    } else if (status === "authenticated") {
       if (
         pathname.includes("login") ||
         pathname.includes("register") ||
@@ -95,7 +100,7 @@ export default function AuthProvider({
     }
   }, [status]);
 
-  if (status === "loading" && !isPublicShare) {
+  if ((status === "loading" || isAgentOnly) && !isPublicShare) {
     return (
       <div className="w-screen h-screen flex items-center justify-center">
         <Loading className="w-20 h-20" />
