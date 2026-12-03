@@ -29,7 +29,15 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
   const path = pathOf(root, params.slug);
   const brand = isDs ? "דיפ סיאם" : "הסוכנים";
   const t = path === root ? (isDs ? "דיפ סיאם" : "אתר סוכנים") : isDs ? ds.titleForPath(path) : titleForPath(path);
-  return { title: { absolute: `${t} | ${brand}` }, robots: { index: false, follow: false }, openGraph: { title: `${t} | ${brand}` } };
+  const title = `${t} | ${brand}`;
+  return {
+    applicationName: brand,
+    title: { absolute: title },
+    appleWebApp: { title: t },
+    robots: { index: false, follow: false },
+    openGraph: { title: { absolute: title }, siteName: brand },
+    twitter: { title: { absolute: title } },
+  };
 }
 
 export default async function PublicCatalogPage({ params }: { params: { token: string; slug?: string[] } }) {

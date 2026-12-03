@@ -47,8 +47,8 @@ export default function AgentCircle() {
     return () => { document.removeEventListener("mousedown", off); document.removeEventListener("touchstart", off); };
   }, [open]);
 
-  if (status === "loading") return <span className="block h-16 w-16 rounded-full bg-[#E2E8F0]/60" aria-hidden />;
-
+  // Signed-out markup is also used while the session is loading, so the first HTML already shows "כניסת סוכן"
+  // (no grey placeholder flash) and the live entry page has a visible, clickable login circle.
   if (status !== "authenticated") {
     return (
       <button
