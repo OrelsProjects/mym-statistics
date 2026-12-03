@@ -304,3 +304,29 @@ model AgentPriceListOverride {
   @@index([listId])
   @@map("agent_price_list_overrides")
 }
+
+/// Owner's task & reminder diary (יומן משימות). Dates are Asia/Jerusalem local days ("YYYY-MM-DD") and
+/// times are local "HH:mm"; remindAt is the absolute instant of the optional reminder. Owner-only.
+model DiaryItem {
+  id        String    @id @default(cuid())
+  title     String
+  /// Local day in Asia/Jerusalem, "YYYY-MM-DD"
+  date      String
+  /// Optional local time, "HH:mm"
+  time      String?
+  /// dive | jeep | meeting | reminder
+  type      String    @default("reminder")
+  done      Boolean   @default(false)
+  notes     String?
+  /// Optional reminder instant (UTC in the DB). No push notification is sent yet.
+  remindAt  DateTime? @map("remind_at")
+  /// "form" | "moran"
+  source    String?
+  createdBy String?   @map("created_by")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@index([date])
+  @@index([remindAt])
+  @@map("diary_items")
+}
