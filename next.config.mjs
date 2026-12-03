@@ -6,7 +6,11 @@ const deeptoursRedirects = JSON.parse(readFileSync(new URL("./src/app/(content)/
 const nextConfig = {
   // the separate /deeptours section was merged into /sochnim (Itzik, 1.12.2026)
   async redirects() {
-    return deeptoursRedirects;
+    return [
+      // Public front door: the agents' catalog only (no choice page, no Deep Siam).
+      { source: "/", destination: `/c/uiMqxpklD6CyuyT6Hw6FAi_4`, permanent: false },
+      ...deeptoursRedirects,
+    ];
   },
   images: {
     unoptimized: true, // So NextJS doesn't cache images and bill you for it

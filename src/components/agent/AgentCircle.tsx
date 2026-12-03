@@ -47,7 +47,7 @@ export default function AgentCircle() {
     return () => { document.removeEventListener("mousedown", off); document.removeEventListener("touchstart", off); };
   }, [open]);
 
-  if (status === "loading") return <span className="block h-14 w-14 rounded-full bg-[#E2E8F0]/60" aria-hidden />;
+  if (status === "loading") return <span className="block h-16 w-16 rounded-full bg-[#E2E8F0]/60" aria-hidden />;
 
   if (status !== "authenticated") {
     return (
@@ -56,7 +56,7 @@ export default function AgentCircle() {
         data-testid="agent-login"
         disabled={busy}
         onClick={() => { setBusy(true); startAgentLogin().catch(() => setBusy(false)); }}
-        className="flex h-14 w-14 flex-col items-center justify-center rounded-full text-[11px] font-black leading-[1.05] text-white shadow-md ring-2 ring-white disabled:opacity-70"
+        className="flex h-16 w-16 flex-col items-center justify-center rounded-full text-xs font-black leading-[1.05] text-white shadow-lg ring-2 ring-white disabled:opacity-70"
         style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 55%, #FF2D55 100%)" }}
         aria-label="כניסת סוכן עם Google"
       >
@@ -71,7 +71,7 @@ export default function AgentCircle() {
   return (
     <div ref={box} className="relative" data-testid="agent-avatar">
       <button type="button" onClick={() => setOpen(o => !o)} className="block rounded-full shadow-md ring-2 ring-white" aria-label="תפריט משתמש" aria-expanded={open}>
-        <Photo src={u?.image} name={u?.name} email={u?.email} size={56} />
+        <Photo src={u?.image} name={u?.name} email={u?.email} size={64} />
       </button>
       {open && (
         <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0]" dir="rtl" role="menu">
@@ -96,11 +96,14 @@ export default function AgentCircle() {
   );
 }
 
-/** Row placed at the top of a public page: the circle sits at the top-right corner. */
+/** Prominent circle pinned to the viewport's top-right corner (כניסת סוכן / Google avatar). */
 export function AgentCircleRow() {
   return (
-    <div className="flex justify-start" dir="rtl">
-      <AgentCircle />
-    </div>
+    <>
+      <div className="h-16 shrink-0" aria-hidden />
+      <div className="fixed top-3 right-3 z-50" dir="rtl">
+        <AgentCircle />
+      </div>
+    </>
   );
 }
