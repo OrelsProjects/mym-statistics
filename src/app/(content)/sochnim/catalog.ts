@@ -156,7 +156,7 @@ const HOME_ORDER = [
   "/sochnim/beach-events-and-parties", // מסיבות וארועי חוף
   "/sochnim/food-and-beverage", // מזומ"ש
   "/sochnim/accommodation-in-eilat", // לינה
-  "/sochnim/workshops", // סדנאות
+  "/sochnim/workshops", // סדנאות ופעילויות
   "/sochnim/desert-and-sea-packages", // מבצעי חופשה
 ];
 

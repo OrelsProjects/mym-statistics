@@ -131,7 +131,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
   const sources = [
     { href: p.source, label: p.origin === "deeptours" ? "deeptours.co.il" : "sochnim.net" },
     ...(p.dt ? [{ href: p.dt.source, label: "deeptours.co.il" }] : []),
-  ];
+  ].filter(s => !!s.href);
   return (
     <div className="flex flex-col gap-4">
       <Gallery images={images.length ? images : p.thumb ? [p.thumb] : []} alt={p.name} />

@@ -38,7 +38,7 @@
   },
   {
    "path": "/sochnim/workshops",
-   "title": "סדנאות",
+   "title": "סדנאות ופעילויות",
    "text": "",
    "image": "/sochnim/img/76e6e184f1b1f7.webp"
   },
@@ -54,7 +54,7 @@
  "nav": [
   {
    "path": "/sochnim/workshops",
-   "title": "סדנאות"
+   "title": "סדנאות ופעילויות"
   },
   {
    "path": "/sochnim/marine-activity",
@@ -84,8 +84,8 @@
  "footer": [
   {
    "path": "/sochnim/workshops",
-   "title": "סדנאות",
-   "sub": "סדנאות"
+   "title": "סדנאות ופעילויות",
+   "sub": "סדנאות ופעילויות"
   },
   {
    "path": "/sochnim/marine-activity",
@@ -132,7 +132,7 @@
   "/sochnim/workshops": {
    "path": "/sochnim/workshops",
    "source": "https://sochnim.net/he/workshops/",
-   "title": "סדנאות",
+   "title": "סדנאות ופעילויות",
    "subs": [
     {
      "title": "סדנאות צלילה חופשית",

@@ -178,7 +178,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       });
     }
     if (picked.every(k => k === "weather")) {
-      out.push({ from: "bot", text: "כדי שאוכל להרכיב חבילה, בחרו עוד לפחות נושא אחד מהרשימה (אטרקציות, לינה, סדנאות...)." });
+      out.push({ from: "bot", text: "כדי שאוכל להרכיב חבילה, בחרו עוד לפחות נושא אחד מהרשימה (אטרקציות, לינה, סדנאות ופעילויות...)." });
       say(...out);
       setPicked([]);
       return;
