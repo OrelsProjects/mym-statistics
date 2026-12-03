@@ -2,7 +2,6 @@ import React from "react";
 import Link from "next/link";
 import { ChevronLeft, ExternalLink, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
-import { DiaryHeaderButton } from "@/components/diary/DiaryHeaderButton";
 import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
 import Gallery from "./gallery";
 import { INFO_BY_ID, coverOf, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
@@ -12,11 +11,10 @@ export const ORANGE = "#F95C19";
 /** In the public catalog copy (/c/<token>) every internal /sochnim link is rewritten to stay inside it. */
 export const L = (path: string, base?: string) => (base && path.startsWith("/sochnim") ? base + path.slice("/sochnim".length) : path);
 
-export function SochnimHeader({ title, subtitle, small, homeHref, padForButtons, diaryButton }: { title: string; subtitle?: string; small?: boolean; homeHref?: string; padForButtons?: boolean; diaryButton?: boolean }) {
+export function SochnimHeader({ title, subtitle, small, homeHref, padForButtons }: { title: string; subtitle?: string; small?: boolean; homeHref?: string; padForButtons?: boolean }) {
   const href = homeHref ?? "/sochnim";
   return (
-    <header className="relative rounded-[1.75rem] bg-white ring-1 ring-[#E2E8F0]">
-      {diaryButton && <DiaryHeaderButton />}
+    <header className="rounded-[1.75rem] bg-white ring-1 ring-[#E2E8F0]">
       <div className={`relative flex flex-col items-center px-4 pb-5 text-center ${padForButtons ? "pt-[4.6rem]" : "pt-5"}`}>
         <Link
           href={href}

@@ -12,7 +12,7 @@ export async function HomeView({ base }: { base?: string }) {
   const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
-      <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} padForButtons={!!base} diaryButton={!!base} />
+      <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} padForButtons={!!base} />
       <SearchBox
         items={searchIndex().filter(i => !removed.has(i.id))}
         base={base}
