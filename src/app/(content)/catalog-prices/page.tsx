@@ -186,7 +186,7 @@ export default function CatalogPricesPage() {
         </>
       )}
       {confirm && createPortal(
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 px-4 max-lg:pl-4 max-lg:pr-[calc(4.25rem+1rem)]" role="dialog" aria-modal="true" aria-labelledby="remove-product-title" data-testid="remove-product-confirm">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 px-4 max-lg:pl-4 max-lg:pr-[calc(5.5rem+1rem)]" role="dialog" aria-modal="true" aria-labelledby="remove-product-title" data-testid="remove-product-confirm">
           <div className="w-full max-w-sm rounded-3xl bg-white p-5 text-center shadow-xl ring-1 ring-[#E2E8F0]">
             <h2 id="remove-product-title" className="text-lg font-black text-[#0F172A]">האם להסיר את המוצר לצמיתות?</h2>
             <p className="mt-2 text-sm font-semibold text-[#475569]">{confirm.name}</p>
