@@ -50,6 +50,8 @@ export interface PriceList {
 
 /** A plain price list: headings, each with the lines written under it (verbatim). */
 export interface SimpleRow {
+  /** Stable id for owner price overrides; also derived if missing. */
+  id?: string;
   text: string;
   label?: string;
   price?: string | null;

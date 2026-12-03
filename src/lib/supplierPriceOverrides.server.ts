@@ -1,0 +1,38 @@
+import prisma from "@/app/api/_db/db";
+import { PRICE_LISTS, isSimple, type AnyPriceList, type SimplePriceList } from "@/app/(content)/prices/priceLists";
+import {
+  SUPPLIERS_LIST_ID,
+  allSupplierLineIds,
+  applySupplierOverrides,
+} from "./supplierPriceOverrides";
+
+export { isOwnerSession } from "@/app/api/_utils/requireOwner";
+
+const suppliersList = () => {
+  const list = PRICE_LISTS.find(l => l.id === SUPPLIERS_LIST_ID);
+  if (!list || !isSimple(list)) throw new Error("suppliers list missing");
+  return list;
+};
+
+export async function loadSupplierOverrides(listId = SUPPLIERS_LIST_ID): Promise<Map<string, number>> {
+  try {
+    const rows = await prisma.supplierPriceOverride.findMany({ where: { listId } });
+    return new Map(rows.map(r => [r.lineId, r.price]));
+  } catch {
+    return new Map();
+  }
+}
+
+export function isKnownSupplierLineId(lineId: string, list: SimplePriceList = suppliersList()): boolean {
+  return allSupplierLineIds(list).includes(lineId);
+}
+
+export async function getSuppliersListWithOverrides(): Promise<SimplePriceList> {
+  const overrides = await loadSupplierOverrides();
+  return applySupplierOverrides(suppliersList(), overrides);
+}
+
+export async function getPriceListsWithOverrides(): Promise<AnyPriceList[]> {
+  const suppliers = await getSuppliersListWithOverrides();
+  return PRICE_LISTS.map(l => (l.id === SUPPLIERS_LIST_ID ? suppliers : l));
+}

@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PRICE_LISTS, findListByToken, isSimple } from "@/app/(content)/prices/priceLists";
 import { PriceListView, SimpleListView } from "@/app/(content)/prices/priceViews";
+import { getPriceListsWithOverrides } from "@/lib/supplierPriceOverrides.server";
+import { SUPPLIERS_SHARE_TOKEN } from "@/lib/supplierPriceOverrides";
 
 /**
  * Public, login-free view of ONE price list, reached only by its unguessable share token.
  * No site navigation, footer or links into the rest of the app.
  */
 export const dynamicParams = false;
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return PRICE_LISTS.filter(l => l.shareToken).map(l => ({ token: l.shareToken! }));
@@ -24,9 +27,12 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
   };
 }
 
-export default function SharedPriceListPage({ params }: { params: { token: string } }) {
-  const list = findListByToken(params.token);
-  if (!list) notFound();
+export default async function SharedPriceListPage({ params }: { params: { token: string } }) {
+  const staticList = findListByToken(params.token);
+  if (!staticList) notFound();
+  const list = params.token === SUPPLIERS_SHARE_TOKEN
+    ? (await getPriceListsWithOverrides()).find(l => l.shareToken === params.token) ?? staticList
+    : staticList;
   const color = list.color ?? "#00C2FF";
 
   return (

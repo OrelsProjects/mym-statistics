@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, ExternalLink, Phone, Search, Share2, Users, X } from "lucide-react";
+import { Check, ChevronDown, ExternalLink, Pencil, Phone, Search, Share2, Users, X } from "lucide-react";
+import { toast } from "react-toastify";
+import { parseShekelPrice, supplierLineId } from "@/lib/supplierPriceOverrides";
 import { cn } from "@/lib/utils";
 import type { PriceCategory, PriceItem, PriceList, SimplePriceList } from "./priceLists";
 
@@ -265,25 +267,140 @@ function ItemCard({ item, category, color }: { item: PriceItem; category: PriceC
   );
 }
 
-export function SimpleListView({ list, color, shareToken }: { list: SimplePriceList; color: string; shareToken?: string }) {
+function EditableSupplierPrice({
+  lineId,
+  price,
+  canEdit,
+  onSaved,
+}: {
+  lineId: string;
+  price: string;
+  canEdit?: boolean;
+  onSaved: (price: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(price);
+  const [saving, setSaving] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const start = () => {
+    setDraft(price);
+    setEditing(true);
+    setTimeout(() => inputRef.current?.focus(), 0);
+  };
+  const cancel = () => {
+    setEditing(false);
+    setDraft(price);
+  };
+  const save = async () => {
+    const n = parseShekelPrice(draft);
+    if (n === undefined) {
+      toast.error("נא להזין מחיר בשקלים שלמים", { rtl: true });
+      return;
+    }
+    if (String(n) === String(price)) {
+      setEditing(false);
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch("/api/supplier-prices", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lineId, price: n }),
+      });
+      if (!res.ok) throw new Error("save");
+      onSaved(String(n));
+      setEditing(false);
+      toast.success("המחיר עודכן", { rtl: true });
+    } catch {
+      toast.error("השמירה נכשלה", { rtl: true });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!canEdit) {
+    return <span className="shrink-0 text-lg font-black tabular-nums text-[#0F172A]">{price} ₪</span>;
+  }
+  if (editing) {
+    return (
+      <form
+        onSubmit={e => {
+          e.preventDefault();
+          void save();
+        }}
+        className="flex shrink-0 items-center gap-1"
+      >
+        <input
+          ref={inputRef}
+          data-testid="supplier-price-input"
+          value={draft}
+          onChange={e => setDraft(e.target.value.replace(/[^\d]/g, ""))}
+          onKeyDown={e => e.key === "Escape" && cancel()}
+          inputMode="numeric"
+          dir="ltr"
+          aria-label="מחיר בשקלים"
+          disabled={saving}
+          className="h-11 w-[4.75rem] rounded-lg bg-white px-2 text-center text-lg font-black tabular-nums outline-none ring-2 ring-[#0F172A]"
+        />
+        <span className="text-lg font-black">₪</span>
+        <button type="submit" disabled={saving} aria-label="שמירה" data-testid="supplier-price-save" className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0F172A] text-white">
+          <Check className="h-5 w-5" />
+        </button>
+        <button type="button" onClick={cancel} aria-label="ביטול" className="flex h-11 w-11 items-center justify-center rounded-lg text-[#334155] ring-1 ring-[#CBD5E1]">
+          <X className="h-5 w-5" />
+        </button>
+      </form>
+    );
+  }
+  return (
+    <button
+      type="button"
+      data-testid="supplier-price-edit"
+      onClick={start}
+      aria-label={price ? `עריכת מחיר ${price} שקל` : "הוספת מחיר"}
+      className="flex shrink-0 items-center gap-1 rounded-lg py-1 pl-1 pr-0.5"
+    >
+      {price ? <span className="text-lg font-black tabular-nums text-[#0F172A]">{price} ₪</span> : <span className="text-xs font-extrabold text-[#64748B]">הוספת מחיר</span>}
+      <Pencil className="h-4 w-4 text-[#64748B]" aria-hidden />
+    </button>
+  );
+}
+
+export function SimpleListView({ list, color, shareToken, canEdit }: { list: SimplePriceList; color: string; shareToken?: string; canEdit?: boolean }) {
   const accents = [color, "#00C2FF", "#FF8A00", "#00D97E", "#7C3AED", "#FFB300", "#2563FF"];
+  const [local, setLocal] = useState(list);
+  const setRowPrice = (lineId: string, price: string) => {
+    setLocal(cur => ({
+      ...cur,
+      groups: cur.groups.map(g => ({
+        ...g,
+        rows: g.rows.map((r, ri) => {
+          if (supplierLineId(g.title, r, ri) !== lineId) return r;
+          const label = (r.label || r.text).trim();
+          return { ...r, id: lineId, label, price, text: `${label} ${price} שקל` };
+        }),
+      })),
+    }));
+  };
   return (
     <div className="flex flex-col gap-3">
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
         <div className="rgb-bar h-1.5 w-full" />
         <div className="px-4 pb-4 pt-3">
           <div className="flex items-start justify-between gap-3">
-            <h2 className="min-w-0 text-xl font-black leading-tight text-[#0F172A]">{list.title}</h2>
-            <ShareButton token={shareToken} title={list.tab ?? list.title} />
+            <h2 className="min-w-0 text-xl font-black leading-tight text-[#0F172A]">{local.title}</h2>
+            <ShareButton token={shareToken} title={local.tab ?? local.title} />
           </div>
-          {list.subtitle && <p className="mt-1 text-sm font-bold" style={{ color }}>{list.subtitle}</p>}
+          {local.subtitle && <p className="mt-1 text-sm font-bold" style={{ color }}>{local.subtitle}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
-            <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[#334155]">{list.groups.length} פריטים</span>
+            <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[#334155]">{local.groups.length} פריטים</span>
           </div>
         </div>
       </section>
 
-      {list.groups.map((g, gi) => {
+      {local.groups.map((g, gi) => {
         const col = accents[gi % accents.length];
         const priced = g.rows.some(r => r.price);
         return (
@@ -293,16 +410,22 @@ export function SimpleListView({ list, color, shareToken }: { list: SimplePriceL
               <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
                 <h3 className="text-base font-extrabold leading-snug text-[#0F172A]">{g.title}</h3>
                 {g.rows.length === 0 && <p className="text-sm font-semibold text-[#94A3B8]">לא צוין מחיר בקובץ</p>}
-                {g.rows.map((r, ri) =>
-                  r.price ? (
-                    <div key={ri} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2" style={{ background: `${col}12`, boxShadow: `inset 0 0 0 1px ${col}33` }}>
+                {g.rows.map((r, ri) => {
+                  const lineId = supplierLineId(g.title, r, ri);
+                  return r.price ? (
+                    <div key={lineId} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2" style={{ background: `${col}12`, boxShadow: `inset 0 0 0 1px ${col}33` }}>
                       <span className="min-w-0 break-words text-sm font-bold text-[#334155]">{r.label}</span>
-                      <span className="shrink-0 text-lg font-black tabular-nums text-[#0F172A]">{r.price} ₪</span>
+                      <EditableSupplierPrice lineId={lineId} price={r.price} canEdit={canEdit} onSaved={p => setRowPrice(lineId, p)} />
+                    </div>
+                  ) : canEdit ? (
+                    <div key={lineId} className="flex items-center justify-between gap-3 rounded-xl bg-[#F8FAFC] px-3 py-2">
+                      <span className="min-w-0 break-words text-sm font-semibold text-[#334155]">{r.text}</span>
+                      <EditableSupplierPrice lineId={lineId} price="" canEdit onSaved={p => setRowPrice(lineId, p)} />
                     </div>
                   ) : (
-                    <p key={ri} className="break-words rounded-xl bg-[#F8FAFC] px-3 py-2 text-sm font-semibold text-[#334155]">{r.text}</p>
-                  ),
-                )}
+                    <p key={lineId} className="break-words rounded-xl bg-[#F8FAFC] px-3 py-2 text-sm font-semibold text-[#334155]">{r.text}</p>
+                  );
+                })}
                 {g.rows.length > 0 && !priced && g.rows.some(r => r.price === null) && (
                   <p className="text-xs font-semibold text-[#94A3B8]">לא צוינו מחירים בקובץ</p>
                 )}

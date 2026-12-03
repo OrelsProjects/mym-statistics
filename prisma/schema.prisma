@@ -276,3 +276,16 @@ model RemovedCatalogItem {
 
   @@map("removed_catalog_items")
 }
+
+/// Owner-edited prices for the suppliers price list, keyed by a stable line id from the generated JSON.
+/// Applied over the generated list; the JSON itself stays as extracted from the source file.
+model SupplierPriceOverride {
+  lineId    String   @id @map("line_id")
+  listId    String   @default("suppliers-2026") @map("list_id")
+  price     Int
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  updatedBy String?  @map("updated_by")
+
+  @@index([listId])
+  @@map("supplier_price_overrides")
+}
