@@ -23,42 +23,45 @@ function matches(item: PriceItem, q: string) {
 }
 
 
-/** Share one price list: native share sheet on phones, copy link elsewhere. */
-export function ShareButton({ token, title, basePath = "/p", label = "שיתוף" }: { token?: string; title: string; basePath?: string; label?: string }) {
-  const [done, setDone] = useState<"" | "copied" | "shared">("");
+/** Share one price list: native share sheet on phones (URL only), copy + toast elsewhere. */
+export function ShareButton({ token, basePath = "/p", label = "שיתוף", prominent = false }: { token?: string; title?: string; basePath?: string; label?: string; prominent?: boolean }) {
+  const [copied, setCopied] = useState(false);
   if (!token) return null;
   const share = async () => {
     const url = `${window.location.origin}${basePath}/${token}`;
     try {
-      if (navigator.share) {
-        await navigator.share({ title, url });
-        setDone("shared");
-      } else {
-        await navigator.clipboard.writeText(url);
-        setDone("copied");
+      if (typeof navigator.share === "function") {
+        await navigator.share({ url });
+        return;
       }
     } catch (e) {
       if ((e as Error)?.name === "AbortError") return;
-      try {
-        await navigator.clipboard.writeText(url);
-        setDone("copied");
-      } catch {
-        window.prompt("העתק את הקישור", url);
-      }
     }
-    window.setTimeout(() => setDone(""), 2200);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast.success("הקישור הועתק", { rtl: true });
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.prompt("העתק את הקישור", url);
+    }
   };
   return (
     <button
+      type="button"
       onClick={share}
-      aria-label="שיתוף המחירון"
+      data-testid={prominent ? "price-list-share" : undefined}
+      aria-label={label}
       className={cn(
-        "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-extrabold text-white transition active:scale-95",
-        done ? "bg-[#00B86B]" : "rgb-bg shadow-[0_0_14px_rgba(101,31,255,0.45)]",
+        "flex items-center justify-center font-extrabold text-white transition",
+        prominent
+          ? "h-12 w-full gap-2 rounded-2xl text-base active:scale-[0.98] sm:h-11 sm:w-auto sm:shrink-0 sm:rounded-full sm:px-6"
+          : "shrink-0 gap-1.5 rounded-full px-3.5 py-2 text-sm active:scale-95",
+        copied ? "bg-[#00B86B]" : "rgb-bg shadow-[0_0_14px_rgba(101,31,255,0.45)]",
       )}
     >
-      {done ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
-      {done === "copied" ? "הקישור הועתק" : done === "shared" ? "שותף" : label}
+      {copied ? <Check className={prominent ? "h-5 w-5" : "h-4 w-4"} /> : <Share2 className={prominent ? "h-5 w-5" : "h-4 w-4"} />}
+      {copied ? "הקישור הועתק" : label}
     </button>
   );
 }
@@ -97,9 +100,9 @@ export function PriceListView({ list, shareToken }: { list: PriceList; shareToke
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
         <div className="rgb-bar h-1.5 w-full" />
         <div className="px-4 pb-4 pt-2">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-3">
             <h2 className="min-w-0 text-xl font-black leading-tight text-[#0F172A]" dir="auto">{list.title}</h2>
-            <ShareButton token={shareToken} title={list.tab ?? list.title} />
+            <ShareButton token={shareToken} prominent />
           </div>
           {list.subtitle && <p className="mt-0.5 text-sm font-semibold text-[#64748B]">{list.subtitle}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
@@ -389,9 +392,9 @@ export function SimpleListView({ list, color, shareToken, canEdit }: { list: Sim
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
         <div className="rgb-bar h-1.5 w-full" />
         <div className="px-4 pb-4 pt-3">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-3">
             <h2 className="min-w-0 text-xl font-black leading-tight text-[#0F172A]">{local.title}</h2>
-            <ShareButton token={shareToken} title={local.tab ?? local.title} />
+            <ShareButton token={shareToken} prominent />
           </div>
           {local.subtitle && <p className="mt-1 text-sm font-bold" style={{ color }}>{local.subtitle}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
