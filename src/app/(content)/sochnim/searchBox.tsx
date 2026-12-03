@@ -43,7 +43,7 @@ export default function SearchBox({
   return (
     <div className="flex flex-col gap-2" role="tablist" aria-label="חיפוש או הרכבת חבילה">
       {(packageItems || shareToken) && (
-        <div className="flex flex-wrap items-center justify-start gap-2">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
           {packageItems && (
             <button
               type="button"
@@ -65,7 +65,7 @@ export default function SearchBox({
               <span className="whitespace-nowrap">הרכיבו חבילה</span>
             </button>
           )}
-          {shareToken && <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" />}
+          {shareToken && <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" className="h-11 px-4 py-0 text-[15px]" />}
         </div>
       )}
       <label
