@@ -22,14 +22,8 @@ export async function POST(req: NextRequest) {
   try {
     const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     if (!b) return NextResponse.json({ error: "bad request" }, { status: 400 });
-    const agentName = str(b.agentName, 80);
-    const agentPhone = str(b.agentPhone, 30);
-    const agentEmail = str(b.agentEmail, 120);
     const format = b.format === "pdf" || b.format === "docx" ? b.format : null;
     const packageUrl = str(b.packageUrl, 600);
-    if (!agentName || agentName.length < 2) return NextResponse.json({ error: "name" }, { status: 400 });
-    if (agentPhone && !PHONE.test(agentPhone)) return NextResponse.json({ error: "phone" }, { status: 400 });
-    if (agentEmail && !EMAIL.test(agentEmail)) return NextResponse.json({ error: "email" }, { status: 400 });
     if (!format || !packageUrl) return NextResponse.json({ error: "bad request" }, { status: 400 });
     let url: URL;
     try {
@@ -41,12 +35,24 @@ export async function POST(req: NextRequest) {
     const typedCode = str(b.agentCode, 40);
     let list: ListNo = 1;
     let agentCode: string | null = null;
+    let codeName: string | null = null;
+    let codePhone: string | null = null;
+    let codeEmail: string | null = null;
     if (typedCode) {
       const c = await prisma.agentCode.findUnique({ where: { code: normCode(typedCode) } });
       if (!c) return NextResponse.json({ error: "code" }, { status: 400 });
       agentCode = c.code;
       list = (c.list === 2 || c.list === 3 ? c.list : 1) as ListNo;
+      codeName = c.agentName;
+      codePhone = c.agentPhone;
+      codeEmail = c.agentEmail;
     }
+    const agentName = str(b.agentName, 80) || codeName;
+    const agentPhone = str(b.agentPhone, 30) || codePhone;
+    const agentEmail = str(b.agentEmail, 120) || codeEmail;
+    if (!agentName || agentName.length < 2) return NextResponse.json({ error: "name" }, { status: 400 });
+    if (agentPhone && !PHONE.test(agentPhone)) return NextResponse.json({ error: "phone" }, { status: 400 });
+    if (agentEmail && !EMAIL.test(agentEmail)) return NextResponse.json({ error: "email" }, { status: 400 });
     await applyConsumerPrices();
     const m = url.pathname.match(/^\/k\/([^/]+)$/);
     const pkg = m ? decodePackageToken(decodeURIComponent(m[1]), packageItems()) : null;

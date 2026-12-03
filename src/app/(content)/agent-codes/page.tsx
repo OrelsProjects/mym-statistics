@@ -2,8 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { Copy, Pencil, Trash2 } from "lucide-react";
+import { CONTACT_ERR, parseRequiredContact } from "@/lib/agentContact";
 
-interface Code { id: string; code: string; list: number; agentName: string | null; notes: string | null; createdAt: string }
+interface Code {
+  id: string;
+  code: string;
+  list: number;
+  agentName: string | null;
+  agentPhone: string | null;
+  agentEmail: string | null;
+  notes: string | null;
+  createdAt: string;
+}
 const LISTS = [
   { n: 1, label: "מחיר צרכן", color: "#16A34A" },
   { n: 2, label: "מחיר לקוח", color: "#2563EB" },
@@ -13,6 +23,7 @@ const ERR: Record<string, string> = {
   taken: "הקוד הזה כבר קיים.",
   code: "קוד: 4–40 תווים, אותיות, ספרות, מקף או קו תחתון, בלי רווחים.",
   list: "צריך לבחור מחירון.",
+  ...CONTACT_ERR,
 };
 const input = "w-full rounded-xl bg-white px-3 py-2.5 text-base font-semibold outline-none ring-1 ring-[#CBD5E1] focus:ring-2 focus:ring-[#F95C19]";
 
@@ -30,10 +41,30 @@ function ListPicker({ value, onChange }: { value: number; onChange: (n: number) 
   );
 }
 
-type Form = { code: string; list: number; agentName: string; notes: string };
-const empty: Form = { code: "", list: 3, agentName: "", notes: "" };
+type Form = { code: string; list: number; agentName: string; agentPhone: string; agentEmail: string; notes: string };
+const empty: Form = { code: "", list: 3, agentName: "", agentPhone: "", agentEmail: "", notes: "" };
+const missing = (c: Code) => !c.agentName || !c.agentPhone || !c.agentEmail;
 
-/** Owner only: codes travel agents type in the quote form; each maps to price list 1/2/3. */
+function ContactFields({ value, onChange, idPrefix }: { value: Pick<Form, "agentName" | "agentPhone" | "agentEmail">; onChange: (p: Partial<Form>) => void; idPrefix: string }) {
+  return (
+    <>
+      <label className="flex flex-col gap-1">
+        <span className="text-sm font-extrabold text-[#0F172A]">שם מלא <span className="text-[#DC2626]">*</span></span>
+        <input id={`${idPrefix}-name`} value={value.agentName} onChange={e => onChange({ agentName: e.target.value })} maxLength={80} autoComplete="name" className={input} placeholder="שם מלא" />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-sm font-extrabold text-[#0F172A]">טלפון נייד <span className="text-[#DC2626]">*</span></span>
+        <input id={`${idPrefix}-phone`} value={value.agentPhone} onChange={e => onChange({ agentPhone: e.target.value })} maxLength={20} inputMode="tel" autoComplete="tel" dir="ltr" className={`${input} text-right`} placeholder="050-0000000" />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-sm font-extrabold text-[#0F172A]">אימייל <span className="text-[#DC2626]">*</span></span>
+        <input id={`${idPrefix}-email`} value={value.agentEmail} onChange={e => onChange({ agentEmail: e.target.value })} maxLength={120} inputMode="email" autoComplete="email" dir="ltr" className={`${input} text-right`} placeholder="name@example.com" />
+      </label>
+    </>
+  );
+}
+
+/** Owner only: a code a travel agent types in the quote form; each maps to price list 1/2/3. */
 export default function AgentCodesPage() {
   const [codes, setCodes] = useState<Code[] | null>(null);
   const [error, setError] = useState<"" | "forbidden" | "load">("");
@@ -53,6 +84,8 @@ export default function AgentCodesPage() {
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
+    const parsed = parseRequiredContact(form);
+    if (!parsed.ok) return setFormErr(ERR[parsed.error]);
     setBusy(true);
     setFormErr("");
     const r = await fetch("/api/agent-codes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) }).catch(() => null);
@@ -64,6 +97,8 @@ export default function AgentCodesPage() {
   };
   const saveEdit = async () => {
     if (!edit) return;
+    const parsed = parseRequiredContact(edit);
+    if (!parsed.ok) return setEditErr(ERR[parsed.error]);
     setEditErr("");
     const r = await fetch("/api/agent-codes", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(edit) }).catch(() => null);
     const d = await r?.json().catch(() => null);
@@ -86,8 +121,8 @@ export default function AgentCodesPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-24 font-heebo" dir="rtl">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#0F172A]">קודי סוכנים</h1>
-          <p className="text-sm font-medium text-[#64748B]">סוכן שמקליד קוד בטופס הצעת המחיר מקבל קובץ לפי המחירון של הקוד. בלי קוד, או עם קוד לא מוכר: מחירים לצרכן. אותיות גדולות/קטנות לא משנות.</p>
+          <h1 className="text-2xl font-extrabold text-[#0F172A]">קוד סוכן</h1>
+          <p className="text-sm font-medium text-[#64748B]">לכל קוד חובה שם מלא, טלפון נייד ואימייל. סוכן שמקליד את הקוד בטופס הצעת המחיר מקבל קובץ לפי המחירון, והפרטים נשמרים בבקשה. בלי קוד, או עם קוד לא מוכר: מחירים לצרכן. אותיות גדולות/קטנות לא משנות.</p>
         </div>
         <a href="/catalog-prices" className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">💲 מחירונים</a>
       </div>
@@ -95,11 +130,11 @@ export default function AgentCodesPage() {
       {error === "load" && <p className="text-sm font-bold text-[#DC2626]">לא הצלחתי לטעון את הקודים.</p>}
       {codes && (
         <>
-          <form onSubmit={create} className="flex flex-col gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-[#E2E8F0]" data-testid="new-code">
+          <form onSubmit={create} noValidate className="flex flex-col gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-[#E2E8F0]" data-testid="new-code">
             <p className="text-base font-black text-[#0F172A]">קוד חדש</p>
             <ListPicker value={form.list} onChange={n => setForm(f => ({ ...f, list: n }))} />
             <input value={form.code} onChange={e => { setForm(f => ({ ...f, code: e.target.value })); setFormErr(""); }} maxLength={40} dir="ltr" autoCapitalize="none" spellCheck={false} className={`${input} text-right`} placeholder="קוד (ריק = קוד אקראי שאי אפשר לנחש)" />
-            <input value={form.agentName} onChange={e => setForm(f => ({ ...f, agentName: e.target.value }))} maxLength={80} className={input} placeholder="שם הסוכן / הסוכנות (לא חובה)" />
+            <ContactFields value={form} onChange={p => { setForm(f => ({ ...f, ...p })); setFormErr(""); }} idPrefix="new" />
             <input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} maxLength={500} className={input} placeholder="הערות (לא חובה)" />
             {formErr && <p className="text-sm font-bold text-[#DC2626]" role="alert">{formErr}</p>}
             <button disabled={busy} className="rounded-xl py-3 text-base font-black text-white disabled:opacity-60" style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}>
@@ -114,7 +149,7 @@ export default function AgentCodesPage() {
                 <article key={c.id} className="flex flex-col gap-2 rounded-2xl bg-white p-3 ring-2 ring-[#F95C19]">
                   <ListPicker value={edit.list} onChange={n => setEdit(e => e && { ...e, list: n })} />
                   <input value={edit.code} onChange={e => setEdit(x => x && { ...x, code: e.target.value })} maxLength={40} dir="ltr" className={`${input} text-right`} aria-label="קוד" />
-                  <input value={edit.agentName} onChange={e => setEdit(x => x && { ...x, agentName: e.target.value })} maxLength={80} className={input} placeholder="שם הסוכן" />
+                  <ContactFields value={edit} onChange={p => { setEdit(x => x && { ...x, ...p }); setEditErr(""); }} idPrefix="edit" />
                   <input value={edit.notes} onChange={e => setEdit(x => x && { ...x, notes: e.target.value })} maxLength={500} className={input} placeholder="הערות" />
                   {editErr && <p className="text-sm font-bold text-[#DC2626]" role="alert">{editErr}</p>}
                   <div className="flex gap-2">
@@ -132,11 +167,20 @@ export default function AgentCodesPage() {
                   </button>
                   <span className="shrink-0 rounded-full px-2 py-0.5 text-xs font-black text-white" style={{ background: l.color }}>{l.n} · {l.label}</span>
                 </div>
-                {(c.agentName || c.notes) && <p className="text-sm font-semibold text-[#334155]">{[c.agentName, c.notes].filter(Boolean).join(" · ")}</p>}
+                {missing(c) ? (
+                  <p className="text-sm font-bold text-[#C2410C]">חסרים פרטים חובה — יש להשלים בעריכה.</p>
+                ) : (
+                  <div className="flex flex-col gap-0.5 text-sm font-semibold text-[#334155]">
+                    <span className="font-extrabold text-[#0F172A]">{c.agentName}</span>
+                    <a href={`tel:${c.agentPhone}`} dir="ltr" className="text-[#2979FF]">{c.agentPhone}</a>
+                    <a href={`mailto:${c.agentEmail}`} dir="ltr" className="text-[#2979FF]">{c.agentEmail}</a>
+                  </div>
+                )}
+                {c.notes && <p className="text-sm font-semibold text-[#64748B]">{c.notes}</p>}
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#94A3B8]">נוצר {new Date(c.createdAt).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })}</span>
                   <div className="flex gap-1">
-                    <button onClick={() => { setEditErr(""); setEdit({ id: c.id, code: c.code, list: c.list, agentName: c.agentName ?? "", notes: c.notes ?? "" }); }} className="rounded-full p-2 text-[#334155] ring-1 ring-[#E2E8F0]" aria-label="עריכה"><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => { setEditErr(""); setEdit({ id: c.id, code: c.code, list: c.list, agentName: c.agentName ?? "", agentPhone: c.agentPhone ?? "", agentEmail: c.agentEmail ?? "", notes: c.notes ?? "" }); }} className="rounded-full p-2 text-[#334155] ring-1 ring-[#E2E8F0]" aria-label="עריכה"><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(c)} className="rounded-full p-2 text-[#DC2626] ring-1 ring-[#FECACA]" aria-label="מחיקה"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>

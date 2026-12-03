@@ -232,8 +232,11 @@ model AgentCode {
   /// stored lowercase; matched case-insensitively
   code      String   @unique
   list      Int
-  agentName String?  @map("agent_name")
-  notes     String?
+  /// required in the admin and API (column nullable only so older rows can be completed on edit)
+  agentName  String?  @map("agent_name")
+  agentPhone String?  @map("agent_phone")
+  agentEmail String?  @map("agent_email")
+  notes      String?
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 

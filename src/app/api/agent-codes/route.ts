@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "../_db/db";
 import { requireOwner } from "../_utils/requireOwner";
 import { normCode } from "@/lib/catalogPrices/server";
+import { parseRequiredContact } from "@/lib/agentContact";
 
 export const dynamic = "force-dynamic";
 
@@ -20,22 +21,27 @@ export async function GET() {
   return NextResponse.json({ codes }, { headers: { "Cache-Control": "no-store" } });
 }
 
-/** OWNER ONLY: create a code (typed, or a random unguessable one when empty). */
+/** OWNER ONLY: create a code (typed, or a random unguessable one when empty). Name, Israeli mobile and email are required. */
 export async function POST(req: NextRequest) {
   const auth = await requireOwner();
   if (!auth.ok) return auth.response;
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-  const list = listOf(b?.list);
+  if (!b) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  const list = listOf(b.list);
   if (!list) return NextResponse.json({ error: "list" }, { status: 400 });
-  const typed = str(b?.code, 40);
+  const contact = parseRequiredContact(b);
+  if (!contact.ok) return NextResponse.json({ error: contact.error }, { status: 400 });
+  const typed = str(b.code, 40);
   const code = typed ? normCode(typed) : newCode();
   if (!CODE.test(code)) return NextResponse.json({ error: "code" }, { status: 400 });
   if (await prisma.agentCode.findUnique({ where: { code } })) return NextResponse.json({ error: "taken" }, { status: 409 });
-  const row = await prisma.agentCode.create({ data: { code, list, agentName: str(b?.agentName, 80), notes: str(b?.notes, 500) } });
+  const row = await prisma.agentCode.create({
+    data: { code, list, agentName: contact.agentName, agentPhone: contact.agentPhone, agentEmail: contact.agentEmail, notes: str(b.notes, 500) },
+  });
   return NextResponse.json({ code: row });
 }
 
-/** OWNER ONLY: edit a code. */
+/** OWNER ONLY: edit a code. Name, Israeli mobile and email are required (also for older rows that were missing them). */
 export async function PATCH(req: NextRequest) {
   const auth = await requireOwner();
   if (!auth.ok) return auth.response;
@@ -44,11 +50,16 @@ export async function PATCH(req: NextRequest) {
   const list = listOf(b?.list);
   const typed = str(b?.code, 40);
   if (!id || !list || !typed) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  const contact = parseRequiredContact(b ?? {});
+  if (!contact.ok) return NextResponse.json({ error: contact.error }, { status: 400 });
   const code = normCode(typed);
   if (!CODE.test(code)) return NextResponse.json({ error: "code" }, { status: 400 });
   const clash = await prisma.agentCode.findUnique({ where: { code } });
   if (clash && clash.id !== id) return NextResponse.json({ error: "taken" }, { status: 409 });
-  const row = await prisma.agentCode.update({ where: { id }, data: { code, list, agentName: str(b?.agentName, 80), notes: str(b?.notes, 500) } }).catch(() => null);
+  const row = await prisma.agentCode.update({
+    where: { id },
+    data: { code, list, agentName: contact.agentName, agentPhone: contact.agentPhone, agentEmail: contact.agentEmail, notes: str(b?.notes, 500) },
+  }).catch(() => null);
   if (!row) return NextResponse.json({ error: "not found" }, { status: 404 });
   return NextResponse.json({ code: row });
 }

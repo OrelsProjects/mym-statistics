@@ -96,7 +96,7 @@ export default function CatalogPricesPage() {
             <b className="text-[#16A34A]">צרכן</b> מוצג לכולם באתר (ריק = מחיר הקטלוג). <b className="text-[#2563EB]">לקוח</b> ו<b className="text-[#C2410C]">סוכן</b> לא מוצגים באתר, רק בהצעת מחיר עם קוד סוכן. בשקלים.
           </p>
         </div>
-        <a href="/agent-codes" className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">🔑 קודי סוכנים</a>
+        <a href="/agent-codes" className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">🔑 קוד סוכן</a>
       </div>
       {error === "forbidden" && <p className="rounded-xl bg-[#FEF2F2] p-3 text-sm font-bold text-[#B91C1C]">המסך הזה זמין רק לבעל האתר.</p>}
       {error === "load" && <p className="text-sm font-bold text-[#DC2626]">לא הצלחתי לטעון את המחירונים.</p>}

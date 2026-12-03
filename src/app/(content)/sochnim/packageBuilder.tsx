@@ -94,6 +94,8 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [agentEmail, setAgentEmail] = useState("");
   const [agentCode, setAgentCode] = useState("");
   const [codeBad, setCodeBad] = useState(false);
+  const [codePrefill, setCodePrefill] = useState(false);
+  const prefillRef = useRef<{ name: string; phone: string; email: string } | null>(null);
   const [qErr, setQErr] = useState<string | null>(null);
   const [qFile, setQFile] = useState<{ url: string; name: string } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -107,6 +109,35 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setNonce(newNonce());
     setMsgs([{ from: "bot", text: GREETING }]);
   }, []);
+
+  // After the server confirms a code, prefill this agent's own contact (never another agent's). Don't overwrite edits.
+  useEffect(() => {
+    const code = agentCode.trim();
+    if (code.length < 4) {
+      setCodePrefill(false);
+      return;
+    }
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch("/api/package-quotes/code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+        const d = await r.json().catch(() => null);
+        if (cancelled || !r.ok || !d?.agentName) return;
+        const prev = prefillRef.current;
+        const take = (cur: string, old: string | undefined, next: string) => (!cur.trim() || (old && cur.trim() === old) ? next : cur);
+        setAgentName(v => take(v, prev?.name, d.agentName));
+        setAgentPhone(v => take(v, prev?.phone, d.agentPhone));
+        setAgentEmail(v => take(v, prev?.email, d.agentEmail));
+        prefillRef.current = { name: d.agentName, phone: d.agentPhone, email: d.agentEmail };
+        setCodePrefill(true);
+        setCodeBad(false);
+        setQErr(null);
+      } catch {
+        /* keep what the agent typed */
+      }
+    }, 400);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [agentCode]);
 
   useEffect(() => {
     if (msgs.length > 2) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -340,7 +371,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     const code = skipCode ? "" : agentCode.trim();
     if (skipCode) setAgentCode("");
     setCodeBad(false);
-    if (name.length < 2) return setQErr("נא לרשום את שם הסוכן");
+    if (name.length < 2 && !code) return setQErr("נא לרשום את שם הסוכן");
     if (phone && !PHONE_RE.test(phone)) return setQErr("מספר הטלפון לא נראה תקין");
     if (email && !EMAIL_RE.test(email)) return setQErr("כתובת האימייל לא נראית תקינה");
     setQErr(null);
@@ -864,8 +895,9 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                     </label>
                     <label className="flex flex-col gap-1">
                       <span className="text-xs font-bold text-[#64748B]">קוד סוכן (אם קיבלתם מאיתנו)</span>
-                      <input value={agentCode} onChange={e => { setAgentCode(e.target.value); setQErr(null); setCodeBad(false); }} maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} dir="ltr" className={`${input} text-right`} placeholder="קוד סוכן" data-testid="agent-code" />
+                      <input value={agentCode} onChange={e => { setAgentCode(e.target.value); setQErr(null); setCodeBad(false); setCodePrefill(false); }} maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} dir="ltr" className={`${input} text-right`} placeholder="קוד סוכן" data-testid="agent-code" />
                     </label>
+                    {codePrefill && !codeBad && <p className="text-xs font-bold text-[#16A34A]" data-testid="code-prefill">מילאתי את הפרטים לפי קוד הסוכן. אפשר לערוך אם צריך.</p>}
                     {qErr && <p className="text-sm font-bold text-[#DC2626]" role="alert">{qErr}</p>}
                     {codeBad && qStep === "form" && (
                       <button type="button" onClick={() => submitQuote(undefined, true)} className="self-start rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">

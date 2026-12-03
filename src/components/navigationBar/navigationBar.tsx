@@ -70,7 +70,13 @@ function useUnreadQuotes(enabled: boolean) {
 const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
   const { user } = useAppSelector(state => state.auth);
   const { unread, owner } = useUnreadQuotes(!!user);
-  const items = useMemo(() => BottomBarItems.filter(i => !i.ownerOnly || owner), [owner]);
+  const items = useMemo(
+    () =>
+      BottomBarItems.filter(i => !i.ownerOnly || owner).map(i =>
+        owner && i.ownerHref ? { ...i, href: i.ownerHref } : i,
+      ),
+    [owner],
+  );
   const [activeItem, setActiveItem] = useState<NavigationBarItem | undefined>(
     items[0],
   );
@@ -108,7 +114,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
       )}
       key={item.href}
       data-onboarding-id={id}
-      data-testid={isQuotes(item) ? "quotes-nav" : undefined}
+      data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : undefined}
     >
       <div className="flex flex-col lg:flex-row gap-2 4k:gap-4 justify-center items-center">
         <span className="indicator relative">
@@ -167,7 +173,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
           alert && "bg-[#7C3AED]/15",
         )}
         data-onboarding-id={`navigation-bar-item-${item.label}-mobile`}
-        data-testid={isQuotes(item) ? "quotes-nav" : undefined}
+        data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : undefined}
         aria-label={
           isQuotes(item)
             ? alert
