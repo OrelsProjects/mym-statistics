@@ -7,6 +7,7 @@ import PackageBuilder from "./packageBuilder";
 import type { PackageItem } from "./packageData";
 import type { SearchItem } from "./catalog";
 import { ShareButton } from "../prices/priceViews";
+import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
 
 // ignore geresh/quote variants so "ג'יפים", "ג׳יפים" and "גיפים" all match
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
@@ -128,14 +129,7 @@ export default function SearchBox({
                   {i.cat}
                 </span>
               </span>
-              {i.price && (
-                <span
-                  className="shrink-0 text-sm font-black text-[#0F172A]"
-                  dir="ltr"
-                >
-                  {i.price}
-                </span>
-              )}
+              <AgentProductPrice itemId={i.id} catalogPrice={i.price} variant="inline" />
             </Link>
           ))}
         </div>

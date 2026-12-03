@@ -51,3 +51,12 @@ export async function resolveAgentCode(id: AgentIdentity) {
   }
   return code;
 }
+
+/** A travel agent signed in with Google and bound to a code. Staff and anonymous callers get null. */
+export async function requireLinkedAgent() {
+  const id = await getAgentIdentity();
+  if (!id || id.isStaff) return null;
+  const code = await resolveAgentCode(id);
+  if (!code) return null;
+  return { id, code };
+}

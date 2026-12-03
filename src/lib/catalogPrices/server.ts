@@ -4,8 +4,9 @@ import { PRODUCTS } from "@/app/(content)/sochnim/catalog";
 
 /**
  * Itzik's price lists for the agents' catalog (table item_prices). SERVER ONLY.
- * Publicly only list 1 (consumer) is ever used: applyConsumerPrices() writes it over the copied catalog price
- * before a public page renders; lists 2/3 are read only by the quote API for a valid agent code.
+ * Public pages only ever apply list 1 (consumer). List 3 (agent) is returned only by the authenticated
+ * /api/agent/prices endpoint to a signed-in agent whose Google account is linked to a code.
+ * List 2 (client) is never sent to agents or to public pages; it is used only in the quote API / owner tools.
  */
 export type ListNo = 1 | 2 | 3;
 export const LIST_NAMES: Record<ListNo, string> = { 1: "מחיר צרכן", 2: "מחיר לקוח", 3: "מחיר סוכן" };
@@ -56,6 +57,21 @@ export async function listPrices(list: ListNo, ids: string[]): Promise<Record<st
   rows.forEach(r => {
     const v = list === 2 ? r.client : r.agent;
     if (v != null) out[r.itemId] = v;
+  });
+  return out;
+}
+
+
+/** Consumer + agent prices for the catalog. Never reads or returns the client list (list 2). */
+export async function agentViewPrices(): Promise<Record<string, { consumer: number | null; agent: number | null }>> {
+  const rows = await prisma.itemPrice.findMany({
+    where: { OR: [{ consumer: { not: null } }, { agent: { not: null } }] },
+    select: { itemId: true, consumer: true, agent: true },
+  });
+  const out: Record<string, { consumer: number | null; agent: number | null }> = {};
+  rows.forEach(r => {
+    if (!ORIGINAL.has(r.itemId)) return;
+    out[r.itemId] = { consumer: r.consumer, agent: r.agent };
   });
   return out;
 }

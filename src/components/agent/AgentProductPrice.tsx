@@ -1,0 +1,317 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+
+export type AgentPriceEntry = { consumer: number | null; agent: number | null };
+export type AgentPricesState =
+  | { status: "loading" | "anon"; prices: Record<string, AgentPriceEntry> }
+  | { status: "agent"; prices: Record<string, AgentPriceEntry> };
+
+const ORANGE = "#F95C19";
+const AGENT = "#C2410C";
+
+export const fmtAgentShekel = (n: number) => "₪" + n.toLocaleString("en-US");
+
+/** Keep only consumer + agent integers; drop any unexpected fields (e.g. client). */
+export function parseAgentPrices(data: unknown): Record<string, AgentPriceEntry> | null {
+  if (!data || typeof data !== "object") return null;
+  const raw = (data as { prices?: unknown }).prices;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const out: Record<string, AgentPriceEntry> = {};
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!v || typeof v !== "object") continue;
+    const rec = v as Record<string, unknown>;
+    const consumer = typeof rec.consumer === "number" && Number.isFinite(rec.consumer) ? rec.consumer : null;
+    const agent = typeof rec.agent === "number" && Number.isFinite(rec.agent) ? rec.agent : null;
+    if (consumer == null && agent == null) continue;
+    out[id] = { consumer, agent };
+  }
+  return out;
+}
+
+type Listener = (s: AgentPricesState) => void;
+let shared: AgentPricesState = { status: "loading", prices: {} };
+let started = false;
+const listeners = new Set<Listener>();
+
+function start() {
+  if (started) return;
+  started = true;
+  fetch("/api/agent/prices", { cache: "no-store", credentials: "same-origin" })
+    .then(async r => {
+      if (!r.ok) return null;
+      return parseAgentPrices(await r.json());
+    })
+    .then(prices => {
+      shared = prices ? { status: "agent", prices } : { status: "anon", prices: {} };
+    })
+    .catch(() => {
+      shared = { status: "anon", prices: {} };
+    })
+    .finally(() => {
+      listeners.forEach(l => l(shared));
+    });
+}
+
+/** One no-store request, shared by every price on the page. Anonymous / unlinked stays on the SSR consumer price. */
+export function useAgentPrices(): AgentPricesState {
+  const [s, setS] = useState<AgentPricesState>(shared);
+  useEffect(() => {
+    listeners.add(setS);
+    start();
+    setS(shared);
+    return () => {
+      listeners.delete(setS);
+    };
+  }, []);
+  return s;
+}
+
+export function catalogPriceText(catalogPrice?: string | null, level?: string | null, fallback?: string) {
+  if (catalogPrice) return catalogPrice.replace(/\.00$/, "");
+  return level || fallback || null;
+}
+
+function consumerText(id: string, prices: Record<string, AgentPriceEntry>, catalogPrice?: string | null, level?: string | null, fallback?: string) {
+  const n = prices[id]?.consumer;
+  if (n != null) return fmtAgentShekel(n);
+  return catalogPriceText(catalogPrice, level, fallback);
+}
+
+function agentText(id: string, prices: Record<string, AgentPriceEntry>) {
+  const n = prices[id]?.agent;
+  return n != null ? fmtAgentShekel(n) : null;
+}
+
+export function agentTotalOf(items: { id: string; amount: number | null }[], prices: Record<string, AgentPriceEntry>) {
+  let consumerSum = 0, agentSum = 0, consumerPriced = 0, agentKnown = 0;
+  items.forEach(i => {
+    const e = prices[i.id];
+    const consumer = e?.consumer ?? i.amount;
+    if (consumer != null) {
+      consumerSum += consumer;
+      consumerPriced += 1;
+    }
+    if (e?.agent != null) {
+      agentSum += e.agent;
+      agentKnown += 1;
+    } else if (consumer != null) {
+      agentSum += consumer;
+      agentKnown += 1;
+    }
+  });
+  return { consumerSum, agentSum, consumerPriced, agentKnown, unpriced: items.length - consumerPriced };
+}
+
+type Variant = "card" | "detail" | "inline" | "stack";
+
+/** SSR / anonymous: the existing consumer (or catalog) price only. Linked agents: "מחיר צרכן" + "מחיר סוכן". */
+export function AgentProductPrice({
+  itemId,
+  catalogPrice,
+  level,
+  fallback,
+  variant,
+}: {
+  itemId: string;
+  catalogPrice?: string | null;
+  level?: string | null;
+  fallback?: string;
+  variant: Variant;
+}) {
+  const ap = useAgentPrices();
+  if (ap.status !== "agent") return <PublicPrice catalogPrice={catalogPrice} level={level} fallback={fallback} variant={variant} />;
+  const consumer = consumerText(itemId, ap.prices, catalogPrice, level, fallback);
+  const agent = agentText(itemId, ap.prices);
+  return <Pair consumer={consumer} agent={agent} variant={variant} />;
+}
+
+function PublicPrice({
+  catalogPrice,
+  level,
+  fallback,
+  variant,
+}: {
+  catalogPrice?: string | null;
+  level?: string | null;
+  fallback?: string;
+  variant: Variant;
+}) {
+  const text = catalogPriceText(catalogPrice);
+  const hint = level || fallback;
+  if (variant === "card") {
+    if (text) {
+      return (
+        <span className="rounded-xl px-3 py-1 text-lg font-black tabular-nums text-[#0F172A]" style={{ background: `${ORANGE}17`, boxShadow: `inset 0 0 0 1px ${ORANGE}40` }} dir="ltr">
+          {catalogPrice}
+        </span>
+      );
+    }
+    if (hint) {
+      return (
+        <span className="rounded-xl px-3 py-1 text-sm font-black text-[#0F172A]" style={{ background: `${ORANGE}17`, boxShadow: `inset 0 0 0 1px ${ORANGE}40` }}>
+          {hint}
+        </span>
+      );
+    }
+    return <span className="text-xs font-semibold text-[#94A3B8]">ללא מחיר באתר</span>;
+  }
+  if (variant === "detail") {
+    if (text || hint) {
+      return (
+        <span className="flex flex-col rounded-2xl px-4 py-2" style={{ background: `${ORANGE}14`, boxShadow: `inset 0 0 0 1px ${ORANGE}40` }}>
+          <span className="text-[0.7rem] font-bold text-[#64748B]">{text ? "מחיר" : "רמת מחירים"}</span>
+          <span className={`${text ? "text-2xl tabular-nums" : "text-xl"} font-black text-[#0F172A]`} dir={text ? "ltr" : undefined}>
+            {text ?? hint}
+          </span>
+        </span>
+      );
+    }
+    return <span className="text-sm font-semibold text-[#94A3B8]">ללא מחיר באתר</span>;
+  }
+  if (variant === "stack") {
+    if (text) return <span className="text-base font-black tabular-nums text-[#0F172A]" dir="ltr" style={{ textAlign: "right" }}>{text}</span>;
+    return <span className="text-xs font-bold text-[#64748B]">{hint ?? "מחיר לפי פנייה"}</span>;
+  }
+  // inline
+  if (text) return <span className="text-[11px] font-semibold text-[#94A3B8]" dir="ltr">{text}</span>;
+  return <span className="text-[11px] font-semibold text-[#94A3B8]">{hint ?? "מחיר לפי פנייה"}</span>;
+}
+
+function Pair({ consumer, agent, variant }: { consumer: string | null; agent: string | null; variant: Variant }) {
+  if (variant === "detail") {
+    return (
+      <span className="flex flex-wrap items-stretch gap-2" data-testid="agent-price-pair">
+        <PriceChip label="מחיר צרכן" value={consumer} tone="consumer" size="lg" />
+        <PriceChip label="מחיר סוכן" value={agent} tone="agent" size="lg" />
+      </span>
+    );
+  }
+  if (variant === "card") {
+    return (
+      <span className="flex min-w-0 flex-col gap-1" data-testid="agent-price-pair">
+        <PriceChip label="מחיר צרכן" value={consumer} tone="consumer" size="sm" />
+        <PriceChip label="מחיר סוכן" value={agent} tone="agent" size="sm" />
+      </span>
+    );
+  }
+  if (variant === "stack") {
+    return (
+      <span className="flex flex-col gap-0.5" data-testid="agent-price-pair">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-[10px] font-bold text-[#64748B]">מחיר צרכן</span>
+          <span className="text-base font-black tabular-nums text-[#0F172A]" dir="ltr">{consumer ?? "—"}</span>
+        </span>
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-[10px] font-bold" style={{ color: AGENT }}>מחיר סוכן</span>
+          <span className={`text-base font-black tabular-nums ${agent ? "text-[#0F172A]" : "text-[#94A3B8]"}`} dir="ltr">{agent ?? "—"}</span>
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span className="flex flex-col leading-tight" data-testid="agent-price-pair">
+      <span className="text-[11px] font-semibold text-[#64748B]">
+        צרכן {consumer ? <span dir="ltr">{consumer}</span> : "—"}
+      </span>
+      <span className="text-[11px] font-semibold" style={{ color: agent ? AGENT : "#94A3B8" }}>
+        סוכן {agent ? <span dir="ltr">{agent}</span> : "—"}
+      </span>
+    </span>
+  );
+}
+
+function PriceChip({ label, value, tone, size }: { label: string; value: string | null; tone: "consumer" | "agent"; size: "sm" | "lg" }) {
+  const color = tone === "consumer" ? ORANGE : AGENT;
+  const muted = !value;
+  return (
+    <span
+      className={`flex flex-col rounded-2xl ${size === "lg" ? "px-4 py-2" : "rounded-xl px-3 py-1"}`}
+      style={{ background: `${color}14`, boxShadow: `inset 0 0 0 1px ${color}40` }}
+      data-testid={tone === "consumer" ? "consumer-price" : "agent-price"}
+    >
+      <span className={`font-bold ${size === "lg" ? "text-[0.7rem]" : "text-[10px] leading-tight"}`} style={{ color: muted ? "#94A3B8" : tone === "agent" ? AGENT : "#64748B" }}>
+        {label}
+      </span>
+      <span className={`${size === "lg" ? "text-2xl" : "text-base"} font-black tabular-nums ${muted ? "text-[#94A3B8]" : "text-[#0F172A]"}`} dir="ltr">
+        {value ?? "—"}
+      </span>
+    </span>
+  );
+}
+
+export function AgentPackageTotal({
+  items,
+  note,
+}: {
+  items: { id: string; amount: number | null }[];
+  note?: string;
+}) {
+  const ap = useAgentPrices();
+  const consumerPriced = items.filter(i => i.amount != null);
+  const consumerSum = consumerPriced.reduce((s, i) => s + (i.amount ?? 0), 0);
+  const unpriced = items.length - consumerPriced.length;
+  if (ap.status !== "agent") {
+    return (
+      <div className="rounded-2xl bg-[#070B1A] p-3.5 text-white">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-sm font-bold text-white/70">סה״כ ({items.length} פריטים)</span>
+          <span className="text-2xl font-black tabular-nums" dir="ltr" data-testid="total">
+            {fmtAgentShekel(consumerSum)}
+          </span>
+        </div>
+        {unpriced > 0 && <p className="mt-1 text-xs font-semibold text-white/60">{unpriced} פריטים ללא מחיר קבוע, המחיר בהצעה אישית.</p>}
+        {note && <p className="mt-1 text-xs font-semibold text-white/50">{note}</p>}
+      </div>
+    );
+  }
+  const t = agentTotalOf(items, ap.prices);
+  return (
+    <div className="rounded-2xl bg-[#070B1A] p-3.5 text-white" data-testid="agent-total">
+      <p className="text-sm font-bold text-white/70">סה״כ ({items.length} פריטים)</p>
+      <div className="mt-1.5 flex flex-col gap-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-xs font-bold text-white/70">מחיר צרכן</span>
+          <span className="text-xl font-black tabular-nums" dir="ltr">{fmtAgentShekel(t.consumerSum)}</span>
+        </div>
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-xs font-bold text-[#FDBA74]">מחיר סוכן</span>
+          <span className="text-2xl font-black tabular-nums" dir="ltr">{fmtAgentShekel(t.agentSum)}</span>
+        </div>
+      </div>
+      {t.unpriced > 0 && <p className="mt-1 text-xs font-semibold text-white/60">{t.unpriced} פריטים ללא מחיר קבוע, המחיר בהצעה אישית.</p>}
+      {note && <p className="mt-1 text-xs font-semibold text-white/50">{note}</p>}
+    </div>
+  );
+}
+
+export function AgentTierSum({ items, highlight }: { items: { id: string; amount: number | null }[]; highlight?: boolean }) {
+  const ap = useAgentPrices();
+  const priced = items.filter(i => i.amount != null);
+  const sum = priced.reduce((s, i) => s + (i.amount ?? 0), 0);
+  const unpriced = items.length - priced.length;
+  if (ap.status !== "agent") {
+    return (
+      <>
+        <span className="text-base font-black tabular-nums" dir="ltr">{priced.length ? fmtAgentShekel(sum) : "—"}</span>
+        <span className={`text-[11px] font-bold ${highlight ? "text-white/85" : "text-[#94A3B8]"}`}>
+          {items.length} פריטים{unpriced ? ` · ${unpriced} בהצעה` : ""}
+        </span>
+      </>
+    );
+  }
+  const t = agentTotalOf(items, ap.prices);
+  return (
+    <>
+      <span className="flex flex-col items-center leading-tight" data-testid="agent-price-pair">
+        <span className="text-[10px] font-bold opacity-80">צרכן</span>
+        <span className="text-sm font-black tabular-nums" dir="ltr">{t.consumerPriced ? fmtAgentShekel(t.consumerSum) : "—"}</span>
+        <span className="text-[10px] font-bold opacity-80">סוכן</span>
+        <span className="text-base font-black tabular-nums" dir="ltr">{t.agentKnown ? fmtAgentShekel(t.agentSum) : "—"}</span>
+      </span>
+      <span className={`text-[11px] font-bold ${highlight ? "text-white/85" : "text-[#94A3B8]"}`}>
+        {items.length} פריטים{t.unpriced ? ` · ${t.unpriced} בהצעה` : ""}
+      </span>
+    </>
+  );
+}

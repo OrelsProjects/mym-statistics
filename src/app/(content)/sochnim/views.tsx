@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ChevronLeft, ExternalLink, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
+import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
 import Gallery from "./gallery";
 import { INFO_BY_ID, coverOf, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
 
@@ -74,17 +75,7 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
         </div>
       </Link>
       <div className="flex items-center justify-between gap-2 px-3.5 pb-3">
-        {p.price ? (
-          <span className="rounded-xl px-3 py-1 text-lg font-black tabular-nums text-[#0F172A]" style={{ background: `${ORANGE}17`, boxShadow: `inset 0 0 0 1px ${ORANGE}40` }} dir="ltr">
-            {p.price}
-          </span>
-        ) : levelOf(p) ? (
-          <span className="rounded-xl px-3 py-1 text-sm font-black text-[#0F172A]" style={{ background: `${ORANGE}17`, boxShadow: `inset 0 0 0 1px ${ORANGE}40` }}>
-            {levelOf(p)}
-          </span>
-        ) : (
-          <span className="text-xs font-semibold text-[#94A3B8]">ללא מחיר באתר</span>
-        )}
+        <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={levelOf(p)} variant="card" />
         <ShareButton token={p.shareToken} title={p.name} basePath="/s" />
       </div>
     </article>
@@ -139,16 +130,11 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
         <div className="rgb-bar h-1.5 w-full" />
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
           <h1 className="break-words text-2xl font-black leading-tight text-[#0F172A]">{p.name}</h1>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {p.price || level ? (
-              <span className="flex flex-col rounded-2xl px-4 py-2" style={{ background: `${ORANGE}14`, boxShadow: `inset 0 0 0 1px ${ORANGE}40` }}>
-                <span className="text-[0.7rem] font-bold text-[#64748B]">{p.price ? "מחיר" : "רמת מחירים"}</span>
-                <span className={`${p.price ? "text-2xl tabular-nums" : "text-xl"} font-black text-[#0F172A]`} dir={p.price ? "ltr" : undefined}>{p.price ?? level}</span>
-              </span>
-            ) : (
-              <span className="text-sm font-semibold text-[#94A3B8]">ללא מחיר באתר</span>
-            )}
-            <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" />
+          <div className="flex flex-col gap-2">
+            <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={level} variant="detail" />
+            <div className="self-end">
+              <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" />
+            </div>
           </div>
           {p.short && <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>}
           {specs.length > 0 && (

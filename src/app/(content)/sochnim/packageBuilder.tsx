@@ -6,12 +6,13 @@ import { useSession } from "next-auth/react";
 import { ArrowLeftRight, CalendarDays, Check, Copy, ExternalLink, List, Map as MapIcon, MapPin, MessageCircle, Plus, RotateCcw, Search, Send, Share2, Sparkles, X } from "lucide-react";
 import {
   DAYS_CHIPS, HOURS_CHIPS, INTERESTS, KIND_LABEL, PEOPLE_CHIPS, SLOT_ICON, SLOT_LABEL, STARTERS, TIERS, WEATHER_URL, WHO_CHIPS,
-  alternativesFor, buildItinerary, buildPackage, encodePackageToken, fmtShekel, kindOf, monthOf, newNonce, packageQuery,
-  quoteText, quoteUrl, seasonNote, seasonOfMonth, suggestFor, summaryText, tiersFrom, totalOf,
+  alternativesFor, buildItinerary, buildPackage, encodePackageToken, kindOf, monthOf, newNonce, packageQuery,
+  quoteText, quoteUrl, seasonNote, seasonOfMonth, suggestFor, summaryText, tiersFrom,
   type PackageItem, type Season, type Starter, type TierKey,
 } from "./packageData";
 import { PLACE_BY_ID } from "./places";
 import { celebrate } from "./celebrate";
+import { AgentPackageTotal, AgentProductPrice, AgentTierSum } from "@/components/agent/AgentProductPrice";
 
 // the map (Leaflet + OpenStreetMap) is downloaded only when the visitor opens it
 const PackageMap = dynamic(() => import("./packageMap"), {
@@ -335,7 +336,6 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const suggestions = useMemo(() => (pkg.length ? suggestFor(pkg, items, focus && pkg.some(p => p.id === focus.id) ? focus : null, 3, who) : []), [pkg, items, focus, who]);
   const noPlace = pkg.filter(i => !i.place);
 
-  const total = totalOf(pkg);
   const link = useMemo(() => {
     if (!pkg.length || !nonce || typeof window === "undefined") return "";
     const q = packageQuery({ dates, days, hours, group, tier: tierLabel });
@@ -445,7 +445,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
             {a.thumb ? <img src={a.thumb} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md object-cover" /> : <span className="h-10 w-10 shrink-0 rounded-md bg-[#F1F5F9]" />}
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="break-words text-xs font-extrabold text-[#0F172A]">{a.name}</span>
-              <span className="text-[11px] font-semibold text-[#94A3B8]">{a.price ? a.price.replace(/\.00$/, "") : a.level ?? a.cat}</span>
+              <AgentProductPrice itemId={a.id} catalogPrice={a.price} level={a.level} fallback={a.cat} variant="inline" />
             </span>
             <span className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black text-white" style={{ background: ORANGE }}>בחירה</span>
           </button>
@@ -474,7 +474,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
         {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-lg bg-[#F1F5F9]" />}
         <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col">
           <span className="break-words text-[13px] font-extrabold leading-snug text-[#0F172A]">{i.name}</span>
-          <span className="text-[11px] font-semibold text-[#94A3B8]">{i.price ? i.price.replace(/\.00$/, "") : i.level ?? "מחיר לפי פנייה"}</span>
+          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="inline" />
         </a>
         {actions(i)}
       </div>
@@ -488,11 +488,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
         <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
           <span className="break-words text-sm font-extrabold leading-snug text-[#0F172A]">{i.name}</span>
           <span className="text-xs font-semibold text-[#94A3B8]">{i.cat}</span>
-          {i.price ? (
-            <span className="text-base font-black tabular-nums text-[#0F172A]" dir="ltr" style={{ textAlign: "right" }}>{i.price.replace(/\.00$/, "")}</span>
-          ) : (
-            <span className="text-xs font-bold text-[#64748B]">{i.level ?? "מחיר לפי פנייה"}</span>
-          )}
+          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="stack" />
         </a>
         {actions(i)}
       </article>
@@ -683,7 +679,6 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                 <p className="text-sm font-extrabold text-[#0F172A]">בחרו רמת חבילה</p>
                 <div className="grid grid-cols-3 gap-1.5">
                   {TIERS.map(t => {
-                    const tt = totalOf(tiers[t.key]);
                     const on = tier === t.key;
                     return (
                       <button
@@ -694,10 +689,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                         style={on ? { background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" } : undefined}
                       >
                         <span className="text-sm font-black">{t.icon} {t.label}</span>
-                        <span className="text-base font-black tabular-nums" dir="ltr">{tt.priced ? fmtShekel(tt.sum) : "—"}</span>
-                        <span className={`text-[11px] font-bold ${on ? "text-white/85" : "text-[#94A3B8]"}`}>
-                          {tiers[t.key].length} פריטים{tt.unpriced ? ` · ${tt.unpriced} בהצעה` : ""}
-                        </span>
+                        <AgentTierSum items={tiers[t.key]} highlight={on} />
                       </button>
                     );
                   })}
@@ -798,7 +790,8 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                     {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-lg bg-[#F1F5F9]" />}
                     <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col">
                       <span className="break-words text-sm font-extrabold text-[#0F172A]">{i.name}</span>
-                      <span className="text-xs font-semibold text-[#64748B]">{KIND_LABEL[kindOf(i)] ?? i.cat} · {i.price ? i.price.replace(/\.00$/, "") : i.level ?? "מחיר לפי פנייה"}</span>
+                      <span className="text-xs font-semibold text-[#64748B]">{KIND_LABEL[kindOf(i)] ?? i.cat}</span>
+                      <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="inline" />
                     </a>
                     <button onClick={() => add(i)} aria-label={`הוספת ${i.name}`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white active:scale-90" style={{ background: ORANGE }}>
                       <Plus className="h-4 w-4" />
@@ -808,14 +801,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
               </div>
             )}
 
-            <div className="rounded-2xl bg-[#070B1A] p-3.5 text-white">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm font-bold text-white/70">סה״כ ({pkg.length} פריטים)</span>
-                <span className="text-2xl font-black tabular-nums" dir="ltr" data-testid="total">{fmtShekel(total.sum)}</span>
-              </div>
-              {total.unpriced > 0 && <p className="mt-1 text-xs font-semibold text-white/60">{total.unpriced} פריטים ללא מחיר קבוע, המחיר בהצעה אישית.</p>}
-              <p className="mt-1 text-xs font-semibold text-white/50">{PRICE_NOTE}</p>
-            </div>
+            <AgentPackageTotal items={pkg} note={PRICE_NOTE} />
 
             {pkg.length > 0 && (
               <a
@@ -847,7 +833,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                       {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-lg bg-[#F1F5F9]" />}
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="break-words text-sm font-extrabold text-[#0F172A]">{i.name}</span>
-                        <span className="text-xs font-semibold text-[#94A3B8]">{i.price ? i.price.replace(/\.00$/, "") : i.level ?? i.cat}</span>
+                        <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback={i.cat} variant="inline" />
                       </span>
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white" style={{ background: ORANGE }}><Plus className="h-4 w-4" /></span>
                     </button>
