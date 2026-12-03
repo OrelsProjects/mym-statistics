@@ -140,7 +140,7 @@
      "path": "/sochnim/workshops/workshopfree-diving"
     },
     {
-     "title": "סדנאות בוטיק לקבוצות",
+     "title": "סדנאות גוף ונפש",
      "banner": "/sochnim/img/0ff19dc014b648.webp",
      "path": "/sochnim/workshops/WorkshopsBoutique"
     }
@@ -295,7 +295,7 @@
   "/sochnim/workshops/WorkshopsBoutique": {
    "path": "/sochnim/workshops/WorkshopsBoutique",
    "source": "https://sochnim.net/he/workshops/WorkshopsBoutique/",
-   "title": "סדנאות בוטיק לקבוצות",
+   "title": "סדנאות גוף ונפש",
    "subs": [],
    "iframe": null,
    "intro": [],
