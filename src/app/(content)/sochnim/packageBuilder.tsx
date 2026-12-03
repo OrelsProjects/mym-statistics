@@ -10,6 +10,7 @@ import {
   type PackageItem, type Season, type Starter, type TierKey,
 } from "./packageData";
 import { PLACE_BY_ID } from "./places";
+import { celebrate } from "./celebrate";
 
 // the map (Leaflet + OpenStreetMap) is downloaded only when the visitor opens it
 const PackageMap = dynamic(() => import("./packageMap"), {
@@ -84,6 +85,15 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [swapFor, setSwapFor] = useState<string | null>(null);
   const [focus, setFocus] = useState<PackageItem | null>(null);
   const [season, setSeason] = useState<{ s: Season; fromDates: boolean } | null>(null);
+  // quote flow (after the package is built)
+  const [qStep, setQStep] = useState<"ask" | "format" | "form" | "sending" | "done" | "declined">("ask");
+  const [qMsgs, setQMsgs] = useState<Msg[]>([]);
+  const [qFormat, setQFormat] = useState<"pdf" | "docx">("pdf");
+  const [agentName, setAgentName] = useState("");
+  const [agentPhone, setAgentPhone] = useState("");
+  const [agentEmail, setAgentEmail] = useState("");
+  const [qErr, setQErr] = useState<string | null>(null);
+  const [qFile, setQFile] = useState<{ url: string; name: string } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
@@ -98,7 +108,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
 
   useEffect(() => {
     if (msgs.length > 2) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [msgs, step, pkg.length, adding, shared]);
+  }, [msgs, step, pkg.length, adding, shared, qMsgs.length, qStep]);
 
   const toggle = (k: string) => setPicked(p => (p.includes(k) ? p.filter(x => x !== k) : [...p, k]));
 
@@ -170,6 +180,10 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setBase(built);
     setTier("rec");
     setView("plan");
+    setQStep("ask");
+    setQMsgs([{ from: "bot", text: "רוצים לקבל הצעת מחיר לחבילה שבחרתם?" }]);
+    setQErr(null);
+    if (built.length) celebrate();
     say({
       from: "bot",
       text: built.length
@@ -196,6 +210,9 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const restart = () => {
     setMsgs([{ from: "bot", text: "מתחילים מחדש 🙂 " + GREETING }]);
     setStarter(null);
+    setQStep("ask");
+    setQMsgs([]);
+    setQFile(null);
     setBase([]);
     setTier(null);
     setAskKeep(null);
@@ -298,6 +315,60 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     const free = items.filter(i => !pkg.some(p => p.id === i.id));
     return (query ? free.filter(i => norm(`${i.name} ${i.short} ${i.cat}`).includes(query)) : free.sort((a, b) => b.rank - a.rank)).slice(0, 25);
   }, [items, pkg, query]);
+
+  const qSay = (...m: Msg[]) => setQMsgs(prev => [...prev, ...m]);
+  const PHONE_RE = /^[+\d][\d\s-]{6,19}$/;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const quoteYes = () => {
+    qSay({ from: "user", text: "כן" }, { from: "bot", text: "מעולה! באיזה פורמט תרצו את ההצעה?" });
+    setQStep("format");
+  };
+  const quoteNo = () => {
+    qSay({ from: "user", text: "לא תודה" }, { from: "bot", text: "בסדר גמור. אם תתחרטו, אפשר לבקש הצעת מחיר בכל רגע." });
+    setQStep("declined");
+  };
+  const quoteFormat = (f: "pdf" | "docx") => {
+    setQFormat(f);
+    qSay({ from: "user", text: f === "pdf" ? "קובץ PDF" : "קובץ Word" }, { from: "bot", text: "רק עוד כמה פרטים קטנים, ואני מכינה את הקובץ:" });
+    setQStep("form");
+  };
+  const submitQuote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = agentName.trim(), phone = agentPhone.trim(), email = agentEmail.trim();
+    if (name.length < 2) return setQErr("נא לרשום את שם הסוכן");
+    if (phone && !PHONE_RE.test(phone)) return setQErr("מספר הטלפון לא נראה תקין");
+    if (email && !EMAIL_RE.test(email)) return setQErr("כתובת האימייל לא נראית תקינה");
+    setQErr(null);
+    setQStep("sending");
+    try {
+      const r = await fetch("/api/package-quotes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agentName: name, agentPhone: phone || null, agentEmail: email || null, format: qFormat, packageUrl: link }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      const blob = await r.blob();
+      const cd = r.headers.get("Content-Disposition") ?? "";
+      const fname = cd.match(/filename="([^"]+)"/)?.[1] ?? `quote.${qFormat}`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setQFile({ url, name: fname });
+      qSay(
+        { from: "user", text: `${name}${phone ? ` · ${phone}` : ""}${email ? ` · ${email}` : ""}` },
+        { from: "bot", text: `${name}, הצעת המחיר מוכנה והורדה למכשיר שלכם (${qFormat === "pdf" ? "PDF" : "Word"}) ✅ המחירים בהצעה לפי המחירים שבאתר, והמחירים הסופיים יאושרו מולנו. תודה!` },
+      );
+      setQStep("done");
+    } catch {
+      setQErr("משהו השתבש בהפקת הקובץ. נסו שוב בעוד רגע.");
+      setQStep("form");
+    }
+  };
+  const input = "w-full rounded-xl bg-white px-3 py-2.5 text-base font-semibold outline-none ring-1 ring-[#CBD5E1] focus:ring-2 focus:ring-[#F95C19]";
 
   const pill = "rounded-full bg-white px-3 py-1 text-[#334155] ring-1 ring-[#E2E8F0]";
 
@@ -743,6 +814,55 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                   )}
                 </div>
                 <p className="text-xs font-semibold text-[#94A3B8]">הקישור פתוח לכל מי שיש לו אותו, ללא התחברות. אם תשנו את החבילה, שלחו שוב את הקישור המעודכן.</p>
+              </div>
+            )}
+
+            {pkg.length > 0 && (
+              <div className="mt-2 flex flex-col gap-2 border-t border-dashed border-[#CBD5E1] pt-3" data-testid="quote-flow">
+                {qMsgs.map((m, i) => <Bubble key={i} m={m} avatar={m.from === "bot" && qMsgs[i - 1]?.from !== "bot"} />)}
+                {qStep === "ask" && (
+                  <div className="flex gap-2">
+                    <button onClick={quoteYes} className={`${cta} flex-1`} style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}>כן</button>
+                    <button onClick={quoteNo} className={`${cta} flex-1 bg-white !text-[#0F172A] ring-1 ring-[#CBD5E1]`}>לא תודה</button>
+                  </div>
+                )}
+                {qStep === "declined" && (
+                  <button onClick={quoteYes} className={`${chip} self-start`}>בעצם כן, אשמח להצעת מחיר</button>
+                )}
+                {qStep === "format" && (
+                  <div className="flex gap-2">
+                    <button onClick={() => quoteFormat("docx")} className={`${cta} flex-1 bg-[#2B579A]`}>📄 קובץ Word</button>
+                    <button onClick={() => quoteFormat("pdf")} className={`${cta} flex-1 bg-[#D32F2F]`}>📕 קובץ PDF</button>
+                  </div>
+                )}
+                {(qStep === "form" || qStep === "sending") && (
+                  <form onSubmit={submitQuote} noValidate className="flex flex-col gap-2.5 rounded-2xl bg-white p-3 ring-1 ring-[#E2E8F0]" data-testid="quote-form">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-sm font-extrabold text-[#0F172A]">שם הסוכן <span className="text-[#DC2626]">*</span></span>
+                      <input value={agentName} onChange={e => { setAgentName(e.target.value); setQErr(null); }} maxLength={80} autoComplete="name" required className={input} placeholder="שם מלא" />
+                    </label>
+                    <p className="text-sm font-extrabold text-[#C2410C]">נשמח שתרשום (לא חובה):</p>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-bold text-[#64748B]">טלפון</span>
+                      <input value={agentPhone} onChange={e => { setAgentPhone(e.target.value); setQErr(null); }} maxLength={20} inputMode="tel" autoComplete="tel" dir="ltr" className={`${input} text-right`} placeholder="050-0000000" />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-bold text-[#64748B]">אימייל</span>
+                      <input value={agentEmail} onChange={e => { setAgentEmail(e.target.value); setQErr(null); }} maxLength={120} inputMode="email" autoComplete="email" dir="ltr" className={`${input} text-right`} placeholder="name@example.com" />
+                    </label>
+                    {qErr && <p className="text-sm font-bold text-[#DC2626]" role="alert">{qErr}</p>}
+                    <button type="submit" disabled={qStep === "sending"} className={`${cta} py-3 text-base disabled:opacity-60`} style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}>
+                      {qStep === "sending" ? "מכינה את הקובץ…" : `הפקת הצעת מחיר (${qFormat === "pdf" ? "PDF" : "Word"})`}
+                    </button>
+                    <p className="text-[11px] font-semibold text-[#94A3B8]">הפרטים נשמרים אצלנו רק כדי שנוכל לחזור אליכם לגבי ההצעה. שום דבר לא נשלח אוטומטית.</p>
+                  </form>
+                )}
+                {qStep === "done" && qFile && (
+                  <div className="flex flex-wrap gap-2">
+                    <a href={qFile.url} download={qFile.name} className={`${chip}`}>⬇️ להוריד שוב</a>
+                    <button onClick={() => { setQStep("format"); qSay({ from: "bot", text: "באיזה פורמט תרצו הצעה נוספת?" }); }} className={chip}>הצעה בפורמט אחר</button>
+                  </div>
+                )}
               </div>
             )}
           </div>

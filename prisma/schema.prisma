@@ -183,3 +183,26 @@ model CalendarEvent {
   @@index([userId, date])
   @@map("calendar_events")
 }
+
+/// Quote requests from the public "הרכיבו חבילה" package builder (travel agents). Public catalog prices only.
+model PackageQuote {
+  id         String   @id @default(uuid())
+  agentName  String   @map("agent_name")
+  agentPhone String?  @map("agent_phone")
+  agentEmail String?  @map("agent_email")
+  format     String // "pdf" | "docx"
+  packageUrl String   @map("package_url")
+  groupType  String?  @map("group_type")
+  tier       String?
+  people     String?
+  dates      String?
+  days       String?
+  hours      String?
+  itemCount  Int      @map("item_count")
+  totalFixed Int      @map("total_fixed")
+  items      Json
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("package_quotes")
+}

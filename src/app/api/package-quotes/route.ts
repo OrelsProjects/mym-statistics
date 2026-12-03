@@ -1,0 +1,102 @@
+import { NextRequest, NextResponse } from "next/server";
+import prisma from "../_db/db";
+import Logger from "../../../loggerServer";
+import { requireUser } from "../_utils/requireUser";
+import { packageItems } from "@/app/(content)/sochnim/packageItems";
+import { decodePackageToken, monthOf, seasonOfMonth, totalOf } from "@/app/(content)/sochnim/packageData";
+import { fileName, makeDocx, makePdf, quoteData } from "@/app/(content)/sochnim/quoteDoc";
+
+export const dynamic = "force-dynamic";
+
+const str = (v: unknown, max: number): string | null => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+const PHONE = /^[+\d][\d\s-]{6,19}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * PUBLIC: a travel agent asked for a quote file in the package builder. Stores the request (nothing is sent anywhere)
+ * and returns the generated .pdf / .docx. Items and prices are re-derived on the server from the public package link,
+ * never taken from the client.
+ */
+export async function POST(req: NextRequest) {
+  try {
+    const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!b) return NextResponse.json({ error: "bad request" }, { status: 400 });
+    const agentName = str(b.agentName, 80);
+    const agentPhone = str(b.agentPhone, 30);
+    const agentEmail = str(b.agentEmail, 120);
+    const format = b.format === "pdf" || b.format === "docx" ? b.format : null;
+    const packageUrl = str(b.packageUrl, 600);
+    if (!agentName || agentName.length < 2) return NextResponse.json({ error: "name" }, { status: 400 });
+    if (agentPhone && !PHONE.test(agentPhone)) return NextResponse.json({ error: "phone" }, { status: 400 });
+    if (agentEmail && !EMAIL.test(agentEmail)) return NextResponse.json({ error: "email" }, { status: 400 });
+    if (!format || !packageUrl) return NextResponse.json({ error: "bad request" }, { status: 400 });
+    let url: URL;
+    try {
+      url = new URL(packageUrl);
+    } catch {
+      return NextResponse.json({ error: "link" }, { status: 400 });
+    }
+    const m = url.pathname.match(/^\/k\/([^/]+)$/);
+    const pkg = m ? decodePackageToken(decodeURIComponent(m[1]), packageItems()) : null;
+    if (!pkg) return NextResponse.json({ error: "link" }, { status: 400 });
+    const q = (k: string) => str(url.searchParams.get(k), 40);
+    const t = totalOf(pkg.items);
+    const row = await prisma.packageQuote.create({
+      data: {
+        agentName,
+        agentPhone,
+        agentEmail,
+        format,
+        packageUrl: `https://www.0542444505.com${url.pathname}${url.search}`,
+        groupType: q("g"),
+        tier: q("t"),
+        people: pkg.people,
+        dates: q("d"),
+        days: q("y"),
+        hours: q("h"),
+        itemCount: pkg.items.length,
+        totalFixed: t.sum,
+        items: pkg.items.map(i => ({ name: i.name, price: i.price, token: i.token })),
+      },
+      select: { id: true, createdAt: true },
+    });
+    const meta = { group: q("g"), tier: q("t"), people: pkg.people, dates: q("d"), days: q("y"), hours: q("h") };
+    const data = quoteData({
+      items: pkg.items,
+      agent: { name: agentName, phone: agentPhone ?? undefined, email: agentEmail ?? undefined },
+      meta: { ...meta, season: seasonOfMonth(monthOf(meta.dates).month) },
+      link: `https://www.0542444505.com${url.pathname}${url.search}`,
+    });
+    let bytes: Uint8Array;
+    if (format === "pdf") {
+      const origin = req.nextUrl.origin;
+      const fonts = await Promise.all(
+        ["IBMPlexSansHebrew-Regular.ttf", "IBMPlexSansHebrew-Bold.ttf"].map(f => fetch(`${origin}/fonts/${f}`).then(r => {
+          if (!r.ok) throw new Error("font " + r.status);
+          return r.arrayBuffer();
+        })),
+      );
+      bytes = await makePdf(data, { fonts });
+    } else bytes = await makeDocx(data);
+    return new NextResponse(Buffer.from(bytes), {
+      status: 200,
+      headers: {
+        "Content-Type": format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Content-Disposition": `attachment; filename="${fileName(format)}"`,
+        "Cache-Control": "no-store",
+        "X-Quote-Id": row.id,
+      },
+    });
+  } catch (error: any) {
+    Logger.error("Error saving package quote", "public", { error });
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
+
+/** Logged-in only: list of the quote requests. */
+export async function GET() {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+  const quotes = await prisma.packageQuote.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
+  return NextResponse.json({ quotes }, { status: 200, headers: { "Cache-Control": "no-store" } });
+}
