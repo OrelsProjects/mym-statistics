@@ -8,13 +8,14 @@ const NO_STORE = { "Cache-Control": "no-store" };
 /**
  * The signed-in agent's own area: profile, whether a code is bound to their Google account, the contact on that code,
  * and (with ?quotes=1) their own past quote requests. Never returns the price list or anything about other agents.
+ * Allowlisted staff who have a matching agent code also get the linked payload, in the same session.
  */
 export async function GET(req: NextRequest) {
   const id = await getAgentIdentity();
   if (!id) return NextResponse.json({ signedIn: false }, { headers: NO_STORE });
   const profile = { name: id.name, email: id.email, image: id.image };
-  if (id.isStaff) return NextResponse.json({ signedIn: true, staff: true, ...profile }, { headers: NO_STORE });
   const code = await resolveAgentCode(id);
+  if (id.isStaff && !code) return NextResponse.json({ signedIn: true, staff: true, linked: false, ...profile }, { headers: NO_STORE });
   if (!code) return NextResponse.json({ signedIn: true, staff: false, linked: false, verified: id.verified, ...profile }, { headers: NO_STORE });
   const wantQuotes = req.nextUrl.searchParams.get("quotes") === "1";
   const quotes = wantQuotes
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json(
     {
       signedIn: true,
-      staff: false,
+      staff: id.isStaff,
       linked: true,
       ...profile,
       code: code.code,

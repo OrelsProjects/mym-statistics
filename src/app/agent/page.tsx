@@ -43,7 +43,7 @@ const LINK_ERR: Record<string, string> = {
 const when = (iso: string) => new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 const card = "rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#E2E8F0]";
 
-/** The signed-in travel agent's own area (public route, Google sign-in; agents are never staff). */
+/** The signed-in travel agent's own area. Allowlisted staff with a matching code also see their agent details here. */
 export default function AgentAreaPage() {
   const { status } = useSession();
   const [me, setMe] = useState<Me | null>(null);
@@ -102,11 +102,14 @@ export default function AgentAreaPage() {
           </section>
         )}
 
-        {me?.signedIn && me.staff && (
+        {me?.signedIn && me.staff && !me.linked && (
           <section className={card}>
             <p className="text-sm font-bold text-[#334155]">אתם מחוברים כצוות. האזור הזה מיועד לסוכנים.</p>
             <Link href="/messages" className="mt-2 inline-block text-sm font-extrabold text-[#C2410C] underline">לאתר הניהול</Link>
           </section>
+        )}
+        {me?.signedIn && me.staff && me.linked && (
+          <p className="text-xs font-semibold text-[#64748B]">יש לכם גם גישה להודעות. <Link href="/messages" className="font-extrabold text-[#C2410C] underline">לאתר הניהול</Link></p>
         )}
 
         {me?.signedIn && !me.staff && !me.linked && (

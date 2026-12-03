@@ -2,10 +2,14 @@ import "server-only";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/auth/authOptions";
 import prisma from "@/app/api/_db/db";
+import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
+import { staffMayUseAgentCode } from "@/lib/agentAccess";
+export { staffMayUseAgentCode } from "@/lib/agentAccess";
 
 /**
- * Travel-agent identity from the Google session. An agent has NO app_users row (see auth/authUtils.signIn),
+ * Travel-agent identity from the Google session. A regular agent has NO app_users row (see auth/authUtils.signIn),
  * so `isStaff` is false and every staff/owner API stays closed to them.
+ * An email on the messages allowlist may be both staff (app_users) and a linked agent in the same session.
  */
 export interface AgentIdentity {
   email: string;
@@ -28,12 +32,15 @@ export const boundCode = (email: string) => prisma.agentCode.findUnique({ where:
 
 /**
  * The agent's code for this Google account. If none is bound yet and the (verified) Google email equals the email
- * Itzik registered on an unbound code, bind it now. Also refreshes name/photo and last login (at most every 10 minutes).
+ * Itzik registered on an unbound code, bind it now (non-staff agents only). Also refreshes name/photo and last login
+ * on an already-linked code (at most every 10 minutes). Allowlisted staff can use a linked or email-matching code
+ * without a second login; their unmatched codes are not auto-bound.
  */
 export async function resolveAgentCode(id: AgentIdentity) {
-  if (id.isStaff) return null;
+  const allowlisted = await isMessagesEmail(id.email);
+  if (!staffMayUseAgentCode(id.isStaff, allowlisted)) return null;
   let code = await boundCode(id.email);
-  if (!code && id.verified) {
+  if (!code && id.verified && !id.isStaff) {
     const match = await prisma.agentCode.findFirst({
       where: { googleEmail: null, agentEmail: { equals: id.email, mode: "insensitive" } },
       orderBy: { createdAt: "asc" },
@@ -46,16 +53,23 @@ export async function resolveAgentCode(id: AgentIdentity) {
       code = upd.count ? await boundCode(id.email) : null;
     }
   }
-  if (code && (!code.lastLoginAt || Date.now() - code.lastLoginAt.getTime() > 10 * 60_000 || code.googlePhoto !== id.image || code.googleName !== id.name)) {
+  if (!code && id.isStaff && allowlisted && id.verified) {
+    code = await prisma.agentCode.findFirst({
+      where: { googleEmail: null, agentEmail: { equals: id.email, mode: "insensitive" } },
+      orderBy: { createdAt: "asc" },
+    });
+    return code;
+  }
+  if (code && code.googleEmail === id.email && (!code.lastLoginAt || Date.now() - code.lastLoginAt.getTime() > 10 * 60_000 || code.googlePhoto !== id.image || code.googleName !== id.name)) {
     code = await prisma.agentCode.update({ where: { id: code.id }, data: { lastLoginAt: new Date(), googleName: id.name, googlePhoto: id.image } });
   }
   return code;
 }
 
-/** A travel agent signed in with Google and bound to a code. Staff and anonymous callers get null. */
+/** A travel agent (or allowlisted staff) signed in with Google and matched to a code. Anonymous / other staff get null. */
 export async function requireLinkedAgent() {
   const id = await getAgentIdentity();
-  if (!id || id.isStaff) return null;
+  if (!id) return null;
   const code = await resolveAgentCode(id);
   if (!code) return null;
   return { id, code };

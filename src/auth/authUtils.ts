@@ -5,6 +5,7 @@ import prisma from "../app/api/_db/db";
 import loggerServer from "../loggerServer";
 import { hash } from "bcrypt";
 import { cookies } from "next/headers";
+import { isMessagesEmail } from "../lib/messagesAllowlist.server";
 import { InvalidCredentialsError } from "../models/errors/InvalidCredentialsError";
 import { UnknownUserError } from "../models/errors/UnknownUserError";
 import UserAlreadyExistsError from "../models/errors/UserAlreadyExistsError";
@@ -89,9 +90,10 @@ export const signIn = async (session: any) => {
         } catch (e: any) {
           loggerServer.error("Error signing in", session.user.id, { error: e });
         }
-      } else if (isAgentLogin()) {
+      } else if (isAgentLogin() && !(await isMessagesEmail(session.user.email))) {
         // A travel agent signing in from the public pages is NOT staff: no app_users row, so no session userId,
         // so every staff/owner API (requireUser / requireOwner) keeps answering 401 for them.
+        // Exception: an email on the messages allowlist gets both accesses from this one sign-in (app_users + agent code).
         return { ...session };
       } else {
         const newUser = await prisma.appUser.create({

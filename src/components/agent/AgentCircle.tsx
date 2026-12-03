@@ -37,7 +37,18 @@ export default function AgentCircle() {
   const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [linked, setLinked] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (status !== "authenticated") { setLinked(false); return; }
+    let cancelled = false;
+    fetch("/api/agent/me", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (!cancelled) setLinked(!!d?.linked); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [status]);
 
   useEffect(() => {
     if (!open) return;
@@ -83,9 +94,10 @@ export default function AgentCircle() {
             </div>
           </div>
           <div className="mt-2 flex flex-col gap-1">
-            {staff ? (
+            {staff && (
               <Link href="/messages" className="rounded-xl px-3 py-2 text-sm font-extrabold text-[#334155] hover:bg-[#F8FAFC]">לאתר הניהול</Link>
-            ) : (
+            )}
+            {(!staff || linked) && (
               <Link href="/agent" className="rounded-xl px-3 py-2 text-sm font-extrabold text-[#C2410C] hover:bg-[#FFF7ED]" data-testid="agent-area-link">האזור שלי</Link>
             )}
             <button type="button" onClick={() => signOut({ callbackUrl: window.location.href })} className="rounded-xl px-3 py-2 text-right text-sm font-extrabold text-[#DC2626] hover:bg-[#FEF2F2]" data-testid="agent-logout">יציאה</button>
