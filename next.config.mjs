@@ -7,9 +7,23 @@ const nextConfig = {
   // the separate /deeptours section was merged into /sochnim (Itzik, 1.12.2026)
   async redirects() {
     return [
-      // Public front door: the agents' catalog only (no choice page, no Deep Siam).
-      { source: "/", destination: `/c/uiMqxpklD6CyuyT6Hw6FAi_4`, permanent: false },
+      // `/` is handled in src/app/page.tsx so staff reach the admin home and
+      // everyone else still lands on the agents catalog. Do not put a static
+      // `/` redirect here — it would be cached and ignore the session cookie.
       ...deeptoursRedirects,
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, no-cache, max-age=0, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "private, no-store" },
+          { key: "Vercel-CDN-Cache-Control", value: "private, no-store" },
+          { key: "Vary", value: "Cookie" },
+        ],
+      },
     ];
   },
   images: {
