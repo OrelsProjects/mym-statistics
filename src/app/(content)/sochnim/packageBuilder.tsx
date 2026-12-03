@@ -92,6 +92,8 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [agentName, setAgentName] = useState("");
   const [agentPhone, setAgentPhone] = useState("");
   const [agentEmail, setAgentEmail] = useState("");
+  const [agentCode, setAgentCode] = useState("");
+  const [codeBad, setCodeBad] = useState(false);
   const [qErr, setQErr] = useState<string | null>(null);
   const [qFile, setQFile] = useState<{ url: string; name: string } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -332,9 +334,12 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     qSay({ from: "user", text: f === "pdf" ? "קובץ PDF" : "קובץ Word" }, { from: "bot", text: "רק עוד כמה פרטים קטנים, ואני מכינה את הקובץ:" });
     setQStep("form");
   };
-  const submitQuote = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitQuote = async (e?: React.FormEvent, skipCode = false) => {
+    e?.preventDefault();
     const name = agentName.trim(), phone = agentPhone.trim(), email = agentEmail.trim();
+    const code = skipCode ? "" : agentCode.trim();
+    if (skipCode) setAgentCode("");
+    setCodeBad(false);
     if (name.length < 2) return setQErr("נא לרשום את שם הסוכן");
     if (phone && !PHONE_RE.test(phone)) return setQErr("מספר הטלפון לא נראה תקין");
     if (email && !EMAIL_RE.test(email)) return setQErr("כתובת האימייל לא נראית תקינה");
@@ -344,9 +349,16 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       const r = await fetch("/api/package-quotes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agentName: name, agentPhone: phone || null, agentEmail: email || null, format: qFormat, packageUrl: link }),
+        body: JSON.stringify({ agentName: name, agentPhone: phone || null, agentEmail: email || null, agentCode: code || null, format: qFormat, packageUrl: link }),
       });
+      if (r.status === 400 && code && (await r.clone().json().catch(() => null))?.error === "code") {
+        setCodeBad(true);
+        setQErr("קוד הסוכן לא מוכר לנו. אפשר לבדוק אותו ולנסות שוב, או להמשיך במחירים לצרכן.");
+        setQStep("form");
+        return;
+      }
       if (!r.ok) throw new Error(String(r.status));
+      const byCode = r.headers.get("X-Agent-Code") === "1";
       const blob = await r.blob();
       const cd = r.headers.get("Content-Disposition") ?? "";
       const fname = cd.match(/filename="([^"]+)"/)?.[1] ?? `quote.${qFormat}`;
@@ -360,7 +372,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       setQFile({ url, name: fname });
       qSay(
         { from: "user", text: `${name}${phone ? ` · ${phone}` : ""}${email ? ` · ${email}` : ""}` },
-        { from: "bot", text: `${name}, הצעת המחיר מוכנה והורדה למכשיר שלכם (${qFormat === "pdf" ? "PDF" : "Word"}) ✅ המחירים בהצעה לפי המחירים שבאתר, והמחירים הסופיים יאושרו מולנו. תודה!` },
+        { from: "bot", text: `${name}, הצעת המחיר מוכנה והורדה למכשיר שלכם (${qFormat === "pdf" ? "PDF" : "Word"}) ✅ ${byCode ? "המחירים בהצעה לפי המחירון של קוד הסוכן שלכם" : "המחירים בהצעה לפי המחירים שבאתר"}, והמחירים הסופיים יאושרו מולנו. תודה!` },
       );
       setQStep("done");
     } catch {
@@ -850,7 +862,16 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                       <span className="text-xs font-bold text-[#64748B]">אימייל</span>
                       <input value={agentEmail} onChange={e => { setAgentEmail(e.target.value); setQErr(null); }} maxLength={120} inputMode="email" autoComplete="email" dir="ltr" className={`${input} text-right`} placeholder="name@example.com" />
                     </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs font-bold text-[#64748B]">קוד סוכן (אם קיבלתם מאיתנו)</span>
+                      <input value={agentCode} onChange={e => { setAgentCode(e.target.value); setQErr(null); setCodeBad(false); }} maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} dir="ltr" className={`${input} text-right`} placeholder="קוד סוכן" data-testid="agent-code" />
+                    </label>
                     {qErr && <p className="text-sm font-bold text-[#DC2626]" role="alert">{qErr}</p>}
+                    {codeBad && qStep === "form" && (
+                      <button type="button" onClick={() => submitQuote(undefined, true)} className="self-start rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">
+                        להמשיך במחירים לצרכן
+                      </button>
+                    )}
                     <button type="submit" disabled={qStep === "sending"} className={`${cta} py-3 text-base disabled:opacity-60`} style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}>
                       {qStep === "sending" ? "מכינה את הקובץ…" : `הפקת הצעת מחיר (${qFormat === "pdf" ? "PDF" : "Word"})`}
                     </button>

@@ -18,6 +18,8 @@ interface Quote {
   hours: string | null;
   itemCount: number;
   totalFixed: number;
+  agentCode: string | null;
+  priceList: number | null;
   createdAt: string;
 }
 
@@ -51,12 +53,13 @@ export default function PackageQuotesPage() {
           <div className="flex flex-wrap gap-x-3 text-sm font-semibold text-[#334155]">
             {q.agentPhone && <a href={`tel:${q.agentPhone}`} dir="ltr" className="text-[#2979FF]">{q.agentPhone}</a>}
             {q.agentEmail && <a href={`mailto:${q.agentEmail}`} dir="ltr" className="text-[#2979FF]">{q.agentEmail}</a>}
+            {q.agentCode && <span className="text-[#C2410C]">קוד <span dir="ltr">{q.agentCode}</span> · {q.priceList === 3 ? "מחיר סוכן" : q.priceList === 2 ? "מחיר לקוח" : "מחיר צרכן"}</span>}
           </div>
           <p className="text-xs font-semibold text-[#64748B]">
             {[q.groupType, q.tier, q.people && `${q.people} אנשים`, q.dates, q.days, q.hours].filter(Boolean).join(" · ")}
           </p>
           <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#64748B]">
-            <span>{when(q.createdAt)} · {q.itemCount} פריטים · ₪{q.totalFixed.toLocaleString("en-US")} במחירים קבועים</span>
+            <span>{when(q.createdAt)} · {q.itemCount} פריטים · ₪{q.totalFixed.toLocaleString("en-US")}{q.agentCode ? "" : " במחירים קבועים"}</span>
             <a href={q.packageUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[#F95C19] underline">לחבילה</a>
           </div>
         </article>

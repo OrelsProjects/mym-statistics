@@ -22,9 +22,11 @@ export function HomeView({ base }: { base?: string }) {
         {secs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.image} text={s.text} base={base} />)}
       </div>
       {!base && (
-        <a href="/package-quotes" className="self-center rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">
-          📄 בקשות הצעת מחיר מסוכנים
-        </a>
+        <div className="flex flex-wrap justify-center gap-2">
+          <a href="/package-quotes" className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">📄 בקשות הצעת מחיר</a>
+          <a href="/catalog-prices" className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">💲 מחירונים</a>
+          <a href="/agent-codes" className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">🔑 קודי סוכנים</a>
+        </div>
       )}
       <p className="pt-1 text-center text-xs font-semibold text-[#94A3B8]">התוכן הועתק מהדפים הפומביים של sochnim.net ({CATALOG.fetchedAt.split("-").reverse().join("/")}). ללא מחירי סוכן.</p>
     </div>

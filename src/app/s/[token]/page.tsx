@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import * as soch from "@/app/(content)/sochnim/catalog";
 import * as ds from "@/app/(content)/deepsiam/catalog";
 import { InfoView, ProductDetail } from "@/app/(content)/sochnim/views";
@@ -12,7 +13,7 @@ import { ProductDetail as DsProductDetail } from "@/app/(content)/deepsiam/views
  */
 // sochnim tokens are pre-rendered; Deep Siam tokens (~1,500) render on first visit, unknown tokens 404.
 export const dynamicParams = true;
-export const revalidate = false;
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return soch.allShareTokens().map(token => ({ token }));
@@ -43,7 +44,8 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
   };
 }
 
-export default function SharedProductPage({ params }: { params: { token: string } }) {
+export default async function SharedProductPage({ params }: { params: { token: string } }) {
+  await applyConsumerPrices();
   const f = find(params.token);
   if (!f) notFound();
   return (

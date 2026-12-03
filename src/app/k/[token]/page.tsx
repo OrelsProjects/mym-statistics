@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import { MessageCircle, Send } from "lucide-react";
 import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
 import { packageItems } from "@/app/(content)/sochnim/packageItems";
@@ -50,13 +51,14 @@ export function generateMetadata({
   };
 }
 
-export default function SharedPackagePage({
+export default async function SharedPackagePage({
   params,
   searchParams,
 }: {
   params: { token: string };
   searchParams: { d?: string; y?: string; h?: string; g?: string; t?: string };
 }) {
+  await applyConsumerPrices();
   const f = find(params.token);
   if (!f) notFound();
   const clip = (v?: string) => (typeof v === "string" ? v.slice(0, 40) : null);

@@ -1,0 +1,63 @@
+import "server-only";
+import prisma from "@/app/api/_db/db";
+import { PRODUCTS } from "@/app/(content)/sochnim/catalog";
+
+/**
+ * Itzik's price lists for the agents' catalog (table item_prices). SERVER ONLY.
+ * Publicly only list 1 (consumer) is ever used: applyConsumerPrices() writes it over the copied catalog price
+ * before a public page renders; lists 2/3 are read only by the quote API for a valid agent code.
+ */
+export type ListNo = 1 | 2 | 3;
+export const LIST_NAMES: Record<ListNo, string> = { 1: "מחיר צרכן", 2: "מחיר לקוח", 3: "מחיר סוכן" };
+
+/** the price copied from the catalog, before any override */
+const ORIGINAL = new Map(PRODUCTS.map(p => [p.id, p.price] as const));
+export const catalogPriceOf = (id: string) => ORIGINAL.get(id) ?? null;
+export const isCatalogItem = (id: string) => ORIGINAL.has(id);
+export const fmtPrice = (n: number) => `₪${n.toLocaleString("en-US")}.00`;
+
+let cache: { at: number; map: Record<string, number> } | null = null;
+const TTL = 30_000;
+
+export function clearPriceCache() {
+  cache = null;
+}
+
+/** item id -> consumer price (list 1), only items that have one */
+export async function consumerPrices(): Promise<Record<string, number>> {
+  if (cache && Date.now() - cache.at < TTL) return cache.map;
+  try {
+    const rows = await prisma.itemPrice.findMany({ where: { consumer: { not: null } }, select: { itemId: true, consumer: true } });
+    const map: Record<string, number> = {};
+    rows.forEach(r => {
+      if (r.consumer != null && ORIGINAL.has(r.itemId)) map[r.itemId] = r.consumer;
+    });
+    cache = { at: Date.now(), map };
+    return map;
+  } catch {
+    return cache?.map ?? {};
+  }
+}
+
+/** Show list 1 wherever the catalog shows a price; items without list 1 keep the catalog price. */
+export async function applyConsumerPrices() {
+  const map = await consumerPrices();
+  PRODUCTS.forEach(p => {
+    const c = map[p.id];
+    p.price = c != null ? fmtPrice(c) : ORIGINAL.get(p.id) ?? null;
+  });
+}
+
+/** Prices of one list for the given items, falling back per item to list 1 (the caller's items already carry list 1 / catalog). */
+export async function listPrices(list: ListNo, ids: string[]): Promise<Record<string, number>> {
+  if (list === 1 || !ids.length) return {};
+  const rows = await prisma.itemPrice.findMany({ where: { itemId: { in: ids } }, select: { itemId: true, client: true, agent: true } });
+  const out: Record<string, number> = {};
+  rows.forEach(r => {
+    const v = list === 2 ? r.client : r.agent;
+    if (v != null) out[r.itemId] = v;
+  });
+  return out;
+}
+
+export const normCode = (s: string) => s.trim().toLowerCase();

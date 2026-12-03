@@ -1,4 +1,5 @@
 import React from "react";
+import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CATALOG_SHARE_TOKEN, allCatalogPaths } from "@/app/(content)/sochnim/catalog";
@@ -12,7 +13,8 @@ import * as ds from "@/app/(content)/deepsiam/pages";
  */
 // the agents' catalog is pre-rendered; Deep Siam (~1,500 pages) renders on first visit; unknown tokens 404.
 export const dynamicParams = true;
-export const revalidate = false;
+// re-rendered when Itzik saves a price (revalidatePath) and at most every 5 minutes, to show his consumer prices
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return [{ token: CATALOG_SHARE_TOKEN, slug: [] }, ...allCatalogPaths().map(p => ({ token: CATALOG_SHARE_TOKEN, slug: p.split("/").filter(Boolean).slice(1) }))];
@@ -29,7 +31,8 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
   return { title: { absolute: `${t} | ${brand}` }, robots: { index: false, follow: false }, openGraph: { title: `${t} | ${brand}` } };
 }
 
-export default function PublicCatalogPage({ params }: { params: { token: string; slug?: string[] } }) {
+export default async function PublicCatalogPage({ params }: { params: { token: string; slug?: string[] } }) {
+  await applyConsumerPrices();
   let view: React.ReactNode = null;
   if (params.token === CATALOG_SHARE_TOKEN) {
     const base = `/c/${CATALOG_SHARE_TOKEN}`;

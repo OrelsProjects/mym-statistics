@@ -1,6 +1,6 @@
 /**
  * Quote files for "הרכיבו חבילה", generated on the SERVER (api/package-quotes) so price lists never reach the browser.
- * Prices = only the public catalog prices already shown on the site (never agent prices). Unpriced items = "בהצעה".
+ * Prices = the public (consumer) prices shown on the site, or - for a valid agent code, resolved on the server - that code's price list. Unpriced items = "בהצעה".
  */
 import { SLOT_LABEL, buildItinerary, fmtShekel, totalOf, type PackageItem, type Season } from "./packageData";
 
@@ -68,11 +68,10 @@ export function quoteData(q: QuoteInput): QuoteData {
     meta,
     sections,
     total: fmtShekel(t.sum),
-    totalNote: `סה״כ מחירים קבועים מהאתר (${t.priced} מתוך ${q.items.length} פריטים)${t.unpriced ? `, ועוד ${t.unpriced} פריטים שמחירם בהצעה` : ""}`,
+    totalNote: `סה״כ מחירים קבועים${q.priceNote ? "" : " מהאתר"} (${t.priced} מתוך ${q.items.length} פריטים)${t.unpriced ? `, ועוד ${t.unpriced} פריטים שמחירם בהצעה` : ""}`,
     link: q.link,
     notes: [
-      ...(q.priceNote ? [q.priceNote] : []),
-      "המחירים כפי שמופיעים כיום בעמודי המוצרים באתר (לאדם, ליחידה או לקבוצה, לפי הפירוט בכל מוצר).",
+      q.priceNote ?? "המחירים כפי שמופיעים כיום בעמודי המוצרים באתר (לאדם, ליחידה או לקבוצה, לפי הפירוט בכל מוצר).",
       "זוהי הצעה ראשונית: המחירים הסופיים והזמינות יאושרו מולנו לפני ההזמנה.",
     ],
   };

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../_db/db";
 import Logger from "../../../loggerServer";
-import { requireUser } from "../_utils/requireUser";
+import { requireOwner } from "../_utils/requireOwner";
+import { LIST_NAMES, applyConsumerPrices, listPrices, normCode, type ListNo } from "@/lib/catalogPrices/server";
 import { packageItems } from "@/app/(content)/sochnim/packageItems";
 import { decodePackageToken, monthOf, seasonOfMonth, totalOf } from "@/app/(content)/sochnim/packageData";
 import { fileName, makeDocx, makePdf, quoteData } from "@/app/(content)/sochnim/quoteDoc";
@@ -36,11 +37,24 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json({ error: "link" }, { status: 400 });
     }
+    // optional agent code -> price list (resolved here only; lists 2/3 never leave the server except inside this agent's file)
+    const typedCode = str(b.agentCode, 40);
+    let list: ListNo = 1;
+    let agentCode: string | null = null;
+    if (typedCode) {
+      const c = await prisma.agentCode.findUnique({ where: { code: normCode(typedCode) } });
+      if (!c) return NextResponse.json({ error: "code" }, { status: 400 });
+      agentCode = c.code;
+      list = (c.list === 2 || c.list === 3 ? c.list : 1) as ListNo;
+    }
+    await applyConsumerPrices();
     const m = url.pathname.match(/^\/k\/([^/]+)$/);
     const pkg = m ? decodePackageToken(decodeURIComponent(m[1]), packageItems()) : null;
     if (!pkg) return NextResponse.json({ error: "link" }, { status: 400 });
     const q = (k: string) => str(url.searchParams.get(k), 40);
-    const t = totalOf(pkg.items);
+    const prices = await listPrices(list, pkg.items.map(i => i.id));
+    const amountOf = (i: (typeof pkg.items)[number]) => prices[i.id] ?? i.amount;
+    const t = totalOf(pkg.items.map(i => ({ ...i, amount: amountOf(i) })));
     const row = await prisma.packageQuote.create({
       data: {
         agentName,
@@ -56,7 +70,9 @@ export async function POST(req: NextRequest) {
         hours: q("h"),
         itemCount: pkg.items.length,
         totalFixed: t.sum,
-        items: pkg.items.map(i => ({ name: i.name, price: i.price, token: i.token })),
+        items: pkg.items.map(i => ({ id: i.id, name: i.name, price: amountOf(i), token: i.token })),
+        agentCode,
+        priceList: list,
       },
       select: { id: true, createdAt: true },
     });
@@ -66,6 +82,8 @@ export async function POST(req: NextRequest) {
       agent: { name: agentName, phone: agentPhone ?? undefined, email: agentEmail ?? undefined },
       meta: { ...meta, season: seasonOfMonth(monthOf(meta.dates).month) },
       link: `https://www.0542444505.com${url.pathname}${url.search}`,
+      prices,
+      priceNote: list === 1 ? undefined : `המחירים בהצעה לפי ${LIST_NAMES[list]} (קוד סוכן אישי); פריט שאין לו מחיר במחירון זה מופיע במחיר לצרכן.`,
     });
     let bytes: Uint8Array;
     if (format === "pdf") {
@@ -85,6 +103,7 @@ export async function POST(req: NextRequest) {
         "Content-Disposition": `attachment; filename="${fileName(format)}"`,
         "Cache-Control": "no-store",
         "X-Quote-Id": row.id,
+        "X-Agent-Code": agentCode ? "1" : "0",
       },
     });
   } catch (error: any) {
@@ -93,9 +112,9 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/** Logged-in only: list of the quote requests. */
+/** Owner only: list of the quote requests. */
 export async function GET() {
-  const auth = await requireUser();
+  const auth = await requireOwner();
   if (!auth.ok) return auth.response;
   const quotes = await prisma.packageQuote.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
   return NextResponse.json({ quotes }, { status: 200, headers: { "Cache-Control": "no-store" } });

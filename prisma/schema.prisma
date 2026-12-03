@@ -201,8 +201,38 @@ model PackageQuote {
   itemCount  Int      @map("item_count")
   totalFixed Int      @map("total_fixed")
   items      Json
+  /// agent code typed in the quote form (lowercase), when it was valid
+  agentCode  String?  @map("agent_code")
+  /// price list used for the file: 1 consumer, 2 client, 3 agent
+  priceList  Int?     @map("price_list")
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([createdAt])
   @@map("package_quotes")
+}
+
+/// Itzik's own three price lists per agents'-catalog item (whole shekels). Typed by him in the logged-in area, never copied.
+/// Only `consumer` (list 1) is ever shown publicly; client/agent are used server-side for quotes with an agent code.
+model ItemPrice {
+  itemId    String   @id @map("item_id")
+  consumer  Int?
+  client    Int?
+  agent     Int?
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("item_prices")
+}
+
+/// Codes travel agents type in the quote form; each maps to price list 1 (consumer), 2 (client) or 3 (agent).
+model AgentCode {
+  id        String   @id @default(uuid())
+  /// stored lowercase; matched case-insensitively
+  code      String   @unique
+  list      Int
+  agentName String?  @map("agent_name")
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("agent_codes")
 }
