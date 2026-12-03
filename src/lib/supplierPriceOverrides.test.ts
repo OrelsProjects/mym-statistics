@@ -77,7 +77,7 @@ test("Parks Authority rows in the suppliers list keep their explicit ids", () =>
 
 test("Kisuski 2027 supplier uses only agent prices and column A descriptions", () => {
   const list = suppliers as SimplePriceList;
-  const groups = list.groups.filter(g => g.supplier === "מחירון כיסוסקי 2027");
+  const groups = list.groups.filter(g => g.supplier === "מחירון קיסוסקי 2027");
   assert.deepEqual(groups.map(g => [g.title, g.rows.length]), [
     ["בר משקאות", 4],
     ["שוברים ושתייה", 14],
