@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, ExternalLink, Pencil, Phone, Search, Share2, Users, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { parseShekelPrice, supplierLineId } from "@/lib/supplierPriceOverrides";
+import { agentPriceLineId, parseListPrice, setAgentPriceOnList } from "@/lib/agentPriceListOverrides";
 import { cn } from "@/lib/utils";
 import type { PriceCategory, PriceItem, PriceList, SimplePriceList } from "./priceLists";
 
@@ -66,7 +67,8 @@ export function ShareButton({ token, basePath = "/p", label = "שיתוף", prom
   );
 }
 
-export function PriceListView({ list, shareToken }: { list: PriceList; shareToken?: string }) {
+export function PriceListView({ list: initialList, shareToken, canEdit }: { list: PriceList; shareToken?: string; canEdit?: boolean }) {
+  const [list, setList] = useState(initialList);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const refs = useRef<Record<string, HTMLElement | null>>({});
@@ -168,7 +170,14 @@ export function PriceListView({ list, shareToken }: { list: PriceList; shareToke
                   </h4>
                 )}
                 {s.items.map((it, ii) => (
-                  <ItemCard key={ii} item={it} category={c} color={col} />
+                  <ItemCard
+                    key={it.link || `${ii}-${it.name}`}
+                    item={it}
+                    category={c}
+                    color={col}
+                    canEdit={canEdit}
+                    onPriceSaved={(lineId, price) => setList(cur => setAgentPriceOnList(cur, lineId, price))}
+                  />
                 ))}
               </div>
             ))}
@@ -197,9 +206,9 @@ export function PriceListView({ list, shareToken }: { list: PriceList; shareToke
   );
 }
 
-function ItemCard({ item, category, color }: { item: PriceItem; category: PriceCategory; color: string }) {
+function ItemCard({ item, category, color, canEdit, onPriceSaved }: { item: PriceItem; category: PriceCategory; color: string; canEdit?: boolean; onPriceSaved?: (lineId: string, price: string) => void }) {
   const prices = category.priceColumns
-    .map((label, i) => ({ label: shortLabel(label), lines: item.prices[i] ?? [] }))
+    .map((label, i) => ({ label: shortLabel(label), col: i, lines: item.prices[i] ?? [] }))
     // "*" in the file marks a column that does not apply to this item: leave it out.
     .filter(p => p.lines.some(v => v !== "*"));
   const min = item.min.filter(v => v !== "*");
@@ -226,11 +235,29 @@ function ItemCard({ item, category, color }: { item: PriceItem; category: PriceC
           {prices.map((p, i) => (
             <span key={i} className="flex min-w-[5.5rem] flex-col rounded-xl px-3 py-1.5" style={{ background: `${color}14`, boxShadow: `inset 0 0 0 1px ${color}40` }}>
               <span className="text-[0.7rem] font-bold text-[#64748B]">{p.label}</span>
-              {p.lines.map((v, j) => (
-                <span key={j} className={cn("tabular-nums", isNumber(v) ? "text-lg font-black text-[#0F172A]" : "text-sm font-bold text-[#334155]")}>
-                  {isNumber(v) ? `${v} ₪` : v}
-                </span>
-              ))}
+              {p.lines.map((v, j) => {
+                const lineId = agentPriceLineId(item, p.col, j);
+                if (v === "*") return null;
+                if (canEdit && (isNumber(v) || v)) {
+                  return (
+                    <EditableSupplierPrice
+                      key={j}
+                      lineId={lineId}
+                      price={isNumber(v) ? v : ""}
+                      canEdit
+                      endpoint="/api/agent-price-list"
+                      parsePrice={parseListPrice}
+                      testId="agent-price"
+                      onSaved={price => onPriceSaved?.(lineId, price)}
+                    />
+                  );
+                }
+                return (
+                  <span key={j} className={cn("tabular-nums", isNumber(v) ? "text-lg font-black text-[#0F172A]" : "text-sm font-bold text-[#334155]")}>
+                    {isNumber(v) ? `${v} ₪` : v}
+                  </span>
+                );
+              })}
             </span>
           ))}
           {min.length > 0 && (
@@ -275,11 +302,17 @@ function EditableSupplierPrice({
   price,
   canEdit,
   onSaved,
+  endpoint = "/api/supplier-prices",
+  parsePrice = parseShekelPrice,
+  testId = "supplier-price",
 }: {
   lineId: string;
   price: string;
   canEdit?: boolean;
   onSaved: (price: string) => void;
+  endpoint?: string;
+  parsePrice?: (value: unknown) => string | number | undefined;
+  testId?: string;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(price);
@@ -296,9 +329,9 @@ function EditableSupplierPrice({
     setDraft(price);
   };
   const save = async () => {
-    const n = parseShekelPrice(draft);
+    const n = parsePrice(draft);
     if (n === undefined) {
-      toast.error("נא להזין מחיר בשקלים שלמים", { rtl: true });
+      toast.error("נא להזין מחיר בשקלים", { rtl: true });
       return;
     }
     if (String(n) === String(price)) {
@@ -307,7 +340,7 @@ function EditableSupplierPrice({
     }
     setSaving(true);
     try {
-      const res = await fetch("/api/supplier-prices", {
+      const res = await fetch(endpoint, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ lineId, price: n }),
@@ -337,9 +370,9 @@ function EditableSupplierPrice({
       >
         <input
           ref={inputRef}
-          data-testid="supplier-price-input"
+          data-testid={`${testId}-input`}
           value={draft}
-          onChange={e => setDraft(e.target.value.replace(/[^\d]/g, ""))}
+          onChange={e => setDraft(e.target.value.replace(/[^\d.]/g, ""))}
           onKeyDown={e => e.key === "Escape" && cancel()}
           inputMode="numeric"
           dir="ltr"
@@ -348,7 +381,7 @@ function EditableSupplierPrice({
           className="h-11 w-[4.75rem] rounded-lg bg-white px-2 text-center text-lg font-black tabular-nums outline-none ring-2 ring-[#0F172A]"
         />
         <span className="text-lg font-black">₪</span>
-        <button type="submit" disabled={saving} aria-label="שמירה" data-testid="supplier-price-save" className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0F172A] text-white">
+        <button type="submit" disabled={saving} aria-label="שמירה" data-testid={`${testId}-save`} className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0F172A] text-white">
           <Check className="h-5 w-5" />
         </button>
         <button type="button" onClick={cancel} aria-label="ביטול" className="flex h-11 w-11 items-center justify-center rounded-lg text-[#334155] ring-1 ring-[#CBD5E1]">
@@ -360,7 +393,7 @@ function EditableSupplierPrice({
   return (
     <button
       type="button"
-      data-testid="supplier-price-edit"
+      data-testid={`${testId}-edit`}
       onClick={start}
       aria-label={price ? `עריכת מחיר ${price} שקל` : "הוספת מחיר"}
       className="flex shrink-0 items-center gap-1 rounded-lg py-1 pl-1 pr-0.5"

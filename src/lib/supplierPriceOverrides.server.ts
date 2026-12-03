@@ -1,5 +1,7 @@
 import prisma from "@/app/api/_db/db";
 import { PRICE_LISTS, isSimple, type AnyPriceList, type SimplePriceList } from "@/app/(content)/prices/priceLists";
+import { AGENTS_LIST_ID } from "./agentPriceListOverrides";
+import { getAgentsListWithOverrides } from "./agentPriceListOverrides.server";
 import {
   SUPPLIERS_LIST_ID,
   allSupplierLineIds,
@@ -33,6 +35,10 @@ export async function getSuppliersListWithOverrides(): Promise<SimplePriceList> 
 }
 
 export async function getPriceListsWithOverrides(): Promise<AnyPriceList[]> {
-  const suppliers = await getSuppliersListWithOverrides();
-  return PRICE_LISTS.map(l => (l.id === SUPPLIERS_LIST_ID ? suppliers : l));
+  const [suppliers, agents] = await Promise.all([getSuppliersListWithOverrides(), getAgentsListWithOverrides()]);
+  return PRICE_LISTS.map(l => {
+    if (l.id === SUPPLIERS_LIST_ID) return suppliers;
+    if (l.id === AGENTS_LIST_ID) return agents;
+    return l;
+  });
 }

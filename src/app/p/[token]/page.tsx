@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { PRICE_LISTS, findListByToken, isSimple } from "@/app/(content)/prices/priceLists";
 import { PriceListView, SimpleListView } from "@/app/(content)/prices/priceViews";
 import { getPriceListsWithOverrides } from "@/lib/supplierPriceOverrides.server";
-import { SUPPLIERS_SHARE_TOKEN } from "@/lib/supplierPriceOverrides";
 
 /**
  * Public, login-free view of ONE price list, reached only by its unguessable share token.
@@ -30,9 +29,7 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
 export default async function SharedPriceListPage({ params }: { params: { token: string } }) {
   const staticList = findListByToken(params.token);
   if (!staticList) notFound();
-  const list = params.token === SUPPLIERS_SHARE_TOKEN
-    ? (await getPriceListsWithOverrides()).find(l => l.shareToken === params.token) ?? staticList
-    : staticList;
+  const list = (await getPriceListsWithOverrides()).find(l => l.shareToken === params.token) ?? staticList;
   const color = list.color ?? "#00C2FF";
 
   return (

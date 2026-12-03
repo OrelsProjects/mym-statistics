@@ -289,3 +289,18 @@ model SupplierPriceOverride {
   @@index([listId])
   @@map("supplier_price_overrides")
 }
+
+/// Owner-edited prices for the agents (סוכנים) price list on /prices.
+/// Applied over the generated sochnim extract; not item_prices (those are Itzik's three catalog lists).
+model AgentPriceListOverride {
+  lineId    String   @id @map("line_id")
+  listId    String   @default("sochnim-2026-11-23") @map("list_id")
+  /// Numeric text as shown, e.g. "180" or "172.8"
+  price     String
+  previous  String?
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  updatedBy String?  @map("updated_by")
+
+  @@index([listId])
+  @@map("agent_price_list_overrides")
+}

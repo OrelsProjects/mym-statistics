@@ -81,7 +81,7 @@ function PricesPageInner({ lists, canEdit }: { lists: AnyPriceList[]; canEdit: b
               })}
             </nav>
           )}
-          {isSimple(current) ? <SimpleListView key={current.id} list={current} color={color(current)} shareToken={current.shareToken} canEdit={canEdit} /> : <PriceListView key={current.id} list={current} shareToken={current.shareToken} />}
+          {isSimple(current) ? <SimpleListView key={current.id} list={current} color={color(current)} shareToken={current.shareToken} canEdit={canEdit} /> : <PriceListView key={current.id} list={current} shareToken={current.shareToken} canEdit={canEdit} />}
         </>
       )}
     </div>
