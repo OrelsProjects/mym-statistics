@@ -74,3 +74,27 @@ test("Parks Authority rows in the suppliers list keep their explicit ids", () =>
   assert.equal(group.rows[0].price, "725");
   assert.equal(group.rows[1].price, "330");
 });
+
+test("Kisuski 2027 supplier uses only agent prices and column A descriptions", () => {
+  const list = suppliers as SimplePriceList;
+  const groups = list.groups.filter(g => g.supplier === "מחירון כיסוסקי 2027");
+  assert.deepEqual(groups.map(g => [g.title, g.rows.length]), [
+    ["בר משקאות", 4],
+    ["שוברים ושתייה", 14],
+    ["פריצות ועמדות", 8],
+    ["ארוחות וערבי קבוצות", 5],
+    ["תוספות", 4],
+  ]);
+  const rows = groups.flatMap(g => g.rows);
+  assert.equal(rows.length, 35);
+  const unpriced = rows.filter(r => r.price == null || r.price === "");
+  assert.deepEqual(unpriced.map(r => r.label || r.text), ["שובר ברד קטן/ גדול", "מיתוג"]);
+  const prices = rows.filter(r => r.price).map(r => Number(r.price));
+  assert.equal(Math.min(...prices), 3.6);
+  assert.equal(Math.max(...prices), 2645);
+  const blob = JSON.stringify(groups);
+  for (const forbidden of ["מחיר לפרטי", "נתוני בסיס", "Happy Hour", "עלות עד 50 אנשים", "מיטות שיזוף", "עלויות 2026"]) {
+    assert.equal(blob.includes(forbidden), false, forbidden);
+  }
+  assert.equal(supplierLineId(groups[0].title, groups[0].rows[0], 0), "kisuski-bar-3h-1");
+});
