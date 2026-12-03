@@ -119,3 +119,15 @@ export async function GET() {
   const quotes = await prisma.packageQuote.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
   return NextResponse.json({ quotes }, { status: 200, headers: { "Cache-Control": "no-store" } });
 }
+
+/** Owner only: mark one quote request as opened (sets viewedAt the first time). Returns the new unread count. */
+export async function PATCH(req: NextRequest) {
+  const auth = await requireOwner();
+  if (!auth.ok) return auth.response;
+  const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const id = typeof b?.id === "string" ? b.id.slice(0, 80) : "";
+  if (!id) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  await prisma.packageQuote.updateMany({ where: { id, viewedAt: null }, data: { viewedAt: new Date() } });
+  const unread = await prisma.packageQuote.count({ where: { viewedAt: null } });
+  return NextResponse.json({ ok: true, unread }, { headers: { "Cache-Control": "no-store" } });
+}

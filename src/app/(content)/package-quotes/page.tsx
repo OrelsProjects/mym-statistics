@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText } from "lucide-react";
+import { ChevronDown, FileText } from "lucide-react";
 
 interface Quote {
   id: string;
@@ -21,49 +21,102 @@ interface Quote {
   agentCode: string | null;
   priceList: number | null;
   createdAt: string;
+  viewedAt: string | null;
 }
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
-/** Logged-in list of quote requests made by travel agents in "הרכיבו חבילה". */
+const announceUnread = (n: number) =>
+  window.dispatchEvent(new CustomEvent("package-quotes-unread", { detail: n }));
+
+/** Logged-in list of quote requests made by travel agents in "הרכיבו חבילה". Opening a request marks it as viewed. */
 export default function PackageQuotesPage() {
   const [quotes, setQuotes] = useState<Quote[] | null>(null);
   const [error, setError] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+
   useEffect(() => {
     fetch("/api/package-quotes", { cache: "no-store" })
       .then(r => (r.ok ? r.json() : Promise.reject()))
       .then(d => setQuotes(d.quotes))
       .catch(() => setError(true));
   }, []);
+
+  const openQuote = async (q: Quote) => {
+    const closing = openId === q.id;
+    setOpenId(closing ? null : q.id);
+    if (closing || q.viewedAt) return;
+    setQuotes(list => (list ?? []).map(x => (x.id === q.id ? { ...x, viewedAt: new Date().toISOString() } : x)));
+    try {
+      const r = await fetch("/api/package-quotes", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: q.id }),
+      });
+      const d = await r.json().catch(() => null);
+      if (r.ok && typeof d?.unread === "number") announceUnread(d.unread);
+      else window.dispatchEvent(new Event("package-quotes-unread"));
+    } catch {
+      window.dispatchEvent(new Event("package-quotes-unread"));
+    }
+  };
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-10" dir="rtl">
       <h1 className="text-2xl font-extrabold text-[#0F172A]">בקשות הצעת מחיר מסוכנים</h1>
-      <p className="text-sm font-medium text-[#64748B]">כל בקשה שסוכן הוריד כקובץ מ״הרכיבו חבילה״, מהחדשה לישנה. שעון ישראל.</p>
+      <p className="text-sm font-medium text-[#64748B]">כל בקשה שסוכן הוריד כקובץ מ״הרכיבו חבילה״, מהחדשה לישנה. שעון ישראל. בקשה חדשה מסומנת בסגול עד שפותחים אותה.</p>
       {error && <p className="text-sm font-bold text-[#DC2626]">לא הצלחתי לטעון את הרשימה.</p>}
       {quotes && quotes.length === 0 && <p className="text-sm font-bold text-[#64748B]">עוד אין בקשות.</p>}
-      {quotes?.map(q => (
-        <article key={q.id} className="flex flex-col gap-1 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-[#E2E8F0]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-base font-black text-[#0F172A]">{q.agentName}</span>
-            <span className="flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2 py-0.5 text-xs font-black text-[#C2410C]">
-              <FileText className="h-3.5 w-3.5" /> {q.format === "pdf" ? "PDF" : "Word"}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-x-3 text-sm font-semibold text-[#334155]">
-            {q.agentPhone && <a href={`tel:${q.agentPhone}`} dir="ltr" className="text-[#2979FF]">{q.agentPhone}</a>}
-            {q.agentEmail && <a href={`mailto:${q.agentEmail}`} dir="ltr" className="text-[#2979FF]">{q.agentEmail}</a>}
-            {q.agentCode && <span className="text-[#C2410C]">קוד <span dir="ltr">{q.agentCode}</span> · {q.priceList === 3 ? "מחיר סוכן" : q.priceList === 2 ? "מחיר לקוח" : "מחיר צרכן"}</span>}
-          </div>
-          <p className="text-xs font-semibold text-[#64748B]">
-            {[q.groupType, q.tier, q.people && `${q.people} אנשים`, q.dates, q.days, q.hours].filter(Boolean).join(" · ")}
-          </p>
-          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#64748B]">
-            <span>{when(q.createdAt)} · {q.itemCount} פריטים · ₪{q.totalFixed.toLocaleString("en-US")}{q.agentCode ? "" : " במחירים קבועים"}</span>
-            <a href={q.packageUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[#F95C19] underline">לחבילה</a>
-          </div>
-        </article>
-      ))}
+      {quotes?.map(q => {
+        const open = openId === q.id;
+        const fresh = !q.viewedAt;
+        return (
+          <article
+            key={q.id}
+            data-testid="quote-row"
+            data-viewed={fresh ? "new" : "opened"}
+            className={`flex flex-col gap-1 rounded-2xl bg-white p-3 shadow-sm ring-1 ${fresh ? "ring-[#7C3AED]/60" : "ring-[#E2E8F0]"}`}
+          >
+            <button
+              type="button"
+              onClick={() => openQuote(q)}
+              className="flex w-full items-center justify-between gap-2 text-right"
+              aria-expanded={open}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                {fresh && (
+                  <span className="shrink-0 rounded-full bg-[#7C3AED] px-2 py-0.5 text-[11px] font-black text-white">חדש</span>
+                )}
+                <span className="truncate text-base font-black text-[#0F172A]">{q.agentName}</span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5">
+                <span className="flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2 py-0.5 text-xs font-black text-[#C2410C]">
+                  <FileText className="h-3.5 w-3.5" /> {q.format === "pdf" ? "PDF" : "Word"}
+                </span>
+                <ChevronDown className={`h-4 w-4 text-[#94A3B8] transition-transform ${open ? "rotate-180" : ""}`} />
+              </span>
+            </button>
+            <p className="text-xs font-bold text-[#64748B]">
+              {when(q.createdAt)} · {q.itemCount} פריטים · ₪{q.totalFixed.toLocaleString("en-US")}
+              {q.agentCode ? "" : " במחירים קבועים"}
+            </p>
+            {open && (
+              <div className="mt-1 flex flex-col gap-1 border-t border-[#E2E8F0] pt-2">
+                <div className="flex flex-wrap gap-x-3 text-sm font-semibold text-[#334155]">
+                  {q.agentPhone && <a href={`tel:${q.agentPhone}`} dir="ltr" className="text-[#2979FF]">{q.agentPhone}</a>}
+                  {q.agentEmail && <a href={`mailto:${q.agentEmail}`} dir="ltr" className="text-[#2979FF]">{q.agentEmail}</a>}
+                  {q.agentCode && <span className="text-[#C2410C]">קוד <span dir="ltr">{q.agentCode}</span> · {q.priceList === 3 ? "מחיר סוכן" : q.priceList === 2 ? "מחיר לקוח" : "מחיר צרכן"}</span>}
+                </div>
+                <p className="text-xs font-semibold text-[#64748B]">
+                  {[q.groupType, q.tier, q.people && `${q.people} אנשים`, q.dates, q.days, q.hours].filter(Boolean).join(" · ")}
+                </p>
+                <a href={q.packageUrl} target="_blank" rel="noopener noreferrer" className="self-start text-xs font-bold text-[#F95C19] underline">לחבילה</a>
+              </div>
+            )}
+          </article>
+        );
+      })}
     </div>
   );
 }
