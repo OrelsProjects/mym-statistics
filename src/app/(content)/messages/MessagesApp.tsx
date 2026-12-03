@@ -18,18 +18,24 @@ import usePhonecall from "@/lib/hooks/usePhonecall";
 import { MessagesContainer } from "@/app/(content)/messages/components/messagesContainer";
 import { FoldersDropdown } from "@/app/(content)/messages/components/foldersDropdown";
 import { EditMessageComponent } from "@/app/(content)/messages/components/editMessageDialog";
+import { MessageActionsSheet, type MessageAction } from "@/app/(content)/messages/components/messageActionsSheet";
+import { CopyToFolderDialog } from "@/app/(content)/messages/components/copyToFolderDialog";
+import { copyMessageText, forwardMessageText } from "@/app/(content)/messages/components/messageShare";
 
 interface MessagePageProps {}
 
 const MessagePage: React.FC<MessagePageProps> = () => {
   const { getLatestOngoingCall } = usePhonecall();
-  const { updateMessage, createMessage, deleteMessage } = useMessage();
+  const { updateMessage, createMessage, copyMessageToFolder, deleteMessage } = useMessage();
   const { data, loadingData, folders } = useAppSelector(selectAuth);
   const [selectedFolderId, setSelectedFolder] = useState<string>("");
   const [messageToEdit, setMessageToEdit] = useState<Omit<
     Message,
     "createdAt"
   > | null>(null);
+  const [actionMessage, setActionMessage] = useState<Omit<Message, "createdAt"> | null>(null);
+  const [copyFolderMessage, setCopyFolderMessage] = useState<Omit<Message, "createdAt"> | null>(null);
+  const [copyBusy, setCopyBusy] = useState(false);
 
   const getLatestOngoingCallRef = useRef(getLatestOngoingCall);
   getLatestOngoingCallRef.current = getLatestOngoingCall;
@@ -56,25 +62,62 @@ const MessagePage: React.FC<MessagePageProps> = () => {
     return folders.find(folder => folder?.id === selectedFolderId);
   }, [selectedFolderId]);
 
+  const copyBody = useCallback(async (message: Omit<Message, "createdAt">) => {
+    if (!message.body) {
+      toast("אין טקסט להעתקה", { rtl: true });
+      return;
+    }
+    const ok = await copyMessageText(message.body);
+    toast(ok ? "הועתק" : "לא ניתן להעתיק את ההודעה", { rtl: true });
+  }, []);
+
   const handleMessageClick = useCallback(
     (message: Omit<Message, "createdAt">) => {
-      if (typeof window !== "undefined" && navigator.clipboard && message.body) {
-        void navigator.clipboard.writeText(message.body).then(
-          () => toast("העתקתי את ההודעה. תהנה :)", { rtl: true }),
-          () => toast("לא ניתן להעתיק את ההודעה", { rtl: true }),
-        );
-      } else {
-        toast("לא ניתן להעתיק את ההודעה", { rtl: true });
-      }
+      void copyBody(message);
     },
-    [],
+    [copyBody],
   );
 
-  const handleMessageLongPress = useCallback(
-    (message: Omit<Message, "createdAt">) => {
-      setMessageToEdit(message);
+  const handleMessageLongPress = useCallback((message: Omit<Message, "createdAt">) => {
+    setActionMessage(message);
+  }, []);
+
+  const handleMessageDoubleClick = useCallback((message: Omit<Message, "createdAt">) => {
+    setCopyFolderMessage(message);
+  }, []);
+
+  const handleAction = useCallback(
+    (action: MessageAction, message: Omit<Message, "createdAt">) => {
+      if (action === "copy") void copyBody(message);
+      else if (action === "forward") {
+        if (!message.body) {
+          toast("אין טקסט להעברה", { rtl: true });
+          return;
+        }
+        void forwardMessageText(message.body, message.title);
+      } else if (action === "edit") setMessageToEdit(message);
+      else if (action === "to-folder") setCopyFolderMessage(message);
     },
-    [],
+    [copyBody],
+  );
+
+  const handleCopyToFolder = useCallback(
+    async (folderId: string) => {
+      if (!copyFolderMessage) return;
+      setCopyBusy(true);
+      try {
+        await copyMessageToFolder(copyFolderMessage, folderId);
+        const name = folders.find(f => f.id === folderId)?.title ?? "התיקייה";
+        toast(`ההודעה הועתקה ל«${name}»`, { rtl: true });
+        setCopyFolderMessage(null);
+      } catch (error: any) {
+        const code = error?.response?.data?.error;
+        toast(code === "same" ? "ההודעה כבר נמצאת בתיקייה הזו" : "שגיאה בהעתקה לתיקייה", { rtl: true });
+      } finally {
+        setCopyBusy(false);
+      }
+    },
+    [copyFolderMessage, copyMessageToFolder, folders],
   );
 
   if (loadingData)
@@ -99,6 +142,21 @@ const MessagePage: React.FC<MessagePageProps> = () => {
         messages={folderMessages}
         handleMessageClick={handleMessageClick}
         handleMessageLongPress={handleMessageLongPress}
+        handleMessageDoubleClick={handleMessageDoubleClick}
+        handleOpenActions={setActionMessage}
+      />
+      <MessageActionsSheet
+        message={actionMessage}
+        onAction={handleAction}
+        onClose={() => setActionMessage(null)}
+      />
+      <CopyToFolderDialog
+        message={copyFolderMessage}
+        folders={folders}
+        sourceFolderId={selectedFolderId}
+        busy={copyBusy}
+        onCopy={handleCopyToFolder}
+        onClose={() => { if (!copyBusy) setCopyFolderMessage(null); }}
       />
       {
         <EditMessageComponent

@@ -26,10 +26,14 @@ export const MessagesContainer = ({
   messages,
   handleMessageClick,
   handleMessageLongPress,
+  handleMessageDoubleClick,
+  handleOpenActions,
 }: {
   messages: Omit<Message, "createdAt">[];
   handleMessageClick: (message: Omit<Message, "createdAt">) => void;
   handleMessageLongPress: (message: Omit<Message, "createdAt">) => void;
+  handleMessageDoubleClick?: (message: Omit<Message, "createdAt">) => void;
+  handleOpenActions?: (message: Omit<Message, "createdAt">) => void;
 }) => {
   const [sortedMessages, setSortedMessages] = useState(messages);
   const { updateMessagesPosition } = useMessage();
@@ -172,6 +176,8 @@ export const MessagesContainer = ({
                   index={index}
                   onClick={isLocked ? handleMessageClick : undefined}
                   onLongPress={isLocked ? handleMessageLongPress : undefined}
+                  onDoubleClick={isLocked ? handleMessageDoubleClick : undefined}
+                  onOpenActions={isLocked ? handleOpenActions : undefined}
                 />
               </SortableItem>
             ))}

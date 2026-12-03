@@ -148,6 +148,27 @@ export default function useMessage() {
     }
   };
 
+  const copyMessageToFolder = async (
+    message: MessageNoCreatedAt,
+    folderId: string,
+  ) => {
+    const folder = folders.find(f => f.id === folderId) || null;
+    const oldData = [...data];
+    try {
+      const response = await axios.post<Message>(`api/messages/copy`, {
+        messageId: message.id,
+        folderId,
+      });
+      const newMessageData: MessageWithFolder = { ...response.data, folder };
+      dispatch(setUserData([...data, newMessageData]));
+      return newMessageData;
+    } catch (error: any) {
+      console.error(error);
+      dispatch(setUserData(oldData));
+      throw error;
+    }
+  };
+
   const updateMessagesPosition = async (
     messagesPosition: MessagePosition[],
     localUpdate?: boolean,
@@ -180,6 +201,7 @@ export default function useMessage() {
     getMessagesData,
     updateMessage,
     createMessage,
+    copyMessageToFolder,
     deleteMessage,
     updateMessagesPosition,
   };

@@ -8,6 +8,7 @@ export interface LongPressDivProps
 }
 
 const LONG_PRESS_MS = 500;
+const DBL_MS = 280;
 
 export default function LongPressDiv({
   onLongPress,
@@ -16,6 +17,8 @@ export default function LongPressDiv({
   ...props
 }: LongPressDivProps) {
   const timer = useRef<number | undefined>(undefined);
+  const clickTimer = useRef<number | undefined>(undefined);
+  const clicks = useRef(0);
   const longPressed = useRef(false);
 
   const clearTimer = () => {
@@ -25,6 +28,14 @@ export default function LongPressDiv({
     }
   };
 
+  const clearClickTimer = () => {
+    if (clickTimer.current !== undefined) {
+      window.clearTimeout(clickTimer.current);
+      clickTimer.current = undefined;
+    }
+    clicks.current = 0;
+  };
+
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     longPressed.current = false;
@@ -32,6 +43,7 @@ export default function LongPressDiv({
     event.currentTarget.setPointerCapture?.(event.pointerId);
     timer.current = window.setTimeout(() => {
       longPressed.current = true;
+      clearClickTimer();
       onLongPress?.();
     }, LONG_PRESS_MS);
   };
@@ -51,7 +63,21 @@ export default function LongPressDiv({
       longPressed.current = false;
       return;
     }
-    onClick?.(event);
+    if (!onDoubleClick) {
+      onClick?.(event);
+      return;
+    }
+    clicks.current += 1;
+    if (clicks.current === 1) {
+      clickTimer.current = window.setTimeout(() => {
+        clicks.current = 0;
+        clickTimer.current = undefined;
+        onClick?.(event);
+      }, DBL_MS);
+    } else {
+      clearClickTimer();
+      onDoubleClick(event);
+    }
   };
 
   const handleContextMenu = (event: React.MouseEvent<HTMLDivElement>) => {
