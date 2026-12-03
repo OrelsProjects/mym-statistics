@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
 import { Photo, startAgentLogin } from "@/components/agent/AgentCircle";
 
 interface QuoteRow {
@@ -23,6 +23,7 @@ interface Me {
   staff?: boolean;
   linked?: boolean;
   verified?: boolean;
+  via?: "code" | "google";
   name?: string | null;
   email?: string;
   image?: string | null;
@@ -45,7 +46,6 @@ const card = "rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#E2E8F0]";
 
 /** The signed-in travel agent's own area. Allowlisted staff with a matching code also see their agent details here. */
 export default function AgentAreaPage() {
-  const { status } = useSession();
   const [me, setMe] = useState<Me | null>(null);
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
@@ -55,10 +55,7 @@ export default function AgentAreaPage() {
     const r = await fetch("/api/agent/me?quotes=1", { cache: "no-store" }).catch(() => null);
     setMe(r?.ok ? await r.json() : { signedIn: false });
   }, []);
-  useEffect(() => {
-    if (status === "authenticated") load();
-    else if (status === "unauthenticated") setMe({ signedIn: false });
-  }, [status, load]);
+  useEffect(() => { load(); }, [load]);
 
   const link = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,9 +93,15 @@ export default function AgentAreaPage() {
             <Photo src={me.image} name={me.name} email={me.email} size={64} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-black text-[#0F172A]">{me.name}</p>
-              <p className="truncate text-sm font-semibold text-[#64748B]" dir="ltr">{me.email}</p>
+              <p className="truncate text-sm font-semibold text-[#64748B]" dir="ltr">{me.email || me.code}</p>
             </div>
-            <button onClick={() => signOut({ callbackUrl: CATALOG })} data-testid="agent-area-logout" className="shrink-0 rounded-full px-3 py-1.5 text-sm font-extrabold text-[#DC2626] ring-1 ring-[#FECACA]">יציאה</button>
+            <button onClick={() => {
+              if (me.via === "code") {
+                fetch("/api/agent/logout", { method: "POST", credentials: "same-origin" }).finally(() => { window.location.href = CATALOG; });
+                return;
+              }
+              signOut({ callbackUrl: CATALOG });
+            }} data-testid="agent-area-logout" className="shrink-0 rounded-full px-3 py-1.5 text-sm font-extrabold text-[#DC2626] ring-1 ring-[#FECACA]">יציאה</button>
           </section>
         )}
 

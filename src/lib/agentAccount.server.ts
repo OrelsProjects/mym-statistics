@@ -2,6 +2,7 @@ import "server-only";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/auth/authOptions";
 import prisma from "@/app/api/_db/db";
+import { getAgentCodeSession } from "@/lib/agentCodeSession.server";
 import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
 import { staffMayUseAgentCode } from "@/lib/agentAccess";
 export { staffMayUseAgentCode } from "@/lib/agentAccess";
@@ -66,11 +67,28 @@ export async function resolveAgentCode(id: AgentIdentity) {
   return code;
 }
 
-/** A travel agent (or allowlisted staff) signed in with Google and matched to a code. Anonymous / other staff get null. */
+/**
+ * A travel agent signed in with a site-issued code cookie, or with Google and matched to a code.
+ * Anonymous / unmatched staff get null. The code cookie is enough — no Google is required.
+ */
 export async function requireLinkedAgent() {
+  const fromCode = await getAgentCodeSession();
+  if (fromCode) {
+    return {
+      id: {
+        email: (fromCode.agentEmail || "").trim().toLowerCase(),
+        name: fromCode.agentName ?? null,
+        image: null,
+        verified: true,
+        isStaff: false,
+      },
+      code: fromCode,
+      via: "code" as const,
+    };
+  }
   const id = await getAgentIdentity();
   if (!id) return null;
   const code = await resolveAgentCode(id);
   if (!code) return null;
-  return { id, code };
+  return { id, code, via: "google" as const };
 }
