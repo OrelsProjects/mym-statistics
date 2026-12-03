@@ -413,12 +413,12 @@ export function SimpleListView({ list, color, shareToken, canEdit }: { list: Sim
                 {g.rows.map((r, ri) => {
                   const lineId = supplierLineId(g.title, r, ri);
                   return r.price ? (
-                    <div key={lineId} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2" style={{ background: `${col}12`, boxShadow: `inset 0 0 0 1px ${col}33` }}>
-                      <span className="min-w-0 break-words text-sm font-bold text-[#334155]">{r.label}</span>
+                    <div key={lineId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2" style={{ background: `${col}12`, boxShadow: `inset 0 0 0 1px ${col}33` }}>
+                      <span className="min-w-[9rem] flex-1 break-words text-sm font-bold text-[#334155]">{r.label}</span>
                       <EditableSupplierPrice lineId={lineId} price={r.price} canEdit={canEdit} onSaved={p => setRowPrice(lineId, p)} />
                     </div>
                   ) : canEdit ? (
-                    <div key={lineId} className="flex items-center justify-between gap-3 rounded-xl bg-[#F8FAFC] px-3 py-2">
+                    <div key={lineId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F8FAFC] px-3 py-2">
                       <span className="min-w-0 break-words text-sm font-semibold text-[#334155]">{r.text}</span>
                       <EditableSupplierPrice lineId={lineId} price="" canEdit onSaved={p => setRowPrice(lineId, p)} />
                     </div>

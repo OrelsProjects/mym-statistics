@@ -9,8 +9,8 @@ import { SUPPLIERS_SHARE_TOKEN } from "@/lib/supplierPriceOverrides";
  * Public, login-free view of ONE price list, reached only by its unguessable share token.
  * No site navigation, footer or links into the rest of the app.
  */
-export const dynamicParams = false;
-export const revalidate = 300;
+// Fresh on every request so a saved override is visible immediately on the share link.
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return PRICE_LISTS.filter(l => l.shareToken).map(l => ({ token: l.shareToken! }));
