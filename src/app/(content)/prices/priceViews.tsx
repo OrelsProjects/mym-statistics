@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 import { parseShekelPrice, supplierLineId } from "@/lib/supplierPriceOverrides";
 import { agentPriceLineId, parseListPrice, setAgentPriceOnList } from "@/lib/agentPriceListOverrides";
 import { cn } from "@/lib/utils";
-import type { PriceCategory, PriceItem, PriceList, SimplePriceList } from "./priceLists";
+import type { PriceCategory, PriceItem, PriceList, SimpleGroup, SimplePriceList } from "./priceLists";
 
 export const ACCENTS = ["#00C2FF", "#FF2D55", "#FF8A00", "#00D97E", "#7C3AED", "#FFB300", "#2563FF"];
 
@@ -405,6 +405,26 @@ function EditableSupplierPrice({
   );
 }
 
+
+function clusterSupplierGroups(groups: SimpleGroup[]) {
+  const clusters: { name: string | null; groups: { group: SimpleGroup; index: number }[] }[] = [];
+  groups.forEach((group, index) => {
+    const name = group.supplier ?? null;
+    const last = clusters[clusters.length - 1];
+    if (last && last.name === name) last.groups.push({ group, index });
+    else clusters.push({ name, groups: [{ group, index }] });
+  });
+  return clusters;
+}
+
+function contactHref(value: string): string | null {
+  const trimmed = value.trim();
+  if (/^\S+@\S+\.\S+$/.test(trimmed)) return `mailto:${trimmed}`;
+  const digits = trimmed.replace(/[-\s]/g, "");
+  if (/^0\d{8,9}$/.test(digits)) return `tel:${digits}`;
+  return null;
+}
+
 export function SimpleListView({ list, color, shareToken, canEdit }: { list: SimplePriceList; color: string; shareToken?: string; canEdit?: boolean }) {
   const accents = [color, "#00C2FF", "#FF8A00", "#00D97E", "#7C3AED", "#FFB300", "#2563FF"];
   const [local, setLocal] = useState(list);
@@ -421,6 +441,9 @@ export function SimpleListView({ list, color, shareToken, canEdit }: { list: Sim
       })),
     }));
   };
+  const clusters = clusterSupplierGroups(local.groups);
+  const hasNamedSupplier = local.groups.some(g => g.supplier);
+  const fallbackSupplier = local.subtitle?.replace(/^שם ספק:\s*/, "") ?? null;
   return (
     <div className="flex flex-col gap-3">
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
@@ -430,45 +453,89 @@ export function SimpleListView({ list, color, shareToken, canEdit }: { list: Sim
             <h2 className="min-w-0 text-xl font-black leading-tight text-[#0F172A]">{local.title}</h2>
             <ShareButton token={shareToken} prominent />
           </div>
-          {local.subtitle && <p className="mt-1 text-sm font-bold" style={{ color }}>{local.subtitle}</p>}
+          {local.subtitle && !hasNamedSupplier && <p className="mt-1 text-sm font-bold" style={{ color }}>{local.subtitle}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
             <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-[#334155]">{local.groups.length} פריטים</span>
           </div>
         </div>
       </section>
 
-      {local.groups.map((g, gi) => {
-        const col = accents[gi % accents.length];
-        const priced = g.rows.some(r => r.price);
+      {clusters.map((cluster, ci) => {
+        const heading = cluster.name ?? (hasNamedSupplier ? fallbackSupplier : null);
+        const contact = cluster.groups.flatMap(({ group }) => group.contact ?? []);
+        const notes = cluster.groups.flatMap(({ group }) => group.notes ?? []);
         return (
-          <article key={gi} className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.07)] ring-1 ring-[#E2E8F0]">
-            <div className="flex">
-              <span className="w-1.5 shrink-0" style={{ background: col, boxShadow: `0 0 12px ${col}` }} />
-              <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
-                <h3 className="text-base font-extrabold leading-snug text-[#0F172A]">{g.title}</h3>
-                {g.rows.length === 0 && <p className="text-sm font-semibold text-[#94A3B8]">לא צוין מחיר בקובץ</p>}
-                {g.rows.map((r, ri) => {
-                  const lineId = supplierLineId(g.title, r, ri);
-                  return r.price ? (
-                    <div key={lineId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2" style={{ background: `${col}12`, boxShadow: `inset 0 0 0 1px ${col}33` }}>
-                      <span className="min-w-[9rem] flex-1 break-words text-sm font-bold text-[#334155]">{r.label}</span>
-                      <EditableSupplierPrice lineId={lineId} price={r.price} canEdit={canEdit} onSaved={p => setRowPrice(lineId, p)} />
-                    </div>
-                  ) : canEdit ? (
-                    <div key={lineId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F8FAFC] px-3 py-2">
-                      <span className="min-w-0 break-words text-sm font-semibold text-[#334155]">{r.text}</span>
-                      <EditableSupplierPrice lineId={lineId} price="" canEdit onSaved={p => setRowPrice(lineId, p)} />
-                    </div>
-                  ) : (
-                    <p key={lineId} className="break-words rounded-xl bg-[#F8FAFC] px-3 py-2 text-sm font-semibold text-[#334155]">{r.text}</p>
-                  );
-                })}
-                {g.rows.length > 0 && !priced && g.rows.some(r => r.price === null) && (
-                  <p className="text-xs font-semibold text-[#94A3B8]">לא צוינו מחירים בקובץ</p>
+          <div key={cluster.name ?? `cluster-${ci}`} className="flex flex-col gap-3">
+            {heading && (
+              <section className="px-1 pt-1">
+                <h2 className="text-lg font-black leading-tight text-[#0F172A]">{heading}</h2>
+                {contact.length > 0 && (
+                  <div className="mt-1.5 flex flex-col gap-1 text-sm font-semibold text-[#334155]">
+                    {contact.map((line, i) => {
+                      const href = contactHref(line);
+                      if (!href) return <p key={i}>{line}</p>;
+                      const isTel = href.startsWith("tel:");
+                      return (
+                        <a key={i} href={href} className="flex items-center gap-1.5 font-bold" style={{ color }}>
+                          {isTel && <Phone className="h-3.5 w-3.5" aria-hidden />}
+                          {line}
+                        </a>
+                      );
+                    })}
+                  </div>
                 )}
-              </div>
-            </div>
-          </article>
+                {notes.length > 0 && (
+                  <div className="mt-1.5 flex flex-col gap-1 text-xs font-semibold leading-relaxed text-[#64748B]">
+                    {notes.map((line, i) => <p key={i}>{line}</p>)}
+                  </div>
+                )}
+              </section>
+            )}
+            {cluster.groups.map(({ group: g, index: gi }) => {
+              const col = accents[gi % accents.length];
+              const priced = g.rows.some(r => r.price);
+              return (
+                <article key={gi} className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.07)] ring-1 ring-[#E2E8F0]">
+                  <div className="flex">
+                    <span className="w-1.5 shrink-0" style={{ background: col, boxShadow: `0 0 12px ${col}` }} />
+                    <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
+                      <h3 className="text-base font-extrabold leading-snug text-[#0F172A]">{g.title}</h3>
+                      {g.rows.length === 0 && <p className="text-sm font-semibold text-[#94A3B8]">לא צוין מחיר בקובץ</p>}
+                      {g.rows.map((r, ri) => {
+                        const lineId = supplierLineId(g.title, r, ri);
+                        const note = r.note ? <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#64748B]">{r.note}</p> : null;
+                        return r.price ? (
+                          <div key={lineId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2" style={{ background: `${col}12`, boxShadow: `inset 0 0 0 1px ${col}33` }}>
+                            <div className="min-w-[9rem] flex-1">
+                              <span className="break-words text-sm font-bold text-[#334155]">{r.label}</span>
+                              {note}
+                            </div>
+                            <EditableSupplierPrice lineId={lineId} price={r.price} canEdit={canEdit} onSaved={p => setRowPrice(lineId, p)} />
+                          </div>
+                        ) : canEdit ? (
+                          <div key={lineId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F8FAFC] px-3 py-2">
+                            <div className="min-w-0 flex-1">
+                              <span className="break-words text-sm font-semibold text-[#334155]">{r.text}</span>
+                              {note}
+                            </div>
+                            <EditableSupplierPrice lineId={lineId} price="" canEdit onSaved={p => setRowPrice(lineId, p)} />
+                          </div>
+                        ) : (
+                          <div key={lineId} className="rounded-xl bg-[#F8FAFC] px-3 py-2">
+                            <p className="break-words text-sm font-semibold text-[#334155]">{r.text}</p>
+                            {note}
+                          </div>
+                        );
+                      })}
+                      {g.rows.length > 0 && !priced && g.rows.some(r => r.price === null) && (
+                        <p className="text-xs font-semibold text-[#94A3B8]">לא צוינו מחירים בקובץ</p>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         );
       })}
 

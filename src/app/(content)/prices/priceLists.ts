@@ -55,9 +55,15 @@ export interface SimpleRow {
   text: string;
   label?: string;
   price?: string | null;
+  /** Optional note under the price line. */
+  note?: string;
 }
 export interface SimpleGroup {
   title: string;
+  /** When set, these groups are shown as their own supplier section. */
+  supplier?: string;
+  contact?: string[];
+  notes?: string[];
   rows: SimpleRow[];
 }
 export interface SimplePriceList {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { SimplePriceList } from "../app/(content)/prices/priceLists";
+import suppliers from "../app/(content)/prices/data/suppliers-2026.json";
 import { applySupplierOverrides, parseShekelPrice, supplierLineId } from "./supplierPriceOverrides";
 
 const list: SimplePriceList = {
@@ -43,4 +44,33 @@ test("parseShekelPrice accepts whole shekels only", () => {
   assert.equal(parseShekelPrice("1,200"), 1200);
   assert.equal(parseShekelPrice("9.5"), undefined);
   assert.equal(parseShekelPrice(-1), undefined);
+});
+
+test("an override keeps a row note", () => {
+  const withNote: SimplePriceList = {
+    id: "suppliers-2026",
+    kind: "simple",
+    title: "test",
+    groups: [
+      {
+        title: "הדרכות",
+        rows: [{ id: "npa-guide-short-day", text: "יום הדרכה קצר למדריך 725 שקל", label: "יום הדרכה קצר למדריך", price: "725", note: "קניון האדום" }],
+      },
+    ],
+  };
+  const next = applySupplierOverrides(withNote, new Map([["npa-guide-short-day", 800]]));
+  const row = next.groups[0].rows[0];
+  assert.equal(row.price, "800");
+  assert.equal(row.note, "קניון האדום");
+  assert.equal(row.label, "יום הדרכה קצר למדריך");
+});
+
+test("Parks Authority rows in the suppliers list keep their explicit ids", () => {
+  const list = suppliers as SimplePriceList;
+  const group = list.groups.find(g => g.supplier === "רשות הטבע והגנים");
+  assert.ok(group);
+  assert.equal(supplierLineId(group.title, group.rows[0], 0), "npa-guide-short-day");
+  assert.equal(supplierLineId(group.title, group.rows[1], 1), "npa-guide-1-2h");
+  assert.equal(group.rows[0].price, "725");
+  assert.equal(group.rows[1].price, "330");
 });
