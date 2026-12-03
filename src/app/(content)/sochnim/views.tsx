@@ -18,7 +18,13 @@ export function SochnimHeader({ title, subtitle, small }: { title: string; subti
         <div className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-[#F95C19] opacity-30 blur-3xl" />
         <div className="pointer-events-none absolute bottom-[-5rem] right-0 h-52 w-52 rounded-full bg-[#2979FF] opacity-30 blur-3xl" />
         <div className="relative flex items-center gap-3">
-          <img src="/sochnim/logo.svg" alt="הסוכנים" className="h-12 w-12 shrink-0 drop-shadow-[0_4px_14px_rgba(249,92,25,0.5)]" />
+          <img
+            src="/deeptours/logo.svg"
+            alt="דיפ תיירות מדבר וים"
+            width={209}
+            height={116}
+            className="h-16 w-auto shrink-0 object-contain drop-shadow-[0_2px_10px_rgba(3,177,219,0.28)]"
+          />
           <div className="min-w-0">
             <p className="text-xs font-bold tracking-[0.2em] text-white/60">הסוכנים · sochnim.net</p>
             <h1 className={`rgb-text font-black leading-tight ${small ? "text-2xl" : "text-[1.9rem]"}`}>{title}</h1>
