@@ -1,5 +1,5 @@
 import { ElementType } from "react";
-import { IoStatsChartOutline, IoStatsChart, IoCalendarOutline, IoCalendar, IoCalendarNumberOutline, IoCalendarNumber, IoPricetagsOutline, IoPricetags, IoGlobeOutline, IoGlobe, IoWaterOutline, IoWater, IoDocumentTextOutline, IoDocumentText, IoKeyOutline, IoKey, IoShieldCheckmarkOutline, IoShieldCheckmark, IoStorefrontOutline, IoStorefront } from "react-icons/io5";
+import { IoStatsChartOutline, IoStatsChart, IoCalendarOutline, IoCalendar, IoCalendarNumberOutline, IoCalendarNumber, IoPricetagsOutline, IoPricetags, IoGlobeOutline, IoGlobe, IoWaterOutline, IoWater, IoDocumentTextOutline, IoDocumentText, IoKeyOutline, IoKey, IoShieldCheckmarkOutline, IoShieldCheckmark, IoStorefrontOutline, IoStorefront, IoCheckboxOutline, IoCheckbox } from "react-icons/io5";
 
 import { FaRegEnvelope } from "react-icons/fa";
 import { FaEnvelope } from "react-icons/fa6";
@@ -10,7 +10,7 @@ import { cn } from "../../lib/utils";
 export interface NavigationBarItem {
   icon: ElementType;
   iconActive: ElementType;
-  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "מחירונים" | "ספקים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "קוד סוכן" | "הרשאות הודעות";
+  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "משימות" | "מחירונים" | "ספקים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "קוד סוכן" | "הרשאות הודעות";
   href: string;
   shortLabel?: string;
   ownerOnly?: boolean;
@@ -84,6 +84,17 @@ export const BottomBarItems: NavigationBarItem[] = [
     ),
     label: "יומן",
     href: "/calendar",
+  },
+  {
+    icon: ({ className }: { className?: string }) => (
+      <IoCheckboxOutline className={cn(classNameInActive, className)} />
+    ),
+    iconActive: ({ className }: { className?: string }) => (
+      <IoCheckbox className={cn(classNameActive, className)} />
+    ),
+    label: "משימות",
+    href: "/diary",
+    ownerOnly: true,
   },
   {
     icon: ({ className }: { className?: string }) => (

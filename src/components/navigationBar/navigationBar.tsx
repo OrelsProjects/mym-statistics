@@ -176,7 +176,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
       <Link
         href={item.href}
         className={cn(
-          "flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 transition-colors",
+          "flex min-h-[4.25rem] shrink-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 transition-colors",
           active && !alert && "bg-muted-foreground/15",
           alert && "bg-[#7C3AED]/15",
         )}
@@ -214,7 +214,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     <nav
       aria-label="ניווט"
       data-testid="mobile-side-nav"
-      className="fixed inset-y-0 right-0 z-[60] flex w-[4.25rem] flex-col overflow-y-auto border-l border-base-content/10 bg-base-200 px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-[max(env(safe-area-inset-top),0.5rem)] select-none lg:hidden"
+      className="fixed inset-y-0 right-0 z-[60] flex w-[4.25rem] flex-col gap-2 overflow-y-auto overscroll-contain border-l border-base-content/10 bg-base-200 px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-[max(env(safe-area-inset-top),0.5rem)] select-none lg:hidden"
     >
       {items.map(item => (
         <MobileItem item={item} key={item.href} />
