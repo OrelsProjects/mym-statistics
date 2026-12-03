@@ -5,7 +5,7 @@ import SearchBox from "./searchBox";
 import { packageItems } from "./packageItems";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 
-/** Catalog home. `base` set = public copy (/c/<token>): links stay inside it, no share-the-catalog button. */
+/** Catalog home. `base` set = public copy (/c/<token>): links stay inside it. */
 export async function HomeView({ base }: { base?: string }) {
   const removed = await removedItemIds();
   const secs = homeTiles();
@@ -17,7 +17,7 @@ export async function HomeView({ base }: { base?: string }) {
         items={searchIndex().filter(i => !removed.has(i.id))}
         base={base}
         packageItems={packageItems().filter(i => !removed.has(i.id))}
-        shareToken={base ? undefined : CATALOG_SHARE_TOKEN}
+        shareToken={CATALOG_SHARE_TOKEN}
         shareTitle="אתר סוכנים"
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
