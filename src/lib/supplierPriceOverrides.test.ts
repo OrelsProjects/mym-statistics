@@ -98,3 +98,18 @@ test("Kisuski 2027 supplier uses only agent prices and column A descriptions", (
   }
   assert.equal(supplierLineId(groups[0].title, groups[0].rows[0], 0), "kisuski-bar-3h-1");
 });
+
+test("SANE Cigars packages are listed with contact and custom package unpriced", () => {
+  const list = suppliers as SimplePriceList;
+  const groups = list.groups.filter(g => g.supplier === "SANE Cigars – דוכן סיגרים לאירועים");
+  assert.equal(groups.length, 1);
+  assert.deepEqual(groups[0].contact, ["נהוראי אלמקייס", "052-274-0741"]);
+  const rows = groups[0].rows;
+  assert.equal(supplierLineId(groups[0].title, rows[0], 0), "sane-essential");
+  assert.deepEqual(rows.map(r => [r.label, r.price ?? null]), [
+    ["SANE ESSENTIAL", "3900"],
+    ["SANE CLASSIC", "4700"],
+    ["SANE PREMIUM", "5900"],
+    ["חבילה בהתאמה אישית", null],
+  ]);
+});
