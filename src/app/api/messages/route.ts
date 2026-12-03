@@ -3,10 +3,10 @@ import prisma from "../_db/db";
 import Logger from "../../../loggerServer";
 import { Message } from "@prisma/client";
 import { CreateMessage } from "../../../models/message";
-import { requireUser } from "../_utils/requireUser";
+import { requireMessagesAccess } from "../_utils/requireMessagesAccess";
 
 export async function GET(req: NextRequest): Promise<any> {
-  const auth = await requireUser();
+  const auth = await requireMessagesAccess();
   if (!auth.ok) {
     return auth.response;
   }
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest): Promise<any> {
 }
 
 export async function POST(req: NextRequest): Promise<any> {
-  const auth = await requireUser();
+  const auth = await requireMessagesAccess();
   if (!auth.ok) {
     return auth.response;
   }
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest): Promise<any> {
 }
 
 export async function DELETE(req: NextRequest): Promise<any> {
-  const auth = await requireUser();
+  const auth = await requireMessagesAccess();
   if (!auth.ok) {
     return auth.response;
   }
@@ -108,7 +108,7 @@ export async function DELETE(req: NextRequest): Promise<any> {
 }
 
 export async function PATCH(req: NextRequest): Promise<any> {
-  const auth = await requireUser();
+  const auth = await requireMessagesAccess();
   if (!auth.ok) {
     return auth.response;
   }

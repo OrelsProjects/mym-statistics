@@ -4,11 +4,19 @@ import { authOptions } from "@/auth/authOptions";
 import Logger from "@/loggerServer";
 import prisma from "@/app/api/_db/db";
 import { MessageWithNestedFolders } from "@/models/message";
+import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
 
 export async function GET(req: NextRequest): Promise<any> {
   const session = await getServerSession(authOptions);
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const fromSession = session.user?.email;
+  const appUser = session.user?.userId
+    ? await prisma.appUser.findUnique({ where: { id: session.user.userId }, select: { email: true } })
+    : null;
+  if (!(await isMessagesEmail(fromSession)) && !(await isMessagesEmail(appUser?.email))) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   try {

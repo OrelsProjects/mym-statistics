@@ -1,5 +1,5 @@
 import { ElementType } from "react";
-import { IoStatsChartOutline, IoStatsChart, IoCalendarOutline, IoCalendar, IoCalendarNumberOutline, IoCalendarNumber, IoPricetagsOutline, IoPricetags, IoGlobeOutline, IoGlobe, IoWaterOutline, IoWater, IoDocumentTextOutline, IoDocumentText, IoKeyOutline, IoKey } from "react-icons/io5";
+import { IoStatsChartOutline, IoStatsChart, IoCalendarOutline, IoCalendar, IoCalendarNumberOutline, IoCalendarNumber, IoPricetagsOutline, IoPricetags, IoGlobeOutline, IoGlobe, IoWaterOutline, IoWater, IoDocumentTextOutline, IoDocumentText, IoKeyOutline, IoKey, IoShieldCheckmarkOutline, IoShieldCheckmark } from "react-icons/io5";
 
 import { FaRegEnvelope } from "react-icons/fa";
 import { FaEnvelope } from "react-icons/fa6";
@@ -10,7 +10,7 @@ import { cn } from "../../lib/utils";
 export interface NavigationBarItem {
   icon: ElementType;
   iconActive: ElementType;
-  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "מחירונים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "קוד סוכן";
+  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "מחירונים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "קוד סוכן" | "הרשאות הודעות";
   href: string;
   shortLabel?: string;
   ownerOnly?: boolean;
@@ -32,6 +32,18 @@ export const BottomBarItems: NavigationBarItem[] = [
     ),
     label: "הודעות",
     href: "/messages",
+  },
+  {
+    icon: ({ className }: { className?: string }) => (
+      <IoShieldCheckmarkOutline className={cn(classNameInActive, className)} />
+    ),
+    iconActive: ({ className }: { className?: string }) => (
+      <IoShieldCheckmark className={cn(classNameActive, className)} />
+    ),
+    label: "הרשאות הודעות",
+    shortLabel: "הרשאות",
+    href: "/messages-access",
+    ownerOnly: true,
   },
   {
     icon: ({ className }: { className?: string }) => (

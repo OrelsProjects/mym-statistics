@@ -248,3 +248,14 @@ model AgentCode {
 
   @@map("agent_codes")
 }
+
+
+/// Emails allowed to open /messages and its message APIs. OWNER_EMAILS are always allowed, even if missing here.
+model MessagesAllowlist {
+  email     String   @id
+  note      String?
+  source    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("messages_allowlist")
+}

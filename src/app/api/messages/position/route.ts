@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/app/api/_db/db";
 import Logger from "@/loggerServer";
 import { MessagePosition } from "@/lib/hooks/useMessage";
-import { requireUser } from "@/app/api/_utils/requireUser";
+import { requireMessagesAccess } from "@/app/api/_utils/requireMessagesAccess";
 
 export async function PATCH(req: NextRequest): Promise<any> {
-  const auth = await requireUser();
+  const auth = await requireMessagesAccess();
   if (!auth.ok) {
     return auth.response;
   }

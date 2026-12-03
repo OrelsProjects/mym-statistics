@@ -114,7 +114,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
       )}
       key={item.href}
       data-onboarding-id={id}
-      data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : undefined}
+      data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : undefined}
     >
       <div className="flex flex-col lg:flex-row gap-2 4k:gap-4 justify-center items-center">
         <span className="indicator relative">
@@ -173,7 +173,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
           alert && "bg-[#7C3AED]/15",
         )}
         data-onboarding-id={`navigation-bar-item-${item.label}-mobile`}
-        data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : undefined}
+        data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : undefined}
         aria-label={
           isQuotes(item)
             ? alert

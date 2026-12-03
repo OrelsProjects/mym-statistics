@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../_db/db";
 import Logger from "../../../../loggerServer";
-import { requireUser } from "../../_utils/requireUser";
+import { requireMessagesAccess } from "../../_utils/requireMessagesAccess";
 
 export async function DELETE(
   req: NextRequest,
   { params }: { params: { folderId: string } },
 ): Promise<any> {
-  const auth = await requireUser();
+  const auth = await requireMessagesAccess();
   if (!auth.ok) {
     return auth.response;
   }

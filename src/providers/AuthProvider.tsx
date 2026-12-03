@@ -76,7 +76,7 @@ export default function AuthProvider({
   }, [currentUser]);
 
   // Shared price lists (/p/<token>) and shared products (/s/<token>), shared packages (/k/<token>) are public and standalone: never redirect them.
-  const isPublicShare = pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/agent" || pathname.startsWith("/agent/");
+  const isPublicShare = pathname === "/" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/agent" || pathname.startsWith("/agent/");
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;
 
   useEffect(() => {
@@ -88,7 +88,6 @@ export default function AuthProvider({
       if (
         pathname.includes("login") ||
         pathname.includes("register") ||
-        pathname === "/" ||
         pathname === "/messages"
       ) {
         router.push("/messages");
