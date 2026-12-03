@@ -8,6 +8,7 @@ import { cookies } from "next/headers";
 import { InvalidCredentialsError } from "../models/errors/InvalidCredentialsError";
 import { UnknownUserError } from "../models/errors/UnknownUserError";
 import UserAlreadyExistsError from "../models/errors/UserAlreadyExistsError";
+import { findAppUserByEmail, isStaffEmail } from "../lib/staffAllowlist.server";
 
 export const authorize = async (
   credentials: any & {
@@ -40,11 +41,14 @@ export const getSession = async ({
     },
   });
 
+  // Only allowlisted emails keep staff access (session.user.userId). Rows are never deleted.
+  const allowed = appUser ? await isStaffEmail(appUser.email) : false;
+
   return {
     ...session,
     user: {
       ...session.user,
-      userId: appUser?.id,
+      userId: allowed ? appUser?.id : undefined,
     },
   };
 };
@@ -60,24 +64,33 @@ const isAgentLogin = () => {
 
 export const signIn = async (session: any) => {
   try {
-    let additionalUserData = {};
-    let userInDB = await prisma.appUser.findFirst({
+    const email = session?.user?.email || "";
+    const allowed = await isStaffEmail(email);
+    const agent = isAgentLogin();
+
+    // Agent sign-in from the public circle never creates or links an app_users row.
+    if (agent) {
+      return true;
+    }
+
+    if (!allowed) {
+      // Close open staff sign-up: no new app_users, and no staff session.
+      return "/no-access";
+    }
+
+    const userInDB = await prisma.appUser.findFirst({
       where: {
         webUserId: session.user.id,
       },
     });
 
     if (!userInDB) {
-      let oldUser = await prisma.appUser.findFirst({
-        where: {
-          email: session.user.email,
-        },
-      });
+      const oldUser = await findAppUserByEmail(email);
       if (oldUser && oldUser.webUserId !== session.user.id) {
         try {
-          const oldUser = await prisma.appUser.update({
+          await prisma.appUser.update({
             where: {
-              email: session.user.email,
+              id: oldUser.id,
             },
             data: {
               webUserId: session.user.id,
@@ -85,19 +98,14 @@ export const signIn = async (session: any) => {
               photoURL: session.user.image,
             },
           } as any);
-          additionalUserData = { ...oldUser };
         } catch (e: any) {
           loggerServer.error("Error signing in", session.user.id, { error: e });
         }
-      } else if (isAgentLogin()) {
-        // A travel agent signing in from the public pages is NOT staff: no app_users row, so no session userId,
-        // so every staff/owner API (requireUser / requireOwner) keeps answering 401 for them.
-        return { ...session };
       } else {
-        const newUser = await prisma.appUser.create({
+        await prisma.appUser.create({
           data: {
             id: session.user.id,
-            email: session.user.email || "",
+            email: email,
             displayName: session.user.name || "",
             webUserId: session.user.id,
             firstName: session.user.name ? session.user.name.split(" ")[0] : "",
@@ -107,15 +115,12 @@ export const signIn = async (session: any) => {
             isActive: true,
           },
         });
-        additionalUserData = { ...newUser };
       }
     }
 
-    return {
-      ...session,
-      ...additionalUserData,
-    };
+    return true;
   } catch (e: any) {
     loggerServer.error("Error signing in", session.user.id, { error: e });
+    return false;
   }
 };

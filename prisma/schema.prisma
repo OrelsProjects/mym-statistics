@@ -248,3 +248,16 @@ model AgentCode {
 
   @@map("agent_codes")
 }
+
+
+/// Emails allowed to receive (and keep) an app_users staff session via /login.
+/// Owner emails (OWNER_EMAILS) are always allowed, even if missing from this table.
+/// Optional STAFF_EMAILS env is a backup allowlist; the table is what Itzik edits.
+model StaffAllowlist {
+  email     String   @id
+  note      String?
+  source    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("staff_allowlist")
+}
