@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { signIn, signOut, useSession } from "next-auth/react";
@@ -125,6 +125,33 @@ function LoginPrompt({ onClose }: { onClose: () => void }) {
   );
 }
 
+
+const MENU_MARGIN_PX = 12;
+const MENU_PANEL =
+  "absolute top-[calc(100%+8px)] z-50 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0]";
+
+/** Keep a fly-out menu fully inside the viewport, with a small side margin. */
+function useClampedMenu(open: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!open || !el) return;
+    const place = () => {
+      el.style.transform = "";
+      const r = el.getBoundingClientRect();
+      const vw = window.innerWidth;
+      let dx = 0;
+      if (r.left < MENU_MARGIN_PX) dx = MENU_MARGIN_PX - r.left;
+      if (r.right + dx > vw - MENU_MARGIN_PX) dx -= r.right + dx - (vw - MENU_MARGIN_PX);
+      el.style.transform = dx ? `translateX(${dx}px)` : "";
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open]);
+  return ref;
+}
+
 function CodeMenu({ me, open, setOpen }: { me: CodeMe; open: boolean; setOpen: (v: boolean | ((o: boolean) => boolean)) => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -169,6 +196,7 @@ function CodeMenu({ me, open, setOpen }: { me: CodeMe; open: boolean; setOpen: (
 function GoogleMenu({ session, linked }: { session: ReturnType<typeof useSession>["data"]; linked: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const menuRef = useClampedMenu(open);
   useEffect(() => {
     if (!open) return;
     const off = (e: MouseEvent | TouchEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
@@ -185,7 +213,7 @@ function GoogleMenu({ session, linked }: { session: ReturnType<typeof useSession
         <Photo src={u?.image} name={u?.name} email={u?.email} size={64} />
       </button>
       {open && (
-        <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0]" dir="rtl" role="menu">
+        <div ref={menuRef} className={`${MENU_PANEL} left-0`} dir="rtl" role="menu" data-testid="site-account-menu">
           <div className="flex items-center gap-2.5 border-b border-[#F1F5F9] pb-2.5">
             <Photo src={u?.image} name={u?.name} email={u?.email} size={44} />
             <div className="min-w-0">
