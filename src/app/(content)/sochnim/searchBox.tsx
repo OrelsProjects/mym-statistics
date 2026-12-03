@@ -41,7 +41,7 @@ export default function SearchBox({
     [items, query],
   );
   return (
-    <div className="flex flex-col gap-2" role="tablist" aria-label="חיפוש או הרכבת חבילה">
+    <div className="flex flex-col gap-4" role="tablist" aria-label="חיפוש או הרכבת חבילה">
       {(packageItems || shareToken) && (
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           {packageItems && (

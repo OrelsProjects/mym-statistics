@@ -20,7 +20,7 @@ export async function HomeView({ base }: { base?: string }) {
         shareToken={CATALOG_SHARE_TOKEN}
         shareTitle="אתר סוכנים"
       />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {secs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.image} text={s.text} base={base} />)}
       </div>
       <p className="pt-1 text-center text-xs font-semibold text-[#94A3B8]">התוכן הועתק מהדפים הפומביים של sochnim.net ({CATALOG.fetchedAt.split("-").reverse().join("/")}). ללא מחירי סוכן.</p>
