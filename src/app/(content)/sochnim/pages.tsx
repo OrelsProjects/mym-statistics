@@ -12,7 +12,7 @@ export async function HomeView({ base }: { base?: string }) {
   const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
-      <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} />
+      <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} />
       <SearchBox
         items={searchIndex().filter(i => !removed.has(i.id))}
         base={base}
@@ -38,11 +38,11 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
     return wrap(<><Crumbs path={path} base={base} /><ProductDetail p={product} standalone={!!base} /></>);
   }
   const info = getInfoByPath(path);
-  if (info) return wrap(<><Crumbs path={path} base={base} /><SochnimHeader title={info.title} small /><InfoView i={info} /></>);
+  if (info) return wrap(<><Crumbs path={path} base={base} /><SochnimHeader title={info.title} small homeHref={base ?? "/sochnim"} /><InfoView i={info} /></>);
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const title = titleOf(path);
-  return wrap(<><Crumbs path={path} base={base} /><SochnimHeader title={title} small /><CategoryView c={category} title={title} base={base} removed={removed} /></>);
+  return wrap(<><Crumbs path={path} base={base} /><SochnimHeader title={title} small homeHref={base ?? "/sochnim"} /><CategoryView c={category} title={title} base={base} removed={removed} /></>);
 }
 
 export function titleForPath(path: string) {

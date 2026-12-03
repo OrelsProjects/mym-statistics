@@ -11,20 +11,28 @@ export const ORANGE = "#F95C19";
 /** In the public catalog copy (/c/<token>) every internal /sochnim link is rewritten to stay inside it. */
 export const L = (path: string, base?: string) => (base && path.startsWith("/sochnim") ? base + path.slice("/sochnim".length) : path);
 
-export function SochnimHeader({ title, subtitle, small }: { title: string; subtitle?: string; small?: boolean }) {
+export function SochnimHeader({ title, subtitle, small, homeHref }: { title: string; subtitle?: string; small?: boolean; homeHref?: string }) {
+  const href = homeHref ?? "/sochnim";
   return (
     <header className="rgb-ring rounded-[1.75rem]">
       <div className="relative overflow-hidden rounded-[1.75rem] bg-[#070B1A] px-5 pb-5 pt-5 text-white">
         <div className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-[#F95C19] opacity-30 blur-3xl" />
         <div className="pointer-events-none absolute bottom-[-5rem] right-0 h-52 w-52 rounded-full bg-[#2979FF] opacity-30 blur-3xl" />
         <div className="relative flex items-center gap-3">
-          <img
-            src="/sochnim/deep-tours-logo.svg"
-            alt="דיפ תיירות מדבר וים"
-            width={209}
-            height={116}
-            className="h-16 w-auto shrink-0 object-contain drop-shadow-[0_2px_10px_rgba(3,177,219,0.28)]"
-          />
+          <Link
+            href={href}
+            aria-label="דיפ תיירות מדבר וים — לכל האתר"
+            className="flex shrink-0 items-center rounded-2xl bg-white px-2 py-1.5 shadow-md"
+          >
+            <img
+              src="/sochnim/deep-tours-logo.png"
+              alt="דיפ תיירות מדבר וים"
+              width={209}
+              height={116}
+              dir="ltr"
+              className="h-[4.25rem] w-auto shrink-0 object-contain"
+            />
+          </Link>
           <div className="min-w-0">
             <p className="text-xs font-bold tracking-[0.2em] text-white/60">הסוכנים · sochnim.net</p>
             <h1 className={`rgb-text font-black leading-tight ${small ? "text-2xl" : "text-[1.9rem]"}`}>{title}</h1>
@@ -38,9 +46,12 @@ export function SochnimHeader({ title, subtitle, small }: { title: string; subti
 
 export function Crumbs({ path, base }: { path: string; base?: string }) {
   const list = crumbs(path);
+  // On the public catalog the "סוכנים" home chip sits next to כניסת סוכן; don't repeat it here.
+  const items = base ? list.slice(1) : list;
+  if (!items.length) return null;
   return (
     <nav aria-label="ניווט" className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 text-sm font-bold text-[#64748B] scrollbar-hide">
-      {list.map((c, i) => (
+      {items.map((c, i) => (
         <React.Fragment key={c.path}>
           {i > 0 && <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />}
           <Link href={L(c.path, base)} className="shrink-0 rounded-full bg-white px-3 py-1 ring-1 ring-[#E2E8F0]">{c.title}</Link>

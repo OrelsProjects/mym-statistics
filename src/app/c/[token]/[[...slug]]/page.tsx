@@ -56,7 +56,7 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">
-        {params.token === CATALOG_SHARE_TOKEN && <AgentCircleRow />}
+        {params.token === CATALOG_SHARE_TOKEN && <AgentCircleRow homeHref={`/c/${CATALOG_SHARE_TOKEN}`} />}
         {view}
       </div>
     </div>

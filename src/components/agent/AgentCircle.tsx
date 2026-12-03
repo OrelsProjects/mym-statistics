@@ -260,13 +260,20 @@ export default function AgentCircle() {
   );
 }
 
-/** Prominent circle pinned to the viewport's top-right corner (כניסת סוכן / agent session). */
-export function AgentCircleRow() {
+/** כניסת סוכן plus the whole-catalog "סוכנים" chip, pinned to the top-right. */
+export function AgentCircleRow({ homeHref = "/c/uiMqxpklD6CyuyT6Hw6FAi_4" }: { homeHref?: string }) {
   return (
     <>
-      <div className="h-16 shrink-0" aria-hidden />
-      <div className="fixed top-3 right-3 z-50" dir="rtl">
+      <div className="h-[6.75rem] shrink-0" aria-hidden />
+      <div className="fixed top-3 right-3 z-[80] flex flex-col items-end gap-1.5" dir="rtl">
         <AgentCircle />
+        <Link
+          href={homeHref}
+          data-testid="catalog-home"
+          className="rounded-full bg-white px-3 py-1 text-sm font-bold text-[#0F172A] shadow-md ring-1 ring-[#E2E8F0]"
+        >
+          סוכנים
+        </Link>
       </div>
     </>
   );
