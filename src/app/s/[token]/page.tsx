@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
+import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import * as soch from "@/app/(content)/sochnim/catalog";
 import * as ds from "@/app/(content)/deepsiam/catalog";
 import { InfoView, ProductDetail } from "@/app/(content)/sochnim/views";
@@ -49,6 +50,7 @@ export default async function SharedProductPage({ params }: { params: { token: s
   await applyConsumerPrices();
   const f = find(params.token);
   if (!f) notFound();
+  if (f.kind === "sochnim" && (await removedItemIds()).has(f.p.id)) notFound();
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 pb-12 pt-3 font-heebo">

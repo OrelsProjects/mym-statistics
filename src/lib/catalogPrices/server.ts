@@ -1,6 +1,7 @@
 import "server-only";
 import prisma from "@/app/api/_db/db";
 import { PRODUCTS } from "@/app/(content)/sochnim/catalog";
+import { removedItemIds } from "@/lib/removedCatalogItems.server";
 
 /**
  * Itzik's price lists for the agents' catalog (table item_prices). SERVER ONLY.
@@ -30,8 +31,9 @@ export async function consumerPrices(): Promise<Record<string, number>> {
   try {
     const rows = await prisma.itemPrice.findMany({ where: { consumer: { not: null } }, select: { itemId: true, consumer: true } });
     const map: Record<string, number> = {};
+    const removed = await removedItemIds();
     rows.forEach(r => {
-      if (r.consumer != null && ORIGINAL.has(r.itemId)) map[r.itemId] = r.consumer;
+      if (r.consumer != null && ORIGINAL.has(r.itemId) && !removed.has(r.itemId)) map[r.itemId] = r.consumer;
     });
     cache = { at: Date.now(), map };
     return map;
@@ -69,8 +71,9 @@ export async function agentViewPrices(): Promise<Record<string, { consumer: numb
     select: { itemId: true, consumer: true, agent: true },
   });
   const out: Record<string, { consumer: number | null; agent: number | null }> = {};
+  const removed = await removedItemIds();
   rows.forEach(r => {
-    if (!ORIGINAL.has(r.itemId)) return;
+    if (!ORIGINAL.has(r.itemId) || removed.has(r.itemId)) return;
     out[r.itemId] = { consumer: r.consumer, agent: r.agent };
   });
   return out;

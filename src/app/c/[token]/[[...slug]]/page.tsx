@@ -38,7 +38,7 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
   if (params.token === CATALOG_SHARE_TOKEN) {
     const base = `/c/${CATALOG_SHARE_TOKEN}`;
     const path = pathOf("/sochnim", params.slug);
-    view = path === "/sochnim" ? <HomeView base={base} /> : PathView({ path, base });
+    view = path === "/sochnim" ? await HomeView({ base }) : await PathView({ path, base });
   } else if (params.token === DEEPSIAM_CATALOG_TOKEN) {
     const base = `/c/${DEEPSIAM_CATALOG_TOKEN}`;
     const path = pathOf("/deepsiam", params.slug);

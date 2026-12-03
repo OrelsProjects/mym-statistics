@@ -3,18 +3,20 @@ import { CATALOG, CATALOG_SHARE_TOKEN, getCategory, getInfoByPath, getProductByP
 import { CategoryTile, CategoryView, Crumbs, InfoView, ProductDetail, SochnimHeader } from "./views";
 import SearchBox from "./searchBox";
 import { packageItems } from "./packageItems";
+import { removedItemIds } from "@/lib/removedCatalogItems.server";
 
 /** Catalog home. `base` set = public copy (/c/<token>): links stay inside it, no share-the-catalog button. */
-export function HomeView({ base }: { base?: string }) {
+export async function HomeView({ base }: { base?: string }) {
+  const removed = await removedItemIds();
   const secs = homeTiles();
-  const total = Object.keys(CATALOG.products).length;
+  const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
       <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} />
       <SearchBox
-        items={searchIndex()}
+        items={searchIndex().filter(i => !removed.has(i.id))}
         base={base}
-        packageItems={packageItems()}
+        packageItems={packageItems().filter(i => !removed.has(i.id))}
         shareToken={base ? undefined : CATALOG_SHARE_TOKEN}
         shareTitle="אתר סוכנים"
       />
@@ -26,17 +28,21 @@ export function HomeView({ base }: { base?: string }) {
   );
 }
 
-/** Category / product / info page for a /sochnim/... path; null if unknown. */
-export function PathView({ path, base }: { path: string; base?: string }) {
+/** Category / product / info page for a /sochnim/... path; null if unknown or the product was removed. */
+export async function PathView({ path, base }: { path: string; base?: string }) {
+  const removed = await removedItemIds();
   const wrap = (children: React.ReactNode) => <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">{children}</div>;
   const product = getProductByPath(path);
-  if (product) return wrap(<><Crumbs path={path} base={base} /><ProductDetail p={product} standalone={!!base} /></>);
+  if (product) {
+    if (removed.has(product.id)) return null;
+    return wrap(<><Crumbs path={path} base={base} /><ProductDetail p={product} standalone={!!base} /></>);
+  }
   const info = getInfoByPath(path);
   if (info) return wrap(<><Crumbs path={path} base={base} /><SochnimHeader title={info.title} small /><InfoView i={info} /></>);
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const title = titleOf(path);
-  return wrap(<><Crumbs path={path} base={base} /><SochnimHeader title={title} small /><CategoryView c={category} title={title} base={base} /></>);
+  return wrap(<><Crumbs path={path} base={base} /><SochnimHeader title={title} small /><CategoryView c={category} title={title} base={base} removed={removed} /></>);
 }
 
 export function titleForPath(path: string) {

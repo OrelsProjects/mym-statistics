@@ -5,7 +5,7 @@ import { AgentPackageTotal, AgentProductPrice } from "@/components/agent/AgentPr
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import { MessageCircle, Send } from "lucide-react";
 import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
-import { packageItems } from "@/app/(content)/sochnim/packageItems";
+import { visiblePackageItems } from "@/lib/removedCatalogItems.server";
 import {
   decodePackageToken,
   quoteText,
@@ -20,15 +20,15 @@ import {
  */
 export const dynamic = "force-dynamic";
 
-const find = (token: string) =>
-  decodePackageToken(decodeURIComponent(token), packageItems());
+const find = async (token: string) =>
+  decodePackageToken(decodeURIComponent(token), await visiblePackageItems());
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
   params: { token: string };
-}): Metadata {
-  const f = find(params.token);
+}): Promise<Metadata> {
+  const f = await find(params.token);
   const title = f
     ? `חבילה באילת: ${f.items.length} פריטים | הסוכנים`
     : "הסוכנים";
@@ -60,7 +60,7 @@ export default async function SharedPackagePage({
   searchParams: { d?: string; y?: string; h?: string; g?: string; t?: string };
 }) {
   await applyConsumerPrices();
-  const f = find(params.token);
+  const f = await find(params.token);
   if (!f) notFound();
   const clip = (v?: string) => (typeof v === "string" ? v.slice(0, 40) : null);
   const dates = clip(searchParams.d);

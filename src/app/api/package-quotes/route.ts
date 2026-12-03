@@ -4,7 +4,7 @@ import Logger from "../../../loggerServer";
 import { requireOwner } from "../_utils/requireOwner";
 import { getAgentIdentity, resolveAgentCode } from "@/lib/agentAccount.server";
 import { LIST_NAMES, applyConsumerPrices, listPrices, normCode, type ListNo } from "@/lib/catalogPrices/server";
-import { packageItems } from "@/app/(content)/sochnim/packageItems";
+import { visiblePackageItems } from "@/lib/removedCatalogItems.server";
 import { decodePackageToken, monthOf, seasonOfMonth, totalOf } from "@/app/(content)/sochnim/packageData";
 import { fileName, makeDocx, makePdf, quoteData } from "@/app/(content)/sochnim/quoteDoc";
 
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
     if (agentEmail && !EMAIL.test(agentEmail)) return NextResponse.json({ error: "email" }, { status: 400 });
     await applyConsumerPrices();
     const m = url.pathname.match(/^\/k\/([^/]+)$/);
-    const pkg = m ? decodePackageToken(decodeURIComponent(m[1]), packageItems()) : null;
+    const pkg = m ? decodePackageToken(decodeURIComponent(m[1]), await visiblePackageItems()) : null;
     if (!pkg) return NextResponse.json({ error: "link" }, { status: 400 });
     const q = (k: string) => str(url.searchParams.get(k), 40);
     const prices = await listPrices(list, pkg.items.map(i => i.id));

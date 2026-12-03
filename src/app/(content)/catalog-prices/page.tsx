@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Search } from "lucide-react";
 
 interface Row {
@@ -39,6 +40,9 @@ export default function CatalogPricesPage() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [state, setState] = useState<Record<string, "saving" | "saved" | "error">>({});
+  const [confirm, setConfirm] = useState<Row | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [removeErr, setRemoveErr] = useState("");
 
   useEffect(() => {
     fetch("/api/catalog-prices", { cache: "no-store" })
@@ -84,6 +88,16 @@ export default function CatalogPricesPage() {
       return n;
     });
     setState(s => ({ ...s, [r.id]: "saved" }));
+  };
+
+  const remove = async (r: Row) => {
+    setRemoving(true);
+    setRemoveErr("");
+    const res = await fetch("/api/catalog-prices/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itemId: r.id }) }).catch(() => null);
+    setRemoving(false);
+    if (!res?.ok) return setRemoveErr("ההסרה נכשלה, נסו שוב.");
+    setRows(rs => (rs ?? []).filter(x => x.id !== r.id));
+    setConfirm(null);
   };
 
   const count = rows?.filter(r => r.consumer != null).length ?? 0;
@@ -158,10 +172,33 @@ export default function CatalogPricesPage() {
                   </button>
                 </div>
                 {st === "error" && <p className="text-xs font-bold text-[#DC2626]">השמירה נכשלה, נסו שוב.</p>}
+                <button
+                  type="button"
+                  data-testid="remove-product"
+                  onClick={() => { setRemoveErr(""); setConfirm(r); }}
+                  className="self-start rounded-full px-3 py-1 text-xs font-extrabold text-[#DC2626] ring-1 ring-[#FECACA]"
+                >
+                  הסרת מוצר
+                </button>
               </article>
             );
           })}
         </>
+      )}
+      {confirm && createPortal(
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 px-4 max-lg:pl-4 max-lg:pr-[calc(4.25rem+1rem)]" role="dialog" aria-modal="true" aria-labelledby="remove-product-title" data-testid="remove-product-confirm">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-5 text-center shadow-xl ring-1 ring-[#E2E8F0]">
+            <h2 id="remove-product-title" className="text-lg font-black text-[#0F172A]">האם להסיר את המוצר לצמיתות?</h2>
+            <p className="mt-2 text-sm font-semibold text-[#475569]">{confirm.name}</p>
+            <p className="mt-1 text-xs font-medium text-[#94A3B8]">המוצר ייעלם מהקטלוג, מדף המוצר, מהחבילות ומהמחירון. אפשר לשחזר אותו מהשרת.</p>
+            {removeErr && <p className="mt-2 text-xs font-bold text-[#DC2626]">{removeErr}</p>}
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => setConfirm(null)} disabled={removing} className="flex-1 rounded-full bg-[#F1F5F9] px-4 py-2.5 text-sm font-black text-[#334155]" data-testid="remove-product-cancel">ביטול</button>
+              <button type="button" onClick={() => remove(confirm)} disabled={removing} className="flex-1 rounded-full bg-[#DC2626] px-4 py-2.5 text-sm font-black text-white disabled:opacity-60" data-testid="remove-product-ok">{removing ? "מסיר…" : "הסרה לצמיתות"}</button>
+            </div>
+          </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

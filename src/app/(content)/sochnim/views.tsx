@@ -261,7 +261,7 @@ function InfoLists({ c, base }: { c: Category; base?: string }) {
   );
 }
 
-export function CategoryView({ c, title, base }: { c: Category; title: string; base?: string }) {
+export function CategoryView({ c, title, base, removed }: { c: Category; title: string; base?: string; removed?: Set<string> }) {
   const subs = c.subs ?? [];
   return (
     <div className="flex flex-col gap-4">
@@ -281,7 +281,7 @@ export function CategoryView({ c, title, base }: { c: Category; title: string; b
           </a>
         </section>
       )}
-      <ProductsGrid c={c} base={base} />
+      <ProductsGrid c={c} base={base} removed={removed} />
       <InfoLists c={c} base={base} />
       {!subs.length && !c.products.length && !c.iframe && !(c.intro && c.intro.length) && !(c.info ?? []).length && (
         <p className="rounded-[1.5rem] bg-white px-5 py-8 text-center text-sm font-semibold text-[#94A3B8] ring-1 ring-[#E2E8F0]">אין כרגע מוצרים בקטגוריה הזו באתר המקורי.</p>
@@ -290,8 +290,8 @@ export function CategoryView({ c, title, base }: { c: Category; title: string; b
   );
 }
 
-function ProductsGrid({ c, base }: { c: Category; base?: string }) {
-  const list = productsOf(c);
+function ProductsGrid({ c, base, removed }: { c: Category; base?: string; removed?: Set<string> }) {
+  const list = productsOf(c).filter(p => !removed?.has(p.id));
   if (!list.length) return null;
   return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{list.map(p => <ProductCard key={p.id} p={p} base={base} />)}</div>;
 }

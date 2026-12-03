@@ -259,3 +259,20 @@ model MessagesAllowlist {
 
   @@map("messages_allowlist")
 }
+
+
+/// Soft-removed agents'-catalog items. The product stays in the catalog JSON for recovery,
+/// but every public/agent/owner listing filters these out. item_prices are archived here and deleted from item_prices.
+model RemovedCatalogItem {
+  itemId     String   @id @map("item_id")
+  name       String?
+  path       String?
+  shareToken String?  @map("share_token")
+  consumer   Int?
+  client     Int?
+  agent      Int?
+  removedAt  DateTime @default(now()) @map("removed_at")
+  removedBy  String?  @map("removed_by")
+
+  @@map("removed_catalog_items")
+}

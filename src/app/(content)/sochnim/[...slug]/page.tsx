@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export default async function SochnimPath({ params }: { params: { slug: string[] } }) {
   await applyConsumerPrices();
   const path = "/sochnim/" + params.slug.map(decodeURIComponent).join("/");
-  const view = PathView({ path });
+  const view = await PathView({ path });
   if (!view) notFound();
   return view;
 }

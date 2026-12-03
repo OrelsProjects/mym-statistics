@@ -4,6 +4,7 @@ import prisma from "../_db/db";
 import { requireOwner } from "../_utils/requireOwner";
 import { PRODUCTS, titleOf } from "@/app/(content)/sochnim/catalog";
 import { catalogPriceOf, clearPriceCache, isCatalogItem } from "@/lib/catalogPrices/server";
+import { removedItemIds } from "@/lib/removedCatalogItems.server";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,8 @@ export async function GET() {
   if (!auth.ok) return auth.response;
   const rows = await prisma.itemPrice.findMany();
   const byId = new Map(rows.map(r => [r.itemId, r]));
-  const items = PRODUCTS.map(p => {
+  const removed = await removedItemIds();
+  const items = PRODUCTS.filter(p => !removed.has(p.id)).map(p => {
     const r = byId.get(p.id);
     return {
       id: p.id,
