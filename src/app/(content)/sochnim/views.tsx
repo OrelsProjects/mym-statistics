@@ -19,7 +19,7 @@ export function SochnimHeader({ title, subtitle, small }: { title: string; subti
         <div className="pointer-events-none absolute bottom-[-5rem] right-0 h-52 w-52 rounded-full bg-[#2979FF] opacity-30 blur-3xl" />
         <div className="relative flex items-center gap-3">
           <img
-            src="/deeptours/logo.svg"
+            src="/sochnim/deep-tours-logo.svg"
             alt="דיפ תיירות מדבר וים"
             width={209}
             height={116}
