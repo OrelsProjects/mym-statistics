@@ -12,7 +12,7 @@ export async function HomeView({ base }: { base?: string }) {
   const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
-      <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} />
+      <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} padForButtons={!!base} />
       <SearchBox
         items={searchIndex().filter(i => !removed.has(i.id))}
         base={base}
@@ -35,14 +35,14 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
   const product = getProductByPath(path);
   if (product) {
     if (removed.has(product.id)) return null;
-    return wrap(<><Crumbs path={path} base={base} /><ProductDetail p={product} standalone={!!base} /></>);
+    return wrap(<>{base ? <div className="h-[4.25rem] shrink-0" aria-hidden /> : null}<Crumbs path={path} base={base} /><ProductDetail p={product} standalone={!!base} /></>);
   }
   const info = getInfoByPath(path);
-  if (info) return wrap(<><Crumbs path={path} base={base} /><SochnimHeader title={info.title} small homeHref={base ?? "/sochnim"} /><InfoView i={info} /></>);
+  if (info) return wrap(<><SochnimHeader title={info.title} small homeHref={base ?? "/sochnim"} padForButtons={!!base} /><Crumbs path={path} base={base} /><InfoView i={info} /></>);
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const title = titleOf(path);
-  return wrap(<><Crumbs path={path} base={base} /><SochnimHeader title={title} small homeHref={base ?? "/sochnim"} /><CategoryView c={category} title={title} base={base} removed={removed} /></>);
+  return wrap(<><SochnimHeader title={title} small homeHref={base ?? "/sochnim"} padForButtons={!!base} /><Crumbs path={path} base={base} /><CategoryView c={category} title={title} base={base} removed={removed} /></>);
 }
 
 export function titleForPath(path: string) {

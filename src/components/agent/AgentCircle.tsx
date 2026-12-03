@@ -209,16 +209,14 @@ function GoogleMenu({ session, linked }: { session: ReturnType<typeof useSession
 }
 
 /**
- * Top-right circle on the public pages: "כניסת סוכן" opens a code prompt (no Google).
- * After a valid code, the circle shows the agent's name/code and a logout option.
- * A staff Google session (from /login) still shows the Google avatar and staff menu.
+ * "כניסת סוכן" on the public catalog: opens a code-only prompt (no Google, no phone).
+ * After a valid site-issued code, the circle shows the agent's name/code and a logout option.
+ * Staff Google sign-in lives in SiteAccountButton, not here.
  */
 export default function AgentCircle() {
-  const { data: session, status } = useSession();
   const [prompt, setPrompt] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [codeMe, setCodeMe] = useState<CodeMe | null>(null);
-  const [linked, setLinked] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -226,17 +224,12 @@ export default function AgentCircle() {
       .then(r => (r.ok ? r.json() : null))
       .then(d => {
         if (cancelled || !d) return;
-        setLinked(!!d.linked);
         if (d.signedIn && d.via === "code" && d.linked) setCodeMe(d);
         else setCodeMe(null);
       })
       .catch(() => undefined);
     return () => { cancelled = true; };
-  }, [status]);
-
-  if (status === "authenticated") {
-    return <GoogleMenu session={session} linked={linked} />;
-  }
+  }, []);
 
   if (codeMe) {
     return <CodeMenu me={codeMe} open={menuOpen} setOpen={setMenuOpen} />;
@@ -260,21 +253,44 @@ export default function AgentCircle() {
   );
 }
 
-/** כניסת סוכן plus the whole-catalog "סוכנים" chip, pinned to the top-right. */
+/** The regular site-account control: "התחברות" to /login, or the Google avatar/menu when signed in. */
+export function SiteAccountButton() {
+  const { data: session, status } = useSession();
+  if (status === "authenticated") {
+    return <GoogleMenu session={session} linked={false} />;
+  }
+  return (
+    <Link
+      href="/login"
+      data-testid="site-login"
+      className="flex h-11 items-center rounded-full bg-white px-3.5 text-sm font-extrabold text-[#0F172A] shadow-md ring-1 ring-[#E2E8F0]"
+    >
+      התחברות
+    </Link>
+  );
+}
+
+/**
+ * Fixed top bar on the agents catalog:
+ * right cluster = "כניסת סוכן" (code-only) to the left of the "סוכנים" chip;
+ * left = the regular site-account button (התחברות / avatar).
+ */
 export function AgentCircleRow({ homeHref = "/c/uiMqxpklD6CyuyT6Hw6FAi_4" }: { homeHref?: string }) {
   return (
-    <>
-      <div className="h-[6.75rem] shrink-0" aria-hidden />
-      <div className="fixed top-3 right-3 z-[80] flex flex-col items-end gap-1.5" dir="rtl">
+    <div className="pointer-events-none fixed inset-x-0 top-3 z-[80] mx-auto flex w-full max-w-3xl items-start justify-between px-3" dir="rtl">
+      <div className="pointer-events-auto flex items-center gap-1.5" dir="ltr">
         <AgentCircle />
         <Link
           href={homeHref}
           data-testid="catalog-home"
-          className="rounded-full bg-white px-3 py-1 text-sm font-bold text-[#0F172A] shadow-md ring-1 ring-[#E2E8F0]"
+          className="rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[#0F172A] shadow-md ring-1 ring-[#E2E8F0]"
         >
           סוכנים
         </Link>
       </div>
-    </>
+      <div className="pointer-events-auto">
+        <SiteAccountButton />
+      </div>
+    </div>
   );
 }

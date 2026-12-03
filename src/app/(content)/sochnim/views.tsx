@@ -11,18 +11,25 @@ export const ORANGE = "#F95C19";
 /** In the public catalog copy (/c/<token>) every internal /sochnim link is rewritten to stay inside it. */
 export const L = (path: string, base?: string) => (base && path.startsWith("/sochnim") ? base + path.slice("/sochnim".length) : path);
 
-export function SochnimHeader({ title, subtitle, small, homeHref }: { title: string; subtitle?: string; small?: boolean; homeHref?: string }) {
+export function SochnimHeader({ title, subtitle, small, homeHref, padForButtons }: { title: string; subtitle?: string; small?: boolean; homeHref?: string; padForButtons?: boolean }) {
   const href = homeHref ?? "/sochnim";
   return (
     <header className="rgb-ring rounded-[1.75rem]">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-[#070B1A] px-5 pb-5 pt-5 text-white">
-        <div className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-[#F95C19] opacity-30 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-[-5rem] right-0 h-52 w-52 rounded-full bg-[#2979FF] opacity-30 blur-3xl" />
-        <div className="relative flex items-center gap-3">
+      <div className="relative overflow-hidden rounded-[1.75rem] text-white">
+        <img
+          src="/sochnim/header-desert-sea.webp"
+          alt=""
+          width={1600}
+          height={680}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/20 to-black/45" />
+        <div className={`relative flex flex-col items-center px-4 pb-5 text-center ${padForButtons ? "pt-[4.6rem]" : "pt-5"}`}>
           <Link
             href={href}
             aria-label="דיפ תיירות מדבר וים — לכל האתר"
-            className="flex shrink-0 items-center rounded-2xl bg-white px-2 py-1.5 shadow-md"
+            data-testid="header-logo"
+            className="flex items-center rounded-2xl bg-white px-3 py-2 shadow-lg"
           >
             <img
               src="/sochnim/deep-tours-logo.png"
@@ -30,15 +37,12 @@ export function SochnimHeader({ title, subtitle, small, homeHref }: { title: str
               width={209}
               height={116}
               dir="ltr"
-              className="h-[4.25rem] w-auto shrink-0 object-contain"
+              className="h-16 w-auto shrink-0 object-contain sm:h-[4.25rem]"
             />
           </Link>
-          <div className="min-w-0">
-            <p className="text-xs font-bold tracking-[0.2em] text-white/60">הסוכנים · sochnim.net</p>
-            <h1 className={`rgb-text font-black leading-tight ${small ? "text-2xl" : "text-[1.9rem]"}`}>{title}</h1>
-          </div>
+          <h1 className={`mt-3 font-black leading-tight text-white drop-shadow ${small ? "text-2xl" : "text-[1.85rem]"}`}>{title}</h1>
+          {subtitle && <p className="mt-1 text-sm font-semibold text-white/85 drop-shadow">{subtitle}</p>}
         </div>
-        {subtitle && <p className="relative mt-2 text-sm font-semibold text-white/70">{subtitle}</p>}
       </div>
     </header>
   );
