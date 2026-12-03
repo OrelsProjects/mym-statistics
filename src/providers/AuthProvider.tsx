@@ -77,18 +77,19 @@ export default function AuthProvider({
 
   // Shared price lists (/p/<token>) and shared products (/s/<token>), shared packages (/k/<token>) are public and standalone: never redirect them.
   const isPublicShare = pathname === "/" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/agent" || pathname.startsWith("/agent/");
+  // /messages is gated in its server page (login redirect or "אין הרשאה"). Render it so that gate runs.
+  const isMessagesGate = pathname === "/messages";
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;
 
   useEffect(() => {
-    if (status === "loading" || isPublicShare) return;
+    if (status === "loading" || isPublicShare || isMessagesGate) return;
     if (status === "authenticated" && isAgentOnly) {
       // agents never see the staff app: send them to the public agents' catalog
       router.push("/c/uiMqxpklD6CyuyT6Hw6FAi_4");
     } else if (status === "authenticated") {
       if (
         pathname.includes("login") ||
-        pathname.includes("register") ||
-        pathname === "/messages"
+        pathname.includes("register")
       ) {
         router.push("/messages");
       }
@@ -99,7 +100,7 @@ export default function AuthProvider({
     }
   }, [status]);
 
-  if ((status === "loading" || isAgentOnly) && !isPublicShare) {
+  if ((status === "loading" || isAgentOnly) && !isPublicShare && !isMessagesGate) {
     return (
       <div className="w-screen h-screen flex items-center justify-center">
         <Loading className="w-20 h-20" />
