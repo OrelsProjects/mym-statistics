@@ -28,7 +28,7 @@ export function SochnimHeader({ title, subtitle, small, homeHref, padForButtons 
             width={209}
             height={116}
             dir="ltr"
-            className="h-16 w-auto shrink-0 object-contain sm:h-[4.25rem]"
+            className="h-32 w-auto max-w-[min(100%,16.5rem)] shrink-0 object-contain"
           />
         </Link>
         <h1 className={`mt-3 font-black leading-tight text-[#0F172A] ${small ? "text-2xl" : "text-[1.85rem]"}`}>{title}</h1>
@@ -40,12 +40,10 @@ export function SochnimHeader({ title, subtitle, small, homeHref, padForButtons 
 
 export function Crumbs({ path, base }: { path: string; base?: string }) {
   const list = crumbs(path);
-  // On the public catalog the "סוכנים" home chip sits next to כניסת סוכן; don't repeat it here.
-  const items = base ? list.slice(1) : list;
-  if (!items.length) return null;
+  if (!list.length) return null;
   return (
     <nav aria-label="ניווט" className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 text-sm font-bold text-[#64748B] scrollbar-hide">
-      {items.map((c, i) => (
+      {list.map((c, i) => (
         <React.Fragment key={c.path}>
           {i > 0 && <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />}
           <Link href={L(c.path, base)} className="shrink-0 rounded-full bg-white px-3 py-1 ring-1 ring-[#E2E8F0]">{c.title}</Link>

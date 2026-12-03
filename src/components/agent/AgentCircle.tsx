@@ -272,20 +272,13 @@ export function SiteAccountButton() {
 
 /**
  * Fixed top bar on the agents catalog:
- * right cluster = "סוכנים" to the left of "כניסת סוכן" (code-only, stays in the top-right corner);
+ * right = "כניסת סוכן" (code-only, stays in the top-right corner);
  * left = the regular site-account button (התחברות / avatar).
  */
-export function AgentCircleRow({ homeHref = "/c/uiMqxpklD6CyuyT6Hw6FAi_4" }: { homeHref?: string }) {
+export function AgentCircleRow(_props?: { homeHref?: string }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-3 z-[80] mx-auto flex w-full max-w-3xl items-start justify-between px-3" dir="rtl">
-      <div className="pointer-events-auto flex items-center gap-1.5" dir="ltr">
-        <Link
-          href={homeHref}
-          data-testid="catalog-home"
-          className="rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[#0F172A] shadow-md ring-1 ring-[#E2E8F0]"
-        >
-          סוכנים
-        </Link>
+      <div className="pointer-events-auto">
         <AgentCircle />
       </div>
       <div className="pointer-events-auto">
