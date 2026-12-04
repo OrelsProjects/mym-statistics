@@ -6,6 +6,9 @@ import { Send } from "lucide-react";
 export type AgentContact = { agentName: string | null; agentPhone: string | null; agentEmail: string | null };
 export type CodeStatus = "idle" | "checking" | "ok" | "bad";
 
+/** Shown whenever sending is blocked because the agent code is missing or not recognized. */
+export const AGENT_CODE_REQUIRED = "נא להכניס קוד סוכן";
+
 /**
  * Agent code for a quote request: prefilled from the signed-in agent (code login or bound Google account),
  * confirmed against the server by exact code only; returns only that agent's own contact.
@@ -53,9 +56,9 @@ export function useAgentCode() {
 
 const field = "w-full rounded-xl bg-white px-3 py-2.5 text-base font-semibold outline-none ring-1 ring-[#CBD5E1] focus:ring-2 focus:ring-[#F95C19]";
 
-/** Required agent code input + the agent's details (read-only) once the code is confirmed. */
+/** Required agent code input only. The agent's name, mobile and email stay off the screen. */
 export function AgentCodeBlock({ api, showErr }: { api: ReturnType<typeof useAgentCode>; showErr?: boolean }) {
-  const { code, setCode, status, contact } = api;
+  const { code, setCode, status } = api;
   const missing = showErr && !code.trim();
   return (
     <div className="flex flex-col gap-1.5" data-testid="agent-code-block">
@@ -76,17 +79,10 @@ export function AgentCodeBlock({ api, showErr }: { api: ReturnType<typeof useAge
           data-testid="agent-code"
         />
       </label>
-      {missing && <p className="text-sm font-bold text-[#DC2626]" role="alert" data-testid="agent-code-error">חובה להזין קוד סוכן כדי לבקש הצעת מחיר.</p>}
-      {status === "checking" && <p className="text-xs font-bold text-[#64748B]">בודקת את הקוד…</p>}
-      {status === "bad" && code.trim() && <p className="text-sm font-bold text-[#DC2626]" role="alert" data-testid="agent-code-error">קוד הסוכן לא מוכר לנו. אפשר לבדוק אותו ולנסות שוב.</p>}
-      {status === "ok" && contact && (
-        <div className="flex flex-col gap-0.5 rounded-xl bg-[#F0FDF4] p-2.5 text-sm font-bold text-[#166534] ring-1 ring-[#BBF7D0]" data-testid="agent-code-details">
-          <span>✅ הקוד אומת. הפרטים שלכם:</span>
-          {contact.agentName && <span data-testid="agent-detail-name">שם: {contact.agentName}</span>}
-          {contact.agentPhone && <span dir="ltr" className="text-right" data-testid="agent-detail-phone">{contact.agentPhone}</span>}
-          {contact.agentEmail && <span dir="ltr" className="text-right" data-testid="agent-detail-email">{contact.agentEmail}</span>}
-        </div>
+      {(missing || (status === "bad" && code.trim())) && (
+        <p className="text-sm font-bold text-[#DC2626]" role="alert" data-testid="agent-code-error">{AGENT_CODE_REQUIRED}</p>
       )}
+      {status === "checking" && <p className="text-xs font-bold text-[#64748B]">בודקת את הקוד…</p>}
     </div>
   );
 }
