@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     where: { code: normCode(typed) },
     select: { agentName: true, agentPhone: true, agentEmail: true },
   });
-  if (!c || !c.agentName || !c.agentPhone || !c.agentEmail) return NextResponse.json({ error: "code" }, { status: 400 });
+  if (!c) return NextResponse.json({ error: "code" }, { status: 400 });
   return NextResponse.json(
     { agentName: c.agentName, agentPhone: c.agentPhone, agentEmail: c.agentEmail },
     { headers: { "Cache-Control": "no-store" } },

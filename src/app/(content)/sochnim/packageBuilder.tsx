@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useSession } from "next-auth/react";
 import { ArrowLeftRight, CalendarDays, Check, Copy, ExternalLink, List, Map as MapIcon, MapPin, MessageCircle, Plus, RotateCcw, Search, Send, Share2, Sparkles, X } from "lucide-react";
 import {
   DAYS_CHIPS, HOURS_CHIPS, INTERESTS, KIND_LABEL, PEOPLE_CHIPS, SLOT_ICON, SLOT_LABEL, STARTERS, TIERS, WEATHER_URL, WHO_CHIPS,
@@ -13,6 +12,7 @@ import {
 import { PLACE_BY_ID } from "./places";
 import { celebrate } from "./celebrate";
 import { AgentPackageTotal, AgentProductPrice, AgentTierSum } from "@/components/agent/AgentProductPrice";
+import { AgentCodeBlock, WhatsAppQuoteButton, useAgentCode } from "@/components/agent/useAgentCode";
 
 // the map (Leaflet + OpenStreetMap) is downloaded only when the visitor opens it
 const PackageMap = dynamic(() => import("./packageMap"), {
@@ -91,15 +91,11 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [qStep, setQStep] = useState<"ask" | "format" | "form" | "sending" | "done" | "declined">("ask");
   const [qMsgs, setQMsgs] = useState<Msg[]>([]);
   const [qFormat, setQFormat] = useState<"pdf" | "docx">("pdf");
-  const [agentName, setAgentName] = useState("");
-  const [agentPhone, setAgentPhone] = useState("");
-  const [agentEmail, setAgentEmail] = useState("");
-  const [agentCode, setAgentCode] = useState("");
-  const [codeBad, setCodeBad] = useState(false);
-  const [codePrefill, setCodePrefill] = useState(false);
-  const { status: authStatus } = useSession();
-  const [boundAgent, setBoundAgent] = useState(false);
-  const prefillRef = useRef<{ name: string; phone: string; email: string } | null>(null);
+  const agent = useAgentCode();
+  const [typedName, setTypedName] = useState("");
+  const [typedPhone, setTypedPhone] = useState("");
+  const [typedEmail, setTypedEmail] = useState("");
+  const [tried, setTried] = useState(false);
   const [qErr, setQErr] = useState<string | null>(null);
   const [qFile, setQFile] = useState<{ url: string; name: string } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -113,52 +109,6 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setNonce(newNonce());
     setMsgs([{ from: "bot", text: GREETING }]);
   }, []);
-
-  // A signed-in agent whose Google account is bound to a code: prefill their own details; the server applies their price list.
-  useEffect(() => {
-    if (authStatus !== "authenticated") { setBoundAgent(false); return; }
-    let cancelled = false;
-    fetch("/api/agent/me", { cache: "no-store" })
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => {
-        if (cancelled || !d?.linked || !d.contact) return;
-        setBoundAgent(true);
-        setAgentName(v => v.trim() ? v : d.contact.agentName ?? "");
-        setAgentPhone(v => v.trim() ? v : d.contact.agentPhone ?? "");
-        setAgentEmail(v => v.trim() ? v : d.contact.agentEmail ?? "");
-      })
-      .catch(() => undefined);
-    return () => { cancelled = true; };
-  }, [authStatus]);
-
-  // After the server confirms a code, prefill this agent's own contact (never another agent's). Don't overwrite edits.
-  useEffect(() => {
-    const code = agentCode.trim();
-    if (code.length < 4) {
-      setCodePrefill(false);
-      return;
-    }
-    let cancelled = false;
-    const t = setTimeout(async () => {
-      try {
-        const r = await fetch("/api/package-quotes/code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
-        const d = await r.json().catch(() => null);
-        if (cancelled || !r.ok || !d?.agentName) return;
-        const prev = prefillRef.current;
-        const take = (cur: string, old: string | undefined, next: string) => (!cur.trim() || (old && cur.trim() === old) ? next : cur);
-        setAgentName(v => take(v, prev?.name, d.agentName));
-        setAgentPhone(v => take(v, prev?.phone, d.agentPhone));
-        setAgentEmail(v => take(v, prev?.email, d.agentEmail));
-        prefillRef.current = { name: d.agentName, phone: d.agentPhone, email: d.agentEmail };
-        setCodePrefill(true);
-        setCodeBad(false);
-        setQErr(null);
-      } catch {
-        /* keep what the agent typed */
-      }
-    }, 400);
-    return () => { cancelled = true; clearTimeout(t); };
-  }, [agentCode]);
 
   useEffect(() => {
     if (msgs.length > 2) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -341,7 +291,6 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     const q = packageQuery({ dates, days, hours, group, tier: tierLabel });
     return `${window.location.origin}/k/${encodePackageToken(nonce, people, pkg)}${q}`;
   }, [pkg, nonce, people, dates, days, hours, group, tierLabel]);
-  const quoteHref = pkg.length ? quoteUrl(quoteText(pkg, { group, tier: tierLabel, people, dates, days, hours, url: link })) : "";
 
   const meta = { people, dates, days, hours };
   const waUrl = link ? `https://wa.me/?text=${encodeURIComponent(summaryText(pkg, { ...meta, url: link }))}` : "";
@@ -385,13 +334,15 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     qSay({ from: "user", text: f === "pdf" ? "קובץ PDF" : "קובץ Word" }, { from: "bot", text: "רק עוד כמה פרטים קטנים, ואני מכינה את הקובץ:" });
     setQStep("form");
   };
-  const submitQuote = async (e?: React.FormEvent, skipCode = false) => {
+  const submitQuote = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    const name = agentName.trim(), phone = agentPhone.trim(), email = agentEmail.trim();
-    const code = skipCode ? "" : agentCode.trim();
-    if (skipCode) setAgentCode("");
-    setCodeBad(false);
-    if (name.length < 2 && !code) return setQErr("נא לרשום את שם הסוכן");
+    setTried(true);
+    const code = agent.code.trim();
+    if (!code) return setQErr("חובה להזין קוד סוכן כדי לבקש הצעת מחיר");
+    if (agent.status !== "ok" || !agent.contact) return setQErr("קוד הסוכן לא מוכר לנו או שעדיין לא אומת. אפשר לבדוק אותו ולנסות שוב.");
+    const c = agent.contact;
+    const name = (c.agentName || typedName).trim(), phone = (c.agentPhone || typedPhone).trim(), email = (c.agentEmail || typedEmail).trim();
+    if (name.length < 2) return setQErr("נא לרשום את שם הסוכן");
     if (phone && !PHONE_RE.test(phone)) return setQErr("מספר הטלפון לא נראה תקין");
     if (email && !EMAIL_RE.test(email)) return setQErr("כתובת האימייל לא נראית תקינה");
     setQErr(null);
@@ -400,16 +351,14 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       const r = await fetch("/api/package-quotes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agentName: name, agentPhone: phone || null, agentEmail: email || null, agentCode: code || null, format: qFormat, packageUrl: link }),
+        body: JSON.stringify({ agentName: name, agentPhone: phone || null, agentEmail: email || null, agentCode: code, format: qFormat, packageUrl: link }),
       });
-      if (r.status === 400 && code && (await r.clone().json().catch(() => null))?.error === "code") {
-        setCodeBad(true);
-        setQErr("קוד הסוכן לא מוכר לנו. אפשר לבדוק אותו ולנסות שוב, או להמשיך במחירים לצרכן.");
+      if (r.status === 400 && ["code", "code_required"].includes((await r.clone().json().catch(() => null))?.error)) {
+        setQErr("קוד הסוכן לא מוכר לנו. אפשר לבדוק אותו ולנסות שוב.");
         setQStep("form");
         return;
       }
       if (!r.ok) throw new Error(String(r.status));
-      const byCode = r.headers.get("X-Agent-Code") === "1";
       const blob = await r.blob();
       const cd = r.headers.get("Content-Disposition") ?? "";
       const fname = cd.match(/filename="([^"]+)"/)?.[1] ?? `quote.${qFormat}`;
@@ -423,7 +372,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       setQFile({ url, name: fname });
       qSay(
         { from: "user", text: `${name}${phone ? ` · ${phone}` : ""}${email ? ` · ${email}` : ""}` },
-        { from: "bot", text: `${name}, הצעת המחיר מוכנה והורדה למכשיר שלכם (${qFormat === "pdf" ? "PDF" : "Word"}) ✅ ${byCode ? "המחירים בהצעה לפי המחירון של קוד הסוכן שלכם" : "המחירים בהצעה לפי המחירים שבאתר"}, והמחירים הסופיים יאושרו מולנו. תודה!` },
+        { from: "bot", text: `${name}, הצעת המחיר מוכנה והורדה למכשיר שלכם (${qFormat === "pdf" ? "PDF" : "Word"}) ✅ המחירים בהצעה לפי המחירון של קוד הסוכן שלכם, והמחירים הסופיים יאושרו מולנו. תודה!` },
       );
       setQStep("done");
     } catch {
@@ -803,18 +752,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
 
             <AgentPackageTotal items={pkg} note={PRICE_NOTE} />
 
-            {pkg.length > 0 && (
-              <a
-                href={quoteHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="quote"
-                className="flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-base font-black text-white shadow-[0_8px_22px_rgba(37,211,102,0.45)] transition active:scale-95"
-                style={{ background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)" }}
-              >
-                <Send className="h-5 w-5" /> בקשת הצעת מחיר בוואטסאפ
-              </a>
-            )}
+            {pkg.length > 0 && <WhatsAppQuoteButton text={quoteText(pkg, { group, tier: tierLabel, people, dates, days, hours, url: link })} url={quoteUrl} />}
 
             <button onClick={() => setAdding(a => !a)} className={`${cta} bg-white !text-[#0F172A] ring-1 ring-[#CBD5E1]`}>
               <Plus className="h-4 w-4" /> {adding ? "סגירה" : "הוספת פריט מהקטלוג"}
@@ -886,31 +824,15 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                 )}
                 {(qStep === "form" || qStep === "sending") && (
                   <form onSubmit={submitQuote} noValidate className="flex flex-col gap-2.5 rounded-2xl bg-white p-3 ring-1 ring-[#E2E8F0]" data-testid="quote-form">
-                    <label className="flex flex-col gap-1">
-                      <span className="text-sm font-extrabold text-[#0F172A]">שם הסוכן <span className="text-[#DC2626]">*</span></span>
-                      <input value={agentName} onChange={e => { setAgentName(e.target.value); setQErr(null); }} maxLength={80} autoComplete="name" required className={input} placeholder="שם מלא" />
-                    </label>
-                    <p className="text-sm font-extrabold text-[#C2410C]">נשמח שתרשום (לא חובה):</p>
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-bold text-[#64748B]">טלפון</span>
-                      <input value={agentPhone} onChange={e => { setAgentPhone(e.target.value); setQErr(null); }} maxLength={20} inputMode="tel" autoComplete="tel" dir="ltr" className={`${input} text-right`} placeholder="050-0000000" />
-                    </label>
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-bold text-[#64748B]">אימייל</span>
-                      <input value={agentEmail} onChange={e => { setAgentEmail(e.target.value); setQErr(null); }} maxLength={120} inputMode="email" autoComplete="email" dir="ltr" className={`${input} text-right`} placeholder="name@example.com" />
-                    </label>
-                    {boundAgent && <p className="text-xs font-bold text-[#16A34A]" data-testid="bound-agent">מחוברים כסוכן: הפרטים והמחירון האישי שלכם מופעלים אוטומטית.</p>}
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-bold text-[#64748B]">קוד סוכן (אם קיבלתם מאיתנו)</span>
-                      <input value={agentCode} onChange={e => { setAgentCode(e.target.value); setQErr(null); setCodeBad(false); setCodePrefill(false); }} maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} dir="ltr" className={`${input} text-right`} placeholder="קוד סוכן" data-testid="agent-code" />
-                    </label>
-                    {codePrefill && !codeBad && <p className="text-xs font-bold text-[#16A34A]" data-testid="code-prefill">מילאתי את הפרטים לפי קוד הסוכן. אפשר לערוך אם צריך.</p>}
-                    {qErr && <p className="text-sm font-bold text-[#DC2626]" role="alert">{qErr}</p>}
-                    {codeBad && qStep === "form" && (
-                      <button type="button" onClick={() => submitQuote(undefined, true)} className="self-start rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">
-                        להמשיך במחירים לצרכן
-                      </button>
+                    <AgentCodeBlock api={agent} showErr={tried} />
+                    {agent.status === "ok" && agent.contact && (!agent.contact.agentName || !agent.contact.agentPhone || !agent.contact.agentEmail) && (
+                      <>
+                        {!agent.contact.agentName && <input value={typedName} onChange={e => { setTypedName(e.target.value); setQErr(null); }} maxLength={80} autoComplete="name" className={input} placeholder="שם מלא" />}
+                        {!agent.contact.agentPhone && <input value={typedPhone} onChange={e => { setTypedPhone(e.target.value); setQErr(null); }} maxLength={20} inputMode="tel" autoComplete="tel" dir="ltr" className={`${input} text-right`} placeholder="טלפון" />}
+                        {!agent.contact.agentEmail && <input value={typedEmail} onChange={e => { setTypedEmail(e.target.value); setQErr(null); }} maxLength={120} inputMode="email" autoComplete="email" dir="ltr" className={`${input} text-right`} placeholder="אימייל" />}
+                      </>
                     )}
+                    {qErr && <p className="text-sm font-bold text-[#DC2626]" role="alert">{qErr}</p>}
                     <button type="submit" disabled={qStep === "sending"} className={`${cta} py-3 text-base disabled:opacity-60`} style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}>
                       {qStep === "sending" ? "מכינה את הקובץ…" : `הפקת הצעת מחיר (${qFormat === "pdf" ? "PDF" : "Word"})`}
                     </button>

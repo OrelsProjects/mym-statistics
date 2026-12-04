@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { AgentPackageTotal, AgentProductPrice } from "@/components/agent/AgentProductPrice";
+import { WhatsAppQuoteButton } from "@/components/agent/useAgentCode";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import { MessageCircle, Send } from "lucide-react";
 import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
@@ -143,13 +144,7 @@ export default async function SharedPackagePage({
           items={f.items}
           note={"המחירים כפי שמופיעים בעמוד כל מוצר (לאדם, ליחידה או לקבוצה, לפי הפירוט שבו). מוצרים ללא מחיר קבוע לא נכללים בסכום."}
         />
-        <a
-          href={quoteUrl(quoteText(f.items, { group, tier, people: f.people, dates, days, hours }))}
-          className="flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-base font-black text-white shadow-[0_8px_22px_rgba(37,211,102,0.45)]"
-          style={{ background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)" }}
-        >
-          <Send className="h-5 w-5" /> בקשת הצעת מחיר בוואטסאפ
-        </a>
+        <WhatsAppQuoteButton text={quoteText(f.items, { group, tier, people: f.people, dates, days, hours })} url={quoteUrl} />
         <a
           href={`https://wa.me/?text=${encodeURIComponent(text)}`}
           className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-base font-extrabold text-white"

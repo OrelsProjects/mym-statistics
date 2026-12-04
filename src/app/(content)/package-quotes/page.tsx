@@ -97,16 +97,25 @@ export default function PackageQuotesPage() {
                 <ChevronDown className={`h-4 w-4 text-[#94A3B8] transition-transform ${open ? "rotate-180" : ""}`} />
               </span>
             </button>
+            <p className="text-xs font-bold text-[#475569]" data-testid="quote-agent-line">
+              {q.agentCode ? <>קוד <span dir="ltr">{q.agentCode}</span></> : "ללא קוד סוכן (בקשה ישנה)"}
+              {q.agentPhone && <> · <span dir="ltr">{q.agentPhone}</span></>}
+            </p>
             <p className="text-xs font-bold text-[#64748B]">
               {when(q.createdAt)} · {q.itemCount} פריטים · ₪{q.totalFixed.toLocaleString("en-US")}
               {q.agentCode ? "" : " במחירים קבועים"}
             </p>
             {open && (
               <div className="mt-1 flex flex-col gap-1 border-t border-[#E2E8F0] pt-2">
+                <div className="flex flex-col gap-0.5 rounded-xl bg-[#FFF7ED] p-2 text-sm font-semibold text-[#334155]" data-testid="quote-agent-details">
+                  <span className="text-xs font-black text-[#C2410C]">פרטי הסוכן</span>
+                  <span>שם: <b>{q.agentName}</b></span>
+                  <span>קוד סוכן: {q.agentCode ? <b dir="ltr">{q.agentCode}</b> : "אין (בקשה ישנה)"}</span>
+                </div>
                 <div className="flex flex-wrap gap-x-3 text-sm font-semibold text-[#334155]">
                   {q.agentPhone && <a href={`tel:${q.agentPhone}`} dir="ltr" className="text-[#2979FF]">{q.agentPhone}</a>}
                   {q.agentEmail && <a href={`mailto:${q.agentEmail}`} dir="ltr" className="text-[#2979FF]">{q.agentEmail}</a>}
-                  {q.agentCode && <span className="text-[#C2410C]">קוד <span dir="ltr">{q.agentCode}</span> · {q.priceList === 3 ? "מחיר סוכן" : q.priceList === 2 ? "מחיר לקוח" : "מחיר צרכן"}</span>}
+                  {q.agentCode && <span className="text-[#C2410C]">{q.priceList === 3 ? "מחיר סוכן" : q.priceList === 2 ? "מחיר לקוח" : "מחיר צרכן"}</span>}
                 </div>
                 <p className="text-xs font-semibold text-[#64748B]">
                   {[q.groupType, q.tier, q.people && `${q.people} אנשים`, q.dates, q.days, q.hours].filter(Boolean).join(" · ")}

@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "../_db/db";
 import Logger from "../../../loggerServer";
 import { requireOwner } from "../_utils/requireOwner";
-import { getAgentIdentity, resolveAgentCode } from "@/lib/agentAccount.server";
 import { LIST_NAMES, applyConsumerPrices, listPrices, normCode, type ListNo } from "@/lib/catalogPrices/server";
 import { visiblePackageItems } from "@/lib/removedCatalogItems.server";
 import { decodePackageToken, monthOf, seasonOfMonth, totalOf } from "@/app/(content)/sochnim/packageData";
@@ -32,30 +31,17 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json({ error: "link" }, { status: 400 });
     }
-    // optional agent code -> price list (resolved here only; lists 2/3 never leave the server except inside this agent's file)
+    // REQUIRED agent code: looked up server-side by exact code. The agent's name/phone/email on the request come from the
+    // code's own record (typed values are only used for fields the record is missing).
     const typedCode = str(b.agentCode, 40);
-    let list: ListNo = 1;
-    let agentCode: string | null = null;
-    let codeName: string | null = null;
-    let codePhone: string | null = null;
-    let codeEmail: string | null = null;
-    // no typed code: a signed-in agent whose Google account is bound to a code gets that code automatically (server-side)
-    let c = typedCode ? await prisma.agentCode.findUnique({ where: { code: normCode(typedCode) } }) : null;
-    if (typedCode && !c) return NextResponse.json({ error: "code" }, { status: 400 });
-    if (!typedCode) {
-      const who = await getAgentIdentity().catch(() => null);
-      if (who && !who.isStaff) c = await resolveAgentCode(who).catch(() => null);
-    }
-    if (c) {
-      agentCode = c.code;
-      list = (c.list === 2 || c.list === 3 ? c.list : 1) as ListNo;
-      codeName = c.agentName;
-      codePhone = c.agentPhone;
-      codeEmail = c.agentEmail;
-    }
-    const agentName = str(b.agentName, 80) || codeName;
-    const agentPhone = str(b.agentPhone, 30) || codePhone;
-    const agentEmail = str(b.agentEmail, 120) || codeEmail;
+    if (!typedCode) return NextResponse.json({ error: "code_required" }, { status: 400 });
+    const c = await prisma.agentCode.findUnique({ where: { code: normCode(typedCode) } });
+    if (!c) return NextResponse.json({ error: "code" }, { status: 400 });
+    const agentCode: string = c.code;
+    const list = (c.list === 2 || c.list === 3 ? c.list : 1) as ListNo;
+    const agentName = c.agentName || str(b.agentName, 80);
+    const agentPhone = c.agentPhone || str(b.agentPhone, 30);
+    const agentEmail = c.agentEmail || str(b.agentEmail, 120);
     if (!agentName || agentName.length < 2) return NextResponse.json({ error: "name" }, { status: 400 });
     if (agentPhone && !PHONE.test(agentPhone)) return NextResponse.json({ error: "phone" }, { status: 400 });
     if (agentEmail && !EMAIL.test(agentEmail)) return NextResponse.json({ error: "email" }, { status: 400 });
@@ -115,7 +101,7 @@ export async function POST(req: NextRequest) {
         "Content-Disposition": `attachment; filename="${fileName(format)}"`,
         "Cache-Control": "no-store",
         "X-Quote-Id": row.id,
-        "X-Agent-Code": agentCode ? "1" : "0",
+        "X-Agent-Code": "1",
       },
     });
   } catch (error: any) {
