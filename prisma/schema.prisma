@@ -203,6 +203,8 @@ model PackageQuote {
   items      Json
   /// agent code typed in the quote form (lowercase), when it was valid
   agentCode  String?  @map("agent_code")
+  /// "agent" (valid agent code) | "visitor" (regular visitor, no code; contact typed by them). null = older rows
+  requesterType String? @map("requester_type")
   /// price list used for the file: 1 consumer, 2 client, 3 agent
   priceList  Int?     @map("price_list")
   createdAt  DateTime  @default(now()) @map("created_at")

@@ -19,6 +19,7 @@ interface Quote {
   itemCount: number;
   totalFixed: number;
   agentCode: string | null;
+  requesterType: string | null;
   priceList: number | null;
   createdAt: string;
   viewedAt: string | null;
@@ -98,19 +99,26 @@ export default function PackageQuotesPage() {
               </span>
             </button>
             <p className="text-xs font-bold text-[#475569]" data-testid="quote-agent-line">
-              {q.agentCode ? <>קוד <span dir="ltr">{q.agentCode}</span></> : "ללא קוד סוכן (בקשה ישנה)"}
+              {q.requesterType === "visitor" ? <b className="text-[#7C3AED]">מבקר (ללא קוד סוכן)</b> : q.agentCode ? <>סוכן · קוד <span dir="ltr">{q.agentCode}</span></> : "ללא קוד סוכן (בקשה ישנה)"}
               {q.agentPhone && <> · <span dir="ltr">{q.agentPhone}</span></>}
             </p>
             <p className="text-xs font-bold text-[#64748B]">
               {when(q.createdAt)} · {q.itemCount} פריטים · ₪{q.totalFixed.toLocaleString("en-US")}
-              {q.agentCode ? "" : " במחירים קבועים"}
+              {q.agentCode ? "" : " במחירי האתר"}
             </p>
             {open && (
               <div className="mt-1 flex flex-col gap-1 border-t border-[#E2E8F0] pt-2">
                 <div className="flex flex-col gap-0.5 rounded-xl bg-[#FFF7ED] p-2 text-sm font-semibold text-[#334155]" data-testid="quote-agent-details">
-                  <span className="text-xs font-black text-[#C2410C]">פרטי הסוכן</span>
+                  <span className="text-xs font-black text-[#C2410C]">{q.requesterType === "visitor" ? "מבקר (ללא קוד סוכן)" : "פרטי הסוכן"}</span>
                   <span>שם: <b>{q.agentName}</b></span>
-                  <span>קוד סוכן: {q.agentCode ? <b dir="ltr">{q.agentCode}</b> : "אין (בקשה ישנה)"}</span>
+                  {q.requesterType === "visitor" ? (
+                    <>
+                      <span>טלפון נייד: <b dir="ltr">{q.agentPhone}</b></span>
+                      <span>מייל: <b dir="ltr">{q.agentEmail}</b></span>
+                    </>
+                  ) : (
+                    <span>קוד סוכן: {q.agentCode ? <b dir="ltr">{q.agentCode}</b> : "אין (בקשה ישנה)"}</span>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-x-3 text-sm font-semibold text-[#334155]">
                   {q.agentPhone && <a href={`tel:${q.agentPhone}`} dir="ltr" className="text-[#2979FF]">{q.agentPhone}</a>}

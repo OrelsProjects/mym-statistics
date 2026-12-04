@@ -12,7 +12,7 @@ import {
 import { PLACE_BY_ID } from "./places";
 import { celebrate } from "./celebrate";
 import { AgentPackageTotal, AgentProductPrice, AgentTierSum } from "@/components/agent/AgentProductPrice";
-import { AGENT_CODE_REQUIRED, AgentCodeBlock, WhatsAppQuoteButton, useAgentCode } from "@/components/agent/useAgentCode";
+import { AGENT_CODE_REQUIRED, AgentCodeBlock, BecomeAgentPopup, VisitorFields, WhatsAppQuoteButton, useAgentCode, useVisitorContact } from "@/components/agent/useAgentCode";
 
 // the map (Leaflet + OpenStreetMap) is downloaded only when the visitor opens it
 const PackageMap = dynamic(() => import("./packageMap"), {
@@ -92,7 +92,9 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [qMsgs, setQMsgs] = useState<Msg[]>([]);
   const [qFormat, setQFormat] = useState<"pdf" | "docx">("pdf");
   const agent = useAgentCode();
+  const visitor = useVisitorContact();
   const [tried, setTried] = useState(false);
+  const [promo, setPromo] = useState(false);
   const [qErr, setQErr] = useState<string | null>(null);
   const [qFile, setQFile] = useState<{ url: string; name: string } | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -332,22 +334,29 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const submitQuote = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setTried(true);
-    if (agent.status === "checking") return;
-    const code = agent.code.trim();
-    if (!code || agent.status !== "ok" || !agent.contact) return setQErr(AGENT_CODE_REQUIRED);
-    const c = agent.contact;
-    const name = (c.agentName || "").trim(), phone = (c.agentPhone || "").trim(), email = (c.agentEmail || "").trim();
+    if (!agent.sessionChecked) return;
+    const asAgent = agent.isAgent;
+    let name = "", phone = "", email = "", code = "";
+    if (asAgent) {
+      if (agent.status === "checking") return;
+      code = agent.code.trim();
+      if (!code || agent.status !== "ok" || !agent.contact) return setQErr(AGENT_CODE_REQUIRED);
+      name = (agent.contact.agentName || "").trim(); phone = (agent.contact.agentPhone || "").trim(); email = (agent.contact.agentEmail || "").trim();
+    } else {
+      if (!visitor.valid) return;
+      name = visitor.name.trim(); phone = visitor.phone.trim(); email = visitor.email.trim();
+    }
     setQErr(null);
     setQStep("sending");
     try {
       const r = await fetch("/api/package-quotes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agentName: name || null, agentPhone: phone || null, agentEmail: email || null, agentCode: code, format: qFormat, packageUrl: link }),
+        body: JSON.stringify({ agentName: name || null, agentPhone: phone || null, agentEmail: email || null, agentCode: asAgent ? code : null, format: qFormat, packageUrl: link }),
       });
       if (!r.ok) {
         const err = r.status === 400 ? (await r.clone().json().catch(() => null))?.error : null;
-        if (err === "code" || err === "code_required") {
+        if (asAgent && (err === "code" || err === "code_required")) {
           setQErr(AGENT_CODE_REQUIRED);
           setQStep("form");
           return;
@@ -367,9 +376,10 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       setQFile({ url, name: fname });
       qSay(
         { from: "user", text: "הפקת הצעת מחיר" },
-        { from: "bot", text: `הצעת המחיר מוכנה והורדה למכשיר שלכם (${qFormat === "pdf" ? "PDF" : "Word"}) ✅ המחירים בהצעה לפי המחירון של קוד הסוכן שלכם, והמחירים הסופיים יאושרו מולנו. תודה!` },
+        { from: "bot", text: `הצעת המחיר מוכנה והורדה למכשיר שלכם (${qFormat === "pdf" ? "PDF" : "Word"}) ✅ ${asAgent ? "המחירים בהצעה לפי המחירון של קוד הסוכן שלכם" : "המחירים בהצעה לפי המחירים שבאתר"}, והמחירים הסופיים יאושרו מולנו. תודה!` },
       );
       setQStep("done");
+      if (!asAgent) setPromo(true);
     } catch {
       setQErr("משהו השתבש בהפקת הקובץ. נסו שוב בעוד רגע.");
       setQStep("form");
@@ -817,9 +827,9 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                 )}
                 {(qStep === "form" || qStep === "sending") && (
                   <form onSubmit={submitQuote} noValidate className="flex flex-col gap-2.5 rounded-2xl bg-white p-3 ring-1 ring-[#E2E8F0]" data-testid="quote-form">
-                    <AgentCodeBlock api={agent} showErr={tried} />
+                    {!agent.sessionChecked ? <p className="text-xs font-bold text-[#64748B]">רגע…</p> : agent.isAgent ? <AgentCodeBlock api={agent} showErr={tried} /> : <VisitorFields v={visitor} showErr={tried} />}
                     {qErr && qErr !== AGENT_CODE_REQUIRED && <p className="text-sm font-bold text-[#DC2626]" role="alert" data-testid="quote-form-error">{qErr}</p>}
-                    <button type="submit" disabled={qStep === "sending" || agent.status === "checking"} className={`${cta} py-3 text-base disabled:opacity-60`} style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}>
+                    <button type="submit" disabled={qStep === "sending" || !agent.sessionChecked || (agent.isAgent && agent.status === "checking")} className={`${cta} py-3 text-base disabled:opacity-60`} style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}>
                       {qStep === "sending" ? "מכינה את הקובץ…" : `הפקת הצעת מחיר (${qFormat === "pdf" ? "PDF" : "Word"})`}
                     </button>
                     <p className="text-[11px] font-semibold text-[#94A3B8]">הפרטים נשמרים אצלנו רק כדי שנוכל לחזור אליכם לגבי ההצעה. שום דבר לא נשלח אוטומטית.</p>
@@ -835,6 +845,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
             )}
           </div>
         )}
+        {promo && <BecomeAgentPopup onClose={() => setPromo(false)} />}
         <div ref={endRef} />
       </div>
     </section>

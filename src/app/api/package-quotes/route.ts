@@ -31,20 +31,36 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json({ error: "link" }, { status: 400 });
     }
-    // REQUIRED agent code: looked up server-side by exact code. The agent's name/phone/email on the request come from the
-    // code's own record (typed values are only used for fields the record is missing).
+    // Two paths. With an agent code: looked up server-side by exact code; name/phone/email come from the code's record.
+    // Without a code: a regular visitor, who must give full name, mobile and email (no ID number); consumer prices.
     const typedCode = str(b.agentCode, 40);
-    if (!typedCode) return NextResponse.json({ error: "code_required" }, { status: 400 });
-    const c = await prisma.agentCode.findUnique({ where: { code: normCode(typedCode) } });
-    if (!c) return NextResponse.json({ error: "code" }, { status: 400 });
-    const agentCode: string = c.code;
-    const list = (c.list === 2 || c.list === 3 ? c.list : 1) as ListNo;
-    const agentName = c.agentName || str(b.agentName, 80);
-    const agentPhone = c.agentPhone || str(b.agentPhone, 30);
-    const agentEmail = c.agentEmail || str(b.agentEmail, 120);
-    if (!agentName || agentName.length < 2) return NextResponse.json({ error: "name" }, { status: 400 });
-    if (agentPhone && !PHONE.test(agentPhone)) return NextResponse.json({ error: "phone" }, { status: 400 });
-    if (agentEmail && !EMAIL.test(agentEmail)) return NextResponse.json({ error: "email" }, { status: 400 });
+    let list: ListNo = 1;
+    let agentCode: string | null = null;
+    let agentName: string | null;
+    let agentPhone: string | null;
+    let agentEmail: string | null;
+    let requesterType: "agent" | "visitor";
+    if (typedCode) {
+      const c = await prisma.agentCode.findUnique({ where: { code: normCode(typedCode) } });
+      if (!c) return NextResponse.json({ error: "code" }, { status: 400 });
+      requesterType = "agent";
+      agentCode = c.code;
+      list = (c.list === 2 || c.list === 3 ? c.list : 1) as ListNo;
+      agentName = c.agentName || str(b.agentName, 80);
+      agentPhone = c.agentPhone || str(b.agentPhone, 30);
+      agentEmail = c.agentEmail || str(b.agentEmail, 120);
+      if (!agentName || agentName.length < 2) return NextResponse.json({ error: "name" }, { status: 400 });
+      if (agentPhone && !PHONE.test(agentPhone)) return NextResponse.json({ error: "phone" }, { status: 400 });
+      if (agentEmail && !EMAIL.test(agentEmail)) return NextResponse.json({ error: "email" }, { status: 400 });
+    } else {
+      requesterType = "visitor";
+      agentName = str(b.agentName, 80);
+      agentPhone = str(b.agentPhone, 30);
+      agentEmail = str(b.agentEmail, 120);
+      if (!agentName || agentName.length < 2) return NextResponse.json({ error: "name" }, { status: 400 });
+      if (!agentPhone || !PHONE.test(agentPhone) || agentPhone.replace(/\D/g, "").length < 9) return NextResponse.json({ error: "phone" }, { status: 400 });
+      if (!agentEmail || !EMAIL.test(agentEmail)) return NextResponse.json({ error: "email" }, { status: 400 });
+    }
     await applyConsumerPrices();
     const m = url.pathname.match(/^\/k\/([^/]+)$/);
     const pkg = m ? decodePackageToken(decodeURIComponent(m[1]), await visiblePackageItems()) : null;
@@ -70,6 +86,7 @@ export async function POST(req: NextRequest) {
         totalFixed: t.sum,
         items: pkg.items.map(i => ({ id: i.id, name: i.name, price: amountOf(i), token: i.token })),
         agentCode,
+        requesterType,
         priceList: list,
       },
       select: { id: true, createdAt: true },
@@ -101,7 +118,7 @@ export async function POST(req: NextRequest) {
         "Content-Disposition": `attachment; filename="${fileName(format)}"`,
         "Cache-Control": "no-store",
         "X-Quote-Id": row.id,
-        "X-Agent-Code": "1",
+        "X-Agent-Code": agentCode ? "1" : "0",
       },
     });
   } catch (error: any) {
