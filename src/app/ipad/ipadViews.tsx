@@ -135,20 +135,21 @@ export async function IpadHome({ base }: { base: string }) {
   const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
   return (
     <Shell base={base} active="">
-      <section className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div className={`${card} flex flex-col justify-center gap-3`}>
+      <section className="flex items-start gap-5">
+        <div className={`${card} flex min-w-0 flex-1 flex-col justify-center gap-3`}>
           <h1 className="text-4xl font-black leading-tight text-[#0F172A]">{HOME_SEO.h1}</h1>
           <p className="text-base font-semibold text-[#64748B]">{`${total} מוצרים ב־${secs.length} מדורים`}</p>
           {HOME_SEO.intro?.length ? <div className="text-[1.05rem]"><ContentBlocks blocks={HOME_SEO.intro} /></div> : null}
         </div>
         <Link
           href={`${base}/package`}
-          className="relative flex min-h-[12rem] flex-col justify-end gap-2 overflow-hidden rounded-[1.75rem] p-6 text-white shadow-[0_10px_30px_rgba(255,61,20,0.35)] active:scale-[0.99]"
+          data-testid="ipad-home-package"
+          aria-label="הרכיבו חבילה"
+          className="ipad-home-package relative flex h-[130px] w-[130px] shrink-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full p-2 text-center text-white shadow-[0_10px_30px_rgba(255,61,20,0.35)] active:scale-[0.99]"
           style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}
         >
-          <Sparkles className="absolute left-5 top-5 h-14 w-14 opacity-30" />
-          <span className="text-3xl font-black">הרכיבו חבילה</span>
-          <span className="inline-flex min-h-16 w-fit items-center rounded-full bg-white/25 px-5 text-base font-extrabold">למעבר לבונה החבילה</span>
+          <Sparkles className="h-7 w-7 shrink-0" />
+          <span className="text-[0.95rem] font-black leading-tight">הרכיבו חבילה</span>
         </Link>
       </section>
       <div className={GRID_TILES}>
