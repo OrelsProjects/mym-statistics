@@ -70,8 +70,20 @@ function Price({ p, big }: { p: Product; big?: boolean }) {
   );
 }
 
-/** Original deepsiam.co.il "order now" cart: a JS action (initiateAddToCart) whose exact URL form is <product page>?execute=addToCart. */
-export const cartUrl = (p: Product) => `${p.source}?execute=addToCart`;
+/**
+ * Original deepsiam.co.il "order now" cart.
+ * Most products: a JS action (initiateAddToCart) whose URL is <product page>?execute=addToCart.
+ * Diving insurance: the original cart is a direct link to the external iDive buy page (live-checked).
+ */
+const INSURANCE_BUY_URLS: Record<string, string> = {
+  "1795": "https://insurance.idive.co.il/Insurance/Buy?agentid=21627&onlyOneInsurance=1533",
+  "1798": "https://insurance.idive.co.il/Insurance/Buy?agentid=21627&onlyOneInsurance=1560",
+  "1799": "https://insurance.idive.co.il/Insurance/Buy?agentid=21627&onlyOneInsurance=1562",
+  "1800": "https://insurance.idive.co.il/Insurance/Buy?agentid=21627&onlyOneInsurance=1531",
+  "1801": "https://insurance.idive.co.il/Insurance/Buy?agentid=21627&onlyOneInsurance=1532",
+};
+
+export const cartUrl = (p: Product) => INSURANCE_BUY_URLS[p.id] ?? `${p.source}?execute=addToCart`;
 const CART_PURPLE = "#7f00ff";
 
 function CartIcon({ className }: { className?: string }) {
