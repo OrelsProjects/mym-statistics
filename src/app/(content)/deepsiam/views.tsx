@@ -76,7 +76,7 @@ const CART_PURPLE = "#7f00ff";
 
 function CartIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" className={className} fill={CART_PURPLE}>
+    <svg viewBox="0 0 40 40" aria-hidden="true" className={className} fill="currentColor">
       <path d="M33.9,28.21H16.17a4.15,4.15,0,0,1-3.93-3.15l-3-13.55a2,2,0,0,0-1.8-1.44H2.31a.84.84,0,0,1-.84-.84v-.5a.83.83,0,0,1,.84-.84H7.43A4.15,4.15,0,0,1,11.36,11l3,13.55A2,2,0,0,0,16.17,26H33.9a.84.84,0,0,1,.84.84v.5A.85.85,0,0,1,33.9,28.21Z" />
       <path d="M18.67,24.62a3,3,0,0,1-2.84-2.3l-1.72-8.08A1.83,1.83,0,0,1,16,11.94H36.31a1.55,1.55,0,0,1,1.56,2.21l-2.95,8.26a3.59,3.59,0,0,1-3.15,2.21Z" />
       <path d="M18.25,30.78A1.77,1.77,0,1,1,16.48,29,1.77,1.77,0,0,1,18.25,30.78Z" />
@@ -85,42 +85,49 @@ function CartIcon({ className }: { className?: string }) {
   );
 }
 
-/** Round purple cart over the product image (same look as the original); opens the original add-to-cart link. */
+/** Purple "buy" pill: cart + "לרכישה" in white, same add-to-cart URL as before. */
 function CartButton({ p }: { p: Product }) {
   return (
     <a
       href={cartUrl(p)}
       target="_blank"
       rel="noopener noreferrer"
-      title="הזמן עכשיו"
-      aria-label={`הזמן עכשיו: ${p.name}`}
+      title="לרכישה"
+      aria-label={`לרכישה: ${p.name}`}
       data-testid="cart-link"
-      className="absolute bottom-2 left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow-[0_1px_6px_rgba(0,0,0,0.35)] transition-transform active:scale-95"
+      className="flex shrink-0 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(127,0,255,0.35)] transition-transform active:scale-95"
+      style={{ backgroundColor: CART_PURPLE }}
     >
-      <CartIcon className="block h-8 w-8" />
+      <CartIcon className="block h-5 w-5" />
+      לרכישה
     </a>
+  );
+}
+
+/** Cart sits directly above the share button on cards, product pages and share pages. */
+function CartAndShare({ p, shareLabel }: { p: Product; shareLabel?: string }) {
+  return (
+    <div className="flex shrink-0 flex-col items-stretch gap-1.5">
+      <CartButton p={p} />
+      <ShareButton token={p.shareToken} title={p.name} basePath="/s" label={shareLabel} />
+    </div>
   );
 }
 
 export function ProductCard({ p, base }: { p: Product; base?: string }) {
   return (
     <article className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
-      <div className="relative">
-        <Link href={L(p.path, base)} className="block">
-          {p.thumb ? <img src={p.thumb} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" /> : <span className="block aspect-[16/9] w-full bg-[#F1F5F9]" />}
-        </Link>
-        <CartButton p={p} />
-      </div>
       <Link href={L(p.path, base)} className="block">
+        {p.thumb ? <img src={p.thumb} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" /> : <span className="block aspect-[16/9] w-full bg-[#F1F5F9]" />}
         <div className="flex flex-col gap-1 px-3.5 pb-2 pt-3">
           <h3 className="break-words text-base font-extrabold leading-snug text-[#0F172A]">{p.name}</h3>
           {p.short && <p className="line-clamp-3 break-words text-sm font-medium leading-snug text-[#64748B]">{p.short}</p>}
           {p.note && <p className="text-xs font-bold text-[#F15F22]">{p.note}</p>}
         </div>
       </Link>
-      <div className="flex items-center justify-between gap-2 px-3.5 pb-3">
+      <div className="flex items-end justify-between gap-2 px-3.5 pb-3">
         <Price p={p} />
-        <ShareButton token={p.shareToken} title={p.name} basePath="/s" />
+        <CartAndShare p={p} />
       </div>
     </article>
   );
@@ -156,20 +163,10 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
         <div className="rgb-bar h-1.5 w-full" />
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
           <h1 className="break-words text-2xl font-black leading-tight text-[#0F172A]">{p.name}</h1>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-end justify-between gap-2">
             <Price p={p} big />
-            <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" />
+            <CartAndShare p={p} shareLabel="שיתוף המוצר" />
           </div>
-          <a
-            href={cartUrl(p)}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="cart-link"
-            className="flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-2 text-base font-extrabold shadow-[0_1px_6px_rgba(0,0,0,0.2)] ring-1 ring-[#7f00ff]/40"
-            style={{ color: CART_PURPLE }}
-          >
-            <CartIcon className="block h-8 w-8" /> הזמן עכשיו
-          </a>
           {p.short && <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>}
           {p.note && <p className="text-sm font-bold text-[#F15F22]">{p.note}</p>}
         </div>
