@@ -12,6 +12,24 @@ export const BLUE = "#00B2DD";
 /** In the public catalog copy (/c/<token>) every internal /deepsiam link is rewritten to stay inside it. */
 export const L = (path: string, base?: string) => (base && path.startsWith(ROOT) ? base + path.slice(ROOT.length) : path);
 
+/** Keep Latin brand names together (and LTR) so mixed Hebrew/English headings wrap cleanly. Visible text is unchanged. */
+function HeadingText({ text }: { text: string }) {
+  const parts = text.split(/([A-Za-z][A-Za-z0-9&.,+/\- ]*[A-Za-z0-9]|[A-Za-z])/);
+  return (
+    <>
+      {parts.map((part, i) =>
+        /[A-Za-z]/.test(part) ? (
+          <bdi key={i} dir="ltr">
+            {part}
+          </bdi>
+        ) : (
+          <React.Fragment key={i}>{part}</React.Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
 export function DeepSiamHeader({ title, subtitle, small }: { title: string; subtitle?: string; small?: boolean }) {
   return (
     <header className="rgb-ring rounded-[1.75rem]">
@@ -20,7 +38,7 @@ export function DeepSiamHeader({ title, subtitle, small }: { title: string; subt
         <div className="pointer-events-none absolute bottom-[-5rem] right-0 h-52 w-52 rounded-full bg-[#F15F22] opacity-25 blur-3xl" />
         <div className="relative flex flex-col gap-2">
           <img src="/deepsiam/logo.svg" alt="מועדון צלילה דיפ סיאם" className="h-9 w-auto self-start drop-shadow-[0_2px_10px_rgba(0,178,221,0.45)]" />
-          <h1 className={`rgb-text font-black leading-tight ${small ? "text-2xl" : "text-[1.9rem]"}`}>{title}</h1>
+          <h1 className={`rgb-text text-balance font-black leading-tight ${small ? "text-2xl" : "text-[1.9rem]"}`}><HeadingText text={title} /></h1>
         </div>
         {subtitle && <p className="relative mt-2 text-sm font-semibold text-white/70">{subtitle}</p>}
       </div>
@@ -35,7 +53,7 @@ export function Crumbs({ path, base, root }: { path: string; base?: string; root
       {list.map((c, i) => (
         <React.Fragment key={c.path}>
           {i > 0 && <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />}
-          <Link href={L(c.path, base)} className="shrink-0 rounded-full bg-white px-3 py-1 ring-1 ring-[#E2E8F0]">{c.title}</Link>
+          <Link href={L(c.path, base)} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-white px-3 ring-1 ring-[#E2E8F0]">{c.title}</Link>
         </React.Fragment>
       ))}
     </nav>
@@ -110,7 +128,7 @@ function CartButton({ p }: { p: Product }) {
       title="לרכישה"
       aria-label={`לרכישה: ${p.name}`}
       data-testid="cart-link"
-      className="flex shrink-0 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(127,0,255,0.35)] transition-transform active:scale-95"
+      className="flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full px-3.5 text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(127,0,255,0.35)] transition-transform active:scale-95"
       style={{ backgroundColor: CART_PURPLE }}
     >
       <CartIcon className="block h-5 w-5" />

@@ -57,7 +57,7 @@ export function ShareButton({ token, basePath = "/p", label = "שיתוף", prom
         "flex items-center justify-center font-extrabold text-white transition",
         prominent
           ? "h-12 w-full gap-2 rounded-2xl text-base active:scale-[0.98] sm:h-11 sm:w-auto sm:shrink-0 sm:rounded-full sm:px-6"
-          : "shrink-0 gap-1.5 rounded-full px-3.5 py-2 text-sm active:scale-95",
+          : "min-h-11 shrink-0 gap-1.5 rounded-full px-3.5 text-sm active:scale-95",
         copied ? "bg-[#00B86B]" : "rgb-bg shadow-[0_0_14px_rgba(101,31,255,0.45)]",
         className,
       )}

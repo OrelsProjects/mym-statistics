@@ -25,7 +25,7 @@ type Msg = { from: "bot" | "user"; text: string; weather?: boolean };
 
 const ORANGE = "#F95C19";
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
-const chip = "rounded-full bg-white px-3.5 py-2 text-sm font-extrabold text-[#0F172A] ring-1 ring-[#CBD5E1] transition active:scale-95";
+const chip = "inline-flex min-h-11 items-center rounded-full bg-white px-3.5 text-sm font-extrabold text-[#0F172A] ring-1 ring-[#CBD5E1] transition active:scale-95";
 const cta = "flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-extrabold text-white transition active:scale-95";
 
 const GREETING = "היי, אני מורן ורוצה לעזור לכם לבנות חבילת חופשה, בואו נתחיל עם נושא.";
@@ -110,7 +110,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   }, []);
 
   useEffect(() => {
-    if (msgs.length > 2) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (msgs.length > 2) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); // html scroll-padding-top + section scroll-mt keep this clear of the sticky agent bar
   }, [msgs, step, pkg.length, adding, shared, qMsgs.length, qStep]);
 
   const toggle = (k: string) => setPicked(p => (p.includes(k) ? p.filter(x => x !== k) : [...p, k]));
@@ -449,12 +449,12 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   );
 
   return (
-    <section aria-label="הרכיבו חבילה" className="overflow-hidden rounded-[1.25rem] bg-[#F1F5F9] shadow-sm ring-1 ring-[#E2E8F0]">
+    <section aria-label="הרכיבו חבילה" className="scroll-mt-[5.5rem] overflow-hidden rounded-[1.25rem] bg-[#F1F5F9] shadow-sm ring-1 ring-[#E2E8F0]">
       <div className="flex items-center gap-2 bg-[#070B1A] px-3.5 py-2.5 text-white">
         <Sparkles className="h-5 w-5 text-[#F95C19]" />
         <span className="text-base font-black">הרכיבו חבילה</span>
         {step !== "interests" && (
-          <button onClick={restart} className="mr-auto flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-white/90">
+          <button onClick={restart} className="mr-auto flex min-h-11 items-center gap-1 rounded-full bg-white/10 px-3 text-xs font-bold text-white/90">
             <RotateCcw className="h-3.5 w-3.5" /> מחדש
           </button>
         )}
@@ -846,7 +846,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
           </div>
         )}
         {promo && <BecomeAgentPopup onClose={() => setPromo(false)} />}
-        <div ref={endRef} />
+        <div ref={endRef} className="scroll-mt-[5.5rem]" />
       </div>
     </section>
   );

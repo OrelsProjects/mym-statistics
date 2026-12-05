@@ -298,19 +298,34 @@ export function SiteAccountButton() {
   );
 }
 
+/** Height reserved by AgentCircleRow (circle is h-16 plus vertical padding). Used as scroll offset. */
+export const AGENT_TOP_BAR = "5.5rem";
+
 /**
- * Fixed top bar on the agents catalog:
- * right = "כניסת סוכן" (code-only, stays in the top-right corner);
+ * Sticky top bar on the public agents catalog (/c, /s, /k):
+ * right = "כניסת סוכן" (code-only);
  * left = the regular site-account button (התחברות / avatar).
+ * Sits in normal flow so content is not hidden underneath, and stays visible while scrolling.
  */
 export function AgentCircleRow(_props?: { homeHref?: string }) {
+  useEffect(() => {
+    const el = document.documentElement;
+    const prev = el.style.scrollPaddingTop;
+    el.style.scrollPaddingTop = AGENT_TOP_BAR;
+    return () => {
+      el.style.scrollPaddingTop = prev;
+    };
+  }, []);
+
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-[80] mx-auto flex w-full max-w-3xl items-start justify-between px-3" dir="rtl">
-      <div className="pointer-events-auto">
-        <AgentCircle />
-      </div>
-      <div className="pointer-events-auto">
-        <SiteAccountButton />
+    <div className="sticky top-0 z-[80] -mx-3 bg-[#F8FAFC]/95 px-3 pb-2 pt-3 backdrop-blur-md" dir="rtl">
+      <div className="flex items-start justify-between">
+        <div>
+          <AgentCircle />
+        </div>
+        <div>
+          <SiteAccountButton />
+        </div>
       </div>
     </div>
   );

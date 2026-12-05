@@ -11,11 +11,11 @@ export const ORANGE = "#F95C19";
 /** In the public catalog copy (/c/<token>) every internal /sochnim link is rewritten to stay inside it. */
 export const L = (path: string, base?: string) => (base && path.startsWith("/sochnim") ? base + path.slice("/sochnim".length) : path);
 
-export function SochnimHeader({ title, subtitle, small, homeHref, padForButtons }: { title: string; subtitle?: string; small?: boolean; homeHref?: string; padForButtons?: boolean }) {
+export function SochnimHeader({ title, subtitle, small, homeHref }: { title: string; subtitle?: string; small?: boolean; homeHref?: string }) {
   const href = homeHref ?? "/sochnim";
   return (
     <header className="rounded-[1.75rem] bg-white ring-1 ring-[#E2E8F0]">
-      <div className={`relative flex flex-col items-center px-4 pb-5 text-center ${padForButtons ? "pt-[4.6rem]" : "pt-5"}`}>
+      <div className="relative flex flex-col items-center px-4 pb-5 pt-5 text-center">
         <Link
           href={href}
           aria-label="דיפ תיירות מדבר וים — לכל האתר"
@@ -46,7 +46,7 @@ export function Crumbs({ path, base }: { path: string; base?: string }) {
       {list.map((c, i) => (
         <React.Fragment key={c.path}>
           {i > 0 && <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />}
-          <Link href={L(c.path, base)} className="shrink-0 rounded-full bg-white px-3 py-1 ring-1 ring-[#E2E8F0]">{c.title}</Link>
+          <Link href={L(c.path, base)} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-white px-3 ring-1 ring-[#E2E8F0]">{c.title}</Link>
         </React.Fragment>
       ))}
     </nav>

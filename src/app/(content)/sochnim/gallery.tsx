@@ -25,14 +25,16 @@ export default function Gallery({ images, alt }: { images: string[]; alt: string
         ))}
       </div>
       {images.length > 1 && (
-        <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+        <div className="absolute inset-x-0 bottom-0 flex justify-center">
           {images.map((_, n) => (
             <button
               key={n}
               aria-label={`תמונה ${n + 1}`}
               onClick={() => go(n)}
-              className={`h-2 rounded-full transition-all ${n === i ? "w-5 bg-white" : "w-2 bg-white/50"}`}
-            />
+              className="flex h-11 w-11 items-center justify-center"
+            >
+              <span className={`h-2 rounded-full transition-all ${n === i ? "w-5 bg-white" : "w-2 bg-white/50"}`} />
+            </button>
           ))}
         </div>
       )}
