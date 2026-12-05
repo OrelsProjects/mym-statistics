@@ -1,0 +1,45 @@
+/* iPad Pro 12.9" presentation version. Everything is scoped under .ipad-root, so the phone and desktop sites are untouched. */
+
+.ipad-root .ipad-nav-item {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border-radius: 1rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #0f172a;
+  transition: background-color 0.15s;
+}
+.ipad-root .ipad-nav-item:active { background: #f1f5f9; }
+.ipad-root .ipad-nav-item.is-active { background: #fff1e8; color: #c2410c; box-shadow: inset -4px 0 0 #f95c19; }
+
+/* long texts flow in columns on the wide screen */
+.ipad-root .ipad-cols > div { display: block; font-size: 1.05rem; column-width: 24rem; column-gap: 3rem; }
+.ipad-root .ipad-cols > div > * { break-inside: avoid-column; margin-bottom: 0.6rem; }
+.ipad-root .ipad-cols > div > h2,
+.ipad-root .ipad-cols > div > h3 { break-after: avoid-column; }
+
+/* package builder: bigger touch targets and the finished package in two columns */
+.ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] button { min-height: 3rem; }
+.ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] input { min-height: 3rem; }
+.ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] > div:last-child { padding: 1.25rem; gap: 0.75rem; }
+.ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] > div:last-child > div[class*="justify-"] > div[class*="max-w-"] { max-width: 70%; font-size: 1.05rem; }
+
+/* landscape iPad: the finished package is a plan on the right and the actions (total, suggestions, quote, share) beside it on the left */
+@media (min-width: 1280px) {
+  .ipad-root .ipad-builder [data-testid="package"] { display: flow-root; }
+  .ipad-root .ipad-builder [data-testid="package"] > * { margin-bottom: 0.75rem; }
+  .ipad-root .ipad-builder [data-testid="package"] > [data-testid="season"],
+  .ipad-root .ipad-builder [data-testid="package"] > [data-testid="tiers"],
+  .ipad-root .ipad-builder [data-testid="package"] > div.rounded-full,
+  .ipad-root .ipad-builder [data-testid="package"] > :first-child:not([data-testid]) { clear: both; }
+  .ipad-root .ipad-builder [data-testid="package"] > [data-testid="itinerary"],
+  .ipad-root .ipad-builder [data-testid="package"] > [data-testid="list"],
+  .ipad-root .ipad-builder [data-testid="package"] > [data-testid="map-view"] { float: right; width: 58%; margin-left: 1.25rem; }
+  .ipad-root .ipad-builder [data-testid="package"] > *:not([data-testid="season"]):not([data-testid="tiers"]):not(.rounded-full):not(.flex-wrap):not([data-testid="itinerary"]):not([data-testid="list"]):not([data-testid="map-view"]) { margin-right: calc(58% + 1.25rem); }
+}
+@media (min-width: 1280px) {
+  .ipad-root .ipad-builder [data-testid="package"] > button { width: calc(42% - 1.25rem); }
+}

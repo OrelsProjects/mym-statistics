@@ -92,7 +92,7 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
 }
 
 /** Public price level copied from deeptours.co.il ("רמת מחירים"), used when sochnim.net shows no price. */
-const levelOf = (p: Product) => p.priceLevel ?? p.dt?.priceLevel ?? null;
+export const levelOf = (p: Product) => p.priceLevel ?? p.dt?.priceLevel ?? null;
 
 export function ContentBlocks({ blocks }: { blocks: Block[] }) {
   const out: React.ReactNode[] = [];
