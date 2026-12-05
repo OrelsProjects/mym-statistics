@@ -64,8 +64,20 @@ export function priceValue(price: string | null | undefined): number | null {
 /** Public "זכאי הנחה" prices copied from deepsiam.co.il when they differ from a flat 20% off. Not agent prices. */
 const DISCOUNT_OVERRIDES = discountOverrides as Record<string, number>;
 
-/** Discount-eligible price: an original-site override if present, otherwise 20% off the main price, rounded to whole shekels. */
+/** Diving insurance shows only the regular public price — no "זכאי הנחה" line, matching deepsiam.co.il. */
+export const NO_DISCOUNT_CATEGORY = "/deepsiam/insurance";
+
+function hidesDiscount(id?: string): boolean {
+  if (!id) return false;
+  const p = CATALOG.products[id];
+  if (!p) return false;
+  const paths = [p.path, ...(p.categories ?? [])];
+  return paths.some(c => c === NO_DISCOUNT_CATEGORY || c.startsWith(NO_DISCOUNT_CATEGORY + "/"));
+}
+
+/** Discount-eligible price: none for diving insurance; otherwise an original-site override if present, else 20% off the main price, rounded to whole shekels. */
 export function discountPriceOf(price: string | null | undefined, id?: string): number | null {
+  if (hidesDiscount(id)) return null;
   if (id && Object.prototype.hasOwnProperty.call(DISCOUNT_OVERRIDES, id)) {
     const v = DISCOUNT_OVERRIDES[id];
     return typeof v === "number" && Number.isFinite(v) ? v : null;
