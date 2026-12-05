@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import Gallery from "../sochnim/gallery";
-import { DISCOUNT_LABEL, ROOT, coverOf, crumbs, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
+import { DISCOUNT_LABEL, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
+import { crumbsInScope } from "./categoryShare";
 
 export const BLUE = "#00B2DD";
 
@@ -26,8 +27,8 @@ export function DeepSiamHeader({ title, subtitle, small }: { title: string; subt
   );
 }
 
-export function Crumbs({ path, base }: { path: string; base?: string }) {
-  const list = crumbs(path);
+export function Crumbs({ path, base, root }: { path: string; base?: string; root?: string }) {
+  const list = crumbsInScope(path, root);
   return (
     <nav aria-label="ניווט" className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 text-sm font-bold text-[#64748B] scrollbar-hide">
       {list.map((c, i) => (

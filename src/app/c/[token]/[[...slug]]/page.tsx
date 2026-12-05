@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { CATALOG_SHARE_TOKEN, allCatalogPaths, seoForPath as sochSeo } from "@/app/(content)/sochnim/catalog";
 import { HomeView, PathView, titleForPath } from "@/app/(content)/sochnim/pages";
 import { DEEPSIAM_CATALOG_TOKEN, seoForPath as dsSeo } from "@/app/(content)/deepsiam/catalog";
+import { getCategoryByShareToken, pathInCategoryScope } from "@/app/(content)/deepsiam/categoryShare";
 import * as ds from "@/app/(content)/deepsiam/pages";
 
 /**
@@ -24,9 +25,10 @@ export function generateStaticParams() {
 const pathOf = (root: string, slug?: string[]) => (slug && slug.length ? `${root}/` + slug.map(decodeURIComponent).join("/") : root);
 
 export function generateMetadata({ params }: { params: { token: string; slug?: string[] } }): Metadata {
-  const isDs = params.token === DEEPSIAM_CATALOG_TOKEN;
+  const scoped = getCategoryByShareToken(params.token);
+  const isDs = params.token === DEEPSIAM_CATALOG_TOKEN || !!scoped;
   const root = isDs ? "/deepsiam" : "/sochnim";
-  const path = pathOf(root, params.slug);
+  const path = scoped && !(params.slug && params.slug.length) ? scoped.path : pathOf(root, params.slug);
   const brand = isDs ? "דיפ סיאם" : "הסוכנים";
   const t = path === root ? (isDs ? "דיפ סיאם" : "אתר סוכנים") : isDs ? ds.titleForPath(path) : titleForPath(path);
   const seo = isDs ? dsSeo(path) : sochSeo(path);
@@ -54,6 +56,14 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
     const base = `/c/${DEEPSIAM_CATALOG_TOKEN}`;
     const path = pathOf("/deepsiam", params.slug);
     view = path === "/deepsiam" ? <ds.HomeView base={base} /> : ds.PathView({ path, base });
+  } else {
+    const scoped = getCategoryByShareToken(params.token);
+    if (scoped) {
+      const base = `/c/${params.token}`;
+      const path = params.slug && params.slug.length ? pathOf("/deepsiam", params.slug) : scoped.path;
+      if (!pathInCategoryScope(scoped, path)) notFound();
+      view = ds.PathView({ path, base, shareRoot: scoped.path });
+    }
   }
   if (!view) notFound();
   return (
