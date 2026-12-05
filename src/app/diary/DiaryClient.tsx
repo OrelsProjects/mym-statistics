@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bell, Check, ChevronLeft, ChevronRight, CalendarDays, Mic, Plus, Send, Trash2, X } from "lucide-react";
 import { DIARY_TYPES, TYPE_COLOR, TYPE_LABEL, type DiaryDraft, type DiaryItemDto, type DiaryType } from "@/lib/diary/types";
 import { addDays, fromStr, jerusalemInstant, jerusalemParts, startOfWeek, toStr } from "@/lib/diary/tz";
+import DiaryDaySwipe from "./DiaryDaySwipe";
 
 type View = "day" | "week" | "month";
 
@@ -278,6 +279,7 @@ export default function DiaryClient({ today }: { today: string }) {
 
       {/* body */}
       <main className="flex-1 pb-[7.5rem]">
+        <DiaryDaySwipe dayKey={`${view}:${sel}`} onStep={step}>
         {loadErr && <p className="mx-4 mt-3 rounded-xl bg-[#FEF2F2] px-3 py-2 text-sm font-bold text-[#B91C1C]">הטעינה נכשלה. <button className="underline" onClick={() => load()}>נסו שוב</button></p>}
 
         {/* week strip (day view) */}
@@ -380,6 +382,7 @@ export default function DiaryClient({ today }: { today: string }) {
             <DayPanel date={sel} items={dayItems} onOpen={i => setEdit(fromItem(i))} onToggle={toggleDone} onAdd={() => setEdit(blankEditing(sel))} onOpenDay={() => setView("day")} showOpenDay />
           </div>
         )}
+        </DiaryDaySwipe>
       </main>
 
       {/* Moran field */}
