@@ -14690,9 +14690,9 @@
     "/deepsiam/equipment/fins"
    ],
    "images": [
-    "https://deepsiam.co.il/uploads/public/deep_siam/Category_1324/springs-for-fins.png"
+    "/deepsiam/img/1420-atomic-spring-beach.jpg"
    ],
-   "thumb": "https://deepsiam.co.il/uploads/public/deep_siam/Category_1324/springs-for-fins.png",
+   "thumb": "/deepsiam/img/1420-atomic-spring-beach.jpg",
    "shareToken": "dZEiZP7t-3c1Lf8euZX0",
    "fetched": true
   },
