@@ -42,8 +42,8 @@ export default function IpadAutoRedirect({ token, slug }: { token: string; slug?
     }
     if (!isIpadPro129()) return;
     const rest = slug?.length ? "/" + slug.map(encodeURIComponent).join("/") : "";
-    const dest = `/ipad/${token}${rest}`;
-    if (window.location.pathname === dest) return;
+    const dest = `/ipad/${token}${rest}${window.location.search}${window.location.hash}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` === dest) return;
     router.replace(dest);
   }, [token, slug, router]);
 
