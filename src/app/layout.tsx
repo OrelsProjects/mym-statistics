@@ -103,4 +103,5 @@ export default function Layout({ children }: RootLayoutProps) {
 
 export const viewport: Viewport = {
   themeColor: "#FFFFFF",
+  viewportFit: "cover",
 };

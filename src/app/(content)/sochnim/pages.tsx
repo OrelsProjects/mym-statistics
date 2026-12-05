@@ -2,6 +2,7 @@ import React from "react";
 import { CATALOG, CATALOG_SHARE_TOKEN, HOME_SEO, getCategory, getInfoByPath, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
 import { CategoryTile, CategoryView, ContentBlocks, Crumbs, InfoView, ProductDetail, SochnimHeader } from "./views";
 import SearchBox from "./searchBox";
+import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { packageItems } from "./packageItems";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 
@@ -12,6 +13,7 @@ export async function HomeView({ base }: { base?: string }) {
   const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
+      {!base && <AgentCircleRow />}
       <SochnimHeader title={HOME_SEO.h1} subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} />
       {HOME_SEO.intro?.length ? (
         <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={HOME_SEO.intro} /></section>
@@ -34,7 +36,12 @@ export async function HomeView({ base }: { base?: string }) {
 /** Category / product / info page for a /sochnim/... path; null if unknown or the product was removed. */
 export async function PathView({ path, base }: { path: string; base?: string }) {
   const removed = await removedItemIds();
-  const wrap = (children: React.ReactNode) => <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">{children}</div>;
+  const wrap = (children: React.ReactNode) => (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">
+      {!base && <AgentCircleRow />}
+      {children}
+    </div>
+  );
   const product = getProductByPath(path);
   if (product) {
     if (removed.has(product.id)) return null;

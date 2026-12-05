@@ -311,14 +311,18 @@ export function AgentCircleRow(_props?: { homeHref?: string }) {
   useEffect(() => {
     const el = document.documentElement;
     const prev = el.style.scrollPaddingTop;
-    el.style.scrollPaddingTop = AGENT_TOP_BAR;
+    el.style.scrollPaddingTop = `calc(${AGENT_TOP_BAR} - 0.75rem + max(0.75rem, env(safe-area-inset-top, 0px)))`;
     return () => {
       el.style.scrollPaddingTop = prev;
     };
   }, []);
 
   return (
-    <div className="sticky top-0 z-[80] -mx-3 bg-[#F8FAFC]/95 px-3 pb-2 pt-3 backdrop-blur-md" dir="rtl">
+    <div
+      className="sticky top-0 z-[80] -mx-3 bg-[#F8FAFC]/95 px-3 pb-2 backdrop-blur-md"
+      style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))" }}
+      dir="rtl"
+    >
       <div className="flex items-start justify-between">
         <div>
           <AgentCircle />
