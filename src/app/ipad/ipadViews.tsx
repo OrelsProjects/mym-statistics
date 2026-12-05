@@ -74,12 +74,12 @@ function Tile({ path, title, image, base, count }: { path: string; title: string
   const c = getCategory(path);
   const img = image ?? promotedOf(path)?.image ?? (c ? coverOf(c) : null);
   return (
-    <Link href={L(path, base)} className="group relative block min-h-[11rem] overflow-hidden rounded-[1.75rem] bg-[#0B1224] shadow-[0_8px_26px_rgba(15,23,42,0.16)] ring-1 ring-[#E2E8F0] active:scale-[0.99]">
-      {img ? <img src={img} alt="" loading="lazy" className="block aspect-[16/10] w-full object-cover transition group-hover:scale-[1.03]" /> : <span className="block aspect-[16/10] w-full bg-[#1E293B]" />}
+    <Link href={L(path, base)} data-testid="ipad-cat-tile" className="ipad-cat-tile group relative block aspect-[16/10] overflow-hidden rounded-[1.75rem] bg-[#F1F5F9] shadow-[0_8px_26px_rgba(15,23,42,0.16)] ring-1 ring-[#E2E8F0] active:scale-[0.99]">
+      {img ? <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-center transition group-hover:scale-[1.03]" /> : <span className="absolute inset-0 bg-[#E2E8F0]" />}
       <span className="rgb-bar absolute inset-x-0 top-0 z-10 h-1.5" />
-      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-5 pb-4 pt-12">
-        <span className="text-2xl font-black leading-tight text-white">{title}</span>
-        {count ? <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-sm font-bold text-white backdrop-blur">{count} מוצרים</span> : null}
+      <span className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-2 bg-gradient-to-t from-white from-15% via-white/90 to-transparent px-5 pb-4 pt-14">
+        <span className="text-2xl font-black leading-tight text-[#0F172A] [text-shadow:0_1px_0_rgba(255,255,255,0.8)]">{title}</span>
+        {count ? <span className="shrink-0 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]">{count} מוצרים</span> : null}
       </span>
     </Link>
   );

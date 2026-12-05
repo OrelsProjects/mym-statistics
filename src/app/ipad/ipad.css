@@ -202,3 +202,19 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
     min-height: 0;
   }
 }
+
+
+/* Category tiles: photo fills the card edge to edge. No dark letterbox, no black wash. */
+.ipad-root .ipad-cat-tile {
+  background-color: #f1f5f9;
+}
+.ipad-root .ipad-cat-tile > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
