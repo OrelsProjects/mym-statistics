@@ -2,9 +2,10 @@ import React from "react";
 import { HomeView } from "./pages";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import type { Metadata } from "next";
-import { HOME_SEO } from "./catalog";
+import { CATALOG_SHARE_TOKEN, HOME_SEO } from "./catalog";
+import { requireStaffPage } from "@/lib/staffGate.server";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
   const title = HOME_SEO.seoTitle;
@@ -14,6 +15,8 @@ export function generateMetadata(): Metadata {
 
 /** Agents' catalog home: copied from the public sochnim.net site. */
 export default async function SochnimHome() {
+  // gate in the page itself (a layout redirect does not stop the page from rendering in parallel)
+  await requireStaffPage(`/c/${CATALOG_SHARE_TOKEN}`);
   await applyConsumerPrices();
   return <HomeView />;
 }

@@ -1,12 +1,13 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { allCatalogPaths, seoForPath } from "../catalog";
+import { CATALOG_SHARE_TOKEN, allCatalogPaths, seoForPath } from "../catalog";
+import { requireStaffPage } from "@/lib/staffGate.server";
 import { PathView } from "../pages";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 
 export const dynamicParams = false;
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return allCatalogPaths().map(p => ({ slug: p.split("/").filter(Boolean).slice(1) }));
@@ -19,6 +20,8 @@ export function generateMetadata({ params }: { params: { slug: string[] } }): Me
 }
 
 export default async function SochnimPath({ params }: { params: { slug: string[] } }) {
+  // gate in the page itself: a layout redirect does not stop the page from rendering (and streaming its HTML) in parallel
+  await requireStaffPage(`/c/${CATALOG_SHARE_TOKEN}`);
   await applyConsumerPrices();
   const path = "/sochnim/" + params.slug.map(decodeURIComponent).join("/");
   const view = await PathView({ path });
