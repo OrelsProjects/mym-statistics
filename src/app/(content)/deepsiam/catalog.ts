@@ -75,15 +75,14 @@ function hidesDiscount(id?: string): boolean {
   return paths.some(c => c === NO_DISCOUNT_CATEGORY || c.startsWith(NO_DISCOUNT_CATEGORY + "/"));
 }
 
-/** Discount-eligible price: none for diving insurance; otherwise an original-site override if present, else 20% off the main price, rounded to whole shekels. */
+/** Discount-eligible price: the original-site "זכאי הנחה" amount when we have one; otherwise no second price (no 20% fallback). */
 export function discountPriceOf(price: string | null | undefined, id?: string): number | null {
   if (hidesDiscount(id)) return null;
   if (id && Object.prototype.hasOwnProperty.call(DISCOUNT_OVERRIDES, id)) {
     const v = DISCOUNT_OVERRIDES[id];
     return typeof v === "number" && Number.isFinite(v) ? v : null;
   }
-  const n = priceValue(price);
-  return n == null ? null : Math.round(n * DISCOUNT_RATE);
+  return null;
 }
 
 export const fmtDiscountPrice = (n: number) => "₪" + n.toLocaleString("en-US");
