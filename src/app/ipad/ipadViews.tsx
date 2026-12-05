@@ -22,7 +22,11 @@ async function Shell({ base, active, crumbsFor, children }: { base: string; acti
   const removed = await removedItemIds();
   const tiles = homeTiles();
   return (
-    <div className="ipad-root min-h-[100dvh] bg-[#F8FAFC] font-heebo md:flex" dir="rtl">
+    <div className="ipad-root min-h-[100dvh] bg-[#F8FAFC] font-heebo" dir="rtl">
+      <div className="ipad-hero-bleed-wrap">
+        <DesertSeaHero variant="bleed" />
+      </div>
+      <div className="ipad-body md:flex">
       <aside className="ipad-rail flex flex-col gap-4 bg-white p-4 ring-1 ring-[#E2E8F0] md:sticky md:top-0 md:h-[100dvh] md:w-[16.5rem] md:shrink-0 md:overflow-y-auto xl:w-[18.5rem]" aria-label="ניווט">
         <Link href={base} aria-label="דיפ תיירות מדבר וים — לכל האתר" data-testid="header-logo" className="flex justify-center">
           <img src="/sochnim/deep-tours-logo.png" alt="דיפ תיירות מדבר וים" width={209} height={116} dir="ltr" className="h-24 w-auto object-contain" />
@@ -53,12 +57,15 @@ async function Shell({ base, active, crumbsFor, children }: { base: string; acti
       </aside>
       <main className="min-w-0 flex-1 px-5 pb-12 pt-5 xl:px-8">
         <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-5">
-          <DesertSeaHero />
+          <div className="ipad-hero-inmain">
+            <DesertSeaHero variant="card" />
+          </div>
           <IpadSearch items={searchIndex().filter(i => !removed.has(i.id))} base={base} />
           {crumbsFor && <Crumbs path={crumbsFor} base={base} />}
           {children}
         </div>
       </main>
+      </div>
     </div>
   );
 }

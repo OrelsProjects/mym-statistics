@@ -1,12 +1,22 @@
 import React from "react";
 
 /**
- * The desert-and-sea catalog header photo (the same asset the original SochnimHeader used),
- * with a slow cloud drift over the sky. Used only on the iPad presentation layout.
+ * Eilat header photo with a slow cloud drift. Used only on the iPad presentation layout.
+ * `bleed` = full-width strip at the top of a 12.9" screen; `card` = rounded in-column banner for narrower /ipad widths.
  */
-export default function DesertSeaHero() {
+export default function DesertSeaHero({ variant = "card" }: { variant?: "card" | "bleed" }) {
+  const bleed = variant === "bleed";
   return (
-    <div className="desert-sea-hero relative h-44 overflow-hidden rounded-[1.75rem] shadow-[0_8px_24px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0] xl:h-52" data-testid="desert-sea-hero" aria-hidden>
+    <div
+      className={
+        bleed
+          ? "desert-sea-hero desert-sea-hero-bleed relative w-full overflow-hidden"
+          : "desert-sea-hero relative h-44 overflow-hidden rounded-[1.75rem] shadow-[0_8px_24px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0] xl:h-52"
+      }
+      data-testid="desert-sea-hero"
+      data-variant={variant}
+      aria-hidden
+    >
       <img
         src="/ipad/header-eilat-sea.webp"
         alt=""
