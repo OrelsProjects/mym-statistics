@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Send, X } from "lucide-react";
-import { QUOTE_PHONE } from "@/app/(content)/sochnim/packageData";
+import { QUOTE_PHONE, quoteUrl } from "@/app/(content)/sochnim/packageData";
 
 export type AgentContact = { agentName: string | null; agentPhone: string | null; agentEmail: string | null };
 export type CodeStatus = "idle" | "checking" | "ok" | "bad";
@@ -148,13 +148,17 @@ export function BecomeAgentPopup({ onClose }: { onClose: () => void }) {
           className="flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-base font-black text-white" style={{ background: "linear-gradient(135deg, #25D366 0%, #128C7E 100%)" }}>
           <Send className="h-5 w-5" /> שלחו לנו הודעה בוואטסאפ
         </a>
+        <button type="button" onClick={onClose} data-testid="become-agent-back" className="text-center text-sm font-bold text-[#F95C19] underline">
+          חזרה לחבילה
+        </button>
       </div>
     </div>
   );
 }
 
-/** WhatsApp quote request. Agent-code visitors: code required first. Everyone else: name, mobile and email. */
-export function WhatsAppQuoteButton({ text, url }: { text: string; url: (t: string) => string }) {
+/** WhatsApp quote request. Agent-code visitors: code required first. Everyone else: name, mobile and email.
+ *  Builds the wa.me URL inside this client module — a function cannot be passed in from a Server Component (/k). */
+export function WhatsAppQuoteButton({ text }: { text: string }) {
   const api = useAgentCode();
   const visitor = useVisitorContact();
   const [open, setOpen] = useState(false);
@@ -168,7 +172,7 @@ export function WhatsAppQuoteButton({ text, url }: { text: string; url: (t: stri
   }
 
   if (!api.isAgent) {
-    const href = url([text, "", "פרטי המבקר:", `שם: ${visitor.name.trim()}`, `נייד: ${visitor.phone.trim()}`, `מייל: ${visitor.email.trim()}`].join("\n"));
+    const href = quoteUrl([text, "", "פרטי המבקר:", `שם: ${visitor.name.trim()}`, `נייד: ${visitor.phone.trim()}`, `מייל: ${visitor.email.trim()}`].join("\n"));
     return (
       <div className="flex flex-col gap-2">
         {open && (
@@ -196,7 +200,7 @@ export function WhatsAppQuoteButton({ text, url }: { text: string; url: (t: stri
 
   const ok = api.status === "ok" && !!api.contact;
   const href = ok
-    ? url([
+    ? quoteUrl([
         text,
         "",
         "פרטי הסוכן:",

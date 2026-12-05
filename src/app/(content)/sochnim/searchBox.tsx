@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, Sparkles, X } from "lucide-react";
-import PackageBuilder from "./packageBuilder";
+import PackageBuilder, { hasStoredPackage } from "./packageBuilder";
 import type { PackageItem } from "./packageData";
 import type { SearchItem } from "./catalog";
 import { ShareButton } from "../prices/priceViews";
@@ -31,6 +31,12 @@ export default function SearchBox({
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"search" | "package">("search");
   const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    if (packageItems && hasStoredPackage()) {
+      setTab("package");
+      setOpened(true);
+    }
+  }, [packageItems]);
   const query = norm(q.trim());
   const found = useMemo(
     () =>

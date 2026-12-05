@@ -52,7 +52,8 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
   if (params.token === CATALOG_SHARE_TOKEN) {
     const base = `/c/${CATALOG_SHARE_TOKEN}`;
     const path = pathOf("/sochnim", params.slug);
-    view = path === "/sochnim" ? await HomeView({ base }) : await PathView({ path, base });
+    // /c/<token>/package is the builder (same as home, which embeds it). Do not 404 this slug.
+    view = path === "/sochnim" || path === "/sochnim/package" ? await HomeView({ base }) : await PathView({ path, base });
   } else if (params.token === DEEPSIAM_CATALOG_TOKEN) {
     const base = `/c/${DEEPSIAM_CATALOG_TOKEN}`;
     const path = pathOf("/deepsiam", params.slug);

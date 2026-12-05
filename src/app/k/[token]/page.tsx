@@ -10,7 +10,6 @@ import { visiblePackageItems } from "@/lib/removedCatalogItems.server";
 import {
   decodePackageToken,
   quoteText,
-  quoteUrl,
   summaryText,
 } from "@/app/(content)/sochnim/packageData";
 
@@ -141,12 +140,19 @@ export default async function SharedPackagePage({
           items={f.items}
           note={"המחירים כפי שמופיעים בעמוד כל מוצר (לאדם, ליחידה או לקבוצה, לפי הפירוט שבו). מוצרים ללא מחיר קבוע לא נכללים בסכום."}
         />
-        <WhatsAppQuoteButton text={quoteText(f.items, { group, tier, people: f.people, dates, days, hours })} url={quoteUrl} />
+        <WhatsAppQuoteButton text={quoteText(f.items, { group, tier, people: f.people, dates, days, hours })} />
         <a
           href={`https://wa.me/?text=${encodeURIComponent(text)}`}
           className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-base font-extrabold text-white"
         >
           <MessageCircle className="h-5 w-5" /> שליחה בוואטסאפ
+        </a>
+        <a
+          href={`/c/${CATALOG_SHARE_TOKEN}?${new URLSearchParams({ pkg: params.token, ...(dates ? { d: dates } : {}), ...(days ? { y: days } : {}), ...(hours ? { h: hours } : {}), ...(group ? { g: group } : {}), ...(tier ? { t: tier } : {}) }).toString()}`}
+          data-testid="back-to-package"
+          className="flex items-center justify-center rounded-full bg-white px-4 py-3 text-base font-black text-[#F95C19] ring-1 ring-[#FED7AA]"
+        >
+          חזרה לעריכת החבילה
         </a>
         <a
           href={`/c/${CATALOG_SHARE_TOKEN}`}

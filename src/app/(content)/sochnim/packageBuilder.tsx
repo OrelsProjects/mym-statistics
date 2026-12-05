@@ -5,8 +5,8 @@ import dynamic from "next/dynamic";
 import { ArrowLeftRight, CalendarDays, Check, Copy, ExternalLink, List, Map as MapIcon, MapPin, MessageCircle, Plus, RotateCcw, Search, Send, Share2, Sparkles, X } from "lucide-react";
 import {
   DAYS_CHIPS, HOURS_CHIPS, INTERESTS, KIND_LABEL, PEOPLE_CHIPS, SLOT_ICON, SLOT_LABEL, STARTERS, TIERS, WEATHER_URL, WHO_CHIPS,
-  alternativesFor, buildItinerary, buildPackage, encodePackageToken, kindOf, monthOf, newNonce, packageQuery,
-  quoteText, quoteUrl, seasonNote, seasonOfMonth, suggestFor, summaryText, tiersFrom,
+  alternativesFor, buildItinerary, buildPackage, decodePackageToken, encodePackageToken, kindOf, monthOf, newNonce, packageQuery,
+  quoteText, seasonNote, seasonOfMonth, suggestFor, summaryText, tiersFrom,
   type PackageItem, type Season, type Starter, type TierKey,
 } from "./packageData";
 import { PLACE_BY_ID } from "./places";
@@ -22,6 +22,70 @@ const PackageMap = dynamic(() => import("./packageMap"), {
 
 type Step = "interests" | "who" | "people" | "dates" | "days" | "hours" | "built";
 type Msg = { from: "bot" | "user"; text: string; weather?: boolean };
+
+/** sessionStorage + ?pkg= token so a quote PDF or a remount can return to the same package, intact. */
+export const PACKAGE_BUILDER_STORE = "agents-package-builder-v1";
+
+type SavedPkg = {
+  nonce: string;
+  people: string | null;
+  dates: string;
+  days: string | null;
+  hours: string | null;
+  who: string | null;
+  starterLabel?: string | null;
+  tier?: TierKey | null;
+  ids: string[];
+};
+
+function readUrlPkg(items: PackageItem[]): SavedPkg | null {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search);
+  const token = q.get("pkg");
+  if (!token) return null;
+  const decoded = decodePackageToken(token, items);
+  if (!decoded) return null;
+  const nonce = token.split(".")[0] || "";
+  if (!nonce) return null;
+  const tierLabel = q.get("t");
+  const tier = (TIERS.find(x => x.label === tierLabel)?.key ?? null) as TierKey | null;
+  return {
+    nonce,
+    people: decoded.people,
+    dates: q.get("d") ?? "",
+    days: q.get("y"),
+    hours: q.get("h"),
+    who: q.get("g"),
+    starterLabel: q.get("g"),
+    tier,
+    ids: decoded.items.map(i => i.id),
+  };
+}
+
+function readStoredPkg(): SavedPkg | null {
+  try {
+    const raw = sessionStorage.getItem(PACKAGE_BUILDER_STORE);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as SavedPkg;
+    if (!s || typeof s !== "object" || !Array.isArray(s.ids) || typeof s.nonce !== "string" || !s.nonce) return null;
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+/** Open the package tab after a remount (browser back, /package, or a ?pkg= return link). */
+export function hasStoredPackage(): boolean {
+  if (typeof window === "undefined") return false;
+  if (new URLSearchParams(window.location.search).get("pkg")) return true;
+  if (/(?:^|\/)package\/?$/.test(window.location.pathname)) return true;
+  try {
+    return !!sessionStorage.getItem(PACKAGE_BUILDER_STORE);
+  } catch {
+    return false;
+  }
+}
+
 
 const ORANGE = "#F95C19";
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
@@ -134,12 +198,37 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
 
   const say = (...m: Msg[]) => setMsgs(prev => [...prev, ...m]);
 
+  const applySaved = (saved: SavedPkg) => {
+    const next = saved.ids.map(id => items.find(i => i.id === id)).filter((i): i is PackageItem => !!i);
+    if (!next.length) return false;
+    setNonce(saved.nonce);
+    setPeople(saved.people);
+    setDates(saved.dates || "");
+    setDays(saved.days);
+    setHours(saved.hours);
+    setWho(saved.who);
+    setStarter(STARTERS.find(s => s.label === saved.starterLabel) ?? null);
+    setPkg(next);
+    setBase(next);
+    setTier(saved.tier ?? "rec");
+    setView("plan");
+    setStep("built");
+    setMsgs([{ from: "bot", text: "זו החבילה שערכתם. אפשר להמשיך לערוך או לבקש הצעת מחיר." }]);
+    setQStep("ask");
+    setQMsgs([{ from: "bot", text: "רוצים לקבל הצעת מחיר לחבילה שבחרתם?" }]);
+    return true;
+  };
+
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    const fromUrl = readUrlPkg(items);
+    const fromStore = fromUrl ? null : readStoredPkg();
+    if (fromUrl && applySaved(fromUrl)) return;
+    if (fromStore && applySaved(fromStore)) return;
     setNonce(newNonce());
     setMsgs([{ from: "bot", text: GREETING }]);
-  }, []);
+  }, [items]);
 
   useEffect(() => {
     const stepEl = typeof document !== "undefined" ? document.querySelector<HTMLElement>("[data-testid='builder-step']") : null;
@@ -244,6 +333,19 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   };
 
   const restart = () => {
+    try { sessionStorage.removeItem(PACKAGE_BUILDER_STORE); } catch { /* private mode */ }
+    if (typeof window !== "undefined") {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has("pkg")) {
+        u.searchParams.delete("pkg");
+        u.searchParams.delete("d");
+        u.searchParams.delete("y");
+        u.searchParams.delete("h");
+        u.searchParams.delete("g");
+        u.searchParams.delete("t");
+        window.history.replaceState(null, "", u.pathname + (u.search ? u.search : "") + u.hash);
+      }
+    }
     setMsgs([{ from: "bot", text: GREETING }]);
     setStarter(null);
     setQStep("ask");
@@ -358,6 +460,22 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     return (query ? free.filter(i => norm(`${i.name} ${i.short} ${i.cat}`).includes(query)) : free.sort((a, b) => b.rank - a.rank)).slice(0, 25);
   }, [items, pkg, query]);
 
+  useEffect(() => {
+    if (step !== "built" || !pkg.length || !nonce || typeof window === "undefined") return;
+    const saved: SavedPkg = {
+      nonce,
+      people,
+      dates,
+      days,
+      hours,
+      who,
+      starterLabel: starter?.label ?? who,
+      tier,
+      ids: pkg.map(i => i.id),
+    };
+    try { sessionStorage.setItem(PACKAGE_BUILDER_STORE, JSON.stringify(saved)); } catch { /* private mode */ }
+  }, [step, pkg, nonce, people, dates, days, hours, who, starter, tier]);
+
   const qSay = (...m: Msg[]) => setQMsgs(prev => [...prev, ...m]);
   const quoteYes = () => {
     qSay({ from: "user", text: "כן" }, { from: "bot", text: "מעולה! באיזה פורמט תרצו את ההצעה?" });
@@ -410,7 +528,11 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = fname;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      // iOS Safari ignores download and may replace this tab; omit it there so the file opens in a new tab.
+      const ios = /iP(ad|hone|od)/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && (navigator.maxTouchPoints || 0) > 1);
+      if (!ios) a.download = fname;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -797,7 +919,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
 
             <AgentPackageTotal items={pkg} note={PRICE_NOTE} />
 
-            {pkg.length > 0 && <WhatsAppQuoteButton text={quoteText(pkg, { group, tier: tierLabel, people, dates, days, hours, url: link })} url={quoteUrl} />}
+            {pkg.length > 0 && <WhatsAppQuoteButton text={quoteText(pkg, { group, tier: tierLabel, people, dates, days, hours, url: link })} />}
 
             <button onClick={() => setAdding(a => !a)} className={`${cta} bg-white !text-[#0F172A] ring-1 ring-[#CBD5E1]`}>
               <Plus className="h-4 w-4" /> {adding ? "סגירה" : "הוספת פריט מהקטלוג"}
@@ -879,7 +1001,9 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                 )}
                 {qStep === "done" && qFile && (
                   <div className="flex flex-wrap gap-2">
-                    <a href={qFile.url} download={qFile.name} className={`${chip}`}>⬇️ להוריד שוב</a>
+                    <a href={qFile.url} download={qFile.name} target="_blank" rel="noopener noreferrer" className={`${chip}`}>⬇️ להוריד שוב</a>
+                    <button type="button" data-testid="back-to-package" className={chip} onClick={() => { setPromo(false); document.querySelector<HTMLElement>("[data-testid='package']")?.scrollIntoView({ block: "start", behavior: "smooth" }); }}>חזרה לחבילה</button>
+                    {link && <a href={link} target="_blank" rel="noopener noreferrer" data-testid="package-link" className={chip}>קישור לחבילה</a>}
                     <button onClick={() => { setQStep("format"); qSay({ from: "bot", text: "באיזה פורמט תרצו הצעה נוספת?" }); }} className={chip}>הצעה בפורמט אחר</button>
                   </div>
                 )}

@@ -149,7 +149,7 @@ export async function makeDocx(d: QuoteData): Promise<Uint8Array> {
 
 /* ---------------- PDF (embedded Hebrew font, bidi reordered) ---------------- */
 export async function makePdf(d: QuoteData, opts: { fontBase?: string; fonts?: ArrayBuffer[] } = {}): Promise<Uint8Array> {
-  const [{ PDFDocument, rgb }, fontkitMod, bidiMod] = await Promise.all([import("pdf-lib"), import("@pdf-lib/fontkit"), import("bidi-js")]);
+  const [{ PDFDocument, PDFString, rgb }, fontkitMod, bidiMod] = await Promise.all([import("pdf-lib"), import("@pdf-lib/fontkit"), import("bidi-js")]);
   const fontkit = (fontkitMod as any).default ?? fontkitMod;
   const bidi = ((bidiMod as any).default ?? bidiMod)();
   const [reg, bold] =
@@ -279,13 +279,32 @@ export async function makePdf(d: QuoteData, opts: { fontBase?: string; fonts?: A
   // the URL is LTR: draw it left-aligned as-is, wrapped by characters
   const url = d.link;
   let rest = url;
+  const linkRects: { x: number; y: number; w: number; h: number }[] = [];
   while (rest) {
     let n = rest.length;
     while (n > 1 && F.widthOfTextAtSize(rest.slice(0, n), 8.5) > W - 2 * M) n--;
     ensure(14);
-    page.drawText(rest.slice(0, n), { x: M, y: y - 8.5, size: 8.5, font: F, color: rgb(0.16, 0.47, 1) });
+    const line = rest.slice(0, n);
+    const tw = F.widthOfTextAtSize(line, 8.5);
+    const ly = y - 8.5;
+    page.drawText(line, { x: M, y: ly, size: 8.5, font: F, color: rgb(0.16, 0.47, 1) });
+    linkRects.push({ x: M, y: ly - 2, w: tw, h: 12 });
     y -= 12.5;
     rest = rest.slice(n);
+  }
+  if (url.startsWith("http")) {
+    for (const r of linkRects) {
+      const annot = pdf.context.register(
+        pdf.context.obj({
+          Type: "Annot",
+          Subtype: "Link",
+          Rect: [r.x, r.y, r.x + r.w, r.y + r.h],
+          Border: [0, 0, 0],
+          A: { Type: "Action", S: "URI", URI: PDFString.of(url) },
+        }),
+      );
+      page.node.addAnnot(annot);
+    }
   }
   y -= 8;
   d.notes.forEach(n => text(`• ${n}`, { size: 9.5, color: grey }));
