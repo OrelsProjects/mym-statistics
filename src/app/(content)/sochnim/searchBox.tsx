@@ -8,6 +8,7 @@ import type { PackageItem } from "./packageData";
 import type { SearchItem } from "./catalog";
 import { ShareButton } from "../prices/priceViews";
 import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
+import { DiscountWhoLink } from "../deepsiam/DiscountWhoLink";
 
 // ignore geresh/quote variants so "ג'יפים", "ג׳יפים" and "גיפים" all match
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
@@ -132,8 +133,9 @@ export default function SearchBox({
               <span className="flex shrink-0 flex-col items-end gap-0.5">
                 <AgentProductPrice itemId={i.id} catalogPrice={i.price} variant="inline" />
                 {i.discount != null && (
-                  <span className="flex items-baseline gap-1 text-[#7C3AED]" data-testid="discount-price">
+                  <span className="flex flex-wrap items-center justify-end gap-x-1 gap-y-0.5 text-[#7C3AED]" data-testid="discount-price">
                     <span className="text-[0.65rem] font-bold">זכאי הנחה</span>
+                    <DiscountWhoLink />
                     <span className="text-sm font-black tabular-nums" dir="ltr">₪{i.discount.toLocaleString("en-US")}</span>
                   </span>
                 )}

@@ -4,6 +4,7 @@ import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import Gallery from "../sochnim/gallery";
 import { DISCOUNT_LABEL, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
+import { DiscountWhoLink } from "./DiscountWhoLink";
 import { crumbsInScope } from "./categoryShare";
 
 export const BLUE = "#00B2DD";
@@ -62,8 +63,9 @@ function Price({ p, big }: { p: Product; big?: boolean }) {
       {big && <span className="text-[0.7rem] font-bold text-[#64748B]">מחיר</span>}
       <span className={`${big ? "text-2xl" : "text-lg"} font-black tabular-nums text-[#0F172A]`} dir="ltr">{p.price}</span>
       {discount != null && (
-        <span className="mt-0.5 flex items-baseline gap-1.5 border-t border-[#00B2DD]/25 pt-0.5" data-testid="discount-price">
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-t border-[#00B2DD]/25 pt-0.5" data-testid="discount-price">
           <span className={`${big ? "text-xs" : "text-[0.7rem]"} font-bold text-[#7C3AED]`}>{DISCOUNT_LABEL}</span>
+          <DiscountWhoLink />
           <span className={`${big ? "text-lg" : "text-base"} font-black tabular-nums text-[#7C3AED]`} dir="ltr">{fmtDiscountPrice(discount)}</span>
         </span>
       )}
