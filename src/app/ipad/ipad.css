@@ -137,25 +137,31 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
 }
 
 
+
 /* Full-bleed Eilat header on 12.9" iPads (short side ≥ 1024). Narrower /ipad widths keep the in-column card. */
 .ipad-hero-bleed-wrap { display: none; }
 .ipad-hero-inmain { display: block; }
 @media (min-width: 1024px) {
   .ipad-root {
     --ipad-hero-h: calc(13.75rem + env(safe-area-inset-top, 0px)); /* 220px + notch/status */
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
     padding-top: 0;
     padding-left: 0;
     padding-right: 0;
+    padding-bottom: 0;
   }
   @media (min-width: 1366px) {
     .ipad-root { --ipad-hero-h: calc(15rem + env(safe-area-inset-top, 0px)); } /* 240px at 1366 wide */
   }
   .ipad-hero-bleed-wrap {
     display: block;
-    position: sticky;
-    top: 0;
-    z-index: 40;
+    flex: 0 0 var(--ipad-hero-h);
     width: 100%;
+    z-index: 40;
   }
   .ipad-hero-inmain { display: none; }
   .desert-sea-hero-bleed {
@@ -166,14 +172,24 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
     outline: none;
   }
   .ipad-body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  /* rail sits under the hero, never tucked behind it, and fills the rest of the screen */
+  /* rail stays in the column under the hero; only the main pane scrolls, so nothing slides under the photo */
   .ipad-root .ipad-rail {
-    top: var(--ipad-hero-h);
-    height: calc(100dvh - var(--ipad-hero-h));
-    max-height: calc(100dvh - var(--ipad-hero-h));
+    position: relative;
+    top: auto;
+    height: 100%;
+    max-height: 100%;
+    align-self: stretch;
+  }
+  .ipad-body > main {
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
