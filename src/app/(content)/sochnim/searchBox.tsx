@@ -133,7 +133,7 @@ export default function SearchBox({
                 <AgentProductPrice itemId={i.id} catalogPrice={i.price} variant="inline" />
                 {i.discount != null && (
                   <span className="flex items-baseline gap-1 text-[#C2410C]" data-testid="discount-price">
-                    <span className="text-[0.65rem] font-bold">מחיר לזכאי הנחה</span>
+                    <span className="text-[0.65rem] font-bold">זכאי הנחה</span>
                     <span className="text-sm font-black tabular-nums" dir="ltr">₪{i.discount.toLocaleString("en-US")}</span>
                   </span>
                 )}

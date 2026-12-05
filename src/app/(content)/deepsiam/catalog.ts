@@ -38,8 +38,8 @@ export const PRODUCTS = Object.values(CATALOG.products);
 const byPath = new Map(PRODUCTS.map(p => [p.path, p]));
 const byToken = new Map(PRODUCTS.map(p => [p.shareToken, p]));
 
-/** Label of the second price: 20% below the main price. */
-export const DISCOUNT_LABEL = "מחיר לזכאי הנחה";
+/** Label of the second price: 20% below the main price (shown as "זכאי הנחה"). */
+export const DISCOUNT_LABEL = "זכאי הנחה";
 export const DISCOUNT_RATE = 0.8;
 
 /** Numeric value of a displayed price such as "₪220.00" or "₪2,963.75"; null when there is no usable price. */
