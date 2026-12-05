@@ -17,12 +17,13 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { token: string } }): Metadata {
   const list = findListByToken(params.token);
-  const title = list ? `מחירון ${list.tab ?? list.title}` : "מחירון";
+  const title = list ? `מחירון ${list.tab ?? list.title} – דיפ סיאם אילת` : "מחירון – דיפ סיאם אילת";
+  const description = list ? `מחירון ${list.tab ?? ""} של דיפ סיאם באילת${list.title ? `: ${list.title}` : ""}. המחירים המעודכנים מוצגים בעמוד.` : undefined;
   return {
-    title: { absolute: `${title} | Deep Siam` },
-    description: list?.title,
+    title: { absolute: title },
+    description,
     robots: { index: false, follow: false },
-    openGraph: { title: `${title} | Deep Siam`, description: list?.title },
+    openGraph: { title, description, locale: "he_IL" },
   };
 }
 

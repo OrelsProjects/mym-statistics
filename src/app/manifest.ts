@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "MyMessages",
     short_name: "MyMessages",
-    description: "Build your SaaS easily!",
+    description: "דיפ סיאם אילת – הודעות, יומן, קטלוגים ומחירונים",
     start_url: "/",
     display: "standalone",
     background_color: "#000000",

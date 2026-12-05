@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { seoForPath } from "../catalog";
 import { PathView } from "../pages";
 
 // ~1,500 pages: rendered on first visit and then cached, instead of all at build time.
@@ -6,6 +8,12 @@ export const dynamicParams = true;
 export const revalidate = false;
 export function generateStaticParams() {
   return [];
+}
+
+export function generateMetadata({ params }: { params: { slug: string[] } }): Metadata {
+  const seo = seoForPath("/deepsiam/" + params.slug.map(decodeURIComponent).join("/"));
+  if (!seo) return {};
+  return { title: { absolute: seo.title }, description: seo.description, openGraph: { title: seo.title, description: seo.description, siteName: "דיפ סיאם", locale: "he_IL" } };
 }
 
 export default function DeepSiamPath({ params }: { params: { slug: string[] } }) {

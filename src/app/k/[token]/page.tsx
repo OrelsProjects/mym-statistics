@@ -35,10 +35,7 @@ export async function generateMetadata({
     : "הסוכנים";
   return {
     title: { absolute: title },
-    description: f?.items
-      .map(i => i.name)
-      .slice(0, 4)
-      .join(" · "),
+    description: f ? `חבילת פעילויות באילת: ${f.items.map(i => i.name).slice(0, 4).join(" · ")}` : undefined,
     robots: { index: false, follow: false },
     openGraph: {
       title,

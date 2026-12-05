@@ -35,8 +35,9 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
   const f = find(params.token);
   const brand = f?.kind === "deepsiam" ? "דיפ סיאם" : "הסוכנים";
   const name = f?.kind === "info" ? f.i.title : f?.p.name;
-  const title = name ? `${name} | ${brand}` : brand;
-  const description = f?.kind === "info" ? undefined : f?.p.short;
+  const seo = f?.kind === "info" ? f.i.seo : f?.p.seo;
+  const title = seo?.seoTitle ?? (name ? `${name} | ${brand}` : brand);
+  const description = seo?.metaDescription ?? (f?.kind === "info" ? undefined : f?.p.short);
   const image = f?.kind === "info" ? f.i.images[0] : f?.p.thumb;
   return {
     title: { absolute: title },

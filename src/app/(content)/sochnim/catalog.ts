@@ -6,10 +6,14 @@ import raw from "./data/catalog.json";
 import mergedRaw from "./data/merged.json";
 import routeImagesRaw from "./data/routeImages.json";
 import infoShareTokensRaw from "./data/infoShareTokens.json";
+import seoOverridesRaw from "./data/seo-overrides.json";
 
 export type Block = { t: "h" | "h3" | "p" | "li" | "a"; text: string; href?: string };
 export interface SubCat { title: string; banner: string | null; path: string }
+/** Our own SEO copy (data/seo-overrides.json): <title>, meta description, H1 and a short intro written for this site. */
+export interface Seo { seoTitle: string; metaDescription: string; h1: string; intro?: Block[] }
 export interface Category {
+  seo?: Seo;
   path: string;
   source: string;
   title: string | null;
@@ -37,6 +41,7 @@ export interface DtExtra {
   shareToken: string;
 }
 export interface Product {
+  seo?: Seo;
   id: string;
   name: string;
   source: string;
@@ -59,7 +64,7 @@ export interface Product {
   dt?: DtExtra;
 }
 export interface ImageCredit { kind: "web" | "ai" | "site"; author?: string; license?: string; licenseUrl?: string; source?: string; file?: string }
-export interface InfoPage { id: string; kind: "route" | "page"; path: string; source: string; title: string; content: Block[]; images: string[]; imageCredit?: ImageCredit; shareToken: string }
+export interface InfoPage { seo?: Seo; id: string; kind: "route" | "page"; path: string; source: string; title: string; content: Block[]; images: string[]; imageCredit?: ImageCredit; shareToken: string }
 interface Catalog {
   promoted: { path: string; title: string; text: string; image: string | null }[];
   source: string;
@@ -94,6 +99,17 @@ export const CATALOG: Catalog = {
     ...MERGED.products,
   },
 };
+/** SEO copy is merged here (not in catalog.json), so a recrawl keeps it. Names, order, prices and agent prices are untouched. */
+const SEO = seoOverridesRaw as unknown as { home: Seo; categories: Record<string, Seo>; products: Record<string, Seo>; info: Record<string, Seo> };
+export const HOME_SEO: Seo = SEO.home;
+for (const [path, e] of Object.entries(SEO.categories)) {
+  const c = CATALOG.categories[path];
+  if (c) c.seo = e;
+}
+for (const [id, e] of Object.entries(SEO.products)) {
+  const p = CATALOG.products[id];
+  if (p) p.seo = e;
+}
 export const NEW_CATEGORIES = MERGED.newCats.filter(c => !c.hidden);
 /** Route cards that had no image on the source get an openly licensed photo or an AI illustration (data/routeImages.json, credits kept per card). */
 const ROUTE_IMAGES = routeImagesRaw as Record<string, ImageCredit & { image: string }>;
@@ -103,7 +119,7 @@ export const INFO_BY_ID: Record<string, InfoPage> = Object.fromEntries(
     const extra = ROUTE_IMAGES[k];
     const token = INFO_TOKENS[k];
     if (!token) throw new Error(`missing share token for info page ${k}`);
-    const page: InfoPage = { ...i, shareToken: token };
+    const page: InfoPage = { ...i, shareToken: token, seo: SEO.info[k] };
     if (!extra || i.images.length) return [k, page];
     const { image, ...credit } = extra;
     return [k, { ...page, images: [image], imageCredit: credit }];
@@ -259,3 +275,10 @@ export const allCatalogPaths = () => [
   ...PRODUCTS.map(p => p.path),
   ...INFO.map(i => i.path),
 ];
+
+/** <title> and meta description for a /sochnim path (home, category, product or info page); null for unknown paths. */
+export function seoForPath(path: string): { title: string; description?: string } | null {
+  if (path === "/sochnim") return { title: HOME_SEO.seoTitle, description: HOME_SEO.metaDescription };
+  const e = getProductByPath(path)?.seo ?? getInfoByPath(path)?.seo ?? getCategory(path)?.seo;
+  return e ? { title: e.seoTitle, description: e.metaDescription } : null;
+}

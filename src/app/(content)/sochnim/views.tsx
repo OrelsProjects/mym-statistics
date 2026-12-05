@@ -138,14 +138,18 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
         <div className="rgb-bar h-1.5 w-full" />
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
-          <h1 className="break-words text-2xl font-black leading-tight text-[#0F172A]">{p.name}</h1>
+          <h1 className="break-words text-2xl font-black leading-tight text-[#0F172A]">{p.seo?.h1 ?? p.name}</h1>
           <div className="flex flex-col gap-2">
             <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={level} variant="detail" />
             <div className="self-end">
               <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" />
             </div>
           </div>
-          {p.short && <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>}
+          {p.seo?.intro?.length ? (
+            <div className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.seo.intro.map((b, i) => <p key={i}>{b.text}</p>)}</div>
+          ) : p.short ? (
+            <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>
+          ) : null}
           {specs.length > 0 && (
             <dl className="grid grid-cols-2 gap-2">
               {specs.map(s => (
@@ -245,6 +249,7 @@ export function InfoView({ i, standalone }: { i: InfoPage; standalone?: boolean 
           )}
         </p>
       )}
+      {i.seo?.intro?.length ? <section className={card}><ContentBlocks blocks={i.seo.intro} /></section> : null}
       {i.content.length > 0 && <section className={card}><ContentBlocks blocks={i.content} /></section>}
       <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
         המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />
@@ -279,6 +284,9 @@ export function CategoryView({ c, title, base, removed }: { c: Category; title: 
           {subs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.banner} base={base} />)}
         </div>
       )}
+      {c.seo?.intro?.length ? (
+        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={c.seo.intro} /></section>
+      ) : null}
       {c.intro && c.intro.length > 0 && (
         <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={c.intro} /></section>
       )}

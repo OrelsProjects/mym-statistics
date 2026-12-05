@@ -3,9 +3,9 @@ import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CATALOG_SHARE_TOKEN, allCatalogPaths } from "@/app/(content)/sochnim/catalog";
+import { CATALOG_SHARE_TOKEN, allCatalogPaths, seoForPath as sochSeo } from "@/app/(content)/sochnim/catalog";
 import { HomeView, PathView, titleForPath } from "@/app/(content)/sochnim/pages";
-import { DEEPSIAM_CATALOG_TOKEN } from "@/app/(content)/deepsiam/catalog";
+import { DEEPSIAM_CATALOG_TOKEN, seoForPath as dsSeo } from "@/app/(content)/deepsiam/catalog";
 import * as ds from "@/app/(content)/deepsiam/pages";
 
 /**
@@ -29,14 +29,17 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
   const path = pathOf(root, params.slug);
   const brand = isDs ? "דיפ סיאם" : "הסוכנים";
   const t = path === root ? (isDs ? "דיפ סיאם" : "אתר סוכנים") : isDs ? ds.titleForPath(path) : titleForPath(path);
-  const title = `${t} | ${brand}`;
+  const seo = isDs ? dsSeo(path) : sochSeo(path);
+  const title = seo?.title ?? `${t} | ${brand}`;
+  const description = seo?.description;
   return {
     applicationName: brand,
     title: { absolute: title },
+    description,
     appleWebApp: { title: t },
     robots: { index: false, follow: false },
-    openGraph: { title: { absolute: title }, siteName: brand },
-    twitter: { title: { absolute: title } },
+    openGraph: { title: { absolute: title }, description, siteName: brand, locale: "he_IL" },
+    twitter: { title: { absolute: title }, description },
   };
 }
 

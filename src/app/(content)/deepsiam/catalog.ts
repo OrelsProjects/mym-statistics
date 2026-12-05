@@ -5,10 +5,13 @@
 import raw from "./data/catalog.json";
 import discountOverrides from "./data/discount-overrides.json";
 import imageOverrides from "./data/image-overrides.json";
+import seoOverrides from "./data/seo-overrides.json";
 
 export type Block = { t: "h" | "h3" | "p" | "li"; text: string };
 export interface SubCat { title: string; banner: string | null; path: string }
-export interface Category { path: string; source: string; title: string | null; missing?: boolean; subs: SubCat[]; products: string[]; intro?: Block[] }
+/** Our own SEO copy (data/seo-overrides.json), kept outside catalog.json so a recrawl doesn't wipe it. */
+export interface Seo { seoTitle: string; metaDescription: string; h1: string }
+export interface Category { path: string; source: string; title: string | null; missing?: boolean; subs: SubCat[]; products: string[]; intro?: Block[]; seo?: Seo }
 export interface Product {
   id: string;
   name: string;
@@ -23,6 +26,7 @@ export interface Product {
   images: string[];
   thumb: string | null;
   shareToken: string;
+  seo?: Seo;
 }
 interface Catalog {
   source: string;
@@ -44,6 +48,29 @@ for (const [id, img] of Object.entries(IMAGE_OVERRIDES)) {
   p.thumb = img.thumb;
   p.images = img.images;
 }
+
+/**
+ * Rewritten titles, meta descriptions, H1s and texts (our own words, not copied from deepsiam.co.il).
+ * Product description replaces the crawled text; category intro replaces/sets the crawled intro.
+ * Prices, images, names in lists and links are untouched.
+ */
+type SeoEntry = Seo & { intro?: Block[]; short?: string; description?: Block[] };
+const SEO = seoOverrides as unknown as { home: SeoEntry; categories: Record<string, SeoEntry>; products: Record<string, SeoEntry> };
+const pickSeo = (e: SeoEntry): Seo => ({ seoTitle: e.seoTitle, metaDescription: e.metaDescription, h1: e.h1 });
+for (const [id, e] of Object.entries(SEO.products)) {
+  const p = CATALOG.products[id];
+  if (!p) continue;
+  p.seo = pickSeo(e);
+  if (e.short) p.short = e.short;
+  if (e.description?.length) p.content = e.description;
+}
+for (const [path, e] of Object.entries(SEO.categories)) {
+  const c = CATALOG.categories[path];
+  if (!c) continue;
+  c.seo = pickSeo(e);
+  if (e.intro?.length) c.intro = e.intro;
+}
+export const HOME_SEO: Seo & { intro: Block[] } = { ...pickSeo(SEO.home), intro: SEO.home.intro ?? [] };
 
 export const ROOT = "/deepsiam";
 export const PRODUCTS = Object.values(CATALOG.products);
@@ -142,3 +169,13 @@ export const searchIndex = () =>
   PRODUCTS.map(p => ({ id: p.id, name: p.name, short: p.short.slice(0, 90), path: p.path, price: p.price, discount: discountPriceOf(p.price, p.id), thumb: p.thumb, cat: titleOf(p.categories[0] ?? "") }));
 
 export const allCatalogPaths = () => [...Object.values(CATALOG.categories).filter(c => !c.missing).map(c => c.path), ...PRODUCTS.map(p => p.path)];
+
+/** <title> and meta description for a /deepsiam path (home, category or product); null for unknown paths. */
+export function seoForPath(path: string): { title: string; description?: string } | null {
+  if (path === ROOT) return { title: HOME_SEO.seoTitle, description: HOME_SEO.metaDescription };
+  const p = getProductByPath(path);
+  if (p) return p.seo ? { title: p.seo.seoTitle, description: p.seo.metaDescription } : { title: `${p.name} | דיפ סיאם`, description: p.short || undefined };
+  const c = getCategory(path);
+  if (c && !c.missing) return c.seo ? { title: c.seo.seoTitle, description: c.seo.metaDescription } : { title: `${titleOf(path)} | דיפ סיאם` };
+  return null;
+}

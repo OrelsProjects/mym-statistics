@@ -12,10 +12,11 @@ import TopLoaderProvider from "../providers/TopLoaderProvider";
 import { cn } from "../lib/utils";
 import { Poppins } from "../lib/utils/fontUtils";
 
+/** Installed-app name (home-screen icon) stays as the staff know it; page titles and descriptions are Hebrew. */
 const APP_NAME = "MyMessages";
-const APP_DEFAULT_TITLE = "MyMessages";
-const APP_TITLE_TEMPLATE = "%s - MyMessages";
-const APP_DESCRIPTION = "Build your SaaS easily!";
+const APP_DEFAULT_TITLE = "דיפ סיאם אילת – מועדון צלילה, אטרקציות וחנות ציוד";
+const APP_TITLE_TEMPLATE = "%s | דיפ סיאם";
+const APP_DESCRIPTION = "דיפ סיאם באילת: קורסי צלילה, צלילות היכרות, השכרת ציוד וחנות ציוד צלילה, לצד קטלוג אטרקציות, לינה ואירועים באילת לסוכנים ולקבוצות.";
 
 interface RootLayoutProps {
   children: React.ReactNode;
@@ -44,14 +45,15 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: APP_DEFAULT_TITLE,
+    title: APP_NAME,
   },
   formatDetection: {
     telephone: false,
   },
   openGraph: {
     type: "website",
-    siteName: APP_NAME,
+    siteName: "דיפ סיאם",
+    locale: "he_IL",
     title: {
       default: APP_DEFAULT_TITLE,
       template: APP_TITLE_TEMPLATE,
@@ -70,7 +72,7 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className="font-montserrat light" dir="rtl" suppressHydrationWarning>
+    <html lang="he" className="font-montserrat light" dir="rtl" suppressHydrationWarning>
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

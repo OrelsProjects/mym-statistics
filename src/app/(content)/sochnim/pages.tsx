@@ -1,6 +1,6 @@
 import React from "react";
-import { CATALOG, CATALOG_SHARE_TOKEN, getCategory, getInfoByPath, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
-import { CategoryTile, CategoryView, Crumbs, InfoView, ProductDetail, SochnimHeader } from "./views";
+import { CATALOG, CATALOG_SHARE_TOKEN, HOME_SEO, getCategory, getInfoByPath, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
+import { CategoryTile, CategoryView, ContentBlocks, Crumbs, InfoView, ProductDetail, SochnimHeader } from "./views";
 import SearchBox from "./searchBox";
 import { packageItems } from "./packageItems";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
@@ -12,7 +12,10 @@ export async function HomeView({ base }: { base?: string }) {
   const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
-      <SochnimHeader title="אתר סוכנים" subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} padForButtons={!!base} />
+      <SochnimHeader title={HOME_SEO.h1} subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} padForButtons={!!base} />
+      {HOME_SEO.intro?.length ? (
+        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={HOME_SEO.intro} /></section>
+      ) : null}
       <SearchBox
         items={searchIndex().filter(i => !removed.has(i.id))}
         base={base}
@@ -38,11 +41,11 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
     return wrap(<>{base ? <div className="h-[4.25rem] shrink-0" aria-hidden /> : null}<Crumbs path={path} base={base} /><ProductDetail p={product} standalone={!!base} /></>);
   }
   const info = getInfoByPath(path);
-  if (info) return wrap(<><SochnimHeader title={info.title} small homeHref={base ?? "/sochnim"} padForButtons={!!base} /><Crumbs path={path} base={base} /><InfoView i={info} /></>);
+  if (info) return wrap(<><SochnimHeader title={info.seo?.h1 ?? info.title} small homeHref={base ?? "/sochnim"} padForButtons={!!base} /><Crumbs path={path} base={base} /><InfoView i={info} /></>);
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const title = titleOf(path);
-  return wrap(<><SochnimHeader title={title} small homeHref={base ?? "/sochnim"} padForButtons={!!base} /><Crumbs path={path} base={base} /><CategoryView c={category} title={title} base={base} removed={removed} /></>);
+  return wrap(<><SochnimHeader title={category.seo?.h1 ?? title} small homeHref={base ?? "/sochnim"} padForButtons={!!base} /><Crumbs path={path} base={base} /><CategoryView c={category} title={title} base={base} removed={removed} /></>);
 }
 
 export function titleForPath(path: string) {

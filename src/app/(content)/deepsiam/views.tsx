@@ -174,7 +174,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
         <div className="rgb-bar h-1.5 w-full" />
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
-          <h1 className="break-words text-2xl font-black leading-tight text-[#0F172A]">{p.name}</h1>
+          <h1 className="break-words text-2xl font-black leading-tight text-[#0F172A]">{p.seo?.h1 ?? p.name}</h1>
           <div className="flex flex-wrap items-end justify-between gap-2">
             <Price p={p} big />
             <CartAndShare p={p} shareLabel="שיתוף המוצר" />
