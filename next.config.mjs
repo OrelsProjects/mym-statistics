@@ -4,6 +4,8 @@ const deeptoursRedirects = JSON.parse(readFileSync(new URL("./src/app/(content)/
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // sitemap lastmod = the deploy that last changed the catalog content
+  env: { SITE_BUILD_TIME: new Date().toISOString() },
   // the separate /deeptours section was merged into /sochnim (Itzik, 1.12.2026)
   async redirects() {
     const workshops = "/sochnim/workshops";
@@ -28,7 +30,19 @@ const nextConfig = {
     ];
   },
   async headers() {
+    // Private screens and price/quote pages: never indexable, whatever the page itself says (also covers pages without a robots meta).
+    // Deep Siam (/deepsiam, other /c/<token>) is intentionally not listed here.
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    const privateSources = [
+      "/api/:path*", "/prices", "/prices/:path*", "/login", "/register/:path*", "/agent", "/agent/:path*", "/diary", "/diary/:path*",
+      "/messages", "/messages/:path*", "/messages-access", "/messages-access/:path*", "/statistics", "/statistics/:path*",
+      "/package-quotes", "/package-quotes/:path*", "/agent-codes", "/agent-codes/:path*", "/catalog-prices", "/catalog-prices/:path*",
+      "/settings", "/settings/:path*", "/activity", "/activity/:path*", "/calendar", "/calendar/:path*", "/folders", "/folders/:path*",
+      // logged-in agents area; the catalog images under /sochnim/img etc. stay indexable
+      "/sochnim", "/sochnim/:path((?!img/|dt-img/|routes-img/|logo|header-desert-sea|deep-tours-logo).*)",
+    ];
     return [
+      ...privateSources.map(source => ({ source, headers: noindex })),
       {
         source: "/",
         headers: [

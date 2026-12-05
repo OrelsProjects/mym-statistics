@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
 import { IpadHome, IpadPackage, IpadPath } from "../../ipadViews";
+import { agentsCanonical, agentsOgImage, isPackageSlug } from "@/lib/agentsSeo";
 
 /**
  * iPad Pro 12.9" presentation version of the agents' catalog, reached only by the same unguessable token as /c/<token>.
@@ -11,11 +12,20 @@ import { IpadHome, IpadPackage, IpadPath } from "../../ipadViews";
  */
 export const revalidate = 300;
 
-export function generateMetadata(): Metadata {
+/**
+ * The /ipad pages are a presentation twin of /c/<token>. Their canonical points at the /c equivalent so Google keeps one
+ * copy (the /c page); the builder (/package) stays noindex.
+ */
+export function generateMetadata({ params }: { params: { token: string; slug?: string[] } }): Metadata {
+  const base: Metadata = { applicationName: "הסוכנים", title: { absolute: "אתר סוכנים – תצוגת אייפד" } };
+  if (params.token !== CATALOG_SHARE_TOKEN) return { ...base, robots: { index: false, follow: false } };
+  const slug = (params.slug ?? []).map(decodeURIComponent);
+  if (isPackageSlug(slug)) return { ...base, robots: { index: false, follow: true } };
   return {
-    applicationName: "הסוכנים",
-    title: { absolute: "אתר סוכנים – תצוגת אייפד" },
-    robots: { index: false, follow: false },
+    ...base,
+    robots: { index: true, follow: true },
+    alternates: { canonical: agentsCanonical(slug) },
+    openGraph: { type: "website", url: agentsCanonical(slug), images: [{ url: agentsOgImage(slug) }] },
   };
 }
 

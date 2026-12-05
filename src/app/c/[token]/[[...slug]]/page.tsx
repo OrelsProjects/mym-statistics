@@ -9,6 +9,7 @@ import { DEEPSIAM_CATALOG_TOKEN, seoForPath as dsSeo } from "@/app/(content)/dee
 import { getCategoryByShareToken, pathInCategoryScope } from "@/app/(content)/deepsiam/categoryShare";
 import * as ds from "@/app/(content)/deepsiam/pages";
 import IpadAutoRedirect from "@/app/ipad/IpadAutoRedirect";
+import { agentsCanonical, agentsOgImage, isPackageSlug } from "@/lib/agentsSeo";
 
 /**
  * Public, login-free, read-only copy of a whole catalog, reached only by its unguessable token:
@@ -35,6 +36,21 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
   const seo = isDs ? dsSeo(path) : sochSeo(path);
   const title = seo?.title ?? `${t} | ${brand}`;
   const description = seo?.description;
+  if (params.token === CATALOG_SHARE_TOKEN) {
+    // The public agents catalog is open to Google (Deep Siam and every other /c/<token> stay noindex below).
+    const image = agentsOgImage(params.slug);
+    return {
+      applicationName: brand,
+      title: { absolute: title },
+      description,
+      appleWebApp: { title: t },
+      // /package is the builder, a duplicate of the home page: keep it out of the index
+      robots: isPackageSlug(params.slug) ? { index: false, follow: true } : { index: true, follow: true },
+      alternates: isPackageSlug(params.slug) ? undefined : { canonical: agentsCanonical(params.slug) },
+      openGraph: { title: { absolute: title }, description, siteName: brand, locale: "he_IL", type: "website", ...(isPackageSlug(params.slug) ? {} : { url: agentsCanonical(params.slug) }), images: [{ url: image }] },
+      twitter: { card: "summary_large_image", title: { absolute: title }, description, images: [image] },
+    };
+  }
   return {
     applicationName: brand,
     title: { absolute: title },
