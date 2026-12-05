@@ -15,6 +15,8 @@ const nextConfig = {
       "/WorkshopsBoutique",
     ];
     return [
+      { source: "/ipad", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
+      { source: "/ipad/", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
       // `/` is handled in src/app/page.tsx so staff reach the admin home and
       // everyone else still lands on the agents catalog. Do not put a static
       // `/` redirect here — it would be cached and ignore the session cookie.

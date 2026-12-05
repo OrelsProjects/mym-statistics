@@ -83,6 +83,15 @@
 
 /* Extra-large presentation tap targets (56–64px). iPad route only; colours and shapes stay the same. */
 .ipad-root { --ipad-tap: 3.75rem; }
+.ipad-root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+.ipad-root .ipad-rail {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
 .ipad-root .ipad-nav-item {
   min-height: 3.75rem;
   font-size: 1.15rem;
