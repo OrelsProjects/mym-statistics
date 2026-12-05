@@ -7,7 +7,7 @@ import { packageItems } from "@/app/(content)/sochnim/packageItems";
 import PackageBuilder from "@/app/(content)/sochnim/packageBuilder";
 import { ShareButton } from "@/app/(content)/prices/priceViews";
 import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
-import AgentCircle, { SiteAccountButton } from "@/components/agent/AgentCircle";
+import { AccessControls } from "@/components/agent/AgentCircle";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import IpadSearch from "./IpadSearch";
 import IpadGallery from "./IpadGallery";
@@ -31,10 +31,7 @@ async function Shell({ base, active, crumbsFor, children }: { base: string; acti
         <Link href={base} aria-label="דיפ תיירות מדבר וים — לכל האתר" data-testid="header-logo" className="flex justify-center">
           <img src="/sochnim/deep-tours-logo.png" alt="דיפ תיירות מדבר וים" width={209} height={116} dir="ltr" className="h-24 w-auto object-contain" />
         </Link>
-        <div className="flex items-start justify-between">
-          <AgentCircle />
-          <SiteAccountButton />
-        </div>
+        <AccessControls variant="stack" />
         <Link
           href={`${base}/package`}
           data-testid="ipad-package-link"

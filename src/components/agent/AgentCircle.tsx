@@ -3,7 +3,9 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { signIn, signOut, useSession } from "next-auth/react";
+import { signIn, signOut } from "next-auth/react";
+import { KeyRound, LayoutDashboard, LogIn, ShieldCheck } from "lucide-react";
+import { useAgentPrices } from "./AgentProductPrice";
 
 /** Start the Google sign-in for a travel agent (the cookie tells the server this is an agent, not staff). Used on /agent, not on the public catalog circle. */
 export function startAgentLogin(callbackUrl?: string) {
@@ -41,7 +43,6 @@ interface CodeMe {
   code?: string;
 }
 
-const CIRCLE = "flex h-16 w-16 flex-col items-center justify-center rounded-full text-xs font-black leading-[1.05] text-white shadow-lg ring-2 ring-white disabled:opacity-70";
 const CIRCLE_BG = { background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 55%, #FF2D55 100%)" };
 
 function LoginPrompt({ onClose }: { onClose: () => void }) {
@@ -152,83 +153,84 @@ function useClampedMenu(open: boolean) {
   return ref;
 }
 
-function CodeMenu({ me, open, setOpen }: { me: CodeMe; open: boolean; setOpen: (v: boolean | ((o: boolean) => boolean)) => void }) {
+
+/** Pages an owner/staff can jump to from the catalog. Owner-only ones are shown to the owner only (and are also gated on the server). */
+const STAFF_LINKS: { href: string; label: string; ownerOnly?: boolean }[] = [
+  { href: "/messages", label: "הודעות וניהול" },
+  { href: "/catalog-prices", label: "מחירי קטלוג (צרכן / לקוח / סוכן)", ownerOnly: true },
+  { href: "/package-quotes", label: "בקשות הצעת מחיר", ownerOnly: true },
+  { href: "/agent-codes", label: "קודי סוכנים", ownerOnly: true },
+  { href: "/prices", label: "מחירונים" },
+  { href: "/prices?tab=suppliers", label: "מחירון ספקים" },
+  { href: "/sochnim", label: "תצוגת צוות של הקטלוג" },
+];
+
+type Mode = "guest" | "agent" | "admin" | "staff" | "google";
+
+const BTN = "flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black shadow-md active:scale-[0.98] disabled:opacity-70";
+
+/** Close a fly-out when the user taps outside it. */
+function useOutside(open: boolean, close: () => void) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const off = (e: MouseEvent | TouchEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const off = (e: MouseEvent | TouchEvent) => { if (!box.current?.contains(e.target as Node)) close(); };
     document.addEventListener("mousedown", off);
     document.addEventListener("touchstart", off);
     return () => { document.removeEventListener("mousedown", off); document.removeEventListener("touchstart", off); };
-  }, [open, setOpen]);
+  }, [open, close]);
+  return box;
+}
 
-  const logout = () => {
-    fetch("/api/agent/logout", { method: "POST", credentials: "same-origin" })
-      .catch(() => undefined)
-      .finally(() => window.location.reload());
+/** "התחברות": the owner's Google sign-in. The agent_login cookie keeps a random Google visitor from being created as staff. */
+function AdminLoginPrompt({ onClose }: { onClose: () => void }) {
+  const titleId = useId();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const go = () => {
+    document.cookie = "agent_login=1; path=/; max-age=900; SameSite=Lax";
+    void signIn("google", { callbackUrl: window.location.href });
   };
-
-  const label = me.name || me.code || "סוכן";
-  return (
-    <div ref={box} className="relative" data-testid="agent-logged-in">
-      <button type="button" onClick={() => setOpen(o => !o)} className="block rounded-full shadow-md ring-2 ring-white" aria-label={`${label}${me.code ? ` · ${me.code}` : ""}`} aria-expanded={open} data-testid="agent-logged-in-button">
-        <Photo name={me.name || me.code} email={me.code} size={64} />
-      </button>
-      {open && (
-        <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0]" dir="rtl" role="menu">
-          <div className="flex items-center gap-2.5 border-b border-[#F1F5F9] pb-2.5">
-            <Photo name={me.name || me.code} email={me.code} size={44} />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-black text-[#0F172A]">{label}</p>
-              {me.code && <p className="truncate text-xs font-semibold text-[#64748B]" dir="ltr">{me.code}</p>}
-            </div>
-          </div>
-          <div className="mt-2 flex flex-col gap-1">
-            <Link href="/agent" className="rounded-xl px-3 py-2 text-sm font-extrabold text-[#C2410C] hover:bg-[#FFF7ED]" data-testid="agent-area-link">האזור שלי</Link>
-            <button type="button" onClick={logout} className="rounded-xl px-3 py-2 text-right text-sm font-extrabold text-[#DC2626] hover:bg-[#FEF2F2]" data-testid="agent-logout">יציאה</button>
-          </div>
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[200] flex items-end justify-center bg-black/40 p-3 sm:items-center" dir="rtl" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-[#E2E8F0]" data-testid="admin-login-prompt" onMouseDown={e => e.stopPropagation()}>
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <h2 id={titleId} className="text-lg font-black text-[#0F172A]">התחברות מנהל</h2>
+          <button type="button" onClick={onClose} className="rounded-full px-2 py-1 text-sm font-extrabold text-[#64748B] hover:bg-[#F8FAFC]" aria-label="סגירה">סגירה</button>
         </div>
-      )}
-    </div>
+        <p className="mb-4 text-sm font-medium text-[#475569]">התחברות לצוות ולמנהל האתר עם חשבון גוגל. אחרי ההתחברות רואים את כל המחירים, מסכי הצוות ועריכת מחירים.</p>
+        <button type="button" onClick={go} data-testid="admin-login-google" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0F172A] text-base font-black text-white">
+          <LogIn className="h-5 w-5" aria-hidden /> התחברות עם Google
+        </button>
+        <p className="mt-3 text-xs font-semibold text-[#64748B]">סוכנים נכנסים עם קוד סוכן, בלי חשבון גוגל.</p>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
-function GoogleMenu({ session, linked }: { session: ReturnType<typeof useSession>["data"]; linked: boolean }) {
+function StaffMenu({ owner, onLogout }: { owner: boolean; onLogout: () => void }) {
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+  const close = React.useCallback(() => setOpen(false), []);
+  const box = useOutside(open, close);
   const menuRef = useClampedMenu(open);
-  useEffect(() => {
-    if (!open) return;
-    const off = (e: MouseEvent | TouchEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("mousedown", off);
-    document.addEventListener("touchstart", off);
-    return () => { document.removeEventListener("mousedown", off); document.removeEventListener("touchstart", off); };
-  }, [open]);
-
-  const u = session?.user;
-  const staff = !!u?.userId;
+  const links = STAFF_LINKS.filter(l => owner || !l.ownerOnly);
   return (
-    <div ref={box} className="relative" data-testid="agent-avatar">
-      <button type="button" onClick={() => setOpen(o => !o)} className="block rounded-full shadow-md ring-2 ring-white" aria-label="תפריט משתמש" aria-expanded={open}>
-        <Photo src={u?.image} name={u?.name} email={u?.email} size={64} />
+    <div ref={box} className="relative min-w-0 flex-1">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} data-testid="staff-screens-button" className={`${BTN} w-full text-white`} style={CIRCLE_BG}>
+        <LayoutDashboard className="h-5 w-5" aria-hidden /> מסכי צוות
       </button>
       {open && (
-        <div ref={menuRef} className={`${MENU_PANEL} left-0`} dir="rtl" role="menu" data-testid="site-account-menu">
-          <div className="flex items-center gap-2.5 border-b border-[#F1F5F9] pb-2.5">
-            <Photo src={u?.image} name={u?.name} email={u?.email} size={44} />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-black text-[#0F172A]">{u?.name}</p>
-              <p className="truncate text-xs font-semibold text-[#64748B]" dir="ltr">{u?.email}</p>
-            </div>
-          </div>
-          <div className="mt-2 flex flex-col gap-1">
-            {staff && (
-              <Link href="/messages" className="rounded-xl px-3 py-2 text-sm font-extrabold text-[#334155] hover:bg-[#F8FAFC]">לאתר הניהול</Link>
-            )}
-            {(!staff || linked) && (
-              <Link href="/agent" className="rounded-xl px-3 py-2 text-sm font-extrabold text-[#C2410C] hover:bg-[#FFF7ED]" data-testid="agent-area-link">האזור שלי</Link>
-            )}
-            <button type="button" onClick={() => signOut({ callbackUrl: window.location.href })} className="rounded-xl px-3 py-2 text-right text-sm font-extrabold text-[#DC2626] hover:bg-[#FEF2F2]" data-testid="agent-logout">יציאה</button>
+        <div ref={menuRef} className={`${MENU_PANEL} right-0 w-72`} dir="rtl" role="menu" data-testid="staff-screens-menu">
+          <div className="flex flex-col gap-0.5">
+            {links.map(l => (
+              <Link key={l.href} href={l.href} role="menuitem" className="rounded-xl px-3 py-2.5 text-sm font-extrabold text-[#334155] hover:bg-[#F8FAFC]">{l.label}</Link>
+            ))}
+            <button type="button" onClick={onLogout} className="rounded-xl px-3 py-2.5 text-right text-sm font-extrabold text-[#DC2626] hover:bg-[#FEF2F2]" data-testid="agent-logout-menu">יציאה</button>
           </div>
         </div>
       )}
@@ -237,76 +239,115 @@ function GoogleMenu({ session, linked }: { session: ReturnType<typeof useSession
 }
 
 /**
- * "כניסת סוכן" on the public catalog: opens a code-only prompt (no Google, no phone).
- * After a valid site-issued code, the circle shows the agent's name/code and a logout option.
- * Staff Google sign-in lives in SiteAccountButton, not here.
+ * The two entry points on the public agents catalog, plus the current mode:
+ *  guest  : "כניסת סוכן" (agent code, no Google) and "התחברות" (owner/staff Google login);
+ *  agent  : "מצב סוכן" badge + "האזור שלי" + "יציאה";
+ *  admin  : "מצב מנהל" badge + "מסכי צוות" menu + "יציאה" (admin = the owner, decided by the server: /api/agent/prices answers staff:true).
+ * The mode here only changes what is shown. The prices and every write are enforced on the server.
  */
-export default function AgentCircle() {
-  const [prompt, setPrompt] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [codeMe, setCodeMe] = useState<CodeMe | null>(null);
+export function AccessControls({ variant = "row" }: { variant?: "row" | "stack" }) {
+  const ap = useAgentPrices();
+  const [prompt, setPrompt] = useState<null | "agent" | "admin">(null);
+  const [me, setMe] = useState<CodeMe | null>(null);
+  const [meLoaded, setMeLoaded] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
+    let off = false;
     fetch("/api/agent/me", { cache: "no-store", credentials: "same-origin" })
       .then(r => (r.ok ? r.json() : null))
-      .then(d => {
-        if (cancelled || !d) return;
-        if (d.signedIn && d.via === "code" && d.linked) setCodeMe(d);
-        else setCodeMe(null);
-      })
-      .catch(() => undefined);
-    return () => { cancelled = true; };
+      .then(d => { if (!off) setMe(d && d.signedIn ? d : null); })
+      .catch(() => undefined)
+      .finally(() => { if (!off) setMeLoaded(true); });
+    return () => { off = true; };
   }, []);
 
-  if (codeMe) {
-    return <CodeMenu me={codeMe} open={menuOpen} setOpen={setMenuOpen} />;
+  const owner = ap.status === "staff";
+  let mode: Mode = "guest";
+  if (owner) mode = "admin";
+  else if (me?.linked && !me.staff) mode = "agent";
+  else if (me?.staff) mode = me.linked ? "agent" : "staff";
+  else if (me?.signedIn) mode = "google";
+
+  const logout = () => {
+    if (me?.via === "code") {
+      fetch("/api/agent/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined).finally(() => window.location.reload());
+    } else {
+      void signOut({ callbackUrl: window.location.href });
+    }
+  };
+
+  const wrap = variant === "stack" ? "flex flex-col gap-2" : "flex items-stretch gap-2";
+  const closeP = () => setPrompt(null);
+
+  if (mode === "guest") {
+    return (
+      <div className={wrap} data-testid="access-controls" data-mode={meLoaded && ap.status !== "loading" ? "guest" : "loading"}>
+        <button type="button" data-testid="agent-login" onClick={() => setPrompt("agent")} className={`${BTN} min-w-0 flex-1 text-white`} style={CIRCLE_BG} aria-label="כניסת סוכן">
+          <KeyRound className="h-5 w-5 shrink-0" aria-hidden /> כניסת סוכן
+        </button>
+        <button type="button" data-testid="site-login" onClick={() => setPrompt("admin")} className={`${BTN} min-w-0 flex-1 bg-[#0F172A] text-white`} aria-label="התחברות">
+          <LogIn className="h-5 w-5 shrink-0" aria-hidden /> התחברות
+        </button>
+        {prompt === "agent" && <LoginPrompt onClose={closeP} />}
+        {prompt === "admin" && <AdminLoginPrompt onClose={closeP} />}
+      </div>
+    );
   }
 
+  const name = me?.name || me?.code || me?.email || "";
+  const chipCls = "flex min-h-12 min-w-0 items-center gap-2 rounded-2xl bg-white px-3 shadow-md ring-1 ring-[#E2E8F0]";
+  const outBtn = "flex min-h-12 items-center justify-center rounded-2xl bg-white px-4 text-sm font-extrabold text-[#DC2626] shadow-md ring-1 ring-[#E2E8F0]";
+
+  if (mode === "admin") {
+    return (
+      <div className={wrap} data-testid="access-controls" data-mode="admin">
+        <div className={chipCls} data-testid="mode-badge">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-[#16A34A]" aria-hidden />
+          <span className="truncate text-sm font-black text-[#0F172A]">מצב מנהל</span>
+        </div>
+        <StaffMenu owner onLogout={logout} />
+        <button type="button" onClick={logout} className={outBtn} data-testid="agent-logout">יציאה</button>
+      </div>
+    );
+  }
+
+  if (mode === "agent") {
+    return (
+      <div className={wrap} data-testid="access-controls" data-mode="agent">
+        <div className={`${chipCls} flex-1`} data-testid="mode-badge" data-agent-code={me?.code ?? ""}>
+          <Photo src={me?.image} name={name} email={me?.code} size={32} />
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-sm font-black text-[#C2410C]">מצב סוכן</span>
+            <span className="block truncate text-xs font-semibold text-[#64748B]" dir="ltr">{me?.code}</span>
+          </span>
+        </div>
+        <Link href="/agent" data-testid="agent-area-link" className={`${BTN} bg-white text-[#C2410C] ring-1 ring-[#FED7AA]`}>האזור שלי</Link>
+        <button type="button" onClick={logout} className={outBtn} data-testid="agent-logout">יציאה</button>
+      </div>
+    );
+  }
+
+  // signed in with Google but not the owner: another staff member, or a Google visitor who is not linked to an agent code
   return (
-    <>
-      <button
-        type="button"
-        data-testid="agent-login"
-        onClick={() => setPrompt(true)}
-        className={CIRCLE}
-        style={CIRCLE_BG}
-        aria-label="כניסת סוכן"
-      >
-        <span>כניסת</span>
-        <span>סוכן</span>
-      </button>
-      {prompt && <LoginPrompt onClose={() => setPrompt(false)} />}
-    </>
+    <div className={wrap} data-testid="access-controls" data-mode={mode}>
+      <div className={`${chipCls} flex-1`} data-testid="mode-badge">
+        <Photo src={me?.image} name={me?.name} email={me?.email} size={32} />
+        <span className="min-w-0 truncate text-sm font-black text-[#0F172A]">{me?.name || me?.email}</span>
+      </div>
+      {mode === "staff" ? (
+        <Link href="/messages" className={`${BTN} bg-white text-[#334155] ring-1 ring-[#E2E8F0]`}>לאתר הניהול</Link>
+      ) : (
+        <Link href="/agent" data-testid="agent-area-link" className={`${BTN} bg-white text-[#C2410C] ring-1 ring-[#FED7AA]`}>האזור שלי</Link>
+      )}
+      <button type="button" onClick={logout} className={outBtn} data-testid="agent-logout">יציאה</button>
+    </div>
   );
 }
 
-/** The regular site-account control: "התחברות" to /login, or the Google avatar/menu when signed in. */
-export function SiteAccountButton() {
-  const { data: session, status } = useSession();
-  if (status === "authenticated") {
-    return <GoogleMenu session={session} linked={false} />;
-  }
-  return (
-    <Link
-      href="/login"
-      data-testid="site-login"
-      className="flex h-11 items-center rounded-full bg-white px-3.5 text-sm font-extrabold text-[#0F172A] shadow-md ring-1 ring-[#E2E8F0]"
-    >
-      התחברות
-    </Link>
-  );
-}
+/** Height reserved by AgentCircleRow (button row h-12 plus vertical padding). Used as scroll offset. */
+export const AGENT_TOP_BAR = "4.5rem";
 
-/** Height reserved by AgentCircleRow (circle is h-16 plus vertical padding). Used as scroll offset. */
-export const AGENT_TOP_BAR = "5.5rem";
-
-/**
- * Sticky top bar on the public agents catalog (/c, /s, /k):
- * right = "כניסת סוכן" (code-only);
- * left = the regular site-account button (התחברות / avatar).
- * Sits in normal flow so content is not hidden underneath, and stays visible while scrolling.
- */
+/** Sticky top bar on the public agents catalog (/c, /s, /k, /sochnim): the two entry points / the current mode. */
 export function AgentCircleRow(_props?: { homeHref?: string }) {
   useEffect(() => {
     const el = document.documentElement;
@@ -323,14 +364,7 @@ export function AgentCircleRow(_props?: { homeHref?: string }) {
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))" }}
       dir="rtl"
     >
-      <div className="flex items-start justify-between">
-        <div>
-          <AgentCircle />
-        </div>
-        <div>
-          <SiteAccountButton />
-        </div>
-      </div>
+      <AccessControls />
     </div>
   );
 }

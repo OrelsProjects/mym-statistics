@@ -1,8 +1,12 @@
-import type React from "react";
+import React from "react";
 import type { Metadata } from "next";
+import { ownerOnlyBlock } from "@/lib/staffGate.server";
 
 export const metadata: Metadata = { title: "מחירי קטלוג" };
+export const dynamic = "force-dynamic";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+/** Owner-only screen: the server refuses to render it for anyone else. */
+export default async function OwnerOnlyLayout({ children }: { children: React.ReactNode }) {
+  const blocked = await ownerOnlyBlock();
+  return <>{blocked ?? children}</>;
 }
