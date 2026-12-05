@@ -138,7 +138,12 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
 
 
 
-/* Full-bleed Eilat header on 12.9" iPads (short side ≥ 1024). Narrower /ipad widths keep the in-column card. */
+/* Full-bleed Eilat header on 12.9" iPads (short side ≥ 1024). Narrower /ipad widths keep the in-column card.
+
+   The header sits in normal document flow. The rail and main column start under it and the
+   page itself scrolls. We avoid a 100dvh overflow:hidden shell with an inner scroller —
+   that pattern swallows taps on iOS Safari.
+*/
 .ipad-hero-bleed-wrap { display: none; }
 .ipad-hero-inmain { display: block; }
 @media (min-width: 1024px) {
@@ -146,9 +151,10 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
     --ipad-hero-h: calc(13.75rem + env(safe-area-inset-top, 0px)); /* 220px + notch/status */
     display: flex;
     flex-direction: column;
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
+    min-height: 100dvh;
+    height: auto;
+    max-height: none;
+    overflow: visible;
     padding-top: 0;
     padding-left: 0;
     padding-right: 0;
@@ -159,9 +165,9 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
   }
   .ipad-hero-bleed-wrap {
     display: block;
-    flex: 0 0 var(--ipad-hero-h);
     width: 100%;
-    z-index: 40;
+    flex: 0 0 auto;
+    pointer-events: none; /* decorative photo + clouds must never steal taps */
   }
   .ipad-hero-inmain { display: none; }
   .desert-sea-hero-bleed {
@@ -170,26 +176,29 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
     border-radius: 0;
     box-shadow: none;
     outline: none;
+    pointer-events: none;
   }
   .ipad-body {
     display: flex;
     flex: 1 1 auto;
     min-height: 0;
+    overflow: visible;
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  /* rail stays in the column under the hero; only the main pane scrolls, so nothing slides under the photo */
   .ipad-root .ipad-rail {
-    position: relative;
-    top: auto;
-    height: 100%;
-    max-height: 100%;
-    align-self: stretch;
-  }
-  .ipad-body > main {
-    min-height: 0;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 100dvh;
+    max-height: 100dvh;
+    align-self: flex-start;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+  .ipad-body > main {
+    overflow: visible;
+    min-height: 0;
   }
 }
