@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { PRICE_LISTS, findListByToken, isSimple } from "@/app/(content)/prices/priceLists";
 import { PriceListView, SimpleListView } from "@/app/(content)/prices/priceViews";
 import { SUPPLIERS_LIST_ID } from "@/lib/supplierPriceOverrides";
-import { getPriceListsWithOverrides, isOwnerSession } from "@/lib/supplierPriceOverrides.server";
+import { priceListAccess } from "@/lib/staffGate.server";
+import { AccessControls } from "@/components/agent/AgentCircle";
+import { getPriceListsWithOverrides } from "@/lib/supplierPriceOverrides.server";
 
 /**
- * Public, login-free view of ONE price list, reached only by its unguessable share token.
+ * View of ONE price list by its unguessable share token. Access: supplier list = owner only; agent list = owner or a valid agent code; others get a locked card with no prices.
  * No site navigation, footer or links into the rest of the app.
  * Itzik's staff session (owner) gets the same tap-to-edit prices as /prices; the save APIs re-check the owner.
  */
@@ -33,9 +35,24 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
 export default async function SharedPriceListPage({ params }: { params: { token: string } }) {
   const staticList = findListByToken(params.token);
   if (!staticList) notFound();
-  const [lists, canEdit] = await Promise.all([getPriceListsWithOverrides(), isOwnerSession().catch(() => false)]);
-  // the suppliers list is owner-only: anyone else (guest, agent, other staff) gets a 404 with no price data
+  // access is decided before any price data is loaded: supplier list = owner only; agent list = owner or a valid agent code
+  const access = await priceListAccess();
+  const canEdit = access === "owner";
   if (staticList.id === SUPPLIERS_LIST_ID && !canEdit) notFound();
+  if (access === "none") {
+    return (
+      <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 pb-12 pt-3 font-heebo">
+          <div className="mt-10 rounded-2xl bg-white p-5 text-center shadow-sm ring-1 ring-[#E2E8F0]" data-testid="pricelist-locked">
+            <p className="text-lg font-black text-[#0F172A]">המחירון הזה פתוח לסוכנים בלבד</p>
+            <p className="mt-1 text-sm font-semibold text-[#64748B]">הזינו את קוד הסוכן שלכם כדי לראות אותו.</p>
+          </div>
+          <AccessControls />
+        </div>
+      </div>
+    );
+  }
+  const lists = await getPriceListsWithOverrides();
   const list = lists.find(l => l.shareToken === params.token) ?? staticList;
   const color = list.color ?? "#00C2FF";
 

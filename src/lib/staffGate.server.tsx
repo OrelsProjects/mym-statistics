@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/auth/authOptions";
 import prisma from "@/app/api/_db/db";
 import { isOwnerEmail } from "@/app/api/_utils/requireOwner";
+import { requireLinkedAgent } from "@/lib/agentAccount.server";
 
 /**
  * Server-side gates for the staff screens, so a guest or an agent never even receives their HTML
@@ -39,4 +40,19 @@ export async function ownerOnlyBlock(): Promise<React.ReactNode | null> {
       <p className="mt-1 text-sm font-semibold text-[#64748B]">המסך הזה פתוח למנהל האתר בלבד.</p>
     </div>
   );
+}
+
+/**
+ * Who may see the non-consumer price lists (price list pages /prices and /p/<token>):
+ *  - "owner": Itzik (supplier list, agent list, editing);
+ *  - "agent": a visitor with a valid agent code (code session or linked Google): agent list only;
+ *  - "none": everyone else (guests, other staff without an agent code).
+ * The consumer list is the public catalog itself and needs no check.
+ */
+export type PriceAccess = "owner" | "agent" | "none";
+export async function priceListAccess(): Promise<PriceAccess> {
+  const s = await staffSession();
+  if (s?.owner) return "owner";
+  const agent = await requireLinkedAgent().catch(() => null);
+  return agent ? "agent" : "none";
 }
