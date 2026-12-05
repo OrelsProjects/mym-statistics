@@ -44,6 +44,10 @@ export const authOptions: AuthOptions = {
     session: getSession,
     signIn,
   },
+  pages: {
+    signIn: "/login",
+    error: "/login",
+  },
   session: {
     strategy: "jwt", // This is the default value
   },

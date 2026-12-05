@@ -8,8 +8,11 @@ import { requireUser, type AuthorizedUser } from "./requireUser";
  * Owner-only screens (price lists, agent codes, agent quote requests): a logged-in user whose app_users email is
  * Itzik's. Override with OWNER_EMAILS (comma-separated) if he ever logs in with another account.
  */
-export const OWNER_EMAILS = (process.env.OWNER_EMAILS || "i0542444505@gmail.com")
-  .split(",")
+/** Itzik's Google account. Always treated as owner, even if OWNER_EMAILS is set to additional addresses. */
+export const DEFAULT_OWNER_EMAIL = "i0542444505@gmail.com";
+export const OWNER_EMAILS = Array.from(
+  new Set([DEFAULT_OWNER_EMAIL, ...(process.env.OWNER_EMAILS || "").split(",")]),
+)
   .map(e => e.trim().toLowerCase())
   .filter(Boolean);
 

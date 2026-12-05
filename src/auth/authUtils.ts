@@ -5,7 +5,8 @@ import prisma from "../app/api/_db/db";
 import loggerServer from "../loggerServer";
 import { hash } from "bcrypt";
 import { cookies } from "next/headers";
-import { isMessagesEmail } from "../lib/messagesAllowlist.server";
+import { isOwnerEmail } from "@/app/api/_utils/requireOwner";
+import { decideSignIn, staffUserIdForSession, SIGN_IN_DENIED_PATH } from "./signInAccess";
 import { InvalidCredentialsError } from "../models/errors/InvalidCredentialsError";
 import { UnknownUserError } from "../models/errors/UnknownUserError";
 import UserAlreadyExistsError from "../models/errors/UserAlreadyExistsError";
@@ -39,13 +40,15 @@ export const getSession = async ({
     where: {
       webUserId: token.sub!,
     },
+    select: { id: true, email: true },
   });
 
   return {
     ...session,
     user: {
       ...session.user,
-      userId: appUser?.id,
+      // only the owner receives a staff userId; existing non-owner app_users rows stay in the DB unused
+      userId: staffUserIdForSession({ email: session.user?.email, appUserEmail: appUser?.email, appUserId: appUser?.id }),
     },
   };
 };
@@ -59,44 +62,62 @@ const isAgentLogin = () => {
   }
 };
 
+/** An existing agent-code record for this email (bound Google email or the email Itzik registered on the code). */
+async function hasAgentRecord(email: string) {
+  const norm = email.trim().toLowerCase();
+  if (!norm) return false;
+  const row = await prisma.agentCode.findFirst({
+    where: {
+      OR: [
+        { googleEmail: norm },
+        { agentEmail: { equals: norm, mode: "insensitive" } },
+      ],
+    },
+    select: { id: true },
+  });
+  return !!row;
+}
+
+/**
+ * NextAuth signIn callback. Returns true to allow, or a URL to deny and show "אין הרשאה".
+ * Only the owner (isOwnerEmail) may be created/linked as staff. Agents keep a non-staff session.
+ * Everyone else is rejected. No app_users rows are deleted.
+ */
 export const signIn = async (session: any) => {
+  const email = session?.user?.email as string | undefined;
   try {
-    let additionalUserData = {};
+    const agentLogin = isAgentLogin();
+    const agentRecord = !isOwnerEmail(email) && !!email && (await hasAgentRecord(email));
+    const decision = decideSignIn({ email, agentLogin, agentRecord });
+    if (decision === "deny") return SIGN_IN_DENIED_PATH;
+    if (decision === "agent") return true;
+
+    // owner: link or create the app_users row so the session can carry a staff userId
     let userInDB = await prisma.appUser.findFirst({
-      where: {
-        webUserId: session.user.id,
-      },
+      where: { webUserId: session.user.id },
     });
 
     if (!userInDB) {
-      let oldUser = await prisma.appUser.findFirst({
-        where: {
-          email: session.user.email,
-        },
-      });
-      if (oldUser && oldUser.webUserId !== session.user.id) {
+      const wanted = (email || "").trim().toLowerCase();
+      const matches = wanted
+        ? await prisma.$queryRaw<{ id: string }[]>`SELECT id FROM app_users WHERE lower(trim(email)) = ${wanted} LIMIT 1`
+        : [];
+      const existingId = matches[0]?.id;
+      if (existingId) {
         try {
-          const oldUser = await prisma.appUser.update({
-            where: {
-              email: session.user.email,
-            },
+          await prisma.appUser.update({
+            where: { id: existingId },
             data: {
               webUserId: session.user.id,
               displayName: session.user.name,
               photoURL: session.user.image,
             },
           } as any);
-          additionalUserData = { ...oldUser };
         } catch (e: any) {
           loggerServer.error("Error signing in", session.user.id, { error: e });
         }
-      } else if (isAgentLogin() && !(await isMessagesEmail(session.user.email))) {
-        // A travel agent signing in from the public pages is NOT staff: no app_users row, so no session userId,
-        // so every staff/owner API (requireUser / requireOwner) keeps answering 401 for them.
-        // Exception: an email on the messages allowlist gets both accesses from this one sign-in (app_users + agent code).
-        return { ...session };
       } else {
-        const newUser = await prisma.appUser.create({
+        await prisma.appUser.create({
           data: {
             id: session.user.id,
             email: session.user.email || "",
@@ -109,15 +130,13 @@ export const signIn = async (session: any) => {
             isActive: true,
           },
         });
-        additionalUserData = { ...newUser };
       }
     }
 
-    return {
-      ...session,
-      ...additionalUserData,
-    };
+    return true;
   } catch (e: any) {
-    loggerServer.error("Error signing in", session.user.id, { error: e });
+    loggerServer.error("Error signing in", session?.user?.id, { error: e });
+    // never lock the owner out because of a later error; anyone else stays denied
+    return isOwnerEmail(email) ? true : SIGN_IN_DENIED_PATH;
   }
 };
