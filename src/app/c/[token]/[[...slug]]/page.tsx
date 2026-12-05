@@ -8,6 +8,7 @@ import { HomeView, PathView, titleForPath } from "@/app/(content)/sochnim/pages"
 import { DEEPSIAM_CATALOG_TOKEN, seoForPath as dsSeo } from "@/app/(content)/deepsiam/catalog";
 import { getCategoryByShareToken, pathInCategoryScope } from "@/app/(content)/deepsiam/categoryShare";
 import * as ds from "@/app/(content)/deepsiam/pages";
+import IpadAutoRedirect from "@/app/ipad/IpadAutoRedirect";
 
 /**
  * Public, login-free, read-only copy of a whole catalog, reached only by its unguessable token:
@@ -68,6 +69,7 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
   if (!view) notFound();
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
+      {params.token === CATALOG_SHARE_TOKEN && <IpadAutoRedirect token={params.token} slug={params.slug} />}
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">
         {params.token === CATALOG_SHARE_TOKEN && <AgentCircleRow homeHref={`/c/${CATALOG_SHARE_TOKEN}`} />}
         {view}

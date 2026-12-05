@@ -76,7 +76,7 @@ export default function AuthProvider({
   }, [currentUser]);
 
   // Shared price lists (/p/<token>) and shared products (/s/<token>), shared packages (/k/<token>) are public and standalone: never redirect them.
-  const isPublicShare = pathname === "/" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/");
+  const isPublicShare = pathname === "/" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/");
   // /messages is gated in its server page (login redirect or "אין הרשאה"). Render it so that gate runs.
   const isMessagesGate = pathname === "/messages";
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;
