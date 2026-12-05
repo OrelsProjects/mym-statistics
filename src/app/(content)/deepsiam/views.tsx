@@ -19,7 +19,7 @@ function HeadingText({ text }: { text: string }) {
     <>
       {parts.map((part, i) =>
         /[A-Za-z]/.test(part) ? (
-          <bdi key={i} dir="ltr">
+          <bdi key={i} dir="ltr" className="inline-block max-w-full">
             {part}
           </bdi>
         ) : (
