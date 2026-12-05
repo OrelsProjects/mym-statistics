@@ -62,8 +62,8 @@ function Price({ p, big }: { p: Product; big?: boolean }) {
       <span className={`${big ? "text-2xl" : "text-lg"} font-black tabular-nums text-[#0F172A]`} dir="ltr">{p.price}</span>
       {discount != null && (
         <span className="mt-0.5 flex items-baseline gap-1.5 border-t border-[#00B2DD]/25 pt-0.5" data-testid="discount-price">
-          <span className={`${big ? "text-xs" : "text-[0.7rem]"} font-bold text-[#C2410C]`}>{DISCOUNT_LABEL}</span>
-          <span className={`${big ? "text-lg" : "text-base"} font-black tabular-nums text-[#C2410C]`} dir="ltr">{fmtDiscountPrice(discount)}</span>
+          <span className={`${big ? "text-xs" : "text-[0.7rem]"} font-bold text-[#7C3AED]`}>{DISCOUNT_LABEL}</span>
+          <span className={`${big ? "text-lg" : "text-base"} font-black tabular-nums text-[#7C3AED]`} dir="ltr">{fmtDiscountPrice(discount)}</span>
         </span>
       )}
     </span>
