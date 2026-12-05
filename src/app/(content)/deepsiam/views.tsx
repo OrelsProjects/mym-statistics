@@ -55,7 +55,7 @@ export function CategoryTile({ path, title, banner, base }: { path: string; titl
 
 function Price({ p, big }: { p: Product; big?: boolean }) {
   if (!p.price) return <span className="text-xs font-semibold text-[#94A3B8]">ללא מחיר באתר</span>;
-  const discount = discountPriceOf(p.price);
+  const discount = discountPriceOf(p.price, p.id);
   return (
     <span className={`${big ? "rounded-2xl px-4 py-2" : "rounded-xl px-3 py-1"} flex flex-col`} style={{ background: `${BLUE}14`, boxShadow: `inset 0 0 0 1px ${BLUE}55` }}>
       {big && <span className="text-[0.7rem] font-bold text-[#64748B]">מחיר</span>}
