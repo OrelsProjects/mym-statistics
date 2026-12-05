@@ -54,7 +54,7 @@ export default function SearchBox({
                 setTab(tab === "package" ? "search" : "package");
                 setOpened(true);
               }}
-              className="flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-black leading-none text-white transition active:scale-95"
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-black leading-none text-white transition active:scale-95"
               style={{
                 background: tab === "package"
                   ? "linear-gradient(135deg, #E03900 0%, #FF2D55 100%)"
