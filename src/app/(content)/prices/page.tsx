@@ -1,4 +1,5 @@
 import { getPriceListsWithOverrides, isOwnerSession } from "@/lib/supplierPriceOverrides.server";
+import { SUPPLIERS_LIST_ID } from "@/lib/supplierPriceOverrides";
 import PricesClient from "./PricesClient";
 import type { Metadata } from "next";
 
@@ -8,5 +9,6 @@ export const dynamic = "force-dynamic";
 
 export default async function PricesPage() {
   const [lists, canEdit] = await Promise.all([getPriceListsWithOverrides(), isOwnerSession()]);
-  return <PricesClient lists={lists} canEdit={canEdit} />;
+  // supplier prices are for the owner only: other staff never receive that list
+  return <PricesClient lists={canEdit ? lists : lists.filter(l => l.id !== SUPPLIERS_LIST_ID)} canEdit={canEdit} />;
 }

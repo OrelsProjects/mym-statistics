@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PRICE_LISTS, findListByToken, isSimple } from "@/app/(content)/prices/priceLists";
 import { PriceListView, SimpleListView } from "@/app/(content)/prices/priceViews";
+import { SUPPLIERS_LIST_ID } from "@/lib/supplierPriceOverrides";
 import { getPriceListsWithOverrides, isOwnerSession } from "@/lib/supplierPriceOverrides.server";
 
 /**
@@ -18,6 +19,7 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { token: string } }): Metadata {
   const list = findListByToken(params.token);
+  if (list?.id === SUPPLIERS_LIST_ID) return { title: "מחירון", robots: { index: false, follow: false } };
   const title = list ? `מחירון ${list.tab ?? list.title} – דיפ סיאם אילת` : "מחירון – דיפ סיאם אילת";
   const description = list ? `מחירון ${list.tab ?? ""} של דיפ סיאם באילת${list.title ? `: ${list.title}` : ""}. המחירים המעודכנים מוצגים בעמוד.` : undefined;
   return {
@@ -32,6 +34,8 @@ export default async function SharedPriceListPage({ params }: { params: { token:
   const staticList = findListByToken(params.token);
   if (!staticList) notFound();
   const [lists, canEdit] = await Promise.all([getPriceListsWithOverrides(), isOwnerSession().catch(() => false)]);
+  // the suppliers list is owner-only: anyone else (guest, agent, other staff) gets a 404 with no price data
+  if (staticList.id === SUPPLIERS_LIST_ID && !canEdit) notFound();
   const list = lists.find(l => l.shareToken === params.token) ?? staticList;
   const color = list.color ?? "#00C2FF";
 
