@@ -22,8 +22,8 @@
 .ipad-root .ipad-cols > div > h3 { break-after: avoid-column; }
 
 /* package builder: bigger touch targets and the finished package in two columns */
-.ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] button { min-height: 3rem; }
-.ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] input { min-height: 3rem; }
+.ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] button { min-height: 3.75rem; }
+.ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] input { min-height: 3.75rem; font-size: 1.125rem; }
 .ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] > div:last-child { padding: 1.25rem; gap: 0.75rem; }
 .ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] > div:last-child > div[class*="justify-"] > div[class*="max-w-"] { max-width: 70%; font-size: 1.05rem; }
 
@@ -42,4 +42,87 @@
 }
 @media (min-width: 1280px) {
   .ipad-root .ipad-builder [data-testid="package"] > button { width: calc(42% - 1.25rem); }
+}
+
+/* the package-reset button spans the full content width, not only the actions column */
+.ipad-root .ipad-builder [data-testid="package"] > [data-testid="reset-package"],
+.ipad-root .ipad-builder [data-testid="package"] > [data-testid="reset-package-confirm"] {
+  clear: both;
+  width: 100%;
+  margin-right: 0;
+}
+
+
+/* desert-and-sea header photo + drifting clouds (iPad presentation only) */
+.desert-sea-hero .desert-sea-clouds {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.desert-sea-hero .desert-sea-cloud {
+  position: absolute;
+  top: 8%;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0) 70%);
+  filter: blur(2px);
+  animation: desert-sea-drift linear infinite;
+}
+.desert-sea-hero .desert-sea-cloud.c1 { width: 9rem; top: 6%; right: 8%; animation-duration: 36s; animation-delay: -8s; opacity: 0.7; }
+.desert-sea-hero .desert-sea-cloud.c2 { width: 13rem; height: 3rem; top: 14%; right: 0; animation-duration: 52s; animation-delay: -20s; opacity: 0.55; }
+.desert-sea-hero .desert-sea-cloud.c3 { width: 7rem; height: 2rem; top: 4%; right: 22%; animation-duration: 44s; animation-delay: -30s; opacity: 0.6; }
+@keyframes desert-sea-drift {
+  0% { transform: translateX(20%); }
+  100% { transform: translateX(-160%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desert-sea-hero .desert-sea-cloud { animation: none; }
+}
+
+
+/* Extra-large presentation tap targets (56–64px). iPad route only; colours and shapes stay the same. */
+.ipad-root { --ipad-tap: 3.75rem; }
+.ipad-root .ipad-nav-item {
+  min-height: 3.75rem;
+  font-size: 1.15rem;
+  padding-inline: 1.15rem;
+  margin-block: 0.15rem;
+}
+.ipad-root button,
+.ipad-root a,
+.ipad-root [role="button"],
+.ipad-root [role="tab"],
+.ipad-root summary,
+.ipad-root input:not([type="hidden"]),
+.ipad-root select {
+  min-height: var(--ipad-tap);
+  font-size: 1.125rem;
+}
+.ipad-root button,
+.ipad-root a,
+.ipad-root [role="button"],
+.ipad-root [role="tab"] {
+  padding-inline: 1.15rem;
+}
+.ipad-root .ipad-builder section[aria-label="הרכיבו חבילה"] .flex-wrap { gap: 0.75rem; }
+.ipad-root [data-testid="agent-login"] {
+  width: 4.25rem;
+  height: 4.25rem;
+  min-height: 4.25rem;
+  padding: 0;
+  font-size: 0.8rem;
+}
+.ipad-root [data-testid="site-login"] {
+  min-height: var(--ipad-tap);
+  padding-inline: 1.25rem;
+  font-size: 1.05rem;
+}
+.ipad-root [data-testid="ipad-gallery"] button { padding-inline: 0; }
+.ipad-root nav[aria-label="ניווט"] a { min-height: var(--ipad-tap); padding-inline: 1.1rem; font-size: 1.05rem; }
+
+html.ipad-presentation [data-testid="agent-code-prompt"] input,
+html.ipad-presentation [data-testid="agent-code-prompt"] button {
+  min-height: var(--ipad-tap, 3.75rem);
+  font-size: 1.125rem;
 }

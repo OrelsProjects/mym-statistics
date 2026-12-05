@@ -11,6 +11,7 @@ import AgentCircle, { SiteAccountButton } from "@/components/agent/AgentCircle";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import IpadSearch from "./IpadSearch";
 import IpadGallery from "./IpadGallery";
+import DesertSeaHero from "./DesertSeaHero";
 
 const card = "rounded-[1.75rem] bg-white p-6 shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0]";
 const GRID_TILES = "grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-5";
@@ -47,11 +48,12 @@ async function Shell({ base, active, crumbsFor, children }: { base: string; acti
           ))}
         </nav>
         <div className="mt-auto pt-2">
-          <ShareButton token={CATALOG_SHARE_TOKEN} title="אתר סוכנים" basePath="/c" label="שיתוף האתר" className="!h-14 w-full !text-base" />
+          <ShareButton token={CATALOG_SHARE_TOKEN} title="אתר סוכנים" basePath="/c" label="שיתוף האתר" className="!h-16 w-full !text-lg" />
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-5 pb-12 pt-5 xl:px-8">
         <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-5">
+          <DesertSeaHero />
           <IpadSearch items={searchIndex().filter(i => !removed.has(i.id))} base={base} />
           {crumbsFor && <Crumbs path={crumbsFor} base={base} />}
           {children}
@@ -88,7 +90,7 @@ function IpadProductCard({ p, base }: { p: Product; base: string }) {
       </Link>
       <div className="flex items-center justify-between gap-2 px-4 pb-4 pt-1">
         <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={levelOf(p)} variant="card" />
-        <ShareButton token={p.shareToken} title={p.name} basePath="/s" className="!min-h-12 !px-4" />
+        <ShareButton token={p.shareToken} title={p.name} basePath="/s" className="!min-h-16 !px-5 !text-lg" />
       </div>
     </article>
   );
@@ -102,7 +104,7 @@ function InfoCard({ i, base }: { i: InfoPage; base: string }) {
         <span className="min-w-0 flex-1 break-words text-base font-extrabold text-[#0F172A]">{i.title}</span>
         <ChevronLeft className="h-5 w-5 shrink-0 text-[#CBD5E1]" />
       </Link>
-      <ShareButton token={i.shareToken} title={i.title} basePath="/s" className="!min-h-12 !px-4" />
+      <ShareButton token={i.shareToken} title={i.title} basePath="/s" className="!min-h-16 !px-5 !text-lg" />
     </div>
   );
 }
@@ -139,7 +141,7 @@ export async function IpadHome({ base }: { base: string }) {
         >
           <Sparkles className="absolute left-5 top-5 h-14 w-14 opacity-30" />
           <span className="text-3xl font-black">הרכיבו חבילה</span>
-          <span className="inline-flex min-h-12 w-fit items-center rounded-full bg-white/25 px-5 text-base font-extrabold">למעבר לבונה החבילה</span>
+          <span className="inline-flex min-h-16 w-fit items-center rounded-full bg-white/25 px-5 text-base font-extrabold">למעבר לבונה החבילה</span>
         </Link>
       </section>
       <div className={GRID_TILES}>
@@ -198,7 +200,7 @@ function CategoryPage({ c, title, base, removed }: { c: Category; title: string;
       {c.iframe && (
         <section className={`${card} flex flex-col items-center gap-3 !py-8 text-center`}>
           <p className="text-base font-semibold text-[#64748B]">ההזמנה ב{title} נעשית במערכת הזמנות חיצונית באתר המקורי.</p>
-          <a href={c.source} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-1.5 rounded-full bg-[#0F172A] px-5 text-base font-extrabold text-white">
+          <a href={c.source} target="_blank" rel="noopener noreferrer" className="flex min-h-16 items-center gap-1.5 rounded-full bg-[#0F172A] px-5 text-base font-extrabold text-white">
             לפתיחה ב-sochnim.net <ExternalLink className="h-4 w-4" />
           </a>
         </section>
@@ -237,7 +239,7 @@ function ProductPage({ p }: { p: Product }) {
               <h1 className="break-words text-4xl font-black leading-tight text-[#0F172A]">{p.seo?.h1 ?? p.name}</h1>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={level} variant="detail" />
-                <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" className="!min-h-12 !px-5 !text-base" />
+                <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" className="!min-h-16 !px-5 !text-lg" />
               </div>
               {p.seo?.intro?.length ? (
                 <div className="text-base font-semibold leading-relaxed text-[#64748B]">{p.seo.intro.map((b, i) => <p key={i}>{b.text}</p>)}</div>
@@ -273,7 +275,7 @@ function ProductPage({ p }: { p: Product }) {
         <section className={`${card} grid items-start gap-3 lg:grid-cols-2`}>
           {qa.map((q, i) => (
             <details key={i} className="rounded-xl bg-[#F8FAFC] px-4 py-3 ring-1 ring-[#E2E8F0]">
-              <summary className="min-h-11 cursor-pointer py-2 text-base font-extrabold text-[#0F172A]">{q.q}</summary>
+              <summary className="min-h-16 cursor-pointer py-2 text-base font-extrabold text-[#0F172A]">{q.q}</summary>
               <div className="pt-2"><ContentBlocks blocks={q.a} /></div>
             </details>
           ))}
@@ -296,7 +298,7 @@ function InfoPage_({ i }: { i: InfoPage }) {
       <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {i.images.length > 0 && <IpadGallery images={i.images} alt={i.title} />}
         <div className="flex flex-col gap-4">
-          <div className="flex justify-start"><ShareButton token={i.shareToken} title={i.title} basePath="/s" className="!min-h-12 !px-5 !text-base" /></div>
+          <div className="flex justify-start"><ShareButton token={i.shareToken} title={i.title} basePath="/s" className="!min-h-16 !px-5 !text-lg" /></div>
           {i.seo?.intro?.length ? <section className={card}><ContentBlocks blocks={i.seo.intro} /></section> : null}
         </div>
       </section>

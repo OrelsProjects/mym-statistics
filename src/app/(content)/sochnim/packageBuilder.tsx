@@ -61,6 +61,38 @@ function Bubble({ m, avatar }: { m: Msg; avatar?: boolean }) {
   );
 }
 
+
+/** Clear cancel of a finished package: back to the first question, with nothing selected. */
+function ResetPackageButton({ onReset }: { onReset: () => void }) {
+  const [ask, setAsk] = useState(false);
+  if (!ask) {
+    return (
+      <button
+        type="button"
+        data-testid="reset-package"
+        onClick={() => setAsk(true)}
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-[#DC2626] bg-white px-4 py-2.5 text-base font-extrabold text-[#DC2626] transition active:scale-[0.98]"
+      >
+        <RotateCcw className="h-5 w-5 shrink-0" />
+        ביטול החבילה והתחלה מחדש
+      </button>
+    );
+  }
+  return (
+    <div data-testid="reset-package-confirm" className="flex flex-col gap-2 rounded-2xl bg-[#FEF2F2] p-3 ring-1 ring-[#FECACA]">
+      <p className="text-sm font-extrabold text-[#991B1B]">לבטל את החבילה ולהתחיל מחדש?</p>
+      <div className="flex gap-2">
+        <button type="button" data-testid="reset-package-yes" onClick={onReset} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#DC2626] px-4 text-sm font-extrabold text-white transition active:scale-[0.98]">
+          כן, לבטל
+        </button>
+        <button type="button" data-testid="reset-package-no" onClick={() => setAsk(false)} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-white px-4 text-sm font-extrabold text-[#0F172A] ring-1 ring-[#CBD5E1] transition active:scale-[0.98]">
+          לא
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [step, setStep] = useState<Step>("interests");
@@ -110,6 +142,11 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   }, []);
 
   useEffect(() => {
+    const stepEl = typeof document !== "undefined" ? document.querySelector<HTMLElement>("[data-testid='builder-step']") : null;
+    if (stepEl && (step === "days" || step === "hours" || step === "dates")) {
+      stepEl.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     if (msgs.length > 2) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); // html scroll-padding-top + section scroll-mt keep this clear of the sticky agent bar
   }, [msgs, step, pkg.length, adding, shared, qMsgs.length, qStep]);
 
@@ -165,11 +202,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const answerDates = (text: string | null) => {
     const t = text?.trim().slice(0, 40) || "";
     setDates(t);
-    if (starter) {
-      say({ from: "user", text: t || "עוד לא נקבע" });
-      finish(starter.days, starter.hours, t);
-      return;
-    }
+    // always ask days then hours after dates, also when a ready-made starter was chosen
     say({ from: "user", text: t || "עוד לא נקבע" }, { from: "bot", text: "לכמה ימים תרצו את החבילה?" });
     setStep("days");
   };
@@ -211,11 +244,19 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   };
 
   const restart = () => {
-    setMsgs([{ from: "bot", text: "מתחילים מחדש 🙂 " + GREETING }]);
+    setMsgs([{ from: "bot", text: GREETING }]);
     setStarter(null);
     setQStep("ask");
     setQMsgs([]);
     setQFile(null);
+    setQErr(null);
+    setQFormat("pdf");
+    setTried(false);
+    setPromo(false);
+    setCopied(false);
+    setQ("");
+    setPeopleInput("");
+    setDatesInput("");
     setBase([]);
     setTier(null);
     setAskKeep(null);
@@ -453,7 +494,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       <div className="flex items-center gap-2 bg-[#070B1A] px-3.5 py-2.5 text-white">
         <Sparkles className="h-5 w-5 text-[#F95C19]" />
         <span className="text-base font-black">הרכיבו חבילה</span>
-        {step !== "interests" && (
+        {step !== "interests" && step !== "built" && (
           <button onClick={restart} className="mr-auto flex min-h-11 items-center gap-1 rounded-full bg-white/10 px-3 text-xs font-bold text-white/90">
             <RotateCcw className="h-3.5 w-3.5" /> מחדש
           </button>
@@ -531,7 +572,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
         )}
 
         {step === "dates" && (
-          <div className="flex flex-col gap-2 pt-1">
+          <div className="relative z-10 flex scroll-mt-28 flex-col gap-2 pt-1" data-testid="builder-step" data-step="dates">
             <div className="flex flex-wrap gap-2">
               {["השבוע", "בחודש הקרוב", "בעוד כמה חודשים"].map(d => <button key={d} onClick={() => answerDates(d)} className={chip}>{d}</button>)}
               <button onClick={() => answerDates(null)} className={`${chip} !bg-transparent !text-[#64748B]`}>עוד לא נקבע</button>
@@ -557,7 +598,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
 
 
         {step === "days" && (
-          <div className="flex flex-col gap-2 pt-1">
+          <div className="relative z-10 flex scroll-mt-28 flex-col gap-2 pt-1" data-testid="builder-step" data-step="days">
             <div className="flex flex-wrap gap-2">
               {DAYS_CHIPS.map(d => <button key={d.label} onClick={() => answerDays(d.label)} className={chip}>{d.label}</button>)}
               <button onClick={() => answerDays(null)} className={`${chip} !bg-transparent !text-[#64748B]`}>דלג</button>
@@ -582,7 +623,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
         )}
 
         {step === "hours" && (
-          <div className="flex flex-col gap-2 pt-1">
+          <div className="relative z-10 flex scroll-mt-28 flex-col gap-2 pt-1" data-testid="builder-step" data-step="hours">
             <div className="flex flex-wrap gap-2">
               {HOURS_CHIPS.map(h => <button key={h.label} onClick={() => answerHours(h.label)} className={chip}>{h.label}</button>)}
               <button onClick={() => answerHours(null)} className={`${chip} !bg-transparent !text-[#64748B]`}>דלג</button>
@@ -608,6 +649,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
 
         {step === "built" && (
           <div className="flex flex-col gap-2.5 pt-1" data-testid="package">
+            <ResetPackageButton onReset={restart} />
             {(people || dates || days || hours || group || tierLabel) && (
               <div className="flex flex-wrap gap-2 text-xs font-bold">
                 {group && <span className={pill}>🧭 {group}</span>}
@@ -843,6 +885,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                 )}
               </div>
             )}
+            <ResetPackageButton onReset={restart} />
           </div>
         )}
         {promo && <BecomeAgentPopup onClose={() => setPromo(false)} />}

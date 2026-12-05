@@ -15,10 +15,10 @@ export default function IpadGallery({ images, alt }: { images: string[]; alt: st
         <img src={images[i]} alt={i === 0 ? alt : ""} className="block aspect-[4/3] w-full object-cover" />
         {n > 1 && (
           <>
-            <button aria-label="התמונה הבאה" onClick={() => go(1)} className="absolute left-3 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur active:scale-95">
+            <button aria-label="התמונה הבאה" onClick={() => go(1)} className="absolute left-3 top-1/2 flex h-16 w-16 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur active:scale-95">
               <ChevronLeft className="h-7 w-7" />
             </button>
-            <button aria-label="התמונה הקודמת" onClick={() => go(-1)} className="absolute right-3 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur active:scale-95">
+            <button aria-label="התמונה הקודמת" onClick={() => go(-1)} className="absolute right-3 top-1/2 flex h-16 w-16 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur active:scale-95">
               <ChevronRight className="h-7 w-7" />
             </button>
             <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-3 py-1 text-sm font-bold text-white" dir="ltr">{i + 1} / {n}</span>

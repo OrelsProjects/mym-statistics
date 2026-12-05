@@ -17,14 +17,14 @@ export default function IpadSearch({ items, base }: { items: (SearchItem & { dis
   const found = useMemo(() => (query ? items.filter(i => norm(`${i.name} ${i.short} ${i.cat}`).includes(query)).slice(0, 30) : []), [items, query]);
   return (
     <div className="flex flex-col gap-3">
-      <label className="flex h-14 min-w-0 items-center gap-3 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-[#E2E8F0] focus-within:ring-2 focus-within:ring-[#F95C19]">
+      <label className="flex h-16 min-w-0 items-center gap-3 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-[#E2E8F0] focus-within:ring-2 focus-within:ring-[#F95C19]">
         <Search className="h-6 w-6 shrink-0 text-[#94A3B8]" />
         <input
           value={q}
           onChange={e => setQ(e.target.value)}
           placeholder="חיפוש בכל הקטלוג"
           data-testid="ipad-search"
-          className="min-w-0 flex-1 bg-transparent text-lg font-semibold text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
+          className="min-w-0 flex-1 bg-transparent text-xl font-semibold text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
         />
         {q && (
           <button onClick={() => setQ("")} aria-label="ניקוי חיפוש" className="flex h-11 w-11 items-center justify-center rounded-full text-[#64748B]">
