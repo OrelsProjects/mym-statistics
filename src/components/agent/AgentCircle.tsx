@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { signIn, signOut } from "next-auth/react";
@@ -127,33 +127,6 @@ function LoginPrompt({ onClose }: { onClose: () => void }) {
 }
 
 
-const MENU_MARGIN_PX = 12;
-const MENU_PANEL =
-  "absolute top-[calc(100%+8px)] z-50 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0]";
-
-/** Keep a fly-out menu fully inside the viewport, with a small side margin. */
-function useClampedMenu(open: boolean) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!open || !el) return;
-    const place = () => {
-      el.style.transform = "";
-      const r = el.getBoundingClientRect();
-      const vw = window.innerWidth;
-      let dx = 0;
-      if (r.left < MENU_MARGIN_PX) dx = MENU_MARGIN_PX - r.left;
-      if (r.right + dx > vw - MENU_MARGIN_PX) dx -= r.right + dx - (vw - MENU_MARGIN_PX);
-      el.style.transform = dx ? `translateX(${dx}px)` : "";
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [open]);
-  return ref;
-}
-
-
 /** Pages an owner/staff can jump to from the catalog. Owner-only ones are shown to the owner only (and are also gated on the server). */
 const STAFF_LINKS: { href: string; label: string; ownerOnly?: boolean }[] = [
   { href: "/messages", label: "הודעות וניהול" },
@@ -217,15 +190,14 @@ function StaffMenu({ owner, onLogout }: { owner: boolean; onLogout: () => void }
   const [open, setOpen] = useState(false);
   const close = React.useCallback(() => setOpen(false), []);
   const box = useOutside(open, close);
-  const menuRef = useClampedMenu(open);
   const links = STAFF_LINKS.filter(l => owner || !l.ownerOnly);
   return (
-    <div ref={box} className="relative min-w-0 flex-1">
+    <div ref={box} className="min-w-0 flex-1">
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} data-testid="staff-screens-button" className={`${BTN} w-full text-white`} style={CIRCLE_BG}>
         <LayoutDashboard className="h-5 w-5" aria-hidden /> מסכי צוות
       </button>
       {open && (
-        <div ref={menuRef} className={`${MENU_PANEL} right-0 w-72`} dir="rtl" role="menu" data-testid="staff-screens-menu">
+        <div className="absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0] sm:mx-auto sm:max-w-sm" dir="rtl" role="menu" data-testid="staff-screens-menu">
           <div className="flex flex-col gap-0.5">
             {links.map(l => (
               <Link key={l.href} href={l.href} role="menuitem" className="rounded-xl px-3 py-2.5 text-sm font-extrabold text-[#334155] hover:bg-[#F8FAFC]">{l.label}</Link>
@@ -300,7 +272,7 @@ export function AccessControls({ variant = "row" }: { variant?: "row" | "stack" 
 
   if (mode === "admin") {
     return (
-      <div className={wrap} data-testid="access-controls" data-mode="admin">
+      <div className={`${wrap} relative`} data-testid="access-controls" data-mode="admin">
         <div className={chipCls} data-testid="mode-badge">
           <ShieldCheck className="h-5 w-5 shrink-0 text-[#16A34A]" aria-hidden />
           <span className="truncate text-sm font-black text-[#0F172A]">מצב מנהל</span>
