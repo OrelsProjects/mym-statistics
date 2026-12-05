@@ -4,6 +4,7 @@
  */
 import raw from "./data/catalog.json";
 import discountOverrides from "./data/discount-overrides.json";
+import imageOverrides from "./data/image-overrides.json";
 
 export type Block = { t: "h" | "h3" | "p" | "li"; text: string };
 export interface SubCat { title: string; banner: string | null; path: string }
@@ -34,6 +35,16 @@ interface Catalog {
 }
 
 export const CATALOG = raw as unknown as Catalog;
+
+/** Local product photos that should survive a recrawl of catalog.json. */
+const IMAGE_OVERRIDES = imageOverrides as Record<string, { thumb: string; images: string[] }>;
+for (const [id, img] of Object.entries(IMAGE_OVERRIDES)) {
+  const p = CATALOG.products[id];
+  if (!p) continue;
+  p.thumb = img.thumb;
+  p.images = img.images;
+}
+
 export const ROOT = "/deepsiam";
 export const PRODUCTS = Object.values(CATALOG.products);
 const byPath = new Map(PRODUCTS.map(p => [p.path, p]));
