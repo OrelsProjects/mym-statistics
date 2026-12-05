@@ -150,12 +150,15 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
   @media (min-width: 1366px) {
     .ipad-root { --ipad-hero-h: calc(15rem + env(safe-area-inset-top, 0px)); } /* 240px at 1366 wide */
   }
-  .ipad-hero-bleed-wrap { display: block; }
-  .ipad-hero-inmain { display: none; }
-  .desert-sea-hero-bleed {
+  .ipad-hero-bleed-wrap {
+    display: block;
     position: sticky;
     top: 0;
     z-index: 40;
+    width: 100%;
+  }
+  .ipad-hero-inmain { display: none; }
+  .desert-sea-hero-bleed {
     width: 100%;
     height: var(--ipad-hero-h);
     border-radius: 0;
