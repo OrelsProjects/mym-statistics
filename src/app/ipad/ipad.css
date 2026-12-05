@@ -220,15 +220,15 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
 }
 
 
-/* Home "הרכיבו חבילה" control: a 130px circle (half the previous 260px-tall card), still easy to tap. */
+/* Home "הרכיבו חבילה" control: a 260px circle. */
 .ipad-root a.ipad-home-package {
-  width: 130px;
-  height: 130px;
-  min-width: 130px;
-  min-height: 130px;
-  max-width: 130px;
-  max-height: 130px;
-  padding: 0.5rem;
-  font-size: 0.95rem;
+  width: 260px;
+  height: 260px;
+  min-width: 260px;
+  min-height: 260px;
+  max-width: 260px;
+  max-height: 260px;
+  padding: 1rem;
+  font-size: 1.6rem;
   line-height: 1.15;
 }

@@ -145,11 +145,11 @@ export async function IpadHome({ base }: { base: string }) {
           href={`${base}/package`}
           data-testid="ipad-home-package"
           aria-label="הרכיבו חבילה"
-          className="ipad-home-package relative flex h-[130px] w-[130px] shrink-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full p-2 text-center text-white shadow-[0_10px_30px_rgba(255,61,20,0.35)] active:scale-[0.99]"
+          className="ipad-home-package relative flex h-[260px] w-[260px] shrink-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full p-2 text-center text-white shadow-[0_10px_30px_rgba(255,61,20,0.35)] active:scale-[0.99]"
           style={{ background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" }}
         >
-          <Sparkles className="h-7 w-7 shrink-0" />
-          <span className="text-[0.95rem] font-black leading-tight">הרכיבו חבילה</span>
+          <Sparkles className="h-12 w-12 shrink-0" />
+          <span className="text-[1.6rem] font-black leading-tight">הרכיבו חבילה</span>
         </Link>
       </section>
       <div className={GRID_TILES}>
