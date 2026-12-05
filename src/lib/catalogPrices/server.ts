@@ -19,7 +19,9 @@ export const isCatalogItem = (id: string) => ORIGINAL.has(id);
 export const fmtPrice = (n: number) => `₪${n.toLocaleString("en-US")}.00`;
 
 let cache: { at: number; map: Record<string, number> } | null = null;
-const TTL = 30_000;
+// Long cache only while `next build` renders hundreds of pages. At runtime an ISR re-render may run on another
+// instance right after an inline price save (whose clearPriceCache only reaches its own instance), so keep it short.
+const TTL = process.env.NEXT_PHASE === "phase-production-build" ? 30_000 : 2_000;
 
 export function clearPriceCache() {
   cache = null;

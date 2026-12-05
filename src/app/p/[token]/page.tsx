@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PRICE_LISTS, findListByToken, isSimple } from "@/app/(content)/prices/priceLists";
 import { PriceListView, SimpleListView } from "@/app/(content)/prices/priceViews";
-import { getPriceListsWithOverrides } from "@/lib/supplierPriceOverrides.server";
+import { getPriceListsWithOverrides, isOwnerSession } from "@/lib/supplierPriceOverrides.server";
 
 /**
  * Public, login-free view of ONE price list, reached only by its unguessable share token.
  * No site navigation, footer or links into the rest of the app.
+ * Itzik's staff session (owner) gets the same tap-to-edit prices as /prices; the save APIs re-check the owner.
  */
 // Fresh on every request so a saved override is visible immediately on the share link.
 export const dynamic = "force-dynamic";
@@ -30,7 +31,8 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
 export default async function SharedPriceListPage({ params }: { params: { token: string } }) {
   const staticList = findListByToken(params.token);
   if (!staticList) notFound();
-  const list = (await getPriceListsWithOverrides()).find(l => l.shareToken === params.token) ?? staticList;
+  const [lists, canEdit] = await Promise.all([getPriceListsWithOverrides(), isOwnerSession().catch(() => false)]);
+  const list = lists.find(l => l.shareToken === params.token) ?? staticList;
   const color = list.color ?? "#00C2FF";
 
   return (
@@ -45,9 +47,9 @@ export default async function SharedPriceListPage({ params }: { params: { token:
           </div>
         </header>
         {isSimple(list) ? (
-          <SimpleListView list={list} color={color} shareToken={list.shareToken} />
+          <SimpleListView list={list} color={color} shareToken={list.shareToken} canEdit={canEdit} />
         ) : (
-          <PriceListView list={list} shareToken={list.shareToken} />
+          <PriceListView list={list} shareToken={list.shareToken} canEdit={canEdit} />
         )}
         <p className="pt-2 text-center text-xs font-semibold text-[#94A3B8]">Deep Siam · אילת</p>
       </div>

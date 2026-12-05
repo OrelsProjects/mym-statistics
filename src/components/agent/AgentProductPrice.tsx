@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { EditablePrice } from "./EditablePrice";
 
 export type AgentPriceEntry = { consumer: number | null; agent: number | null };
 export type AgentPricesState =
   | { status: "loading" | "anon"; prices: Record<string, AgentPriceEntry> }
-  | { status: "agent"; prices: Record<string, AgentPriceEntry> };
+  | { status: "agent"; prices: Record<string, AgentPriceEntry> }
+  /** Itzik's staff session: both prices shown and inline-editable (the save API re-checks the owner server-side) */
+  | { status: "staff"; prices: Record<string, AgentPriceEntry> };
 
 const ORANGE = "#F95C19";
 const AGENT = "#C2410C";
@@ -40,10 +43,12 @@ function start() {
   fetch("/api/agent/prices", { cache: "no-store", credentials: "same-origin" })
     .then(async r => {
       if (!r.ok) return null;
-      return parseAgentPrices(await r.json());
+      const data = await r.json();
+      const prices = parseAgentPrices(data) ?? (data && typeof data === "object" && (data as { staff?: unknown }).staff === true ? {} : null);
+      return prices ? { prices, staff: (data as { staff?: unknown }).staff === true } : null;
     })
-    .then(prices => {
-      shared = prices ? { status: "agent", prices } : { status: "anon", prices: {} };
+    .then(res => {
+      shared = res ? { status: res.staff ? "staff" : "agent", prices: res.prices } : { status: "anon", prices: {} };
     })
     .catch(() => {
       shared = { status: "anon", prices: {} };
@@ -52,6 +57,19 @@ function start() {
       listeners.forEach(l => l(shared));
     });
 }
+
+/** After a staff inline save: update every price for this item on the page. */
+export function setSharedPrice(id: string, entry: AgentPriceEntry) {
+  if (shared.status !== "staff") return;
+  const prices = { ...shared.prices };
+  if (entry.consumer == null && entry.agent == null) delete prices[id];
+  else prices[id] = entry;
+  shared = { status: "staff", prices };
+  listeners.forEach(l => l(shared));
+}
+
+/** Both agent and staff see the consumer + agent pair. */
+export const seesAgentPrices = (s: AgentPricesState) => s.status === "agent" || s.status === "staff";
 
 /** One no-store request, shared by every price on the page. Anonymous / unlinked stays on the SSR consumer price. */
 export function useAgentPrices(): AgentPricesState {
@@ -120,10 +138,54 @@ export function AgentProductPrice({
   variant: Variant;
 }) {
   const ap = useAgentPrices();
+  if (ap.status === "staff") return <StaffPair itemId={itemId} prices={ap.prices} catalogPrice={catalogPrice} level={level} fallback={fallback} variant={variant} />;
   if (ap.status !== "agent") return <PublicPrice catalogPrice={catalogPrice} level={level} fallback={fallback} variant={variant} />;
   const consumer = consumerText(itemId, ap.prices, catalogPrice, level, fallback);
   const agent = agentText(itemId, ap.prices);
   return <Pair consumer={consumer} agent={agent} variant={variant} />;
+}
+
+/** numeric shekels of a catalog price text such as "₪1,250.00" (null for levels like "$$") */
+export function shekelsOf(text?: string | null): number | null {
+  if (!text) return null;
+  const m = text.replace(/\.00$/, "").replace(/[₪,\s]/g, "");
+  return /^\d+$/.test(m) ? Number(m) : null;
+}
+
+/** Staff only: the consumer + agent pair, each a tap-to-edit price. Same chips/layout as an agent sees. */
+function StaffPair({
+  itemId,
+  prices,
+  catalogPrice,
+  level,
+  fallback,
+  variant,
+}: {
+  itemId: string;
+  prices: Record<string, AgentPriceEntry>;
+  catalogPrice?: string | null;
+  level?: string | null;
+  fallback?: string;
+  variant: Variant;
+}) {
+  const e = prices[itemId];
+  const consumerNum = e?.consumer ?? shekelsOf(catalogPrice);
+  const agentNum = e?.agent ?? null;
+  const consumerShown = consumerText(itemId, prices, catalogPrice, level, fallback);
+  const agentShown = agentText(itemId, prices);
+  const popover = variant === "inline" || variant === "stack";
+  const entry = { consumer: e?.consumer ?? null, agent: e?.agent ?? null };
+  const c = (v: React.ReactNode) => (
+    <EditablePrice itemId={itemId} field="consumer" value={consumerNum} label="מחיר צרכן" popover={popover} entry={entry}>
+      {v}
+    </EditablePrice>
+  );
+  const a = (v: React.ReactNode) => (
+    <EditablePrice itemId={itemId} field="agent" value={agentNum} label="מחיר סוכן" popover={popover} entry={entry}>
+      {v}
+    </EditablePrice>
+  );
+  return <Pair consumer={consumerShown} agent={agentShown} variant={variant} consumerNode={c} agentNode={a} />;
 }
 
 function PublicPrice({
@@ -178,20 +240,35 @@ function PublicPrice({
   return <span className="text-[11px] font-semibold text-[#94A3B8]">{hint ?? "מחיר לפי פנייה"}</span>;
 }
 
-function Pair({ consumer, agent, variant }: { consumer: string | null; agent: string | null; variant: Variant }) {
+function Pair({
+  consumer,
+  agent,
+  variant,
+  consumerNode,
+  agentNode,
+}: {
+  consumer: string | null;
+  agent: string | null;
+  variant: Variant;
+  /** staff: the editable wrappers around each value */
+  consumerNode?: (v: React.ReactNode) => React.ReactNode;
+  agentNode?: (v: React.ReactNode) => React.ReactNode;
+}) {
+  const C = (v: React.ReactNode) => (consumerNode ? consumerNode(v) : v);
+  const A = (v: React.ReactNode) => (agentNode ? agentNode(v) : v);
   if (variant === "detail") {
     return (
       <span className="flex flex-wrap items-stretch gap-2" data-testid="agent-price-pair">
-        <PriceChip label="מחיר צרכן" value={consumer} tone="consumer" size="lg" />
-        <PriceChip label="מחיר סוכן" value={agent} tone="agent" size="lg" />
+        {C(<PriceChip label="מחיר צרכן" value={consumer} tone="consumer" size="lg" />)}
+        {A(<PriceChip label="מחיר סוכן" value={agent} tone="agent" size="lg" />)}
       </span>
     );
   }
   if (variant === "card") {
     return (
       <span className="flex min-w-0 flex-col gap-1" data-testid="agent-price-pair">
-        <PriceChip label="מחיר צרכן" value={consumer} tone="consumer" size="sm" />
-        <PriceChip label="מחיר סוכן" value={agent} tone="agent" size="sm" />
+        {C(<PriceChip label="מחיר צרכן" value={consumer} tone="consumer" size="sm" />)}
+        {A(<PriceChip label="מחיר סוכן" value={agent} tone="agent" size="sm" />)}
       </span>
     );
   }
@@ -200,23 +277,27 @@ function Pair({ consumer, agent, variant }: { consumer: string | null; agent: st
       <span className="flex flex-col gap-0.5" data-testid="agent-price-pair">
         <span className="flex items-baseline justify-between gap-2">
           <span className="text-[10px] font-bold text-[#64748B]">מחיר צרכן</span>
-          <span className="text-base font-black tabular-nums text-[#0F172A]" dir="ltr">{consumer ?? "—"}</span>
+          {C(<span className="text-base font-black tabular-nums text-[#0F172A]" dir="ltr">{consumer ?? "—"}</span>)}
         </span>
         <span className="flex items-baseline justify-between gap-2">
           <span className="text-[10px] font-bold" style={{ color: AGENT }}>מחיר סוכן</span>
-          <span className={`text-base font-black tabular-nums ${agent ? "text-[#0F172A]" : "text-[#94A3B8]"}`} dir="ltr">{agent ?? "—"}</span>
+          {A(<span className={`text-base font-black tabular-nums ${agent ? "text-[#0F172A]" : "text-[#94A3B8]"}`} dir="ltr">{agent ?? "—"}</span>)}
         </span>
       </span>
     );
   }
   return (
     <span className="flex flex-col leading-tight" data-testid="agent-price-pair">
-      <span className="text-[11px] font-semibold text-[#64748B]">
-        צרכן {consumer ? <span dir="ltr">{consumer}</span> : "—"}
-      </span>
-      <span className="text-[11px] font-semibold" style={{ color: agent ? AGENT : "#94A3B8" }}>
-        סוכן {agent ? <span dir="ltr">{agent}</span> : "—"}
-      </span>
+      {C(
+        <span className="text-[11px] font-semibold text-[#64748B]">
+          צרכן {consumer ? <span dir="ltr">{consumer}</span> : "—"}
+        </span>,
+      )}
+      {A(
+        <span className="text-[11px] font-semibold" style={{ color: agent ? AGENT : "#94A3B8" }}>
+          סוכן {agent ? <span dir="ltr">{agent}</span> : "—"}
+        </span>,
+      )}
     </span>
   );
 }
@@ -251,7 +332,7 @@ export function AgentPackageTotal({
   const consumerPriced = items.filter(i => i.amount != null);
   const consumerSum = consumerPriced.reduce((s, i) => s + (i.amount ?? 0), 0);
   const unpriced = items.length - consumerPriced.length;
-  if (ap.status !== "agent") {
+  if (!seesAgentPrices(ap)) {
     return (
       <div className="rounded-2xl bg-[#070B1A] p-3.5 text-white">
         <div className="flex items-baseline justify-between gap-2">
@@ -290,7 +371,7 @@ export function AgentTierSum({ items, highlight }: { items: { id: string; amount
   const priced = items.filter(i => i.amount != null);
   const sum = priced.reduce((s, i) => s + (i.amount ?? 0), 0);
   const unpriced = items.length - priced.length;
-  if (ap.status !== "agent") {
+  if (!seesAgentPrices(ap)) {
     return (
       <>
         <span className="text-base font-black tabular-nums" dir="ltr">{priced.length ? fmtAgentShekel(sum) : "—"}</span>

@@ -5,6 +5,7 @@ import { requireOwner } from "../_utils/requireOwner";
 import { PRODUCTS, titleOf } from "@/app/(content)/sochnim/catalog";
 import { catalogPriceOf, clearPriceCache, isCatalogItem } from "@/lib/catalogPrices/server";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
+import { handleInlinePriceSave } from "@/lib/catalogPrices/inlineSave";
 
 export const dynamic = "force-dynamic";
 
@@ -57,4 +58,33 @@ export async function PUT(req: NextRequest) {
   clearPriceCache();
   revalidatePath("/", "layout"); // public pages show the new consumer price on their next visit
   return NextResponse.json({ ok: true, itemId, consumer, client, agent });
+}
+
+/**
+ * STAFF (OWNER) ONLY: inline edit of ONE price from the agents' catalog pages (consumer = list 1 or agent = list 3).
+ * Body { itemId, field: "consumer" | "agent", value: number | "" | null }. The client list (2) is never changed here.
+ * Anonymous callers get 401; signed-in non-owners and agent-code sessions get 401/403.
+ */
+export async function PATCH(req: NextRequest) {
+  const body = await req.json().catch(() => null);
+  const r = await handleInlinePriceSave(body, {
+    authorize: async () => {
+      const a = await requireOwner();
+      return a.ok ? { ok: true, userId: a.userId } : { ok: false, status: a.response.status === 403 ? 403 : 401 };
+    },
+    isCatalogItem,
+    isRemoved: async id => (await removedItemIds()).has(id),
+    findRow: id => prisma.itemPrice.findUnique({ where: { itemId: id }, select: { consumer: true, client: true, agent: true } }),
+    saveRow: async (itemId, row) => {
+      await prisma.itemPrice.upsert({ where: { itemId }, create: { itemId, ...row }, update: row });
+    },
+    deleteRow: async itemId => {
+      await prisma.itemPrice.deleteMany({ where: { itemId } });
+    },
+    afterSave: () => {
+      clearPriceCache();
+      revalidatePath("/", "layout"); // ISR catalog pages (/sochnim, /c, /s, /ipad) re-render with the new consumer price
+    },
+  });
+  return NextResponse.json(r.body, { status: r.status, headers: { "Cache-Control": "no-store" } });
 }
