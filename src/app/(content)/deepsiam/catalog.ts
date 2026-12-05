@@ -38,6 +38,25 @@ export const PRODUCTS = Object.values(CATALOG.products);
 const byPath = new Map(PRODUCTS.map(p => [p.path, p]));
 const byToken = new Map(PRODUCTS.map(p => [p.shareToken, p]));
 
+/** Label of the second price: 20% below the main price. */
+export const DISCOUNT_LABEL = "מחיר לזכאי הנחה";
+export const DISCOUNT_RATE = 0.8;
+
+/** Numeric value of a displayed price such as "₪220.00" or "₪2,963.75"; null when there is no usable price. */
+export function priceValue(price: string | null | undefined): number | null {
+  if (!price) return null;
+  const n = Number(price.replace(/[^\d.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** Discount-eligible price: always computed from the main price (never stored), rounded to whole shekels. */
+export function discountPriceOf(price: string | null | undefined): number | null {
+  const n = priceValue(price);
+  return n == null ? null : Math.round(n * DISCOUNT_RATE);
+}
+
+export const fmtDiscountPrice = (n: number) => "₪" + n.toLocaleString("en-US");
+
 export const getCategory = (path: string) => CATALOG.categories[path];
 export const getProductByPath = (path: string) => byPath.get(path);
 export const getProductByToken = (token: string) => byToken.get(token);
@@ -90,6 +109,6 @@ export function crumbs(path: string): { path: string; title: string }[] {
 }
 
 export const searchIndex = () =>
-  PRODUCTS.map(p => ({ id: p.id, name: p.name, short: p.short.slice(0, 90), path: p.path, price: p.price, thumb: p.thumb, cat: titleOf(p.categories[0] ?? "") }));
+  PRODUCTS.map(p => ({ id: p.id, name: p.name, short: p.short.slice(0, 90), path: p.path, price: p.price, discount: discountPriceOf(p.price), thumb: p.thumb, cat: titleOf(p.categories[0] ?? "") }));
 
 export const allCatalogPaths = () => [...Object.values(CATALOG.categories).filter(c => !c.missing).map(c => c.path), ...PRODUCTS.map(p => p.path)];

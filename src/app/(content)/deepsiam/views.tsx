@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import Gallery from "../sochnim/gallery";
-import { ROOT, coverOf, crumbs, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
+import { DISCOUNT_LABEL, ROOT, coverOf, crumbs, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
 
 export const BLUE = "#00B2DD";
 
@@ -55,10 +55,17 @@ export function CategoryTile({ path, title, banner, base }: { path: string; titl
 
 function Price({ p, big }: { p: Product; big?: boolean }) {
   if (!p.price) return <span className="text-xs font-semibold text-[#94A3B8]">ללא מחיר באתר</span>;
+  const discount = discountPriceOf(p.price);
   return (
-    <span className={big ? "flex flex-col rounded-2xl px-4 py-2" : "rounded-xl px-3 py-1"} style={{ background: `${BLUE}14`, boxShadow: `inset 0 0 0 1px ${BLUE}55` }}>
+    <span className={`${big ? "rounded-2xl px-4 py-2" : "rounded-xl px-3 py-1"} flex flex-col`} style={{ background: `${BLUE}14`, boxShadow: `inset 0 0 0 1px ${BLUE}55` }}>
       {big && <span className="text-[0.7rem] font-bold text-[#64748B]">מחיר</span>}
       <span className={`${big ? "text-2xl" : "text-lg"} font-black tabular-nums text-[#0F172A]`} dir="ltr">{p.price}</span>
+      {discount != null && (
+        <span className="mt-0.5 flex items-baseline gap-1.5 border-t border-[#00B2DD]/25 pt-0.5" data-testid="discount-price">
+          <span className={`${big ? "text-xs" : "text-[0.7rem]"} font-bold text-[#C2410C]`}>{DISCOUNT_LABEL}</span>
+          <span className={`${big ? "text-lg" : "text-base"} font-black tabular-nums text-[#C2410C]`} dir="ltr">{fmtDiscountPrice(discount)}</span>
+        </span>
+      )}
     </span>
   );
 }

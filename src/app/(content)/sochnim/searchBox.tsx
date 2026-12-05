@@ -20,7 +20,7 @@ export default function SearchBox({
   shareToken,
   shareTitle,
 }: {
-  items: SearchItem[];
+  items: (SearchItem & { discount?: number | null })[];
   base?: string;
   root?: string;
   packageItems?: PackageItem[];
@@ -129,7 +129,15 @@ export default function SearchBox({
                   {i.cat}
                 </span>
               </span>
-              <AgentProductPrice itemId={i.id} catalogPrice={i.price} variant="inline" />
+              <span className="flex shrink-0 flex-col items-end gap-0.5">
+                <AgentProductPrice itemId={i.id} catalogPrice={i.price} variant="inline" />
+                {i.discount != null && (
+                  <span className="flex items-baseline gap-1 text-[#C2410C]" data-testid="discount-price">
+                    <span className="text-[0.65rem] font-bold">מחיר לזכאי הנחה</span>
+                    <span className="text-sm font-black tabular-nums" dir="ltr">₪{i.discount.toLocaleString("en-US")}</span>
+                  </span>
+                )}
+              </span>
             </Link>
           ))}
         </div>
