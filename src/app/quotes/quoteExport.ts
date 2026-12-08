@@ -1,0 +1,220 @@
+/**
+ * "הצעות מחיר" (agents' quote builder): pure helpers shared by the page and the exports.
+ * Everything runs in the agent's browser; nothing here is stored on the server.
+ */
+
+export interface QuoteLine {
+  key: string;
+  /** catalog product id, or null for a free-text item */
+  itemId: string | null;
+  name: string;
+  /** optional short description shown under the item */
+  note: string;
+  qty: number;
+  /** price per unit in whole shekels; null = not set yet */
+  price: number | null;
+}
+
+export interface QuoteParty {
+  name: string;
+  phone: string;
+  email: string;
+}
+
+export interface QuoteDraft {
+  v: 1;
+  number: string;
+  createdAt: string;
+  title: string;
+  client: QuoteParty;
+  agent: QuoteParty;
+  dates: string;
+  notes: string;
+  lines: QuoteLine[];
+}
+
+export const BRAND = "דיפ סיאם · דיפ דזרט";
+export const SITE = "www.0542444505.com";
+
+export const fmtILS = (n: number) => "₪" + Math.round(n).toLocaleString("en-US");
+
+export function newQuoteNumber(now = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  const j = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Jerusalem" }));
+  return `${String(j.getFullYear()).slice(2)}${p(j.getMonth() + 1)}${p(j.getDate())}-${p(j.getHours())}${p(j.getMinutes())}`;
+}
+
+export function emptyDraft(agent: QuoteParty, now = new Date()): QuoteDraft {
+  return {
+    v: 1,
+    number: newQuoteNumber(now),
+    createdAt: now.toISOString(),
+    title: "הצעת מחיר",
+    client: { name: "", phone: "", email: "" },
+    agent,
+    dates: "",
+    notes: "",
+    lines: [],
+  };
+}
+
+export const lineTotal = (l: QuoteLine): number | null => (l.price == null ? null : l.price * Math.max(0, l.qty));
+
+export function quoteTotals(lines: QuoteLine[]) {
+  let sum = 0;
+  let missing = 0;
+  lines.forEach(l => {
+    const t = lineTotal(l);
+    if (t == null) missing++;
+    else sum += t;
+  });
+  return { sum, missing, count: lines.length };
+}
+
+export const dateOf = (iso: string) =>
+  new Date(iso).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", year: "numeric" });
+
+/** Israeli mobile "054-1234567" / "+972 54..." -> "972541234567" for wa.me; "" when it does not look like a phone. */
+export function waPhone(raw: string): string {
+  let d = (raw || "").replace(/\D/g, "");
+  if (!d) return "";
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("0")) d = "972" + d.slice(1);
+  return d.length >= 9 && d.length <= 15 ? d : "";
+}
+
+const priceText = (l: QuoteLine) => (l.price == null ? "בהצעה" : fmtILS(l.price));
+
+/** Plain-text summary (WhatsApp formatting: *bold*). */
+export function quoteText(q: QuoteDraft, opts: { whatsapp?: boolean } = {}): string {
+  const b = (s: string) => (opts.whatsapp ? `*${s}*` : s);
+  const t = quoteTotals(q.lines);
+  const out: string[] = [];
+  out.push(b(`${q.title || "הצעת מחיר"} · ${BRAND}`));
+  out.push(`מס׳ הצעה: ${q.number} · תאריך: ${dateOf(q.createdAt)}`);
+  if (q.client.name) out.push(`לכבוד: ${q.client.name}`);
+  if (q.dates) out.push(`תאריכים: ${q.dates}`);
+  out.push("");
+  out.push(b("פירוט:"));
+  q.lines.forEach((l, i) => {
+    const tot = lineTotal(l);
+    const qty = l.qty !== 1 ? ` × ${l.qty}` : "";
+    out.push(`${i + 1}. ${l.name}${l.price != null ? ` – ${priceText(l)}${qty}${l.qty !== 1 && tot != null ? ` = ${fmtILS(tot)}` : ""}` : ` – מחיר בהצעה${qty}`}`);
+    if (l.note) out.push(`   ${l.note}`);
+  });
+  out.push("");
+  out.push(b(`סה״כ: ${fmtILS(t.sum)}`) + (t.missing ? (t.missing === 1 ? " (ועוד פריט אחד שמחירו יימסר בנפרד)" : ` (ועוד ${t.missing} פריטים שמחירם יימסר בנפרד)`) : ""));
+  if (q.notes.trim()) {
+    out.push("");
+    out.push(b("הערות:"));
+    out.push(q.notes.trim());
+  }
+  out.push("");
+  const a = [q.agent.name, q.agent.phone, q.agent.email].filter(Boolean).join(" · ");
+  if (a) out.push(`${opts.whatsapp ? "" : "בברכה,\n"}${a}`);
+  out.push(SITE);
+  return out.join("\n");
+}
+
+export function whatsappUrl(q: QuoteDraft): string {
+  const phone = waPhone(q.client.phone);
+  const text = encodeURIComponent(quoteText(q, { whatsapp: true }));
+  return phone ? `https://api.whatsapp.com/send?phone=${phone}&text=${text}` : `https://api.whatsapp.com/send?text=${text}`;
+}
+
+export function mailtoUrl(q: QuoteDraft): string {
+  const subject = `${q.title || "הצעת מחיר"} ${q.number}${q.client.name ? ` – ${q.client.name}` : ""}`;
+  const body = quoteText(q);
+  const to = q.client.email.trim().replace(/[^\w.@+-]/g, "");
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export const docxName = (q: QuoteDraft) => `quote-${q.number}.docx`;
+
+/** Word (.docx), Hebrew RTL, built in the browser with the `docx` package. */
+export async function quoteDocx(q: QuoteDraft): Promise<Blob> {
+  const D = await import("docx");
+  const FONT = "Arial";
+  const ORANGE = "F95C19";
+  const GREY = "64748B";
+  const run = (text: string, o: { bold?: boolean; size?: number; color?: string } = {}) =>
+    new D.TextRun({ text, rightToLeft: true, bold: o.bold, boldComplexScript: o.bold, size: o.size ?? 22, sizeComplexScript: o.size ?? 22, color: o.color, font: { ascii: FONT, cs: FONT, hAnsi: FONT } });
+  const para = (children: InstanceType<typeof D.TextRun>[], o: { after?: number; before?: number; align?: "center" | "right" | "left" } = {}) =>
+    new D.Paragraph({
+      bidirectional: true,
+      alignment: o.align === "center" ? D.AlignmentType.CENTER : o.align === "left" ? D.AlignmentType.LEFT : D.AlignmentType.RIGHT,
+      spacing: { after: o.after ?? 80, before: o.before ?? 0 },
+      children,
+    });
+  const lines = (text: string, o: { size?: number; color?: string } = {}) => text.split(/\r?\n/).map(t => para([run(t, o)], { after: 40 }));
+  const cell = (text: string, width: number, o: { bold?: boolean; fill?: string; color?: string; sub?: string; align?: "center" | "right" } = {}) =>
+    new D.TableCell({
+      width: { size: width, type: D.WidthType.PERCENTAGE },
+      shading: o.fill ? { type: D.ShadingType.CLEAR, color: "auto", fill: o.fill } : undefined,
+      margins: { top: 70, bottom: 70, left: 100, right: 100 },
+      verticalAlign: D.VerticalAlign.CENTER,
+      children: [
+        para([run(text, { bold: o.bold, color: o.color })], { after: 0, align: o.align }),
+        ...(o.sub ? [para([run(o.sub, { size: 18, color: GREY })], { after: 0, align: o.align })] : []),
+      ],
+    });
+  const kv = (rows: [string, string][]) => rows.filter(r => r[1]).map(([k, v]) => para([run(`${k}: `, { bold: true }), run(v)], { after: 40 }));
+  const t = quoteTotals(q.lines);
+  const W = [6, 46, 12, 18, 18];
+  const head = new D.TableRow({
+    tableHeader: true,
+    children: ["#", "פריט", "כמות", "מחיר ליחידה", "סה״כ"].map((h, i) => cell(h, W[i], { bold: true, fill: ORANGE, color: "FFFFFF", align: i === 1 ? "right" : "center" })),
+  });
+  const body = q.lines.map(
+    (l, i) =>
+      new D.TableRow({
+        children: [
+          cell(String(i + 1), W[0], { align: "center", fill: i % 2 ? "F8FAFC" : undefined }),
+          cell(l.name, W[1], { sub: l.note || undefined, fill: i % 2 ? "F8FAFC" : undefined }),
+          cell(String(l.qty), W[2], { align: "center", fill: i % 2 ? "F8FAFC" : undefined }),
+          cell(priceText(l), W[3], { align: "center", fill: i % 2 ? "F8FAFC" : undefined }),
+          cell(lineTotal(l) == null ? "בהצעה" : fmtILS(lineTotal(l)!), W[4], { align: "center", bold: true, fill: i % 2 ? "F8FAFC" : undefined }),
+        ],
+      }),
+  );
+  const totalRow = new D.TableRow({
+    children: [
+      new D.TableCell({
+        columnSpan: 4,
+        width: { size: 82, type: D.WidthType.PERCENTAGE },
+        shading: { type: D.ShadingType.CLEAR, color: "auto", fill: "FFF1E8" },
+        margins: { top: 90, bottom: 90, left: 100, right: 100 },
+        children: [para([run(`סה״כ להצעה${t.missing ? (t.missing === 1 ? " (לא כולל פריט אחד שמחירו בהצעה)" : ` (לא כולל ${t.missing} פריטים שמחירם בהצעה)`) : ""}`, { bold: true, size: 24 })], { after: 0 })],
+      }),
+      cell(fmtILS(t.sum), 18, { bold: true, fill: "FFF1E8", align: "center" }),
+    ],
+  });
+  const border = { style: D.BorderStyle.SINGLE, size: 4, color: "E2E8F0" };
+  const table = new D.Table({
+    visuallyRightToLeft: true,
+    width: { size: 100, type: D.WidthType.PERCENTAGE },
+    borders: { top: border, bottom: border, left: border, right: border, insideHorizontal: border, insideVertical: border },
+    rows: [head, ...body, totalRow],
+  });
+
+  const blocks: (InstanceType<typeof D.Paragraph> | InstanceType<typeof D.Table>)[] = [
+    para([run(`${BRAND} · ${SITE}`, { size: 20, color: GREY })], { align: "center", after: 60 }),
+    para([run(q.title || "הצעת מחיר", { bold: true, size: 40, color: ORANGE })], { align: "center", after: 60 }),
+    para([run(`מס׳ הצעה ${q.number} · תאריך ${dateOf(q.createdAt)}`, { size: 20, color: GREY })], { align: "center", after: 240 }),
+  ];
+  const client = kv([["שם", q.client.name], ["טלפון", q.client.phone], ["אימייל", q.client.email], ["תאריכים", q.dates]]);
+  if (client.length) blocks.push(para([run("לכבוד", { bold: true, size: 26 })], { after: 80 }), ...client);
+  const agent = kv([["שם", q.agent.name], ["טלפון", q.agent.phone], ["אימייל", q.agent.email]]);
+  if (agent.length) blocks.push(para([run("מגיש ההצעה", { bold: true, size: 26 })], { before: 160, after: 80 }), ...agent);
+  blocks.push(para([run("פירוט ההצעה", { bold: true, size: 26 })], { before: 200, after: 100 }), table);
+  if (q.notes.trim()) blocks.push(para([run("הערות", { bold: true, size: 26 })], { before: 240, after: 80 }), ...lines(q.notes.trim()));
+  blocks.push(para([run("ההצעה בכפוף לזמינות ולאישור סופי לפני ההזמנה.", { size: 18, color: GREY })], { before: 300, after: 0 }));
+
+  const doc = new D.Document({
+    creator: BRAND,
+    title: `${q.title || "הצעת מחיר"} ${q.number}`,
+    styles: { default: { document: { run: { font: FONT, rightToLeft: true } as never, paragraph: { bidirectional: true } as never } } },
+    sections: [{ properties: { page: { margin: { top: 1000, bottom: 1000, left: 1000, right: 1000 } } }, children: blocks }],
+  });
+  return D.Packer.toBlob(doc);
+}

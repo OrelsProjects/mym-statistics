@@ -36,7 +36,7 @@ const nextConfig = {
     const privateSources = [
       "/api/:path*", "/prices", "/prices/:path*", "/login", "/register/:path*", "/agent", "/agent/:path*", "/diary", "/diary/:path*",
       "/messages", "/messages/:path*", "/messages-access", "/messages-access/:path*", "/statistics", "/statistics/:path*",
-      "/package-quotes", "/package-quotes/:path*", "/agent-codes", "/agent-codes/:path*", "/catalog-prices", "/catalog-prices/:path*",
+      "/package-quotes", "/package-quotes/:path*", "/quotes", "/quotes/:path*", "/agent-codes", "/agent-codes/:path*", "/catalog-prices", "/catalog-prices/:path*",
       "/settings", "/settings/:path*", "/activity", "/activity/:path*", "/calendar", "/calendar/:path*", "/folders", "/folders/:path*",
       // logged-in agents area; the catalog images under /sochnim/img etc. stay indexable
       "/sochnim", "/sochnim/:path((?!img/|dt-img/|routes-img/|logo|header-desert-sea|deep-tours-logo).*)",

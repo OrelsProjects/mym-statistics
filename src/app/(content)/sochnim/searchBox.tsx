@@ -2,12 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, Sparkles, X } from "lucide-react";
+import { FileText, Search, Sparkles, X } from "lucide-react";
 import PackageBuilder, { hasStoredPackage } from "./packageBuilder";
 import type { PackageItem } from "./packageData";
 import type { SearchItem } from "./catalog";
 import { ShareButton } from "../prices/priceViews";
-import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
+import { AgentProductPrice, seesAgentPrices, useAgentPrices } from "@/components/agent/AgentProductPrice";
 import { DiscountWhoLink } from "../deepsiam/DiscountWhoLink";
 
 // ignore geresh/quote variants so "ג'יפים", "ג׳יפים" and "גיפים" all match
@@ -31,6 +31,8 @@ export default function SearchBox({
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"search" | "package">("search");
   const [opened, setOpened] = useState(false);
+  // "הצעות מחיר" (/quotes): shown only to signed-in agents / the owner, next to "הרכיבו חבילה"
+  const showQuotes = seesAgentPrices(useAgentPrices()) && !!packageItems;
   useEffect(() => {
     if (packageItems && hasStoredPackage()) {
       setTab("package");
@@ -71,6 +73,16 @@ export default function SearchBox({
               <Sparkles className="h-5 w-5 shrink-0" />
               <span className="whitespace-nowrap">הרכיבו חבילה</span>
             </button>
+          )}
+          {showQuotes && (
+            <Link
+              href="/quotes"
+              data-testid="quotes-entry"
+              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 text-[15px] font-black leading-none text-[#C2410C] shadow-sm ring-1 ring-[#FED7AA] transition active:scale-95"
+            >
+              <FileText className="h-5 w-5 shrink-0" />
+              <span className="whitespace-nowrap">הצעות מחיר</span>
+            </Link>
           )}
           {shareToken && <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" className="h-11 px-4 py-0 text-[15px]" />}
         </div>
