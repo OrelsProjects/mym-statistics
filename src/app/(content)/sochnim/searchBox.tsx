@@ -78,13 +78,14 @@ export default function SearchBox({
             <Link
               href="/quotes"
               data-testid="quotes-entry"
-              className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 text-[15px] font-black leading-none text-[#C2410C] shadow-sm ring-1 ring-[#FED7AA] transition active:scale-95"
+              className="order-3 flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 sm:order-2 sm:me-auto text-[15px] font-black leading-none text-[#C2410C] shadow-sm ring-1 ring-[#FED7AA] transition active:scale-95"
             >
               <FileText className="h-5 w-5 shrink-0" />
               <span className="whitespace-nowrap">הצעות מחיר</span>
             </Link>
           )}
-          {shareToken && <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" className="h-11 px-4 py-0 text-[15px]" />}
+          {/* phone: keep "הרכיבו חבילה" + "שיתוף האתר" on the first row; "הצעות מחיר" wraps below. sm+: package · quotes · share */}
+          {shareToken && (showQuotes ? <span className="order-2 sm:order-3"><ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" className="h-11 px-4 py-0 text-[15px]" /></span> : <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" className="h-11 px-4 py-0 text-[15px]" />)}
         </div>
       )}
       <label
