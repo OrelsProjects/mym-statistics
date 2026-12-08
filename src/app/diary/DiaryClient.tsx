@@ -6,6 +6,7 @@ import { Bell, Check, ChevronLeft, ChevronRight, CalendarDays, Mic, Plus, Send, 
 import { DIARY_TYPES, TYPE_COLOR, TYPE_LABEL, type DiaryDraft, type DiaryItemDto, type DiaryType } from "@/lib/diary/types";
 import { addDays, fromStr, jerusalemInstant, jerusalemParts, startOfWeek, toStr } from "@/lib/diary/tz";
 import DiaryDaySwipe from "./DiaryDaySwipe";
+import DiaryDesktop from "./DiaryDesktop";
 
 type View = "day" | "week" | "month";
 
@@ -32,8 +33,9 @@ const addMonths = (s: string, n: number) => {
   return toStr(target);
 };
 
-function rangeFor(view: View, sel: string): { from: string; to: string } {
-  if (view === "month") {
+function rangeFor(view: View, sel: string, desktop = false): { from: string; to: string } {
+  // The wide desktop layout also shows a month mini-calendar, so it always loads the whole month grid (6 weeks).
+  if (view === "month" || desktop) {
     const from = startOfWeek(monthStart(sel));
     return { from, to: addDays(from, 41) };
   }
@@ -115,9 +117,18 @@ export default function DiaryClient({ today }: { today: string }) {
   const [listening, setListening] = useState(false);
   const [canListen, setCanListen] = useState(false);
   const dateInput = useRef<HTMLInputElement>(null);
+  // "ssr": first paint, both layouts are in the HTML and CSS (lg = 1024px) picks one; after mount only the matching layout stays.
+  const [mode, setMode] = useState<"ssr" | "mobile" | "desktop">("ssr");
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setMode(mq.matches ? "desktop" : "mobile");
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
   const toastTimer = useRef<number | undefined>(undefined);
 
-  const range = useMemo(() => rangeFor(view, sel), [view, sel]);
+  const range = useMemo(() => rangeFor(view, sel, mode === "desktop"), [view, sel, mode]);
   const say = useCallback((m: string) => {
     setToast(m);
     window.clearTimeout(toastTimer.current);
@@ -219,8 +230,33 @@ export default function DiaryClient({ today }: { today: string }) {
     </button>
   );
 
+  const moranForm = (
+    <form onSubmit={e => { e.preventDefault(); ask(text); }} className="flex items-center gap-2 rounded-3xl bg-white p-1.5 shadow-[0_8px_22px_rgba(30,20,60,0.14)]" data-testid="moran-form">
+      <img src="/moran-avatar.jpg" alt="מורן" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+      <input
+        value={text}
+        onChange={e => setText(e.target.value)}
+        maxLength={500}
+        data-testid="moran-input"
+        placeholder="מורן, תרשמי לי משימה או תזכורת…"
+        className="min-w-0 flex-1 bg-transparent text-[0.95rem] font-semibold text-[#1a1a32] outline-none placeholder:text-[#9aa0bc]"
+      />
+      {canListen && (
+        <button type="button" onClick={listen} aria-label="דיבור" data-testid="moran-mic" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${listening ? "animate-pulse bg-[#ff4d6d] text-white" : "bg-[#EEF0FF] text-[#5b4ad6]"}`}>
+          <Mic className="h-4 w-4" />
+        </button>
+      )}
+      <button type="submit" disabled={busy || !text.trim()} aria-label="שליחה למורן" data-testid="moran-send" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(123,92,255,0.35)] disabled:opacity-50" style={{ background: ACCENT }}>
+        <Send className="h-4 w-4 -scale-x-100" />
+      </button>
+    </form>
+  );
+
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col bg-[#F5F7FF] font-heebo text-[#102028]" dir="rtl" data-testid="diary-root">
+    <div className="font-heebo text-[#102028]" dir="rtl" data-testid="diary-root">
+      {/* phone layout (unchanged) */}
+      {mode !== "desktop" && (
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col bg-[#F5F7FF] lg:hidden" data-testid="diary-mobile">
       {/* hero */}
       <header className="relative px-4 pb-5 pt-[max(env(safe-area-inset-top),0.75rem)] text-white" style={{ background: HERO }}>
         <div className="flex items-center justify-between">
@@ -387,26 +423,23 @@ export default function DiaryClient({ today }: { today: string }) {
 
       {/* Moran field */}
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] px-3 pb-[max(env(safe-area-inset-bottom),0.6rem)] pt-2" style={{ background: "linear-gradient(180deg, rgba(245,247,255,0), #F5F7FF 35%)" }}>
-        <form onSubmit={e => { e.preventDefault(); ask(text); }} className="flex items-center gap-2 rounded-3xl bg-white p-1.5 shadow-[0_8px_22px_rgba(30,20,60,0.14)]" data-testid="moran-form">
-          <img src="/moran-avatar.jpg" alt="מורן" className="h-9 w-9 shrink-0 rounded-full object-cover" />
-          <input
-            value={text}
-            onChange={e => setText(e.target.value)}
-            maxLength={500}
-            data-testid="moran-input"
-            placeholder="מורן, תרשמי לי משימה או תזכורת…"
-            className="min-w-0 flex-1 bg-transparent text-[0.95rem] font-semibold text-[#1a1a32] outline-none placeholder:text-[#9aa0bc]"
-          />
-          {canListen && (
-            <button type="button" onClick={listen} aria-label="דיבור" data-testid="moran-mic" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${listening ? "animate-pulse bg-[#ff4d6d] text-white" : "bg-[#EEF0FF] text-[#5b4ad6]"}`}>
-              <Mic className="h-4 w-4" />
-            </button>
-          )}
-          <button type="submit" disabled={busy || !text.trim()} aria-label="שליחה למורן" data-testid="moran-send" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(123,92,255,0.35)] disabled:opacity-50" style={{ background: ACCENT }}>
-            <Send className="h-4 w-4 -scale-x-100" />
-          </button>
-        </form>
+        {moranForm}
       </div>
+      </div>
+      )}
+
+      {/* wide desktop layout (>= 1024px) */}
+      {mode !== "mobile" && (
+        <div className="hidden lg:block">
+          <DiaryDesktop
+            view={view} setView={setView} sel={sel} setSel={setSel} today={today} byDate={byDate}
+            loading={loading} loadErr={loadErr} reload={() => load()} step={step}
+            stepMonth={dir => setSel(s => addMonths(s, dir))}
+            onOpen={i => setEdit(fromItem(i))} onAdd={d => setEdit(blankEditing(d))} onToggle={toggleDone}
+            moran={moranForm} dateInputRef={dateInput}
+          />
+        </div>
+      )}
 
       {/* Moran confirmation card */}
       {draft && (
@@ -533,9 +566,9 @@ function Sheet({ children, onClose, testId }: { children: React.ReactNode; onClo
     return () => document.removeEventListener("keydown", k);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#1a1030]/50" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} role="presentation">
-      <div role="dialog" aria-modal="true" data-testid={testId} className="max-h-[92dvh] w-full max-w-[430px] overflow-y-auto rounded-t-[1.75rem] bg-white px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 shadow-2xl" dir="rtl">
-        <div className="mx-auto mb-3 h-1 w-10 rounded bg-[#DADDF0]" />
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#1a1030]/50 lg:items-center" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} role="presentation">
+      <div role="dialog" aria-modal="true" data-testid={testId} className="max-h-[92dvh] w-full max-w-[430px] overflow-y-auto rounded-t-[1.75rem] bg-white px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 shadow-2xl lg:max-w-[560px] lg:rounded-[1.75rem] lg:px-6 lg:pb-6" dir="rtl">
+        <div className="mx-auto mb-3 h-1 w-10 rounded bg-[#DADDF0] lg:hidden" />
         {children}
       </div>
     </div>
@@ -596,7 +629,7 @@ function EditSheet({ e, setE, busy, onSave, onDelete, onClose }: { e: Editing; s
         )}
         <label className="flex flex-col gap-1">
           <span className="text-xs font-extrabold text-[#4a4080]">הערות (לא חובה)</span>
-          <textarea value={e.notes} onChange={x => set({ notes: x.target.value })} rows={2} maxLength={1000} className="w-full rounded-xl bg-[#F5F7FF] px-3 py-2 text-base font-semibold outline-none ring-1 ring-[#E4E6F5] focus:ring-2 focus:ring-[#7b5cff]" />
+          <textarea value={e.notes} onChange={x => set({ notes: x.target.value })} rows={2} maxLength={1000} className="w-full rounded-xl lg:h-32 bg-[#F5F7FF] px-3 py-2 text-base font-semibold outline-none ring-1 ring-[#E4E6F5] focus:ring-2 focus:ring-[#7b5cff]" />
         </label>
         <p className="text-[0.68rem] font-semibold text-[#8b90b0]">התזכורת נשמרת ביומן. התראה לטלפון עדיין לא נשלחת.</p>
         <div className="flex gap-2">

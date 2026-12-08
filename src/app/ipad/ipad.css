@@ -232,3 +232,25 @@ html.ipad-presentation [data-testid="agent-code-prompt"] button {
   font-size: 1.6rem;
   line-height: 1.15;
 }
+
+
+/* 12.2" tablets in portrait (about 768–1023 CSS px wide): the 16.5rem rail left too little room, so the home intro was squeezed into a thin column beside the 260px circle and the category grids dropped to one very long column. Slimmer rail, smaller circle, two columns of tiles/cards. Phones and wider screens are untouched. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ipad-root .ipad-rail { width: 12.5rem; padding: 0.75rem; }
+  .ipad-root .ipad-nav-item { font-size: 1.05rem; padding-inline: 0.9rem; }
+  .ipad-root nav[aria-label="ניווט"] a { font-size: 1rem; padding-inline: 0.9rem; }
+  .ipad-root a.ipad-home-package {
+    width: 160px;
+    height: 160px;
+    min-width: 160px;
+    min-height: 160px;
+    max-width: 160px;
+    max-height: 160px;
+    font-size: 1.2rem;
+  }
+  .ipad-root a.ipad-home-package > span { font-size: 1.2rem; }
+  .ipad-root a.ipad-home-package > svg { width: 2.25rem; height: 2.25rem; }
+  .ipad-root [class*="minmax(17rem"],
+  .ipad-root [class*="minmax(15rem"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ipad-root h1 { font-size: 2rem; line-height: 1.2; }
+}
