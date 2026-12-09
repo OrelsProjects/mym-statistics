@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText, Mail, MessageCircle, Minus, Plus, Search, Trash2, X, PencilLine, RotateCcw, Check } from "lucide-react";
 import { useAgentPrices, fmtAgentShekel } from "@/components/agent/AgentProductPrice";
+import { prefillNote } from "@/lib/itemNotes";
 import {
   docxName,
   emptyDraft,
@@ -70,6 +71,9 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const prices = useAgentPrices();
   const priceTouched = useRef(new Set<string>());
+  const noteTouched = useRef(new Set<string>());
+  const pendingPrefill = useRef(new Set<string>());
+  const remembered = useRef<Record<string, string>>({});
   const latest = useRef<QuoteDraft | null>(null);
 
   useEffect(() => {
@@ -131,6 +135,33 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
     };
   }, [recordId, status]);
   useEffect(() => {
+    let cancel = false;
+    fetch("/api/agent-quotes/item-notes", { cache: "no-store", credentials: "same-origin" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (cancel || !d?.notes || typeof d.notes !== "object") return;
+        const notes = d.notes as Record<string, string>;
+        remembered.current = notes;
+        setQ(cur => {
+          if (!cur) return cur;
+          let changed = false;
+          const lines = cur.lines.map(l => {
+            if (!l.itemId || !pendingPrefill.current.has(l.key)) return l;
+            pendingPrefill.current.delete(l.key);
+            const note = prefillNote(l.note, notes[l.itemId], noteTouched.current.has(l.key));
+            if (note === l.note) return l;
+            changed = true;
+            return { ...l, note };
+          });
+          return changed ? { ...cur, lines } : cur;
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancel = true;
+    };
+  }, []);
+  useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(t);
@@ -159,6 +190,7 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
   const set = (patch: Partial<QuoteDraft>) => setQ(d => (d ? { ...d, ...patch } : d));
   const setLine = (key: string, patch: Partial<QuoteLine>) => {
     if ("price" in patch) priceTouched.current.add(key);
+    if ("note" in patch) noteTouched.current.add(key);
     setQ(d => (d ? { ...d, lines: d.lines.map(l => (l.key === key ? { ...l, ...patch } : l)) } : d));
   };
   const removeLine = (key: string) => setQ(d => (d ? { ...d, lines: d.lines.filter(l => l.key !== key) } : d));
@@ -167,7 +199,10 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
       if (!d) return d;
       const have = d.lines.find(l => l.itemId === i.id);
       if (have) return { ...d, lines: d.lines.map(l => (l.key === have.key ? { ...l, qty: l.qty + 1 } : l)) };
-      return { ...d, lines: [...d.lines, { key: uid(), itemId: i.id, name: i.name, note: "", qty: 1, price: agentOf(i.id) }] };
+      const key = uid();
+      const note = prefillNote("", remembered.current[i.id], false);
+      if (!note) pendingPrefill.current.add(key);
+      return { ...d, lines: [...d.lines, { key, itemId: i.id, name: i.name, note, qty: 1, price: agentOf(i.id) }] };
     });
     setToast(`נוסף: ${i.name}`);
   };

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../_db/db";
 import { sanitizeDraft } from "@/lib/savedQuotes";
+import { fillItemNotes, learnItemNotes } from "../itemNoteStore";
 import { actorOr401, NO_STORE, rowData, statusOf, toClient } from "../store";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,8 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   if (!actor) return NextResponse.json({ error: "login" }, { status: 401, headers: NO_STORE });
   const row = await own(params.id, actor.key);
   if (!row) return NextResponse.json({ error: "missing" }, { status: 404, headers: NO_STORE });
+  const draft = sanitizeDraft({ lines: row.lines });
+  if (draft) await fillItemNotes(draft.lines, row.id);
   return NextResponse.json({ quote: toClient(row) }, { headers: NO_STORE });
 }
 
@@ -32,6 +35,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     where: { id: existing.id },
     data: rowData(draft, status),
   });
+  await learnItemNotes(draft.lines, row.id);
   return NextResponse.json({ quote: toClient(row) }, { headers: NO_STORE });
 }
 

@@ -316,6 +316,27 @@ model AgentSavedQuote {
   @@map("agent_saved_quotes")
 }
 
+/// Last הערות פריט typed for a catalog item. One row per product, shared by staff and agent-code sessions.
+model AgentItemNote {
+  itemId        String   @id @map("item_id")
+  note          String
+  sourceQuoteId String?  @map("source_quote_id")
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("agent_item_notes")
+}
+
+/// One-time backfill marker. "robin" means the latest רובין quote was copied into agent_item_notes.
+model AgentItemNoteSeed {
+  id         String   @id
+  quoteId    String?  @map("quote_id")
+  clientName String   @default("") @map("client_name")
+  itemCount  Int      @default(0) @map("item_count")
+  doneAt     DateTime @default(now()) @map("done_at")
+
+  @@map("agent_item_note_seeds")
+}
+
 /// Owner-edited prices for the agents (סוכנים) price list on /prices.
 /// Applied over the generated sochnim extract; not item_prices (those are Itzik's three catalog lists).
 model AgentPriceListOverride {

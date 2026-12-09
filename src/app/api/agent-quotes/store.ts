@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import prisma from "@/app/api/_db/db";
 import { getAgentIdentity, resolveAgentCode } from "@/lib/agentAccount.server";
 import { getAgentCodeSession } from "@/lib/agentCodeSession.server";
+import { ensureRobinSeed } from "./itemNoteStore";
 import { quoteTotal, sanitizeDraft, searchBlob, type SavedDraft, type SavedStatus } from "@/lib/savedQuotes";
 
 export interface QuoteActor {
@@ -83,6 +84,7 @@ export async function actorOr401() {
   const actor = await quoteActor();
   if (!actor) return null;
   await ensureSavedQuotesTable();
+  await ensureRobinSeed();
   return actor;
 }
 

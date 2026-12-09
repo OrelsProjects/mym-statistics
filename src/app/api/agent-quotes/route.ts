@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../_db/db";
 import { matchesQuery, sanitizeDraft, searchBlob } from "@/lib/savedQuotes";
+import { learnItemNotes } from "./itemNoteStore";
 import { actorOr401, NO_STORE, rowData, statusOf, toClient } from "./store";
 
 export const dynamic = "force-dynamic";
@@ -29,5 +30,6 @@ export async function POST(req: NextRequest) {
   const row = await prisma.agentSavedQuote.create({
     data: { agentCode: actor.key, ...rowData(draft, status) },
   });
+  await learnItemNotes(draft.lines, row.id);
   return NextResponse.json({ quote: toClient(row) }, { headers: NO_STORE });
 }
