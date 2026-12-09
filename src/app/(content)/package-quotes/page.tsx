@@ -23,6 +23,7 @@ interface Quote {
   priceList: number | null;
   createdAt: string;
   viewedAt: string | null;
+  items?: { id?: string; name?: string; price?: number | null; note?: string }[];
 }
 
 const when = (iso: string) =>
@@ -128,6 +129,17 @@ export default function PackageQuotesPage() {
                 <p className="text-xs font-semibold text-[#64748B]">
                   {[q.groupType, q.tier, q.people && `${q.people} אנשים`, q.dates, q.days, q.hours].filter(Boolean).join(" · ")}
                 </p>
+                {Array.isArray(q.items) && q.items.length > 0 && (
+                  <ul className="flex flex-col gap-1" data-testid="quote-items">
+                    {q.items.map((item, i) => (
+                      <li key={item.id || i} className="rounded-lg bg-[#F8FAFC] px-2 py-1.5 text-sm">
+                        <span className="font-extrabold text-[#0F172A]">{item.name}</span>
+                        {item.price != null && <span className="font-black text-[#C2410C]" dir="ltr"> · ₪{item.price.toLocaleString("en-US")}</span>}
+                        {item.note?.trim() && <p className="mt-0.5 text-xs font-semibold text-[#334155]" data-testid="request-item-note">הערות פריט: {item.note}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <a href={q.packageUrl} target="_blank" rel="noopener noreferrer" className="self-start text-xs font-bold text-[#F95C19] underline">לחבילה</a>
               </div>
             )}

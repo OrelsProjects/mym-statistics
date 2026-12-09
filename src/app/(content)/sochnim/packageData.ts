@@ -421,7 +421,7 @@ export const STARTERS: Starter[] = [
 
 /* ---------- quote request to Itzik on WhatsApp (idea 7): a link the visitor presses, nothing is sent automatically ---------- */
 export const QUOTE_PHONE = "972542444505";
-export function quoteText(items: PackageItem[], o: { group?: string | null; tier?: string | null; people?: string | null; dates?: string | null; days?: string | null; hours?: string | null; url?: string }): string {
+export function quoteText(items: PackageItem[], o: { group?: string | null; tier?: string | null; people?: string | null; dates?: string | null; days?: string | null; hours?: string | null; url?: string; notes?: Record<string, string>; priceText?: (i: PackageItem) => string }): string {
   const lines = ["שלום איציק, אשמח לקבל הצעת מחיר לחבילה שהרכבתי באתר 🌴", ""];
   if (o.group) lines.push(`🧭 סוג הקבוצה: ${o.group}`);
   if (o.tier) lines.push(`🏷️ רמת החבילה: ${o.tier}`);
@@ -430,7 +430,12 @@ export function quoteText(items: PackageItem[], o: { group?: string | null; tier
   if (o.days) lines.push(`📆 משך החבילה: ${o.days}`);
   if (o.hours) lines.push(`⏰ שעות ביום: ${o.hours}`);
   lines.push("", "הפריטים:");
-  items.forEach((i, n) => lines.push(`${n + 1}. ${i.name}${i.price ? ` – ${i.price.replace(/\.00$/, "")}` : i.level ? ` – ${i.level}` : ""}`));
+  items.forEach((i, n) => {
+    const price = o.priceText ? o.priceText(i) : i.price ? i.price.replace(/\.00$/, "") : i.level || "";
+    lines.push(`${n + 1}. ${i.name}${price ? ` – ${price}` : ""}`);
+    const note = o.notes?.[i.id]?.trim();
+    if (note) lines.push(`   הערות פריט: ${note}`);
+  });
   if (o.url) lines.push("", `קישור לחבילה: ${o.url}`);
   return lines.join("\n");
 }

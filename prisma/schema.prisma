@@ -292,6 +292,30 @@ model SupplierPriceOverride {
   @@map("supplier_price_overrides")
 }
 
+/// A travel agent's own quote drafts and saved quotes (הצעות מחיר). Not a request to Itzik.
+model AgentSavedQuote {
+  id          String   @id @default(cuid())
+  agentCode   String   @map("agent_code")
+  status      String   @default("draft")
+  title       String   @default("")
+  number      String   @default("")
+  clientName  String   @default("") @map("client_name")
+  clientPhone String   @default("") @map("client_phone")
+  clientEmail String   @default("") @map("client_email")
+  dates       String   @default("")
+  notes       String   @default("")
+  lines       Json
+  agentName   String   @default("") @map("agent_name")
+  agentPhone  String   @default("") @map("agent_phone")
+  agentEmail  String   @default("") @map("agent_email")
+  searchText  String   @default("") @map("search_text")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([agentCode, updatedAt])
+  @@map("agent_saved_quotes")
+}
+
 /// Owner-edited prices for the agents (סוכנים) price list on /prices.
 /// Applied over the generated sochnim extract; not item_prices (those are Itzik's three catalog lists).
 model AgentPriceListOverride {

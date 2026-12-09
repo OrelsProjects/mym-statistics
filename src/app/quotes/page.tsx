@@ -1,12 +1,12 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import { visiblePackageItems } from "@/lib/removedCatalogItems.server";
 import { staffSession } from "@/lib/staffGate.server";
 import { requireLinkedAgent } from "@/lib/agentAccount.server";
 import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
-import QuoteBuilder, { type CatalogPick } from "./QuoteBuilder";
+import type { CatalogPick } from "./QuoteBuilder";
+import QuotesScreen from "./QuotesScreen";
 import type { QuoteParty } from "./quoteExport";
 
 export const dynamic = "force-dynamic";
@@ -17,11 +17,11 @@ const CATALOG = `/c/${CATALOG_SHARE_TOKEN}`;
 /**
  * "הצעות מחיר": the agents' quote builder. Open to the same people who see agent prices on the catalog:
  * a signed-in travel agent (agent-code session or Google linked to a code) or the owner. Everyone else gets a sign-in prompt.
- * Only public catalog data (names, consumer prices) is embedded; agent prices come from the existing /api/agent/prices.
+ * Catalog names are embedded. Agent prices come from /api/agent/prices and are the only prices shown.
  */
 export default async function QuotesPage() {
   const staff = await staffSession();
-  const agent = staff?.owner ? null : await requireLinkedAgent().catch(() => null);
+  const agent = await requireLinkedAgent().catch(() => null);
   if (!staff?.owner && !agent) {
     return (
       <div className="min-h-[100dvh] bg-[#F8FAFC] font-heebo" dir="rtl">
@@ -36,20 +36,23 @@ export default async function QuotesPage() {
       </div>
     );
   }
-  await applyConsumerPrices();
   const items: CatalogPick[] = (await visiblePackageItems()).map(i => ({
     id: i.id,
     name: i.name,
     short: i.short,
     cat: i.cat,
     thumb: i.thumb,
-    amount: i.amount,
-    level: i.level,
+    amount: null,
+    level: null,
     href: i.path.startsWith("/sochnim") ? CATALOG + i.path.slice("/sochnim".length) : i.path,
   }));
   const c = agent?.code;
   const me: QuoteParty = c
     ? { name: c.agentName || c.googleName || "", phone: c.agentPhone || "", email: c.agentEmail || c.googleEmail || "" }
     : { name: "איציק · דיפ סיאם", phone: "054-2444505", email: "" };
-  return <QuoteBuilder items={items} me={me} catalogHref={CATALOG} />;
+  return (
+    <Suspense fallback={<div className="min-h-[100dvh] bg-[#F8FAFC]" />}>
+      <QuotesScreen items={items} me={me} catalogHref={CATALOG} canSave={!!agent} />
+    </Suspense>
+  );
 }

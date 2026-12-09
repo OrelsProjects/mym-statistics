@@ -14,8 +14,11 @@ export interface QuoteInput {
   prices?: Record<string, number>;
   /** extra line under the title, e.g. which price list was used */
   priceNote?: string;
+  /** when set, an item with no price in `prices` stays unpriced instead of using the catalog price */
+  strictPrices?: boolean;
+  itemNotes?: Record<string, string>;
 }
-export interface QuoteRow { label?: string; name: string; price: string }
+export interface QuoteRow { label?: string; name: string; price: string; note?: string }
 export interface QuoteData {
   title: string;
   brand: string;
@@ -30,11 +33,20 @@ export interface QuoteData {
 }
 
 export function quoteData(q: QuoteInput): QuoteData {
-  const amountOf = (i: PackageItem): number | null => q.prices?.[i.id] ?? i.amount;
+  const amountOf = (i: PackageItem): number | null => {
+    if (q.prices && Object.prototype.hasOwnProperty.call(q.prices, i.id)) return q.prices[i.id] ?? null;
+    return q.strictPrices ? null : i.amount;
+  };
   const priceOf = (i: PackageItem) => {
     const a = amountOf(i);
     return a != null ? fmtShekel(a) : "בהצעה";
   };
+  const rowFor = (i: PackageItem, label?: string): QuoteRow => ({
+    label,
+    name: i.name,
+    price: priceOf(i),
+    note: q.itemNotes?.[i.id]?.trim() || undefined,
+  });
   const now = q.now ?? new Date();
   const date = now.toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", year: "numeric" });
   const m = q.meta;
@@ -51,13 +63,13 @@ export function quoteData(q: QuoteInput): QuoteData {
 
   const plan = buildItinerary(q.items, { days: m.days, hours: m.hours, season: m.season ?? null });
   const sections: QuoteData["sections"] = [];
-  if (plan.stay.length) sections.push({ title: "לינה", rows: plan.stay.map(i => ({ name: i.name, price: priceOf(i) })) });
+  if (plan.stay.length) sections.push({ title: "לינה", rows: plan.stay.map(i => rowFor(i)) });
   plan.days.forEach(d => {
     const rows: QuoteRow[] = [];
-    d.slots.forEach(s => s.items.forEach(i => rows.push({ label: SLOT_LABEL[s.slot], name: i.name, price: priceOf(i) })));
+    d.slots.forEach(s => s.items.forEach(i => rows.push(rowFor(i, SLOT_LABEL[s.slot]))));
     if (rows.length) sections.push({ title: `יום ${d.n}`, rows });
   });
-  if (plan.extra.length) sections.push({ title: "תוספות ופריטים לבחירה", rows: plan.extra.map(i => ({ name: i.name, price: priceOf(i) })) });
+  if (plan.extra.length) sections.push({ title: "תוספות ופריטים לבחירה", rows: plan.extra.map(i => rowFor(i)) });
 
   const t = totalOf(q.items.map(i => ({ ...i, amount: amountOf(i) })));
   return {
@@ -94,7 +106,7 @@ export async function makeDocx(d: QuoteData): Promise<Uint8Array> {
       width: { size: o.width, type: D.WidthType.PERCENTAGE },
       shading: o.fill ? { type: D.ShadingType.CLEAR, color: "auto", fill: o.fill } : undefined,
       margins: { top: 60, bottom: 60, left: 100, right: 100 },
-      children: [para([run(text, { bold: o.bold, color: o.color })], { after: 0 })],
+      children: text.split("\n").map(line => para([run(line, { bold: o.bold, color: o.color })], { after: 0 })),
     });
   const kv = (rows: [string, string][]) =>
     rows.map(([k, v]) => para([run(`${k}: `, { bold: true }), run(v)], { after: 40 }));
@@ -119,7 +131,7 @@ export async function makeDocx(d: QuoteData): Promise<Uint8Array> {
             new D.TableRow({
               children: [
                 cell(r.label ?? "", { width: 16, fill: "FFF7ED", bold: true }),
-                cell(r.name, { width: 62 }),
+                cell(r.note ? `${r.name}\nהערות פריט: ${r.note}` : r.name, { width: 62 }),
                 cell(r.price, { width: 22, bold: true, color: r.price === "בהצעה" ? "64748B" : undefined }),
               ],
             }),
@@ -250,7 +262,7 @@ export async function makePdf(d: QuoteData, opts: { fontBase?: string; fonts?: A
     ensure(40);
     text(s.title, { size: 12, bold: true, color: orange, gap: 2 });
     s.rows.forEach(r => {
-      const nameLines = wrap(r.name, F, 10.5, cols[1].w);
+      const nameLines = wrap(r.note ? `${r.name} · הערות פריט: ${r.note}` : r.name, F, 10.5, cols[1].w);
       const h = nameLines.length * 10.5 * 1.45 + 6;
       ensure(h + 4);
       page.drawRectangle({ x: M, y: y - h + 2, width: W - 2 * M, height: h, color: rgb(0.973, 0.98, 0.988), borderColor: rgb(0.93, 0.95, 0.965), borderWidth: 0.6 });
@@ -264,7 +276,7 @@ export async function makePdf(d: QuoteData, opts: { fontBase?: string; fonts?: A
         });
       };
       if (r.label) put(r.label, cols[0], FB, grey, 9.5);
-      put(r.name, cols[1], F);
+      put(r.note ? `${r.name} · הערות פריט: ${r.note}` : r.name, cols[1], F);
       put(r.price, cols[2], FB, r.price === "בהצעה" ? grey : ink);
       y -= h + 3;
     });

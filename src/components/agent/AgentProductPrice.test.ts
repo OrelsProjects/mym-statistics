@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { agentTotalOf, catalogPriceText, fmtAgentShekel, parseAgentPrices } from "./AgentProductPrice";
+import { agentOnlyTotal, agentTotalOf, catalogPriceText, fmtAgentShekel, parseAgentPrices } from "./AgentProductPrice";
 
 test("parseAgentPrices keeps only consumer and agent, drops client", () => {
   const parsed = parseAgentPrices({
@@ -30,6 +30,16 @@ test("fmt and catalog text", () => {
   assert.equal(fmtAgentShekel(1500), "₪1,500");
   assert.equal(catalogPriceText("₪210.00"), "₪210");
   assert.equal(catalogPriceText(null, "רמת מחירים"), "רמת מחירים");
+});
+
+test("agentOnlyTotal ignores consumer prices", () => {
+  const t = agentOnlyTotal(
+    [{ id: "a" }, { id: "b" }, { id: "c" }],
+    { a: { consumer: 1400, agent: 700 }, b: { consumer: 500, agent: null } },
+  );
+  assert.equal(t.sum, 700);
+  assert.equal(t.known, 1);
+  assert.equal(t.unpriced, 2);
 });
 
 test("agentTotalOf falls back to consumer when agent price is missing", () => {

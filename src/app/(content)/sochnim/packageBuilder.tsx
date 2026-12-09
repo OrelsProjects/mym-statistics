@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { ArrowLeftRight, CalendarDays, Check, Copy, ExternalLink, List, Map as MapIcon, MapPin, MessageCircle, Plus, RotateCcw, Search, Send, Share2, Sparkles, X } from "lucide-react";
 import {
   DAYS_CHIPS, HOURS_CHIPS, INTERESTS, KIND_LABEL, PEOPLE_CHIPS, SLOT_ICON, SLOT_LABEL, STARTERS, TIERS, WEATHER_URL, WHO_CHIPS,
@@ -11,7 +12,7 @@ import {
 } from "./packageData";
 import { PLACE_BY_ID } from "./places";
 import { celebrate } from "./celebrate";
-import { AgentPackageTotal, AgentProductPrice, AgentTierSum } from "@/components/agent/AgentProductPrice";
+import { AgentPackageTotal, AgentProductPrice, AgentTierSum, fmtAgentShekel, seesAgentPrices, useAgentPrices } from "@/components/agent/AgentProductPrice";
 import { AGENT_CODE_REQUIRED, AgentCodeBlock, BecomeAgentPopup, VisitorFields, WhatsAppQuoteButton, useAgentCode, useVisitorContact } from "@/components/agent/useAgentCode";
 
 // the map (Leaflet + OpenStreetMap) is downloaded only when the visitor opens it
@@ -158,6 +159,9 @@ function ResetPackageButton({ onReset }: { onReset: () => void }) {
 }
 
 export default function PackageBuilder({ items }: { items: PackageItem[] }) {
+  const ipad = (usePathname() || "").startsWith("/ipad");
+  const agentPrices = useAgentPrices();
+  const onlyAgent = !ipad && seesAgentPrices(agentPrices);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [step, setStep] = useState<Step>("interests");
   const [picked, setPicked] = useState<string[]>([]);
@@ -167,6 +171,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [days, setDays] = useState<string | null>(null);
   const [hours, setHours] = useState<string | null>(null);
   const [pkg, setPkg] = useState<PackageItem[]>([]);
+  const [itemNotes, setItemNotes] = useState<Record<string, string>>({});
   const [adding, setAdding] = useState(false);
   const [q, setQ] = useState("");
   const [peopleInput, setPeopleInput] = useState("");
@@ -511,7 +516,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       const r = await fetch("/api/package-quotes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agentName: name || null, agentPhone: phone || null, agentEmail: email || null, agentCode: asAgent ? code : null, format: qFormat, packageUrl: link }),
+        body: JSON.stringify({ agentName: name || null, agentPhone: phone || null, agentEmail: email || null, agentCode: asAgent ? code : null, format: qFormat, packageUrl: link, notes: ipad ? undefined : itemNotes, surface: ipad ? undefined : "pc" }),
       });
       if (!r.ok) {
         const err = r.status === 400 ? (await r.clone().json().catch(() => null))?.error : null;
@@ -560,7 +565,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
             {a.thumb ? <img src={a.thumb} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md object-cover" /> : <span className="h-10 w-10 shrink-0 rounded-md bg-[#F1F5F9]" />}
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="break-words text-xs font-extrabold text-[#0F172A]">{a.name}</span>
-              <AgentProductPrice itemId={a.id} catalogPrice={a.price} level={a.level} fallback={a.cat} variant="inline" />
+              <AgentProductPrice itemId={a.id} catalogPrice={a.price} level={a.level} fallback={a.cat} variant="inline" onlyAgent={onlyAgent} />
             </span>
             <span className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black text-white" style={{ background: ORANGE }}>בחירה</span>
           </button>
@@ -589,10 +594,11 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
         {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-lg bg-[#F1F5F9]" />}
         <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col">
           <span className="break-words text-[13px] font-extrabold leading-snug text-[#0F172A]">{i.name}</span>
-          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="inline" />
+          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="inline" onlyAgent={onlyAgent} />
         </a>
         {actions(i)}
       </div>
+      {!ipad && <ItemNote value={itemNotes[i.id] || ""} onChange={v => setItemNotes(n => ({ ...n, [i.id]: v }))} />}
       {swapFor === i.id && swapPanel(i)}
     </div>
   );
@@ -603,13 +609,31 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
         <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
           <span className="break-words text-sm font-extrabold leading-snug text-[#0F172A]">{i.name}</span>
           <span className="text-xs font-semibold text-[#94A3B8]">{i.cat}</span>
-          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="stack" />
+          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="stack" onlyAgent={onlyAgent} />
         </a>
         {actions(i)}
       </article>
+      {!ipad && <ItemNote value={itemNotes[i.id] || ""} onChange={v => setItemNotes(n => ({ ...n, [i.id]: v }))} />}
       {swapFor === i.id && swapPanel(i)}
     </div>
   );
+
+function ItemNote({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="text-[11px] font-black text-[#475569]">הערות פריט</span>
+      <textarea
+        value={value}
+        onChange={e => onChange(e.target.value.slice(0, 500))}
+        rows={2}
+        placeholder="למשל: limited to X people"
+        aria-label="הערות פריט"
+        data-testid="item-note"
+        className="w-full resize-y rounded-lg bg-white px-2 py-1.5 text-sm font-semibold text-[#0F172A] outline-none ring-1 ring-[#E2E8F0] focus:ring-2 focus:ring-[#F95C19]"
+      />
+    </label>
+  );
+}
 
   return (
     <section aria-label="הרכיבו חבילה" className="scroll-mt-[5.5rem] overflow-hidden rounded-[1.25rem] bg-[#F1F5F9] shadow-sm ring-1 ring-[#E2E8F0]">
@@ -805,7 +829,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                         style={on ? { background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)" } : undefined}
                       >
                         <span className="text-sm font-black">{t.icon} {t.label}</span>
-                        <AgentTierSum items={tiers[t.key]} highlight={on} />
+                        <AgentTierSum items={tiers[t.key]} highlight={on} onlyAgent={onlyAgent} />
                       </button>
                     );
                   })}
@@ -907,7 +931,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                     <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col">
                       <span className="break-words text-sm font-extrabold text-[#0F172A]">{i.name}</span>
                       <span className="text-xs font-semibold text-[#64748B]">{KIND_LABEL[kindOf(i)] ?? i.cat}</span>
-                      <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="inline" />
+                      <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="inline" onlyAgent={onlyAgent} />
                     </a>
                     <button onClick={() => add(i)} aria-label={`הוספת ${i.name}`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white active:scale-90" style={{ background: ORANGE }}>
                       <Plus className="h-4 w-4" />
@@ -917,9 +941,28 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
               </div>
             )}
 
-            <AgentPackageTotal items={pkg} note={PRICE_NOTE} />
+            <AgentPackageTotal items={pkg} note={onlyAgent ? "הסכום הוא סכום מחירי הסוכן בלבד. פריט בלי מחיר סוכן לא נכנס לסכום." : PRICE_NOTE} onlyAgent={onlyAgent} />
 
-            {pkg.length > 0 && <WhatsAppQuoteButton text={quoteText(pkg, { group, tier: tierLabel, people, dates, days, hours, url: link })} />}
+            {pkg.length > 0 && (
+              <WhatsAppQuoteButton
+                text={quoteText(pkg, {
+                  group,
+                  tier: tierLabel,
+                  people,
+                  dates,
+                  days,
+                  hours,
+                  url: link,
+                  notes: ipad ? undefined : itemNotes,
+                  priceText: onlyAgent
+                    ? i => {
+                        const n = agentPrices.prices[i.id]?.agent;
+                        return n != null ? fmtAgentShekel(n) : "בהצעה";
+                      }
+                    : undefined,
+                })}
+              />
+            )}
 
             <button onClick={() => setAdding(a => !a)} className={`${cta} bg-white !text-[#0F172A] ring-1 ring-[#CBD5E1]`}>
               <Plus className="h-4 w-4" /> {adding ? "סגירה" : "הוספת פריט מהקטלוג"}
@@ -938,7 +981,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
                       {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-lg bg-[#F1F5F9]" />}
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="break-words text-sm font-extrabold text-[#0F172A]">{i.name}</span>
-                        <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback={i.cat} variant="inline" />
+                        <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback={i.cat} variant="inline" onlyAgent={onlyAgent} />
                       </span>
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white" style={{ background: ORANGE }}><Plus className="h-4 w-4" /></span>
                     </button>

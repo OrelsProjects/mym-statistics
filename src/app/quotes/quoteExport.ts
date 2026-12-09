@@ -100,7 +100,7 @@ export function quoteText(q: QuoteDraft, opts: { whatsapp?: boolean } = {}): str
     const tot = lineTotal(l);
     const qty = l.qty !== 1 ? ` × ${l.qty}` : "";
     out.push(`${i + 1}. ${l.name}${l.price != null ? ` – ${priceText(l)}${qty}${l.qty !== 1 && tot != null ? ` = ${fmtILS(tot)}` : ""}` : ` – מחיר בהצעה${qty}`}`);
-    if (l.note) out.push(`   ${l.note}`);
+    if (l.note.trim()) out.push(`   הערות פריט: ${l.note.trim()}`);
   });
   out.push("");
   out.push(b(`סה״כ: ${fmtILS(t.sum)}`) + (t.missing ? (t.missing === 1 ? " (ועוד פריט אחד שמחירו יימסר בנפרד)" : ` (ועוד ${t.missing} פריטים שמחירם יימסר בנפרד)`) : ""));

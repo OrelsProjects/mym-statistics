@@ -58,17 +58,72 @@ function loadDraft(me: QuoteParty): QuoteDraft {
   return emptyDraft(me);
 }
 
-export default function QuoteBuilder({ items, me, catalogHref }: { items: CatalogPick[]; me: QuoteParty; catalogHref: string }) {
+export default function QuoteBuilder({ items, me, catalogHref, recordId }: { items: CatalogPick[]; me: QuoteParty; catalogHref: string; recordId?: string | null }) {
   const [q, setQ] = useState<QuoteDraft | null>(null);
+  const [status, setStatus] = useState<"draft" | "saved">("draft");
+  const [hydrated, setHydrated] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const prices = useAgentPrices();
+  const priceTouched = useRef(new Set<string>());
+  const latest = useRef<QuoteDraft | null>(null);
 
-  useEffect(() => setQ(loadDraft(me)), [me]);
   useEffect(() => {
-    if (q) localStorage.setItem(STORE, JSON.stringify(q));
-  }, [q]);
+    let cancel = false;
+    setHydrated(false);
+    if (!recordId) {
+      setQ(loadDraft(me));
+      setStatus("draft");
+      setHydrated(true);
+      return;
+    }
+    fetch(`/api/agent-quotes/${recordId}`, { cache: "no-store", credentials: "same-origin" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (cancel) return;
+        const draft = d?.quote?.draft;
+        setQ(draft && draft.v === 1 && Array.isArray(draft.lines) ? draft : emptyDraft(me));
+        setStatus(d?.quote?.status === "saved" ? "saved" : "draft");
+        setHydrated(true);
+      })
+      .catch(() => {
+        if (cancel) return;
+        setQ(emptyDraft(me));
+        setHydrated(true);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [recordId, me]);
+  useEffect(() => {
+    latest.current = q;
+    if (q && !recordId) localStorage.setItem(STORE, JSON.stringify(q));
+  }, [q, recordId]);
+  useEffect(() => {
+    if (!recordId || !q || !hydrated) return;
+    const body = JSON.stringify({ draft: q, status });
+    const t = setTimeout(() => {
+      fetch(`/api/agent-quotes/${recordId}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => undefined);
+      try { localStorage.setItem(STORE, body); } catch { /* private mode */ }
+    }, 700);
+    return () => clearTimeout(t);
+  }, [q, status, recordId, hydrated]);
+  useEffect(() => {
+    if (!recordId) return;
+    const flush = () => {
+      const d = latest.current;
+      if (!d) return;
+      fetch(`/api/agent-quotes/${recordId}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draft: d, status }), keepalive: true }).catch(() => undefined);
+    };
+    window.addEventListener("pagehide", flush);
+    const onHide = () => { if (document.visibilityState === "hidden") flush(); };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [recordId, status]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 3500);
@@ -76,20 +131,37 @@ export default function QuoteBuilder({ items, me, catalogHref }: { items: Catalo
   }, [toast]);
 
   const byId = useMemo(() => new Map(items.map(i => [i.id, i])), [items]);
-  const consumerOf = (id: string) => prices.prices[id]?.consumer ?? byId.get(id)?.amount ?? null;
   const agentOf = (id: string) => prices.prices[id]?.agent ?? null;
+  useEffect(() => {
+    if (prices.status !== "agent" && prices.status !== "staff") return;
+    setQ(d => {
+      if (!d) return d;
+      let changed = false;
+      const lines = d.lines.map(l => {
+        if (!l.itemId || l.price != null || priceTouched.current.has(l.key)) return l;
+        const a = prices.prices[l.itemId]?.agent;
+        if (a == null) return l;
+        changed = true;
+        return { ...l, price: a };
+      });
+      return changed ? { ...d, lines } : d;
+    });
+  }, [prices]);
 
   if (!q) return <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl" />;
 
   const set = (patch: Partial<QuoteDraft>) => setQ(d => (d ? { ...d, ...patch } : d));
-  const setLine = (key: string, patch: Partial<QuoteLine>) => setQ(d => (d ? { ...d, lines: d.lines.map(l => (l.key === key ? { ...l, ...patch } : l)) } : d));
+  const setLine = (key: string, patch: Partial<QuoteLine>) => {
+    if ("price" in patch) priceTouched.current.add(key);
+    setQ(d => (d ? { ...d, lines: d.lines.map(l => (l.key === key ? { ...l, ...patch } : l)) } : d));
+  };
   const removeLine = (key: string) => setQ(d => (d ? { ...d, lines: d.lines.filter(l => l.key !== key) } : d));
   const addCatalog = (i: CatalogPick) => {
     setQ(d => {
       if (!d) return d;
       const have = d.lines.find(l => l.itemId === i.id);
       if (have) return { ...d, lines: d.lines.map(l => (l.key === have.key ? { ...l, qty: l.qty + 1 } : l)) };
-      return { ...d, lines: [...d.lines, { key: uid(), itemId: i.id, name: i.name, note: "", qty: 1, price: consumerOf(i.id) }] };
+      return { ...d, lines: [...d.lines, { key: uid(), itemId: i.id, name: i.name, note: "", qty: 1, price: agentOf(i.id) }] };
     });
     setToast(`נוסף: ${i.name}`);
   };
@@ -159,8 +231,14 @@ export default function QuoteBuilder({ items, me, catalogHref }: { items: Catalo
             <p className="truncate text-xs font-bold text-[#64748B] lg:text-sm">
               הצעה {q.number}
               {me.name ? ` · ${me.name}` : ""}
+              {recordId && status === "draft" ? " · טיוטה" : ""}
             </p>
           </div>
+          {recordId && (
+            <button type="button" onClick={() => { setStatus("saved"); setToast("ההצעה נשמרה"); }} data-testid="quote-save" className="flex min-h-10 shrink-0 items-center rounded-full bg-[#0F172A] px-3 text-sm font-extrabold text-white">
+              {status === "saved" ? "נשמרה" : "שמירת הצעה"}
+            </button>
+          )}
           <button type="button" onClick={reset} data-testid="quote-new" className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#F1F5F9] px-3 text-sm font-extrabold text-[#334155]">
             <RotateCcw className="h-4 w-4" /> הצעה חדשה
           </button>
@@ -219,7 +297,6 @@ export default function QuoteBuilder({ items, me, catalogHref }: { items: Catalo
                   line={l}
                   pick={l.itemId ? byId.get(l.itemId) : undefined}
                   agentPrice={l.itemId ? agentOf(l.itemId) : null}
-                  consumerPrice={l.itemId ? consumerOf(l.itemId) : null}
                   onChange={p => setLine(l.key, p)}
                   onRemove={() => removeLine(l.key)}
                 />
@@ -267,7 +344,7 @@ export default function QuoteBuilder({ items, me, catalogHref }: { items: Catalo
               <p className="mt-2 text-xs font-semibold text-[#64748B]">המייל נפתח בתוכנת המייל שלכם עם ההצעה בגוף ההודעה. לצירוף קובץ, הורידו קודם את קובץ ה-Word וצרפו אותו.</p>
             </section>
             <section className={`${card} flex min-h-0 flex-1 flex-col`} aria-label="קטלוג">
-              <Picker items={items} consumerOf={consumerOf} agentOf={agentOf} onPick={addCatalog} inLines={new Set(q.lines.map(l => l.itemId ?? ""))} />
+              <Picker items={items} agentOf={agentOf} onPick={addCatalog} inLines={new Set(q.lines.map(l => l.itemId ?? ""))} />
             </section>
           </div>
         </aside>
@@ -294,7 +371,7 @@ export default function QuoteBuilder({ items, me, catalogHref }: { items: Catalo
                 <Check className="h-4 w-4" /> סיום
               </button>
             </div>
-            <Picker items={items} consumerOf={consumerOf} agentOf={agentOf} onPick={addCatalog} inLines={new Set(q.lines.map(l => l.itemId ?? ""))} />
+            <Picker items={items} agentOf={agentOf} onPick={addCatalog} inLines={new Set(q.lines.map(l => l.itemId ?? ""))} />
           </div>
         </div>
       )}
@@ -336,18 +413,15 @@ function LineRow({
   line,
   pick,
   agentPrice,
-  consumerPrice,
   onChange,
   onRemove,
 }: {
   line: QuoteLine;
   pick?: CatalogPick;
   agentPrice: number | null;
-  consumerPrice: number | null;
   onChange: (p: Partial<QuoteLine>) => void;
   onRemove: () => void;
 }) {
-  const [editNote, setEditNote] = useState(!!line.note);
   const total = lineTotal(line);
   const qty = (
     <div className="flex items-center justify-center gap-1" data-testid="line-qty">
@@ -390,13 +464,21 @@ function LineRow({
             <input value={line.name} onChange={e => onChange({ name: e.target.value })} aria-label="שם הפריט" className="w-full min-w-0 rounded-md bg-transparent text-[15px] font-extrabold leading-snug outline-none focus:bg-[#F8FAFC] focus:ring-1 focus:ring-[#E2E8F0]" />
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-[#64748B]">
               {pick ? <a href={pick.href} target="_blank" rel="noreferrer" className="text-[#2979FF]">{pick.cat || "בקטלוג"}</a> : <span>פריט חופשי</span>}
-              {consumerPrice != null && <span>מחיר באתר {fmtAgentShekel(consumerPrice)}</span>}
               {agentPrice != null && <span className="text-[#C2410C]">מחיר סוכן {fmtAgentShekel(agentPrice)}</span>}
-              {pick && consumerPrice == null && pick.level && <span>{pick.level}</span>}
-              {!editNote && <button type="button" onClick={() => setEditNote(true)} className="text-[#2979FF]">+ תיאור</button>}
             </div>
-            {editNote && (
-              <input value={line.note} onChange={e => onChange({ note: e.target.value })} placeholder="תיאור קצר (יופיע בהצעה)" className="mt-1.5 w-full rounded-lg bg-[#F8FAFC] px-2 py-1.5 text-sm font-semibold outline-none ring-1 ring-[#E2E8F0] focus:ring-2 focus:ring-[#F95C19]" />
+            {line.itemId && (
+              <label className="mt-1.5 flex flex-col gap-1">
+                <span className="text-[11px] font-black text-[#475569]">הערות פריט</span>
+                <textarea
+                  value={line.note}
+                  onChange={e => onChange({ note: e.target.value.slice(0, 500) })}
+                  rows={2}
+                  placeholder="למשל: limited to X people"
+                  aria-label="הערות פריט"
+                  data-testid="item-note"
+                  className="w-full resize-y rounded-lg bg-[#F8FAFC] px-2 py-1.5 text-sm font-semibold outline-none ring-1 ring-[#E2E8F0] focus:ring-2 focus:ring-[#F95C19]"
+                />
+              </label>
             )}
           </div>
         </div>
@@ -446,13 +528,11 @@ function CustomItem({ onAdd }: { onAdd: (name: string, price: number | null, qty
 
 function Picker({
   items,
-  consumerOf,
   agentOf,
   onPick,
   inLines,
 }: {
   items: CatalogPick[];
-  consumerOf: (id: string) => number | null;
   agentOf: (id: string) => number | null;
   onPick: (i: CatalogPick) => void;
   inLines: Set<string>;
@@ -493,7 +573,6 @@ function Picker({
       </select>
       <ul className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
         {shown.map(i => {
-          const c = consumerOf(i.id);
           const a = agentOf(i.id);
           const added = inLines.has(i.id);
           return (
@@ -504,9 +583,8 @@ function Picker({
                   <span className="text-sm font-extrabold leading-snug">{i.name}</span>
                   <span className="truncate text-xs font-semibold text-[#94A3B8]">{i.cat}</span>
                 </span>
-                <span className="flex shrink-0 flex-col items-end">
-                  <span className="text-sm font-black tabular-nums" dir="ltr">{c != null ? fmtAgentShekel(c) : <span className="text-xs text-[#94A3B8]">בהצעה</span>}</span>
-                  {a != null && <span className="text-[11px] font-black tabular-nums text-[#C2410C]">סוכן {fmtAgentShekel(a)}</span>}
+                <span className="shrink-0 text-sm font-black tabular-nums text-[#C2410C]" dir="ltr" data-testid="picker-agent-price">
+                  {a != null ? fmtAgentShekel(a) : <span className="text-xs text-[#94A3B8]">בהצעה</span>}
                 </span>
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${added ? "bg-[#DCFCE7] text-[#16A34A]" : "bg-[#FFF1E8] text-[#C2410C]"}`}>
                   {added ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}

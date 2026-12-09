@@ -101,6 +101,19 @@ function agentText(id: string, prices: Record<string, AgentPriceEntry>) {
   return n != null ? fmtAgentShekel(n) : null;
 }
 
+/** Sum of agent prices only. A missing agent price is not filled in from the consumer price. */
+export function agentOnlyTotal(items: { id: string }[], prices: Record<string, AgentPriceEntry>) {
+  let sum = 0;
+  let known = 0;
+  items.forEach(i => {
+    const n = prices[i.id]?.agent;
+    if (n == null) return;
+    sum += n;
+    known += 1;
+  });
+  return { sum, known, unpriced: items.length - known };
+}
+
 export function agentTotalOf(items: { id: string; amount: number | null }[], prices: Record<string, AgentPriceEntry>) {
   let consumerSum = 0, agentSum = 0, consumerPriced = 0, agentKnown = 0;
   items.forEach(i => {
@@ -130,14 +143,29 @@ export function AgentProductPrice({
   level,
   fallback,
   variant,
+  onlyAgent,
 }: {
   itemId: string;
   catalogPrice?: string | null;
   level?: string | null;
   fallback?: string;
   variant: Variant;
+  /** Quote builder: the agent price alone. No consumer price and no strikethrough. */
+  onlyAgent?: boolean;
 }) {
   const ap = useAgentPrices();
+  if (onlyAgent) {
+    if (ap.status === "loading") return <span className="text-[11px] font-semibold text-[#94A3B8]">…</span>;
+    if (ap.status === "agent" || ap.status === "staff") {
+      const n = ap.prices[itemId]?.agent;
+      const text = n != null ? fmtAgentShekel(n) : "בהצעה";
+      return (
+        <span className="text-[11px] font-black tabular-nums text-[#C2410C]" dir="ltr" data-testid="agent-price">
+          {text}
+        </span>
+      );
+    }
+  }
   if (ap.status === "staff") return <StaffPair itemId={itemId} prices={ap.prices} catalogPrice={catalogPrice} level={level} fallback={fallback} variant={variant} />;
   if (ap.status !== "agent") return <PublicPrice catalogPrice={catalogPrice} level={level} fallback={fallback} variant={variant} />;
   const consumer = consumerText(itemId, ap.prices, catalogPrice, level, fallback);
@@ -324,11 +352,26 @@ function PriceChip({ label, value, tone, size }: { label: string; value: string 
 export function AgentPackageTotal({
   items,
   note,
+  onlyAgent,
 }: {
   items: { id: string; amount: number | null }[];
   note?: string;
+  onlyAgent?: boolean;
 }) {
   const ap = useAgentPrices();
+  if (onlyAgent && (ap.status === "agent" || ap.status === "staff")) {
+    const t = agentOnlyTotal(items, ap.prices);
+    return (
+      <div className="rounded-2xl bg-[#070B1A] p-3.5 text-white" data-testid="agent-total">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-sm font-bold text-white/70">סה״כ מחיר סוכן ({items.length} פריטים)</span>
+          <span className="text-2xl font-black tabular-nums" dir="ltr" data-testid="total">{fmtAgentShekel(t.sum)}</span>
+        </div>
+        {t.unpriced > 0 && <p className="mt-1 text-xs font-semibold text-white/60">{t.unpriced} פריטים בלי מחיר סוכן, המחיר בהצעה.</p>}
+        {note && <p className="mt-1 text-xs font-semibold text-white/50">{note}</p>}
+      </div>
+    );
+  }
   const consumerPriced = items.filter(i => i.amount != null);
   const consumerSum = consumerPriced.reduce((s, i) => s + (i.amount ?? 0), 0);
   const unpriced = items.length - consumerPriced.length;
@@ -366,8 +409,19 @@ export function AgentPackageTotal({
   );
 }
 
-export function AgentTierSum({ items, highlight }: { items: { id: string; amount: number | null }[]; highlight?: boolean }) {
+export function AgentTierSum({ items, highlight, onlyAgent }: { items: { id: string; amount: number | null }[]; highlight?: boolean; onlyAgent?: boolean }) {
   const ap = useAgentPrices();
+  if (onlyAgent && (ap.status === "agent" || ap.status === "staff")) {
+    const t = agentOnlyTotal(items, ap.prices);
+    return (
+      <>
+        <span className="text-base font-black tabular-nums" dir="ltr" data-testid="agent-price">{t.known ? fmtAgentShekel(t.sum) : "—"}</span>
+        <span className={`text-[11px] font-bold ${highlight ? "text-white/85" : "text-[#94A3B8]"}`}>
+          {items.length} פריטים{t.unpriced ? ` · ${t.unpriced} בהצעה` : ""}
+        </span>
+      </>
+    );
+  }
   const priced = items.filter(i => i.amount != null);
   const sum = priced.reduce((s, i) => s + (i.amount ?? 0), 0);
   const unpriced = items.length - priced.length;

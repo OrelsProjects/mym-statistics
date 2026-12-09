@@ -66,8 +66,15 @@ export async function POST(req: NextRequest) {
     const pkg = m ? decodePackageToken(decodeURIComponent(m[1]), await visiblePackageItems()) : null;
     if (!pkg) return NextResponse.json({ error: "link" }, { status: 400 });
     const q = (k: string) => str(url.searchParams.get(k), 40);
+    const pc = b.surface === "pc";
+    if (typedCode && pc) list = 3;
+    const notesIn = b.notes && typeof b.notes === "object" && !Array.isArray(b.notes) ? (b.notes as Record<string, unknown>) : {};
+    const noteOf = (id: string) => {
+      const v = notesIn[id];
+      return typeof v === "string" ? v.trim().slice(0, 500) : "";
+    };
     const prices = await listPrices(list, pkg.items.map(i => i.id));
-    const amountOf = (i: (typeof pkg.items)[number]) => prices[i.id] ?? i.amount;
+    const amountOf = (i: (typeof pkg.items)[number]) => (pc && typedCode ? (prices[i.id] ?? null) : (prices[i.id] ?? i.amount));
     const t = totalOf(pkg.items.map(i => ({ ...i, amount: amountOf(i) })));
     const row = await prisma.packageQuote.create({
       data: {
@@ -84,7 +91,7 @@ export async function POST(req: NextRequest) {
         hours: q("h"),
         itemCount: pkg.items.length,
         totalFixed: t.sum,
-        items: pkg.items.map(i => ({ id: i.id, name: i.name, price: amountOf(i), token: i.token })),
+        items: pkg.items.map(i => ({ id: i.id, name: i.name, price: amountOf(i), token: i.token, note: noteOf(i.id) })),
         agentCode,
         requesterType,
         priceList: list,
@@ -98,7 +105,9 @@ export async function POST(req: NextRequest) {
       meta: { ...meta, season: seasonOfMonth(monthOf(meta.dates).month) },
       link: `https://www.0542444505.com${url.pathname}${url.search}`,
       prices,
-      priceNote: list === 1 ? undefined : `המחירים בהצעה לפי ${LIST_NAMES[list]} (קוד סוכן אישי); פריט שאין לו מחיר במחירון זה מופיע במחיר לצרכן.`,
+      strictPrices: !!(typedCode && pc),
+      itemNotes: Object.fromEntries(pkg.items.map(i => [i.id, noteOf(i.id)]).filter(([, n]) => n)),
+      priceNote: typedCode && pc ? "המחירים בהצעה הם מחירי סוכן בלבד." : list === 1 ? undefined : `המחירים בהצעה לפי ${LIST_NAMES[list]} (קוד סוכן אישי); פריט שאין לו מחיר במחירון זה מופיע במחיר לצרכן.`,
     });
     let bytes: Uint8Array;
     if (format === "pdf") {
