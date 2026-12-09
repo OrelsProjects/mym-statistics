@@ -52,15 +52,15 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
       twitter: { card: "summary_large_image", title: { absolute: title }, description, images: [image] },
     };
   }
-  const ds = isDs ? deepsiamShare(path, title, description).meta : null;
+  const dsShare = isDs ? deepsiamShare(path, title, description).meta : null;
   return {
     applicationName: brand,
     title: { absolute: title },
     description,
     appleWebApp: { title: t },
     robots: { index: false, follow: false },
-    openGraph: ds?.openGraph ?? { title: { absolute: title }, description, siteName: brand, locale: "he_IL" },
-    twitter: ds?.twitter ?? { title: { absolute: title }, description },
+    openGraph: dsShare?.openGraph ?? { title: { absolute: title }, description, siteName: brand, locale: "he_IL" },
+    twitter: dsShare?.twitter ?? { title: { absolute: title }, description },
   };
 }
 
