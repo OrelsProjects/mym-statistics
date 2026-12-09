@@ -7,6 +7,7 @@ import * as soch from "@/app/(content)/sochnim/catalog";
 import * as ds from "@/app/(content)/deepsiam/catalog";
 import { InfoView, ProductDetail } from "@/app/(content)/sochnim/views";
 import { ProductDetail as DsProductDetail } from "@/app/(content)/deepsiam/views";
+import { deepsiamCanonical } from "@/lib/agentsSeo";
 
 /**
  * Public, login-free page for ONE product, reached only by its unguessable share token.
@@ -39,10 +40,12 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
   const title = seo?.seoTitle ?? (name ? `${name} | ${brand}` : brand);
   const description = seo?.metaDescription ?? (f?.kind === "info" ? undefined : f?.p.short);
   const image = f?.kind === "info" ? f.i.images[0] : f?.p.thumb;
+  const canonical = f?.kind === "deepsiam" && f.p.path.startsWith("/deepsiam/insurance") ? deepsiamCanonical(f.p.path) : undefined;
   return {
     title: { absolute: title },
     description,
     robots: { index: false, follow: false },
+    alternates: canonical ? { canonical } : undefined,
     openGraph: { title, description, images: image ? [image] : undefined },
   };
 }

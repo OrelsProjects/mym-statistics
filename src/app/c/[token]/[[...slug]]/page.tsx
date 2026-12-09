@@ -9,7 +9,7 @@ import { DEEPSIAM_CATALOG_TOKEN, seoForPath as dsSeo } from "@/app/(content)/dee
 import { getCategoryByShareToken, pathInCategoryScope } from "@/app/(content)/deepsiam/categoryShare";
 import * as ds from "@/app/(content)/deepsiam/pages";
 import IpadAutoRedirect from "@/app/ipad/IpadAutoRedirect";
-import { agentsCanonical, agentsOgImage, isPackageSlug } from "@/lib/agentsSeo";
+import { agentsCanonical, agentsOgImage, deepsiamCanonical, isPackageSlug } from "@/lib/agentsSeo";
 import { deepsiamShare } from "@/lib/deepsiamOg";
 
 /**
@@ -53,12 +53,14 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
     };
   }
   const dsShare = isDs ? deepsiamShare(path, title, description).meta : null;
+  const insurance = isDs && (path === "/deepsiam/insurance" || path.startsWith("/deepsiam/insurance/"));
   return {
     applicationName: brand,
     title: { absolute: title },
     description,
     appleWebApp: { title: t },
     robots: { index: false, follow: false },
+    alternates: insurance ? { canonical: deepsiamCanonical(path) } : undefined,
     openGraph: dsShare?.openGraph ?? { title: { absolute: title }, description, siteName: brand, locale: "he_IL" },
     twitter: dsShare?.twitter ?? { title: { absolute: title }, description },
   };

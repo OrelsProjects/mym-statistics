@@ -3,6 +3,9 @@ import { CATALOG_SHARE_TOKEN, getInfoByPath, getProductByPath } from "@/app/(con
 /** Public origin of the agents site. Canonicals, sitemap and og:image use absolute URLs on this host. */
 export const SITE_ORIGIN = "https://www.0542444505.com";
 
+/** Canonical URL of a Deep Siam page on this host. Insurance pages use this as their only indexable address. */
+export const deepsiamCanonical = (path: string) => `${SITE_ORIGIN}${path.startsWith("/") ? path : `/${path}`}`;
+
 /** Canonical (indexable) URL of an agents-catalog page: /c/<token>[/slug...]. `slug` is the part after the token. */
 export const agentsCanonical = (slug?: string[]) =>
   `${SITE_ORIGIN}/c/${CATALOG_SHARE_TOKEN}${slug && slug.length ? "/" + slug.join("/") : ""}`;

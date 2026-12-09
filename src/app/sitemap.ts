@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { allCatalogPaths } from "@/app/(content)/sochnim/catalog";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { PRODUCTS } from "@/app/(content)/sochnim/catalog";
-import { SITE_ORIGIN, agentsCanonical } from "@/lib/agentsSeo";
+import { productsOf, getCategory } from "@/app/(content)/deepsiam/catalog";
+import { SITE_ORIGIN, agentsCanonical, deepsiamCanonical } from "@/lib/agentsSeo";
 
 /** Every public agents-catalog URL (home, categories, products, info pages) on the /c/<token> canonical host. */
 export const revalidate = 3600;
@@ -22,5 +23,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly",
     priority: s.length === 1 ? 0.8 : 0.6,
   }));
-  return [home, ...pages].filter(e => e.url.startsWith(SITE_ORIGIN));
+  const insurance = getCategory("/deepsiam/insurance");
+  const insurancePages: MetadataRoute.Sitemap = insurance
+    ? [insurance.path, ...productsOf(insurance).map(p => p.path)].map((path, i) => ({
+        url: deepsiamCanonical(path),
+        lastModified,
+        changeFrequency: i === 0 ? "weekly" : "monthly",
+        priority: i === 0 ? 0.7 : 0.6,
+      }))
+    : [];
+  return [home, ...pages, ...insurancePages].filter(e => e.url.startsWith(SITE_ORIGIN));
 }

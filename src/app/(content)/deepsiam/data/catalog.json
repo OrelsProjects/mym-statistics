@@ -5333,9 +5333,9 @@
   },
   "1795": {
    "id": "1795",
-   "name": "ביטוח צלילה בינלאומי ל 425 ימים",
+   "name": "ביטוח צלילה שנתי בינלאומי – 425 ימים",
    "source": "https://deepsiam.co.il/he/insurance/idive-1533.html",
-   "path": "/deepsiam/insurance/idive-1533",
+   "path": "/deepsiam/insurance/shnati-425-yamim",
    "price": "₪229.00",
    "about": "",
    "content": [
@@ -5358,15 +5358,15 @@
   },
   "1798": {
    "id": "1798",
-   "name": "ביטוח צלילה ל 2 ימים",
+   "name": "ביטוח צלילה ל־2 ימים",
    "source": "https://deepsiam.co.il/he/insurance/idive-1560.html",
-   "path": "/deepsiam/insurance/idive-1560",
+   "path": "/deepsiam/insurance/le-yomayim",
    "price": "₪80.00",
    "about": "",
    "content": [
     {
      "t": "p",
-     "text": "ביטוח צלילה קצר מועד ל- 2 ימים התקף באילת, בים תיכון, ירדן ומצרים במחיר של 70 ש\"ח בלבד. הביטוח מכסה גם צלילות ריענון וניתן להרחבה לביטוח שנתי בינלאומי במהלך השנה."
+     "text": "ביטוח צלילה קצר מועד ל- 2 ימים התקף באילת, בים תיכון, ירדן ומצרים במחיר של 80 ש\"ח בלבד. הביטוח מכסה גם צלילות ריענון וניתן להרחבה לביטוח שנתי בינלאומי במהלך השנה."
     }
    ],
    "short": "ביטוח צלילה קצר מועד ל- 2 ימים התקף באילת, בים תיכון, ירדן ומצרים במחיר של 80 ש\"ח בלבד. הביטוח מכסה גם צלילות ריענון וניתן להרחבה לביטוח שנתי בינלאו..",
@@ -5383,9 +5383,9 @@
   },
   "1799": {
    "id": "1799",
-   "name": "הרחבת ביטוח צלילה מ 2 ימים לשנתי בינלאומי",
+   "name": "הרחבת ביטוח צלילה מ־2 ימים לשנתי בינלאומי",
    "source": "https://deepsiam.co.il/he/insurance/idive-1562.html",
-   "path": "/deepsiam/insurance/idive-1562",
+   "path": "/deepsiam/insurance/harhava-mi-yomayim",
    "price": "₪175.00",
    "about": "",
    "content": [
@@ -5408,9 +5408,9 @@
   },
   "1800": {
    "id": "1800",
-   "name": "ביטוח צלילה ל 5 ימים",
+   "name": "ביטוח צלילה ל־5 ימים",
    "source": "https://deepsiam.co.il/he/insurance/idive-1531.html",
-   "path": "/deepsiam/insurance/idive-1531",
+   "path": "/deepsiam/insurance/le-hamisha-yamim",
    "price": "₪99.00",
    "about": "",
    "content": [
@@ -5433,9 +5433,9 @@
   },
   "1801": {
    "id": "1801",
-   "name": "הרחבת ביטוח צלילה מ 5 ימים לשנתי בינלאומי",
+   "name": "הרחבת ביטוח צלילה מ־5 ימים לשנתי בינלאומי",
    "source": "https://deepsiam.co.il/he/insurance/idive-1532.html",
-   "path": "/deepsiam/insurance/idive-1532",
+   "path": "/deepsiam/insurance/harhava-mi-hamisha-yamim",
    "price": "₪165.00",
    "about": "",
    "content": [

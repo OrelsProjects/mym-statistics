@@ -16,7 +16,28 @@ const nextConfig = {
       "/workshopfree-diving",
       "/WorkshopsBoutique",
     ];
+    // Old insurance product slugs (the source site's idive ids) go to the one public address.
+    const insuranceSlugs = [
+      ["idive-1533", "shnati-425-yamim"],
+      ["idive-1560", "le-yomayim"],
+      ["idive-1562", "harhava-mi-yomayim"],
+      ["idive-1531", "le-hamisha-yamim"],
+      ["idive-1532", "harhava-mi-hamisha-yamim"],
+    ];
+    const insuranceBases = [
+      "/deepsiam",
+      "/c/Fw0rQxPXCGyD0LJofRKE1a_f",
+      "/c/Ms6pVsiBslQqajdddDU0",
+    ];
+    const insuranceRedirects = insuranceBases.flatMap(base =>
+      insuranceSlugs.map(([from, to]) => ({
+        source: `${base}/insurance/${from}`,
+        destination: `${base}/insurance/${to}`,
+        permanent: true,
+      })),
+    );
     return [
+      ...insuranceRedirects,
       { source: "/ipad", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
       { source: "/ipad/", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
       // `/` is handled in src/app/page.tsx so staff reach the admin home and

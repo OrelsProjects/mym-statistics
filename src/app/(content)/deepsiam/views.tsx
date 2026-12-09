@@ -62,13 +62,13 @@ export function Crumbs({ path, base, root }: { path: string; base?: string; root
 }
 
 /** Category tile: the original image at full brightness (no overlay), only the name under it. */
-export function CategoryTile({ path, title, banner, base }: { path: string; title: string; banner?: string | null; base?: string }) {
+export function CategoryTile({ path, title, banner, base, alt = "" }: { path: string; title: string; banner?: string | null; base?: string; alt?: string }) {
   const c = getCategory(path);
   const img = banner ?? (c ? coverOf(c) : null);
   return (
     <Link href={L(path, base)} className="group relative block overflow-hidden rounded-[1.25rem] bg-white shadow-[0_6px_22px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0]">
       <span className="rgb-bar absolute inset-x-0 top-0 z-10 h-1" />
-      {img ? <img src={img} alt="" loading="lazy" className="block aspect-[16/10] w-full object-cover" /> : <span className="block aspect-[16/10] w-full bg-[#F1F5F9]" />}
+      {img ? <img src={img} alt={alt} loading="lazy" className="block aspect-[16/10] w-full object-cover" /> : <span className="block aspect-[16/10] w-full bg-[#F1F5F9]" />}
       <span className="block px-3.5 py-2.5 text-lg font-black leading-tight text-[#0F172A]">{title}</span>
     </Link>
   );
@@ -121,19 +121,21 @@ function CartIcon({ className }: { className?: string }) {
 
 /** Purple "buy" pill: cart + "לרכישה" in white, same add-to-cart URL as before. */
 function CartButton({ p }: { p: Product }) {
+  const insurance = !!INSURANCE_BUY_URLS[p.id];
+  const label = insurance ? "רכישת ביטוח" : "לרכישה";
   return (
     <a
       href={cartUrl(p)}
       target="_blank"
       rel="noopener noreferrer"
-      title="לרכישה"
-      aria-label={`לרכישה: ${p.name}`}
+      title={label}
+      aria-label={`${label}: ${p.name}`}
       data-testid="cart-link"
       className="flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full px-3.5 text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(127,0,255,0.35)] transition-transform active:scale-95"
       style={{ backgroundColor: CART_PURPLE }}
     >
       <CartIcon className="block h-5 w-5" />
-      לרכישה
+      {label}
     </a>
   );
 }
@@ -148,11 +150,14 @@ function CartAndShare({ p, shareLabel }: { p: Product; shareLabel?: string }) {
   );
 }
 
+const isInsurance = (p: Product) => (p.categories ?? []).includes("/deepsiam/insurance");
+
 export function ProductCard({ p, base }: { p: Product; base?: string }) {
+  const alt = isInsurance(p) ? (p.seo?.h1 || p.name) : "";
   return (
     <article className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
       <Link href={L(p.path, base)} className="block">
-        {p.thumb ? <img src={p.thumb} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" /> : <span className="block aspect-[16/9] w-full bg-[#F1F5F9]" />}
+        {p.thumb ? <img src={p.thumb} alt={alt} loading="lazy" className="aspect-[16/9] w-full object-cover" /> : <span className="block aspect-[16/9] w-full bg-[#F1F5F9]" />}
         <div className="flex flex-col gap-1 px-3.5 pb-2 pt-3">
           <h3 className="break-words text-base font-extrabold leading-snug text-[#0F172A]">{p.name}</h3>
           {p.short && <p className="line-clamp-3 break-words text-sm font-medium leading-snug text-[#64748B]">{p.short}</p>}
@@ -210,6 +215,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
       </section>
       <CourseFacts facts={courseFactsOf(p.id)} />
       {p.content.length > 0 && <section className={card}><ContentBlocks blocks={p.content} /></section>}
+      {isInsurance(p) && <InsuranceLinks current={p} />}
       <a href="tel:0542444505" className="rgb-ring rounded-[1.5rem]">
         <span className="flex items-center gap-3 rounded-[1.5rem] bg-[#06142A] px-4 py-4 text-white">
           <span className="rgb-bg flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"><Phone className="h-5 w-5" /></span>
@@ -228,6 +234,21 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
         </a>
       )}
     </div>
+  );
+}
+
+/** Other policies in the same category, so the insurance pages link to each other and not only to the source site. */
+function InsuranceLinks({ current }: { current: Product }) {
+  const cat = getCategory("/deepsiam/insurance");
+  const others = cat ? productsOf(cat).filter(p => p.id !== current.id) : [];
+  return (
+    <nav aria-label="ביטוחי צלילה נוספים" className={card}>
+      <h2 className="text-lg font-black text-[#0F172A]">ביטוחי צלילה נוספים</h2>
+      <ul className="mt-2 flex flex-col gap-1 text-sm font-bold text-[#0369A1]">
+        <li><Link href="/deepsiam/insurance">כל ביטוחי הצלילה</Link></li>
+        {others.map(p => <li key={p.id}><Link href={p.path}>{p.seo?.h1 || p.name}</Link></li>)}
+      </ul>
+    </nav>
   );
 }
 

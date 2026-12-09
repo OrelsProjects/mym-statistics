@@ -23,6 +23,7 @@ export default function robots(): MetadataRoute.Robots {
           "/sochnim/header-desert-sea.webp",
           "/sochnim/deep-tours-logo",
           "/ds-og/",
+          "/deepsiam/insurance",
         ],
         disallow: [
           "/api/",
