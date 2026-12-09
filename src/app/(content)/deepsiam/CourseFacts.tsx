@@ -1,7 +1,7 @@
-import { Award, Bed, Calendar, Gauge, Gift, Repeat } from "lucide-react";
+import { Award, Bed, Calendar, Gauge, Gift, MapPin, Repeat, Shield } from "lucide-react";
 import factsById from "./data/course-facts.json";
 
-export type CourseFactIcon = "calendar" | "gauge" | "certificate" | "repeat" | "bed" | "gift";
+export type CourseFactIcon = "calendar" | "gauge" | "certificate" | "repeat" | "bed" | "gift" | "shield" | "sites";
 
 export interface CourseFact {
   icon: CourseFactIcon;
@@ -16,6 +16,8 @@ const ICONS: Record<CourseFactIcon, typeof Calendar> = {
   repeat: Repeat,
   bed: Bed,
   gift: Gift,
+  shield: Shield,
+  sites: MapPin,
 };
 
 export function courseFactsOf(id: string): CourseFact[] {

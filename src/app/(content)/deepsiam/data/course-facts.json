@@ -5,7 +5,9 @@
     { "icon": "certificate", "title": "רישיון בינלאומי", "subtitle": "מוכר בכל העולם" },
     { "icon": "repeat", "title": "כל יום ראשון", "subtitle": "לאורך כל השנה" },
     { "icon": "bed", "title": "לינה במחיר מיוחד", "subtitle": "98 ₪ ללילה" },
-    { "icon": "gift", "title": "15 צלילות חינם אחרי הקורס", "subtitle": "ללא הגבלת זמן" }
+    { "icon": "gift", "title": "15 צלילות חינם אחרי הקורס", "subtitle": "ללא הגבלת זמן" },
+    { "icon": "shield", "title": "ביטוח צלילה אישי", "subtitle": "חינם לכל ימי הקורס" },
+    { "icon": "sites", "title": "8 אתרי צלילה בקורס", "subtitle": "סטיל, יתוש, שמורה, קצה... ועוד..." }
   ],
   "d0cfa687": [
     { "icon": "calendar", "title": "7 ימים", "subtitle": "ראשון עד שבת" },
