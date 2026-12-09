@@ -14,23 +14,23 @@
     { "icon": "certificate", "title": "רישיון בינלאומי", "subtitle": "SDI, כוכב 2" },
     { "icon": "repeat", "title": "כל יום ראשון", "subtitle": "לאורך כל השנה" },
     { "icon": "bed", "title": "לינה בתוספת", "subtitle": "149 ₪ ללילה לאדם" },
-    { "icon": "gift", "title": "יום צלילה חינם", "subtitle": "3 צלילות, בלי הגבלת זמן" }
+    { "icon": "gift", "title": "3 צלילות חינם אחרי הקורס", "subtitle": "ביום צלילה 1" }
   ],
   "17f709fc": [
     { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI" },
     { "icon": "bed", "title": "לינה מוזלת", "subtitle": "לחבילת הקורס" },
-    { "icon": "gift", "title": "3 ימי ציוד חינם", "subtitle": "עד 3 צלילות, בלי הגבלת זמן" }
+    { "icon": "gift", "title": "9 צלילות חינם אחרי הקורס", "subtitle": "ב-3 ימי ציוד" }
   ],
   "a5bbb4eb": [
     { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI" },
-    { "icon": "gift", "title": "3 ימי צלילה חינם", "subtitle": "עם ציוד, בלי הגבלת זמן" }
+    { "icon": "gift", "title": "9 צלילות חינם אחרי הקורס", "subtitle": "ב-3 ימי צלילה" }
   ],
   "0d5d7e13": [
     { "icon": "calendar", "title": "3 ימים", "subtitle": "חמישי עד שבת" },
     { "icon": "gauge", "title": "עד 30 מטר", "subtitle": "עומק מרבי ברישיון" },
     { "icon": "certificate", "title": "הסמכת SDI או IANTD", "subtitle": "רישיון כוכב 2" },
     { "icon": "bed", "title": "לינה מוזלת", "subtitle": "לחבילה זו" },
-    { "icon": "gift", "title": "יום צלילה חינם", "subtitle": "3 צלילות, בלי הגבלת זמן" }
+    { "icon": "gift", "title": "3 צלילות חינם אחרי הקורס", "subtitle": "ביום צלילה 1" }
   ],
   "d3e46a4d": [
     { "icon": "calendar", "title": "יומיים", "subtitle": "שישי ושבת" },
@@ -172,10 +172,10 @@
     { "icon": "calendar", "title": "שלישי עד חמישי", "subtitle": "השלמת כוכב 1" },
     { "icon": "gauge", "title": "עד 18 מטר", "subtitle": "6 צלילות בקורס" },
     { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI" },
-    { "icon": "gift", "title": "3 ימי צלילה במתנה", "subtitle": "9 צלילות, בלי הגבלת זמן" }
+    { "icon": "gift", "title": "9 צלילות חינם אחרי הקורס", "subtitle": "ב-3 ימי צלילה" }
   ],
   "bb3af024": [
     { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI, כוכב 1+2" },
-    { "icon": "gift", "title": "3 ימי צלילה במתנה", "subtitle": "9 צלילות, בלי הגבלת זמן" }
+    { "icon": "gift", "title": "9 צלילות חינם אחרי הקורס", "subtitle": "ב-3 ימי צלילה" }
   ]
 }
