@@ -33,6 +33,8 @@ export interface QuoteDraft {
   lines: QuoteLine[];
 }
 
+import { isolateLtr, splitBidi } from "@/lib/quoteBidi";
+
 export const BRAND = "דיפ סיאם · דיפ דזרט";
 export const SITE = "www.0542444505.com";
 
@@ -113,7 +115,7 @@ export function quoteText(q: QuoteDraft, opts: { whatsapp?: boolean } = {}): str
   const a = [q.agent.name, q.agent.phone, q.agent.email].filter(Boolean).join(" · ");
   if (a) out.push(`${opts.whatsapp ? "" : "בברכה,\n"}${a}`);
   out.push(SITE);
-  return out.join("\n");
+  return isolateLtr(out.join("\n"));
 }
 
 export function whatsappUrl(q: QuoteDraft): string {
@@ -138,13 +140,26 @@ export async function quoteDocx(q: QuoteDraft): Promise<Blob> {
   const ORANGE = "F95C19";
   const GREY = "64748B";
   const run = (text: string, o: { bold?: boolean; size?: number; color?: string } = {}) =>
-    new D.TextRun({ text, rightToLeft: true, bold: o.bold, boldComplexScript: o.bold, size: o.size ?? 22, sizeComplexScript: o.size ?? 22, color: o.color, font: { ascii: FONT, cs: FONT, hAnsi: FONT } });
-  const para = (children: InstanceType<typeof D.TextRun>[], o: { after?: number; before?: number; align?: "center" | "right" | "left" } = {}) =>
+    splitBidi(text).map(
+      p =>
+        new D.TextRun({
+          // LRI…PDI plus an LTR run (w:rtl off) so Word does not reverse emails, URLs, phones or the quote number.
+          text: p.ltr ? `\u2066${p.text}\u2069` : p.text,
+          rightToLeft: !p.ltr,
+          bold: o.bold,
+          boldComplexScript: o.bold,
+          size: o.size ?? 22,
+          sizeComplexScript: o.size ?? 22,
+          color: o.color,
+          font: { ascii: FONT, cs: FONT, hAnsi: FONT },
+        }),
+    );
+  const para = (children: InstanceType<typeof D.TextRun>[][], o: { after?: number; before?: number; align?: "center" | "right" | "left" } = {}) =>
     new D.Paragraph({
       bidirectional: true,
       alignment: o.align === "center" ? D.AlignmentType.CENTER : o.align === "left" ? D.AlignmentType.LEFT : D.AlignmentType.RIGHT,
       spacing: { after: o.after ?? 80, before: o.before ?? 0 },
-      children,
+      children: children.flat(),
     });
   const lines = (text: string, o: { size?: number; color?: string } = {}) => text.split(/\r?\n/).map(t => para([run(t, o)], { after: 40 }));
   const cell = (text: string, width: number, o: { bold?: boolean; fill?: string; color?: string; sub?: string; align?: "center" | "right" } = {}) =>

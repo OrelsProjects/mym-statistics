@@ -420,6 +420,8 @@ export const STARTERS: Starter[] = [
 ];
 
 /* ---------- quote request to Itzik on WhatsApp (idea 7): a link the visitor presses, nothing is sent automatically ---------- */
+import { isolateLtr } from "@/lib/quoteBidi";
+
 export const QUOTE_PHONE = "972542444505";
 export function quoteText(items: PackageItem[], o: { group?: string | null; tier?: string | null; people?: string | null; dates?: string | null; days?: string | null; hours?: string | null; url?: string; notes?: Record<string, string>; priceText?: (i: PackageItem) => string }): string {
   const lines = ["שלום איציק, אשמח לקבל הצעת מחיר לחבילה שהרכבתי באתר 🌴", ""];
@@ -437,6 +439,6 @@ export function quoteText(items: PackageItem[], o: { group?: string | null; tier
     if (note) lines.push(`   הערות פריט: ${note}`);
   });
   if (o.url) lines.push("", `קישור לחבילה: ${o.url}`);
-  return lines.join("\n");
+  return isolateLtr(lines.join("\n"));
 }
-export const quoteUrl = (text: string) => `https://wa.me/${QUOTE_PHONE}?text=${encodeURIComponent(text)}`;
+export const quoteUrl = (text: string) => `https://wa.me/${QUOTE_PHONE}?text=${encodeURIComponent(isolateLtr(text))}`;

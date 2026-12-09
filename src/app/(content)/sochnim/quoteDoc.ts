@@ -2,6 +2,7 @@
  * Quote files for "הרכיבו חבילה", generated on the SERVER (api/package-quotes) so price lists never reach the browser.
  * Prices = the public (consumer) prices shown on the site, or - for a valid agent code, resolved on the server - that code's price list. Unpriced items = "בהצעה".
  */
+import { splitBidi } from "@/lib/quoteBidi";
 import { SLOT_LABEL, buildItinerary, fmtShekel, totalOf, type PackageItem, type Season } from "./packageData";
 
 export interface QuoteInput {
@@ -98,9 +99,21 @@ export async function makeDocx(d: QuoteData): Promise<Uint8Array> {
   const FONT = "Arial";
   const ORANGE = "F95C19";
   const run = (text: string, o: { bold?: boolean; size?: number; color?: string } = {}) =>
-    new D.TextRun({ text, rightToLeft: true, bold: o.bold, size: o.size ?? 22, color: o.color, font: { ascii: FONT, cs: FONT, hAnsi: FONT }, boldComplexScript: o.bold, sizeComplexScript: o.size ?? 22 });
-  const para = (children: InstanceType<typeof D.TextRun>[], o: { after?: number; before?: number; center?: boolean } = {}) =>
-    new D.Paragraph({ bidirectional: true, alignment: o.center ? D.AlignmentType.CENTER : D.AlignmentType.RIGHT, spacing: { after: o.after ?? 80, before: o.before ?? 0 }, children });
+    splitBidi(text).map(
+      p =>
+        new D.TextRun({
+          text: p.ltr ? `\u2066${p.text}\u2069` : p.text,
+          rightToLeft: !p.ltr,
+          bold: o.bold,
+          size: o.size ?? 22,
+          color: o.color,
+          font: { ascii: FONT, cs: FONT, hAnsi: FONT },
+          boldComplexScript: o.bold,
+          sizeComplexScript: o.size ?? 22,
+        }),
+    );
+  const para = (children: InstanceType<typeof D.TextRun>[][], o: { after?: number; before?: number; center?: boolean } = {}) =>
+    new D.Paragraph({ bidirectional: true, alignment: o.center ? D.AlignmentType.CENTER : D.AlignmentType.RIGHT, spacing: { after: o.after ?? 80, before: o.before ?? 0 }, children: children.flat() });
   const cell = (text: string, o: { bold?: boolean; fill?: string; width: number; color?: string }) =>
     new D.TableCell({
       width: { size: o.width, type: D.WidthType.PERCENTAGE },
