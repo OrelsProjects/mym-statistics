@@ -7,6 +7,7 @@ import { DISCOUNT_LABEL, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCa
 import { DiscountWhoLink } from "./DiscountWhoLink";
 import { crumbsInScope } from "./categoryShare";
 import { CourseFacts, courseFactsOf } from "./CourseFacts";
+import { PackageComparison } from "./ComparisonTable";
 
 export const BLUE = "#00B2DD";
 
@@ -196,7 +197,7 @@ const card = "rounded-[1.5rem] bg-white px-4 py-4 shadow-[0_4px_18px_rgba(15,23,
 const HIDE_PRODUCT_LEAD = new Set(["ede850a9", "d0cfa687"]);
 
 /** Full product view; used inside the site and on the public pages (standalone: no link to the original site). */
-export function ProductDetail({ p, standalone }: { p: Product; standalone?: boolean }) {
+export function ProductDetail({ p, standalone, base }: { p: Product; standalone?: boolean; base?: string }) {
   const images = p.images.length ? p.images : p.thumb ? [p.thumb] : [];
   return (
     <div className="flex flex-col gap-4">
@@ -215,6 +216,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
       </section>
       <CourseFacts facts={courseFactsOf(p.id)} />
       {p.content.length > 0 && <section className={card}><ContentBlocks blocks={p.content} /></section>}
+      {p.id === "ede850a9" && <PackageComparison base={base} />}
       {isInsurance(p) && <InsuranceLinks current={p} />}
       <a href="tel:0542444505" className="rgb-ring rounded-[1.5rem]">
         <span className="flex items-center gap-3 rounded-[1.5rem] bg-[#06142A] px-4 py-4 text-white">
