@@ -87,6 +87,15 @@ export function waPhone(raw: string): string {
 
 const priceText = (l: QuoteLine) => (l.price == null ? "בהצעה" : fmtILS(l.price));
 
+/** Gold 1+2 in Eilat (Deep Siam ow-aa). Printed under the item in the builder, WhatsApp and Word. */
+export const GOLD_PACKAGE_ID = "ede850a9";
+export const GOLD_GIFT_LINE = "15 צלילות חינם אחרי הקורס, בחמישה ימי השכרת ציוד חינם ללא הגבלת זמן";
+
+export function goldGiftLine(line: { itemId: string | null; name: string }): string | null {
+  if (line.itemId === GOLD_PACKAGE_ID || line.name.trim() === "קורס כוכב 1+2 חבילת זהב") return GOLD_GIFT_LINE;
+  return null;
+}
+
 /** Plain-text summary (WhatsApp formatting: *bold*). */
 export function quoteText(q: QuoteDraft, opts: { whatsapp?: boolean } = {}): string {
   const b = (s: string) => (opts.whatsapp ? `*${s}*` : s);
@@ -102,6 +111,8 @@ export function quoteText(q: QuoteDraft, opts: { whatsapp?: boolean } = {}): str
     const tot = lineTotal(l);
     const qty = l.qty !== 1 ? ` × ${l.qty}` : "";
     out.push(`${i + 1}. ${l.name}${l.price != null ? ` – ${priceText(l)}${qty}${l.qty !== 1 && tot != null ? ` = ${fmtILS(tot)}` : ""}` : ` – מחיר בהצעה${qty}`}`);
+    const gift = goldGiftLine(l);
+    if (gift) out.push(`   ${gift}`);
     if (l.note.trim()) out.push(`   הערות פריט: ${l.note.trim()}`);
   });
   out.push("");
@@ -216,7 +227,7 @@ export async function quoteDocx(q: QuoteDraft): Promise<Blob> {
       new D.TableRow({
         children: [
           cell(String(i + 1), W[0], { align: "center", fill: i % 2 ? "F8FAFC" : undefined }),
-          cell(l.name, W[1], { sub: l.note || undefined, fill: i % 2 ? "F8FAFC" : undefined }),
+          cell(l.name, W[1], { sub: [goldGiftLine(l), l.note.trim() || null].filter(Boolean).join("\n") || undefined, fill: i % 2 ? "F8FAFC" : undefined }),
           cell(String(l.qty), W[2], { align: "center", fill: i % 2 ? "F8FAFC" : undefined }),
           cell(priceText(l), W[3], { align: "center", fill: i % 2 ? "F8FAFC" : undefined }),
           cell(lineTotal(l) == null ? "בהצעה" : fmtILS(lineTotal(l)!), W[4], { align: "center", bold: true, fill: i % 2 ? "F8FAFC" : undefined }),

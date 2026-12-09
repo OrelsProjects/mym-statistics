@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { visiblePackageItems } from "@/lib/removedCatalogItems.server";
 import { quoteActor } from "@/app/api/agent-quotes/store";
 import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
+import { PRODUCTS as deepSiamProducts } from "@/app/(content)/deepsiam/catalog";
+import { GOLD_PACKAGE_ID } from "./quoteExport";
 import type { CatalogPick } from "./QuoteBuilder";
 import QuotesScreen from "./QuotesScreen";
 import type { QuoteParty } from "./quoteExport";
@@ -44,6 +46,10 @@ export default async function QuotesPage() {
     level: null,
     href: i.path.startsWith("/sochnim") ? CATALOG + i.path.slice("/sochnim".length) : i.path,
   }));
+  const gold = deepSiamProducts.find(p => p.id === GOLD_PACKAGE_ID);
+  if (gold && !items.some(i => i.id === gold.id)) {
+    items.push({ id: gold.id, name: gold.name, short: gold.short, cat: "קורסי צלילה", thumb: gold.thumb, amount: null, level: null, href: gold.path });
+  }
   const me: QuoteParty = { name: actor.name, phone: actor.phone, email: actor.email };
   return (
     <Suspense fallback={<div className="min-h-[100dvh] bg-[#F8FAFC]" />}>

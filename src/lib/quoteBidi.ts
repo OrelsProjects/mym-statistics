@@ -6,7 +6,7 @@ export const LRI = "\u2066";
 export const PDI = "\u2069";
 
 const LTR =
-  /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|https?:\/\/[^\s]+|www\.[A-Za-z0-9.-]+|\+?\d[\d\s().-]{5,}\d|\d{1,2}[./]\d{1,2}[./]\d{2,4}/g;
+  /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|https?:\/\/[^\s]+|www\.[A-Za-z0-9.-]+|\+?\d[\d \t().-]{5,}\d|\d{1,2}[./]\d{1,2}[./]\d{2,4}/g;
 
 export interface BidiPart {
   text: string;

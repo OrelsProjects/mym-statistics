@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { customerEmail, gmailComposeUrl, mailtoUrl, mailSubject, whatsappTargets, type QuoteDraft } from "./quoteExport";
+import { customerEmail, gmailComposeUrl, GOLD_GIFT_LINE, mailtoUrl, mailSubject, quoteText, whatsappTargets, type QuoteDraft } from "./quoteExport";
 
 const q: QuoteDraft = {
   v: 1,
@@ -24,6 +24,17 @@ test("whatsapp targets the customer phone in 972 form and WhatsApp Business on A
   assert.ok(t.intent.includes("scheme=whatsapp"));
   assert.ok(t.intent.endsWith(";end"));
   assert.ok(decodeURIComponent(t.intent.split("S.browser_fallback_url=")[1].replace(/;end$/, "")).startsWith("https://wa.me/972541234567?text="));
+});
+
+test("the gold 1+2 package carries the free-dive line in quote text", () => {
+  const text = quoteText({
+    ...q,
+    lines: [{ key: "g", itemId: "ede850a9", name: "קורס כוכב 1+2 חבילת זהב", note: "איסוף", qty: 1, price: 2371 }],
+  });
+  assert.ok(text.includes(GOLD_GIFT_LINE));
+  assert.ok(text.includes("הערות פריט: איסוף"));
+  const other = quoteText(q);
+  assert.equal(other.includes(GOLD_GIFT_LINE), false);
 });
 
 test("mail goes to the customer with the quote number in the subject", () => {

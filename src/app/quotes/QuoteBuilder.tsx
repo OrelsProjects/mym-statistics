@@ -12,6 +12,7 @@ import {
   lineTotal,
   quoteDocx,
   quoteTotals,
+  goldGiftLine,
   waPhone,
   customerEmail,
   gmailComposeUrl,
@@ -561,6 +562,7 @@ function LineRow({
           {pick?.thumb ? <img src={pick.thumb} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" /> : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFF1E8] text-[#C2410C]"><PencilLine className="h-5 w-5" /></span>}
           <div className="min-w-0 flex-1">
             <input value={line.name} onChange={e => onChange({ name: e.target.value })} aria-label="שם הפריט" className="w-full min-w-0 rounded-md bg-transparent text-[15px] font-extrabold leading-snug outline-none focus:bg-[#F8FAFC] focus:ring-1 focus:ring-[#E2E8F0]" />
+            {goldGiftLine(line) && <p className="mt-1 text-sm font-semibold leading-snug text-[#0F172A]" data-testid="gold-gift-line">{goldGiftLine(line)}</p>}
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-[#64748B]">
               {pick ? <a href={pick.href} target="_blank" rel="noreferrer" className="text-[#2979FF]">{pick.cat || "בקטלוג"}</a> : <span>פריט חופשי</span>}
               {agentPrice != null && <span className="text-[#C2410C]">מחיר סוכן {fmtAgentShekel(agentPrice)}</span>}
