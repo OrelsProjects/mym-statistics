@@ -187,6 +187,9 @@ export function ContentBlocks({ blocks }: { blocks: Block[] }) {
 
 const card = "rounded-[1.5rem] bg-white px-4 py-4 shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0]";
 
+/** Gold and savings star 1+2: the lead sentence is the removed intro, so it stays off these two pages. Category cards still use it. */
+const HIDE_PRODUCT_LEAD = new Set(["ede850a9", "d0cfa687"]);
+
 /** Full product view; used inside the site and on the public pages (standalone: no link to the original site). */
 export function ProductDetail({ p, standalone }: { p: Product; standalone?: boolean }) {
   const images = p.images.length ? p.images : p.thumb ? [p.thumb] : [];
@@ -201,7 +204,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
             <Price p={p} big />
             <CartAndShare p={p} shareLabel="שיתוף המוצר" />
           </div>
-          {p.short && <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>}
+          {p.short && !HIDE_PRODUCT_LEAD.has(p.id) && <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>}
           {p.note && <p className="text-sm font-bold text-[#F15F22]">{p.note}</p>}
         </div>
       </section>
