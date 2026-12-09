@@ -200,7 +200,7 @@ const HIDE_PRODUCT_LEAD = new Set(["ede850a9", "d0cfa687"]);
 export function ProductDetail({ p, standalone, base }: { p: Product; standalone?: boolean; base?: string }) {
   const images = p.images.length ? p.images : p.thumb ? [p.thumb] : [];
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex w-full min-w-0 flex-col gap-4">
       <Gallery images={images} alt={p.name} />
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
         <div className="rgb-bar h-1.5 w-full" />

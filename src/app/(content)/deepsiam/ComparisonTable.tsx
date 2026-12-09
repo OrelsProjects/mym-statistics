@@ -116,10 +116,13 @@ function InfoTip({ label, note }: { label: string; note: string }) {
 export function PackageComparison({ base }: { base?: string }) {
   const savings = base && SAVINGS.startsWith("/deepsiam") ? base + SAVINGS.slice("/deepsiam".length) : SAVINGS;
   return (
-    <section aria-label={table.title} className="rounded-[1.5rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0]" data-testid="package-comparison">
+    <section aria-label={table.title} className="min-w-0 max-w-full rounded-[1.5rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0]" data-testid="package-comparison">
       <h2 className="px-4 pt-4 text-lg font-black text-[#0F172A]">{table.title}</h2>
-      <div className="overflow-x-auto px-2 pb-2">
-        <table className="w-full min-w-[36rem] border-collapse text-sm">
+      <p className="px-4 pb-1 text-xs font-bold text-[#64748B] lg:hidden">החליקו להשוואת החבילות</p>
+      <div className="relative min-w-0 max-w-full">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-5 bg-gradient-to-r from-white to-transparent lg:hidden" aria-hidden />
+        <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain px-2 pb-4 [scrollbar-width:thin]">
+        <table className="w-full min-w-[32rem] border-collapse text-sm">
           <thead>
             <tr className="text-xs font-black text-[#64748B]">
               <th className="sticky right-0 z-10 bg-white px-3 py-3 text-right">{table.headers[0]}</th>
@@ -135,7 +138,7 @@ export function PackageComparison({ base }: { base?: string }) {
               <tr key={row.label} className="border-t border-[#F1F5F9]">
                 <th className="sticky right-0 z-10 bg-white px-2 py-1 text-right font-extrabold text-[#0F172A]">
                   <span className="inline-flex items-center gap-0.5">
-                    <InfoTip label={row.label} note={row.note} />
+                    {row.label !== "קורס הצלילה" && <InfoTip label={row.label} note={row.note} />}
                     <span>{row.label}</span>
                   </span>
                 </th>
@@ -145,20 +148,9 @@ export function PackageComparison({ base }: { base?: string }) {
               </tr>
             ))}
           </tbody>
-          <tfoot>
-            {table.foot.map(row => (
-              <tr key={row.label} className="border-t border-[#E2E8F0] bg-[#F8FAFC]">
-                <th colSpan={2} className="sticky right-0 z-10 bg-[#F8FAFC] px-3 py-3 text-right font-black text-[#0F172A]">{row.label}</th>
-                <td className="bg-[#FFF7ED] px-2 py-3 text-center text-base font-black tabular-nums text-[#0F172A]" dir="ltr">{row.gold}</td>
-                <td className="px-2 py-3 text-center text-base font-black tabular-nums text-[#0F172A]" dir="ltr">{row.savings}</td>
-              </tr>
-            ))}
-          </tfoot>
         </table>
+        </div>
       </div>
-      <p className="px-4 pb-4 text-sm font-bold text-[#334155]">
-        למידע נוסף על חבילת חיסכון <Link href={savings} className="text-[#0369A1] underline decoration-[#BAE6FD] underline-offset-2">הקליקו כאן</Link>
-      </p>
     </section>
   );
 }
