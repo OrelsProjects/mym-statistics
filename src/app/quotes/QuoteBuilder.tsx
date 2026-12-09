@@ -65,6 +65,7 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
   const [pickerOpen, setPickerOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const prices = useAgentPrices();
   const priceTouched = useRef(new Set<string>());
   const latest = useRef<QuoteDraft | null>(null);
@@ -104,7 +105,10 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
     if (!recordId || !q || !hydrated) return;
     const body = JSON.stringify({ draft: q, status });
     const t = setTimeout(() => {
-      fetch(`/api/agent-quotes/${recordId}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => undefined);
+      setSaveState("saving");
+      fetch(`/api/agent-quotes/${recordId}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body, keepalive: true })
+        .then(r => setSaveState(r.ok ? "saved" : "error"))
+        .catch(() => setSaveState("error"));
       try { localStorage.setItem(STORE, body); } catch { /* private mode */ }
     }, 700);
     return () => clearTimeout(t);
@@ -223,7 +227,7 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
       {/* top bar */}
       <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
         <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-3 py-2.5 lg:px-6">
-          <Link href={catalogHref} aria-label="חזרה לקטלוג" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[#334155]">
+          <Link href={recordId ? "/quotes" : catalogHref} aria-label={recordId ? "לתיקיית הצעות מחיר" : "חזרה לקטלוג"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[#334155]">
             <ArrowRight className="h-5 w-5" />
           </Link>
           <div className="min-w-0 flex-1">
@@ -232,10 +236,30 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
               הצעה {q.number}
               {me.name ? ` · ${me.name}` : ""}
               {recordId && status === "draft" ? " · טיוטה" : ""}
+              {recordId && saveState === "saving" ? " · שומר…" : ""}
+              {recordId && saveState === "saved" ? " · נשמר" : ""}
+              {recordId && saveState === "error" ? " · לא נשמר" : ""}
             </p>
           </div>
           {recordId && (
-            <button type="button" onClick={() => { setStatus("saved"); setToast("ההצעה נשמרה"); }} data-testid="quote-save" className="flex min-h-10 shrink-0 items-center rounded-full bg-[#0F172A] px-3 text-sm font-extrabold text-white">
+            <button
+              type="button"
+              onClick={() => {
+                setStatus("saved");
+                const d = latest.current;
+                if (!d) return;
+                setSaveState("saving");
+                fetch(`/api/agent-quotes/${recordId}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draft: d, status: "saved" }) })
+                  .then(r => {
+                    if (!r.ok) { setSaveState("error"); setToast("לא נשמר"); return; }
+                    setSaveState("saved");
+                    setToast("ההצעה נשמרה");
+                  })
+                  .catch(() => { setSaveState("error"); setToast("לא נשמר"); });
+              }}
+              data-testid="quote-save"
+              className="flex min-h-10 shrink-0 items-center rounded-full bg-[#0F172A] px-3 text-sm font-extrabold text-white"
+            >
               {status === "saved" ? "נשמרה" : "שמירת הצעה"}
             </button>
           )}

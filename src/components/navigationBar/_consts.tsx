@@ -10,7 +10,7 @@ import { cn } from "../../lib/utils";
 export interface NavigationBarItem {
   icon: ElementType;
   iconActive: ElementType;
-  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "משימות" | "מחירונים" | "ספקים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "קוד סוכן" | "הרשאות הודעות";
+  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "משימות" | "מחירונים" | "ספקים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "הצעות מחיר" | "קוד סוכן" | "הרשאות הודעות";
   href: string;
   shortLabel?: string;
   ownerOnly?: boolean;
@@ -139,6 +139,17 @@ export const BottomBarItems: NavigationBarItem[] = [
     shortLabel: "בקשות",
     href: "/package-quotes",
     ownerOnly: true,
+  },
+  {
+    icon: ({ className }: { className?: string }) => (
+      <FaRegFolder className={cn(classNameInActive, className)} />
+    ),
+    iconActive: ({ className }: { className?: string }) => (
+      <FaFolder className={cn(classNameActive, className)} />
+    ),
+    label: "הצעות מחיר",
+    shortLabel: "הצעות",
+    href: "/quotes",
   },
   {
     icon: ({ className }: { className?: string }) => (

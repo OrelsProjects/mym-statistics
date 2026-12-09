@@ -1,7 +1,17 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/app/api/_db/db";
-import { requireLinkedAgent } from "@/lib/agentAccount.server";
+import { getAgentIdentity, resolveAgentCode } from "@/lib/agentAccount.server";
+import { getAgentCodeSession } from "@/lib/agentCodeSession.server";
 import { quoteTotal, sanitizeDraft, searchBlob, type SavedDraft, type SavedStatus } from "@/lib/savedQuotes";
+
+export interface QuoteActor {
+  /** agent code, or `staff:<email>` for a Google staff session */
+  key: string;
+  kind: "agent" | "staff";
+  name: string;
+  phone: string;
+  email: string;
+}
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -36,11 +46,44 @@ export function ensureSavedQuotesTable() {
   return ready;
 }
 
-export async function agentOr401() {
-  const agent = await requireLinkedAgent();
-  if (!agent) return null;
+/**
+ * Who this quote belongs to.
+ * Agent-code cookie → that code.
+ * Google staff (Itzik and the rest of the team) → staff:<email>, even when no agent code is linked.
+ * A Google account linked to an agent code, and not staff → that code.
+ */
+export async function quoteActor(): Promise<QuoteActor | null> {
+  const fromCode = await getAgentCodeSession().catch(() => null);
+  if (fromCode) {
+    return {
+      key: fromCode.code,
+      kind: "agent",
+      name: fromCode.agentName || fromCode.code,
+      phone: fromCode.agentPhone || "",
+      email: fromCode.agentEmail || "",
+    };
+  }
+  const id = await getAgentIdentity().catch(() => null);
+  if (!id) return null;
+  if (id.isStaff && id.email) {
+    return { key: `staff:${id.email}`, kind: "staff", name: id.name || "צוות", phone: "", email: id.email };
+  }
+  const code = await resolveAgentCode(id).catch(() => null);
+  if (!code) return null;
+  return {
+    key: code.code,
+    kind: "agent",
+    name: code.agentName || code.googleName || code.code,
+    phone: code.agentPhone || "",
+    email: code.agentEmail || code.googleEmail || id.email,
+  };
+}
+
+export async function actorOr401() {
+  const actor = await quoteActor();
+  if (!actor) return null;
   await ensureSavedQuotesTable();
-  return agent;
+  return actor;
 }
 
 export function statusOf(v: unknown, fallback: SavedStatus = "draft"): SavedStatus {

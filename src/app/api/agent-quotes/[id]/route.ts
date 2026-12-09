@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../_db/db";
 import { sanitizeDraft } from "@/lib/savedQuotes";
-import { agentOr401, NO_STORE, rowData, statusOf, toClient } from "../store";
+import { actorOr401, NO_STORE, rowData, statusOf, toClient } from "../store";
 
 export const dynamic = "force-dynamic";
 
@@ -12,17 +12,17 @@ async function own(id: string, code: string) {
 }
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
-  const agent = await agentOr401();
-  if (!agent) return NextResponse.json({ error: "login" }, { status: 401, headers: NO_STORE });
-  const row = await own(params.id, agent.code.code);
+  const actor = await actorOr401();
+  if (!actor) return NextResponse.json({ error: "login" }, { status: 401, headers: NO_STORE });
+  const row = await own(params.id, actor.key);
   if (!row) return NextResponse.json({ error: "missing" }, { status: 404, headers: NO_STORE });
   return NextResponse.json({ quote: toClient(row) }, { headers: NO_STORE });
 }
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
-  const agent = await agentOr401();
-  if (!agent) return NextResponse.json({ error: "login" }, { status: 401, headers: NO_STORE });
-  const existing = await own(params.id, agent.code.code);
+  const actor = await actorOr401();
+  if (!actor) return NextResponse.json({ error: "login" }, { status: 401, headers: NO_STORE });
+  const existing = await own(params.id, actor.key);
   if (!existing) return NextResponse.json({ error: "missing" }, { status: 404, headers: NO_STORE });
   const b = (await req.json().catch(() => null)) as { draft?: unknown; status?: unknown } | null;
   const draft = sanitizeDraft(b?.draft);
@@ -36,9 +36,9 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  const agent = await agentOr401();
-  if (!agent) return NextResponse.json({ error: "login" }, { status: 401, headers: NO_STORE });
-  const existing = await own(params.id, agent.code.code);
+  const actor = await actorOr401();
+  if (!actor) return NextResponse.json({ error: "login" }, { status: 401, headers: NO_STORE });
+  const existing = await own(params.id, actor.key);
   if (!existing) return NextResponse.json({ error: "missing" }, { status: 404, headers: NO_STORE });
   await prisma.agentSavedQuote.delete({ where: { id: existing.id } });
   return NextResponse.json({ ok: true }, { headers: NO_STORE });
