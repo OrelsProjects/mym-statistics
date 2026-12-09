@@ -31,20 +31,20 @@ function MarkCell({ value, gold }: { value: Mark; gold?: boolean }) {
   const bg = gold ? "bg-[#FFF7ED]" : "bg-white";
   if (value === "yes") {
     return (
-      <td className={`px-2 py-3 text-center ${bg}`}>
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#DCFCE7] text-base font-black text-[#15803D]" aria-label="כן">✓</span>
+      <td className={`px-1 py-2 text-center ${bg}`}>
+        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#DCFCE7] text-sm font-black text-[#15803D]" aria-label="כן">✓</span>
       </td>
     );
   }
   if (value === "no") {
     return (
-      <td className={`px-2 py-3 text-center ${bg}`}>
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#FEE2E2] text-base font-black text-[#B91C1C]" aria-label="לא">✕</span>
+      <td className={`px-1 py-2 text-center ${bg}`}>
+        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#FEE2E2] text-sm font-black text-[#B91C1C]" aria-label="לא">✕</span>
       </td>
     );
   }
   return (
-    <td className={`px-2 py-3 text-center text-lg font-black tabular-nums text-[#0F172A] ${bg}`} dir="ltr">
+    <td className={`px-1 py-2 text-center text-base font-black tabular-nums text-[#0F172A] ${bg}`} dir="ltr">
       {value}
     </td>
   );
@@ -90,9 +90,9 @@ function InfoTip({ label, note }: { label: string; note: string }) {
         aria-controls={id}
         aria-label={`הסבר: ${label}`}
         onClick={() => setOpen(v => !v)}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#0284C7] outline-none ring-[#00B2DD] focus-visible:ring-2"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#0284C7] outline-none ring-[#00B2DD] focus-visible:ring-2"
       >
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E0F2FE] text-[0.7rem] font-black" aria-hidden>i</span>
+        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#E0F2FE] text-[0.65rem] font-black" aria-hidden>i</span>
       </button>
       {open && (
         <div
@@ -117,18 +117,19 @@ export function PackageComparison({ base }: { base?: string }) {
   const savings = base && SAVINGS.startsWith("/deepsiam") ? base + SAVINGS.slice("/deepsiam".length) : SAVINGS;
   return (
     <section aria-label={table.title} className="min-w-0 max-w-full rounded-[1.5rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0]" data-testid="package-comparison">
-      <h2 className="px-4 pt-4 text-lg font-black text-[#0F172A]">{table.title}</h2>
-      <p className="px-4 pb-1 text-xs font-bold text-[#64748B] lg:hidden">החליקו להשוואת החבילות</p>
-      <div className="relative min-w-0 max-w-full">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-5 bg-gradient-to-r from-white to-transparent lg:hidden" aria-hidden />
-        <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain px-2 pb-4 [scrollbar-width:thin]">
-        <table className="w-full min-w-[32rem] border-collapse text-sm">
+      <h2 className="px-3 pt-4 text-lg font-black text-[#0F172A]">{table.title}</h2>
+      <div className="min-w-0 max-w-full px-1 pb-3">
+        <table className="w-full table-fixed border-collapse text-[0.8rem] leading-tight">
+          <colgroup>
+            <col className="w-[46%]" />
+            <col className="w-[27%]" />
+            <col className="w-[27%]" />
+          </colgroup>
           <thead>
-            <tr className="text-xs font-black text-[#64748B]">
-              <th className="sticky right-0 z-10 bg-white px-3 py-3 text-right">{table.headers[0]}</th>
-              <th className="px-2 py-3 text-center">{table.headers[1]}</th>
-              <th className="bg-[#FFF7ED] px-2 py-3 text-center text-[#C2410C]">{table.headers[2]}</th>
-              <th className="px-2 py-3 text-center">
+            <tr className="text-[0.7rem] font-black leading-tight text-[#64748B]">
+              <th className="bg-white px-1 py-2 text-right">{table.headers[0]}</th>
+              <th className="bg-[#FFF7ED] px-1 py-2 text-center text-[#C2410C]">{table.headers[2]}</th>
+              <th className="bg-white px-1 py-2 text-center">
                 <Link href={savings} className="text-[#0369A1] underline decoration-[#BAE6FD] underline-offset-2">{table.headers[3]}</Link>
               </th>
             </tr>
@@ -136,20 +137,18 @@ export function PackageComparison({ base }: { base?: string }) {
           <tbody>
             {table.rows.map(row => (
               <tr key={row.label} className="border-t border-[#F1F5F9]">
-                <th className="sticky right-0 z-10 bg-white px-2 py-1 text-right font-extrabold text-[#0F172A]">
-                  <span className="inline-flex items-center gap-0.5">
+                <th className="bg-white px-1 py-1.5 text-right font-extrabold text-[#0F172A]">
+                  <span className="flex items-center gap-0.5">
                     {row.label !== "קורס הצלילה" && <InfoTip label={row.label} note={row.note} />}
-                    <span>{row.label}</span>
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{row.label}</span>
                   </span>
                 </th>
-                <td className="px-2 py-3 text-center font-bold text-[#94A3B8]" dir="ltr">{row.value}</td>
                 <MarkCell value={row.gold} gold />
                 <MarkCell value={row.savings} />
               </tr>
             ))}
           </tbody>
         </table>
-        </div>
       </div>
     </section>
   );
