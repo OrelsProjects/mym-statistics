@@ -78,7 +78,9 @@ export default function AuthProvider({
   // Shared price lists (/p/<token>) and shared products (/s/<token>), shared packages (/k/<token>) are public and standalone: never redirect them.
   // /quotes ("הצעות מחיר") is gated in its own server page (signed-in agent or the owner).
   // /prices is gated in its own server page (owner, or an agent code for the agents list), so the client redirect must not interfere.
-  const isPublicShare = pathname === "/" || pathname === "/prices" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/") || pathname === "/quotes" || pathname.startsWith("/quotes/");
+  // The Deep Siam catalog (/deepsiam and everything under it) is a public site: guests from a WhatsApp link must not be sent to sign-in.
+  const isDeepSiam = pathname === "/deepsiam" || pathname.startsWith("/deepsiam/");
+  const isPublicShare = isDeepSiam || pathname === "/" || pathname === "/prices" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/") || pathname === "/quotes" || pathname.startsWith("/quotes/");
   // /messages is gated in its server page (login redirect or "אין הרשאה"). Render it so that gate runs.
   const isMessagesGate = pathname === "/messages";
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;
