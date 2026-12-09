@@ -3,6 +3,177 @@
     { "icon": "calendar", "title": "7 ימים", "subtitle": "ראשון עד שבת" },
     { "icon": "gauge", "title": "עד 30 מטר", "subtitle": "עומק מרבי ברישיון" },
     { "icon": "certificate", "title": "רישיון בינלאומי", "subtitle": "מוכר בכל העולם" },
-    { "icon": "repeat", "title": "כל יום ראשון", "subtitle": "לאורך כל השנה" }
+    { "icon": "repeat", "title": "כל יום ראשון", "subtitle": "לאורך כל השנה" },
+    { "icon": "bed", "title": "לינה במחיר מיוחד", "subtitle": "98 ₪ ללילה" },
+    { "icon": "gift", "title": "15 צלילות חינם אחרי הקורס", "subtitle": "ללא הגבלת זמן" }
+  ],
+  "d0cfa687": [
+    { "icon": "calendar", "title": "7 ימים", "subtitle": "ראשון עד שבת" },
+    { "icon": "certificate", "title": "רישיון בינלאומי", "subtitle": "SDI, כוכב 2" },
+    { "icon": "repeat", "title": "כל יום ראשון", "subtitle": "לאורך כל השנה" },
+    { "icon": "bed", "title": "לינה בתוספת", "subtitle": "149 ₪ ללילה לאדם" },
+    { "icon": "gift", "title": "יום צלילה חינם", "subtitle": "3 צלילות, בלי הגבלת זמן" }
+  ],
+  "17f709fc": [
+    { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI" },
+    { "icon": "bed", "title": "לינה מוזלת", "subtitle": "לחבילת הקורס" },
+    { "icon": "gift", "title": "3 ימי ציוד חינם", "subtitle": "עד 3 צלילות, בלי הגבלת זמן" }
+  ],
+  "a5bbb4eb": [
+    { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI" },
+    { "icon": "gift", "title": "3 ימי צלילה חינם", "subtitle": "עם ציוד, בלי הגבלת זמן" }
+  ],
+  "0d5d7e13": [
+    { "icon": "calendar", "title": "3 ימים", "subtitle": "חמישי עד שבת" },
+    { "icon": "gauge", "title": "עד 30 מטר", "subtitle": "עומק מרבי ברישיון" },
+    { "icon": "certificate", "title": "הסמכת SDI או IANTD", "subtitle": "רישיון כוכב 2" },
+    { "icon": "bed", "title": "לינה מוזלת", "subtitle": "לחבילה זו" },
+    { "icon": "gift", "title": "יום צלילה חינם", "subtitle": "3 צלילות, בלי הגבלת זמן" }
+  ],
+  "d3e46a4d": [
+    { "icon": "calendar", "title": "יומיים", "subtitle": "שישי ושבת" },
+    { "icon": "gauge", "title": "עד 30 מטר", "subtitle": "עומק מרבי ברישיון" },
+    { "icon": "certificate", "title": "הסמכת SDI או IANTD", "subtitle": "רישיון כוכב 2" },
+    { "icon": "bed", "title": "לינה מוזלת", "subtitle": "לחבילה זו" }
+  ],
+  "16f695a3": [
+    { "icon": "gauge", "title": "עד 30 מטר", "subtitle": "עומק מרבי אחרי ההסמכה" },
+    { "icon": "certificate", "title": "הסמכת כוכב 2", "subtitle": "רישיון מתקדם" }
+  ],
+  "8c1be431": [
+    { "icon": "calendar", "title": "3 ימים", "subtitle": "4 צלילות קורס" },
+    { "icon": "gauge", "title": "עד 12 מטר", "subtitle": "בפיקוח מקצועי" },
+    { "icon": "certificate", "title": "תעודת SDI", "subtitle": "רישיון בינלאומי" },
+    { "icon": "repeat", "title": "ראשון ושישי", "subtitle": "לאורך כל השנה" }
+  ],
+  "7f29a77e": [
+    { "icon": "gauge", "title": "עד 18 מטר", "subtitle": "אחרי ההשלמה" },
+    { "icon": "certificate", "title": "רישיון כוכב 1", "subtitle": "Open Water" }
+  ],
+  "ca8fd76d": [
+    { "icon": "gauge", "title": "עד 30 מטר", "subtitle": "עומק מרבי אחרי ההסמכה" },
+    { "icon": "certificate", "title": "הסמכת כוכב 1+2", "subtitle": "צולל מתקדם" },
+    { "icon": "bed", "title": "לינת VIP מוזלת", "subtitle": "לחבילה זו" }
+  ],
+  "bc0c9ebc": [
+    { "icon": "calendar", "title": "5 ימים", "subtitle": "מהמפוקח לכוכב 2" },
+    { "icon": "gauge", "title": "עד 30 מטר", "subtitle": "מ־12 מטר" },
+    { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI" }
+  ],
+  "1431": [
+    { "icon": "gauge", "title": "30 מטר", "subtitle": "בצלילת ההשלמה" },
+    { "icon": "gift", "title": "צלילה אחת", "subtitle": "השלמה לדרגת בוגר" }
+  ],
+  "43f14763": [
+    { "icon": "certificate", "title": "הסמכת SDI", "subtitle": "התמחות לילה" },
+    { "icon": "gift", "title": "5 צלילות הכשרה", "subtitle": "כלולות בקורס" }
+  ],
+  "6b9763fd": [
+    { "icon": "calendar", "title": "יומיים", "subtitle": "הכשרה אינטנסיבית" },
+    { "icon": "gauge", "title": "עד 40 מטר", "subtitle": "עומק מרבי בקורס" },
+    { "icon": "gift", "title": "5 צלילות הכשרה", "subtitle": "כלולות בקורס" }
+  ],
+  "43a3c0bc": [
+    { "icon": "calendar", "title": "יומיים", "subtitle": "התמחות איזון" },
+    { "icon": "gift", "title": "6 צלילות הכשרה", "subtitle": "כלולות בקורס" }
+  ],
+  "95f00133": [
+    { "icon": "calendar", "title": "יומיים", "subtitle": "התמחות ניווט" },
+    { "icon": "gift", "title": "6 צלילות הכשרה", "subtitle": "בים הפתוח" }
+  ],
+  "87fe368e": [
+    { "icon": "certificate", "title": "תעודת SDI", "subtitle": "מוכרת בעולם" },
+    { "icon": "gift", "title": "6 צלילות הכשרה", "subtitle": "כלולות בקורס" }
+  ],
+  "d6a57f8a": [
+    { "icon": "certificate", "title": "הסמכת SDI", "subtitle": "ספינות טרופות" },
+    { "icon": "gift", "title": "6 צלילות הכשרה", "subtitle": "כלולות בקורס" }
+  ],
+  "165ab601": [
+    { "icon": "certificate", "title": "הסמכת SDI", "subtitle": "סריקה וחילוץ" },
+    { "icon": "gift", "title": "6 צלילות הכשרה", "subtitle": "כלולות בקורס" }
+  ],
+  "c973f598": [
+    { "icon": "certificate", "title": "הסמכת SDI", "subtitle": "חליפה יבשה" },
+    { "icon": "gift", "title": "2 צלילות הכשרה", "subtitle": "כלולות בקורס" }
+  ],
+  "d82a7f15": [
+    { "icon": "certificate", "title": "הסמכת סקוטר", "subtitle": "התמחות בצלילה" },
+    { "icon": "gift", "title": "2 צלילות הכשרה", "subtitle": "כלולות בקורס" }
+  ],
+  "bb877dd6": [
+    { "icon": "calendar", "title": "כ־3 שעות", "subtitle": "קורס עיוני" },
+    { "icon": "repeat", "title": "מדי יום", "subtitle": "במועדון" },
+    { "icon": "certificate", "title": "הסמכת נייטרוקס", "subtitle": "מוכר בארץ ובעולם" }
+  ],
+  "6c31e1db": [
+    { "icon": "gift", "title": "41 צלילות הכשרה", "subtitle": "כלולות במסלול" },
+    { "icon": "gift", "title": "עד 72 צלילות", "subtitle": "בסיום המסלול" }
+  ],
+  "0b27a92d": [
+    { "icon": "calendar", "title": "כ־5 ימים", "subtitle": "תיאוריה וצלילות" },
+    { "icon": "gauge", "title": "עד 40 מטר", "subtitle": "עומק מרבי בקורס" },
+    { "icon": "certificate", "title": "הסמכת IANTD", "subtitle": "נייטרוקס מתקדם" }
+  ],
+  "2770e809": [
+    { "icon": "calendar", "title": "כ־6 ימים", "subtitle": "תיאוריה וצלילות" },
+    { "icon": "gauge", "title": "עד 45 מטר", "subtitle": "עומק מרבי בקורס" },
+    { "icon": "certificate", "title": "הסמכת IANTD", "subtitle": "טרימיקס ספורטיבי" }
+  ],
+  "0c93f62a": [
+    { "icon": "gauge", "title": "עד 51 מטר", "subtitle": "טווח 10 עד 51 מטר" },
+    { "icon": "certificate", "title": "הסמכת IANTD", "subtitle": "טרימיקס מתקדם +" }
+  ],
+  "3430a913": [
+    { "icon": "gauge", "title": "עד 60 מטר", "subtitle": "עומק מרבי בהסמכה" },
+    { "icon": "certificate", "title": "הסמכת IANTD", "subtitle": "טרימיקס נורמוקסי" }
+  ],
+  "801c2358": [
+    { "icon": "gauge", "title": "עד 75 מטר", "subtitle": "עומק מרבי בהסמכה" },
+    { "icon": "certificate", "title": "הסמכת IANTD", "subtitle": "טרימיקס נורמוקסי +" }
+  ],
+  "f913a46f": [
+    { "icon": "gauge", "title": "עד 100 מטר", "subtitle": "עומק מרבי בהסמכה" },
+    { "icon": "certificate", "title": "הסמכת IANTD", "subtitle": "צולל טרימיקס" }
+  ],
+  "d1343588": [
+    { "icon": "calendar", "title": "כ־10 ימים", "subtitle": "תיאוריה וצלילות" },
+    { "icon": "certificate", "title": "הסמכת IANTD", "subtitle": "טרימיקס מתקדם" }
+  ],
+  "642120e2": [
+    { "icon": "calendar", "title": "יומיים", "subtitle": "לצולל נייטרוקס" },
+    { "icon": "gauge", "title": "עד 40 מטר", "subtitle": "עומק מרבי בקורס" },
+    { "icon": "certificate", "title": "הסמכת TDI", "subtitle": "נייטרוקס מתקדם" }
+  ],
+  "538163f9": [
+    { "icon": "calendar", "title": "יומיים", "subtitle": "קורס סיידמאונט" },
+    { "icon": "gift", "title": "4 צלילות", "subtitle": "1 במים מוגנים ו־3 בים" }
+  ],
+  "9ad8c1c8": [
+    { "icon": "gauge", "title": "עד 60 מטר", "subtitle": "עומק מרבי בהסמכה" },
+    { "icon": "certificate", "title": "הסמכת IANTD", "subtitle": "CCR טרימיקס נורמוקסי" }
+  ],
+  "f041cc16": [
+    { "icon": "gauge", "title": "עד 100 מטר", "subtitle": "עומק מרבי בהסמכה" },
+    { "icon": "certificate", "title": "הסמכת IANTD", "subtitle": "CCR טרימיקס" }
+  ],
+  "79c030a3": [
+    { "icon": "calendar", "title": "יומיים", "subtitle": "מבחן מדריכים" },
+    { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI" }
+  ],
+  "52f34c16": [
+    { "icon": "calendar", "title": "כ־15 ימים", "subtitle": "לימוד, תרגול וסטאז׳" },
+    { "icon": "gauge", "title": "עד 40 מטר", "subtitle": "התמחות עומק בקורס" },
+    { "icon": "certificate", "title": "הסמכת SDI", "subtitle": "דייבמאסטר עילית" }
+  ],
+  "d3091775": [
+    { "icon": "calendar", "title": "שלישי עד חמישי", "subtitle": "השלמת כוכב 1" },
+    { "icon": "gauge", "title": "עד 18 מטר", "subtitle": "6 צלילות בקורס" },
+    { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI" },
+    { "icon": "gift", "title": "3 ימי צלילה במתנה", "subtitle": "9 צלילות, בלי הגבלת זמן" }
+  ],
+  "bb3af024": [
+    { "icon": "certificate", "title": "הסמכה בינלאומית", "subtitle": "SDI, כוכב 1+2" },
+    { "icon": "gift", "title": "3 ימי צלילה במתנה", "subtitle": "9 צלילות, בלי הגבלת זמן" }
   ]
 }
