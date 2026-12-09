@@ -9,11 +9,13 @@ import {
   emptyDraft,
   fmtILS,
   lineTotal,
-  mailtoUrl,
   quoteDocx,
   quoteTotals,
   waPhone,
-  whatsappUrl,
+  customerEmail,
+  gmailComposeUrl,
+  mailtoUrl,
+  whatsappTargets,
   type QuoteDraft,
   type QuoteLine,
   type QuoteParty,
@@ -201,11 +203,49 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
   };
   const exportWhatsApp = () => {
     if (!ready) return setToast("קודם מוסיפים פריטים להצעה");
-    window.open(whatsappUrl(q), "_blank", "noopener");
+    const t = whatsappTargets(q);
+    if (!t.phone) {
+      setToast("מלאו את הטלפון של הלקוח בשדה לכבוד");
+      document.querySelector<HTMLInputElement>("[data-testid=client-phone]")?.focus();
+      return;
+    }
+    const ua = navigator.userAgent || "";
+    if (/Android/i.test(ua)) {
+      window.location.href = t.intent;
+      return;
+    }
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      window.location.href = t.app;
+      return;
+    }
+    // Desktop: whatsapp:// opens Business when that is the installed app. If nothing grabs the page, open WhatsApp Web.
+    let left = false;
+    const mark = () => { left = true; };
+    window.addEventListener("blur", mark, { once: true });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) mark(); }, { once: true });
+    window.location.href = t.app;
+    window.setTimeout(() => {
+      if (!left) window.location.href = t.web;
+    }, 1500);
   };
   const exportMail = () => {
     if (!ready) return setToast("קודם מוסיפים פריטים להצעה");
-    window.location.href = mailtoUrl(q);
+    if (!customerEmail(q)) {
+      setToast("מלאו את האימייל של הלקוח בשדה לכבוד");
+      document.querySelector<HTMLInputElement>("[data-testid=client-email]")?.focus();
+      return;
+    }
+    const ua = navigator.userAgent || "";
+    const phone = /Android|iPhone|iPad|iPod/i.test(ua);
+    if (phone) {
+      const a = document.createElement("a");
+      a.href = mailtoUrl(q);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+    window.open(gmailComposeUrl(q), "_blank", "noopener,noreferrer");
   };
 
   const exportBar = (compact: boolean) => (

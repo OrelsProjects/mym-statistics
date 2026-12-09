@@ -118,17 +118,48 @@ export function quoteText(q: QuoteDraft, opts: { whatsapp?: boolean } = {}): str
   return isolateLtr(out.join("\n"));
 }
 
-export function whatsappUrl(q: QuoteDraft): string {
-  const phone = waPhone(q.client.phone);
-  const text = encodeURIComponent(quoteText(q, { whatsapp: true }));
-  return phone ? `https://api.whatsapp.com/send?phone=${phone}&text=${text}` : `https://api.whatsapp.com/send?text=${text}`;
+export function mailSubject(q: QuoteDraft): string {
+  return `הצעת מחיר מס׳ ${q.number}`;
 }
 
+export function customerEmail(q: QuoteDraft): string {
+  return q.client.email.trim().replace(/[^\w.@+-]/g, "");
+}
+
+/** mailto for a phone mail app. Address is the customer in לכבוד. */
 export function mailtoUrl(q: QuoteDraft): string {
-  const subject = `${q.title || "הצעת מחיר"} ${q.number}${q.client.name ? ` – ${q.client.name}` : ""}`;
-  const body = quoteText(q);
-  const to = q.client.email.trim().replace(/[^\w.@+-]/g, "");
-  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const to = customerEmail(q);
+  return `mailto:${to}?subject=${encodeURIComponent(mailSubject(q))}&body=${encodeURIComponent(quoteText(q))}`;
+}
+
+/** Gmail in the browser (desktop). Same recipient, subject and body. */
+export function gmailComposeUrl(q: QuoteDraft): string {
+  const to = customerEmail(q);
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(mailSubject(q))}&body=${encodeURIComponent(quoteText(q))}`;
+}
+
+export interface WhatsAppTargets {
+  /** customer phone from לכבוד, 972…, or "" when it is missing / not a phone */
+  phone: string;
+  /** https://wa.me/… — Android intent fallback */
+  waMe: string;
+  /** WhatsApp Web, used when the desktop app does not open. Business accounts work here. */
+  web: string;
+  /** whatsapp:// — desktop and iOS. Opens Business when that is the installed app. */
+  app: string;
+  /** Android intent pinned to WhatsApp Business (com.whatsapp.w4b). */
+  intent: string;
+}
+
+/** Links for שליחה בוואטסאפ. Phone is the customer in לכבוד, normalized to 972. */
+export function whatsappTargets(q: QuoteDraft): WhatsAppTargets {
+  const phone = waPhone(q.client.phone);
+  const text = encodeURIComponent(quoteText(q, { whatsapp: true }));
+  const waMe = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+  const web = phone ? `https://web.whatsapp.com/send?phone=${phone}&text=${text}` : `https://web.whatsapp.com/send?text=${text}`;
+  const app = phone ? `whatsapp://send?phone=${phone}&text=${text}` : `whatsapp://send?text=${text}`;
+  const intent = `intent://send?phone=${encodeURIComponent(phone)}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(waMe)};end`;
+  return { phone, waMe, web, app, intent };
 }
 
 export const docxName = (q: QuoteDraft) => `quote-${q.number}.docx`;
