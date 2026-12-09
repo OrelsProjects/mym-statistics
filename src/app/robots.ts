@@ -22,6 +22,7 @@ export default function robots(): MetadataRoute.Robots {
           "/sochnim/logo.svg",
           "/sochnim/header-desert-sea.webp",
           "/sochnim/deep-tours-logo",
+          "/ds-og/",
         ],
         disallow: [
           "/api/",

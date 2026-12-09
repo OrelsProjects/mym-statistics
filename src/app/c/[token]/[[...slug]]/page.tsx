@@ -10,6 +10,7 @@ import { getCategoryByShareToken, pathInCategoryScope } from "@/app/(content)/de
 import * as ds from "@/app/(content)/deepsiam/pages";
 import IpadAutoRedirect from "@/app/ipad/IpadAutoRedirect";
 import { agentsCanonical, agentsOgImage, isPackageSlug } from "@/lib/agentsSeo";
+import { deepsiamShare } from "@/lib/deepsiamOg";
 
 /**
  * Public, login-free, read-only copy of a whole catalog, reached only by its unguessable token:
@@ -51,14 +52,15 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
       twitter: { card: "summary_large_image", title: { absolute: title }, description, images: [image] },
     };
   }
+  const ds = isDs ? deepsiamShare(path, title, description).meta : null;
   return {
     applicationName: brand,
     title: { absolute: title },
     description,
     appleWebApp: { title: t },
     robots: { index: false, follow: false },
-    openGraph: { title: { absolute: title }, description, siteName: brand, locale: "he_IL" },
-    twitter: { title: { absolute: title }, description },
+    openGraph: ds?.openGraph ?? { title: { absolute: title }, description, siteName: brand, locale: "he_IL" },
+    twitter: ds?.twitter ?? { title: { absolute: title }, description },
   };
 }
 
