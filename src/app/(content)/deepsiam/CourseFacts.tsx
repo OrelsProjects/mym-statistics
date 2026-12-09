@@ -41,7 +41,7 @@ export function CourseFacts({ facts }: { facts: CourseFact[] }) {
             >
               <Icon className="mb-1.5 h-5 w-5 self-start text-[#00B2DD]" strokeWidth={1.75} aria-hidden />
               <p className="text-base font-extrabold leading-tight text-[#0F172A]">{fact.title}</p>
-              <p className="mt-0.5 text-xs font-medium leading-snug text-[#64748B]">{fact.subtitle}</p>
+              <p className={fact.subtitle.length > 36 ? "mt-0.5 text-[0.68rem] font-medium leading-tight text-[#64748B] [overflow-wrap:anywhere]" : "mt-0.5 text-xs font-medium leading-snug text-[#64748B]"}>{fact.subtitle}</p>
             </div>
           );
         })}
