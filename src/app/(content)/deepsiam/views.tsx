@@ -6,6 +6,7 @@ import Gallery from "../sochnim/gallery";
 import { DISCOUNT_LABEL, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
 import { DiscountWhoLink } from "./DiscountWhoLink";
 import { crumbsInScope } from "./categoryShare";
+import { CourseFacts, courseFactsOf } from "./CourseFacts";
 
 export const BLUE = "#00B2DD";
 
@@ -204,6 +205,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
           {p.note && <p className="text-sm font-bold text-[#F15F22]">{p.note}</p>}
         </div>
       </section>
+      <CourseFacts facts={courseFactsOf(p.id)} />
       {p.content.length > 0 && <section className={card}><ContentBlocks blocks={p.content} /></section>}
       <a href="tel:0542444505" className="rgb-ring rounded-[1.5rem]">
         <span className="flex items-center gap-3 rounded-[1.5rem] bg-[#06142A] px-4 py-4 text-white">
