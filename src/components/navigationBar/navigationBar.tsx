@@ -216,7 +216,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     <nav
       aria-label="ניווט"
       data-testid="mobile-side-nav"
-      className="fixed inset-y-0 right-0 z-[60] flex w-[5.5rem] flex-col gap-5 overflow-y-auto overscroll-contain border-l border-base-content/10 bg-base-200 px-1.5 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-[max(env(safe-area-inset-top),0.75rem)] select-none lg:hidden max-md:[.app-shell:has(.messages-app)_&]:!hidden"
+      className="fixed inset-y-0 right-0 z-[60] flex w-[5.5rem] flex-col gap-5 overflow-y-auto overscroll-contain border-l border-base-content/10 bg-base-200 px-1.5 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-[max(env(safe-area-inset-top),0.75rem)] select-none lg:hidden max-md:[.app-shell:has(.phone-footer-nav)_&]:!hidden"
     >
       {items.map(item => (
         <MobileItem item={item} key={item.href} />
@@ -224,7 +224,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     </nav>
   );
 
-  // Phones on the messages screen only: the right-hand rail moves into this footer.
+  // Phones on the messages, agents-site (/sochnim) and Deep Siam (/deepsiam) screens: the right-hand rail moves into this footer.
   // Tablet (md) and desktop keep MobileNavigationBar / SideNavigationBar unchanged.
   const FooterItem = ({ item }: { item: NavigationBarItem }) => {
     const active = isItemActive(item);
@@ -272,14 +272,14 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     <nav
       aria-label="ניווט"
       data-testid="messages-mobile-footer"
-      className="fixed inset-x-0 bottom-0 z-[60] hidden w-full flex-col border-t border-base-content/10 bg-base-200 pb-[env(safe-area-inset-bottom)] select-none max-md:[.app-shell:has(.messages-app)_&]:!flex"
+      className="fixed inset-x-0 bottom-0 z-[60] hidden w-full flex-col border-t border-base-content/10 bg-base-200 pb-[env(safe-area-inset-bottom)] select-none max-md:[.app-shell:has(.phone-footer-nav)_&]:!flex"
     >
       <div className="flex h-14 w-full items-stretch">
         <button
           type="button"
           data-testid="footer-new-message"
           aria-label="הודעה חדשה"
-          className="flex h-14 w-14 min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 border-l border-white/25 bg-[#C2410C] px-0.5 text-white active:bg-[#9A3412]"
+          className="hidden h-14 w-14 min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 border-l [.app-shell:has(.messages-app)_&]:flex border-white/25 bg-[#C2410C] px-0.5 text-white active:bg-[#9A3412]"
           onClick={() => window.dispatchEvent(new Event(NEW_MESSAGE_EVENT))}
         >
           <Plus className="h-5 w-5" strokeWidth={2.75} />

@@ -10,7 +10,7 @@ export function HomeView({ base }: { base?: string }) {
   const tiles = homeTiles();
   const total = Object.keys(CATALOG.products).length;
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
+    <div className="phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
       <DeepSiamHeader title={HOME_SEO.h1} subtitle={`${total} מוצרים ב־${tiles.length} מדורים`} />
       {HOME_SEO.intro.length > 0 && (
         <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={HOME_SEO.intro} /></section>
@@ -25,7 +25,7 @@ export function HomeView({ base }: { base?: string }) {
 }
 
 export function PathView({ path, base, shareRoot }: { path: string; base?: string; shareRoot?: string }) {
-  const wrap = (children: React.ReactNode) => <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">{children}</div>;
+  const wrap = (children: React.ReactNode) => <div className="phone-footer-nav mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">{children}</div>;
   const product = getProductByPath(path);
   if (product) return wrap(<><Crumbs path={path} base={base} root={shareRoot} /><ProductDetail p={product} standalone={!!base} base={base} /></>);
   const category = getCategory(path);

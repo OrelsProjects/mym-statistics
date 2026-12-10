@@ -48,8 +48,8 @@ const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
       <div
         className={cn(
           "app-shell w-full lg:max-w-[90rem] 4k:max-w-[160rem] mx-auto lg:flex p-4 max-lg:pr-[calc(5.5rem+0.75rem)] relative md:!h-screen md:!max-h-screen",
-          // Phones on /messages: the right rail is replaced by a bottom footer, so drop the rail gutter and clear the footer.
-          "max-md:has-[.messages-app]:!pr-4 max-md:has-[.messages-app]:!pb-[calc(3.5rem+env(safe-area-inset-bottom))]",
+          // Phones on /messages, /sochnim and /deepsiam (marked .phone-footer-nav): the right rail is replaced by a bottom footer, so drop the rail gutter and clear the footer.
+          "max-md:has-[.phone-footer-nav]:!pr-4 max-md:has-[.phone-footer-nav]:!pb-[calc(3.5rem+env(safe-area-inset-bottom))]",
           {
             "pb-[calc(max(env(safe-area-inset-bottom), 16px) - 16px)]": user,
           },
@@ -69,7 +69,7 @@ const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
               theme="light"
               autoClose={2500}
               draggablePercent={60}
-              className="!mb-2 z-[51] max-md:[.app-shell:has(.messages-app)_&]:!mb-[calc(3.5rem+env(safe-area-inset-bottom))]"
+              className="!mb-2 z-[51] max-md:[.app-shell:has(.phone-footer-nav)_&]:!mb-[calc(3.5rem+env(safe-area-inset-bottom))]"
               transition={toast.Flip}
               position="bottom-center"
               pauseOnHover={false}

@@ -144,7 +144,7 @@ const MessagePage: React.FC<MessagePageProps> = () => {
     return (
       <Loading
         spinnerClassName="w-20 h-20"
-        className="messages-app w-full h-full flex items-center justify-center"
+        className="messages-app phone-footer-nav w-full h-full flex items-center justify-center"
       />
     );
 
@@ -153,7 +153,7 @@ const MessagePage: React.FC<MessagePageProps> = () => {
   );
 
   return (
-    <div className="messages-app h-full w-full flex flex-col gap-4 pb-4 4k:pb-10" dir="rtl">
+    <div className="messages-app phone-footer-nav h-full w-full flex flex-col gap-4 pb-4 4k:pb-10" dir="rtl">
       <FoldersDropdown
         onFolderSelected={setSelectedFolder}
         selectedFolderId={selectedFolder?.id}

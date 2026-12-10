@@ -12,7 +12,7 @@ export async function HomeView({ base }: { base?: string }) {
   const secs = homeTiles();
   const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
+    <div className="phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
       {!base && <AgentCircleRow />}
       <SochnimHeader title={HOME_SEO.h1} subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} />
       {HOME_SEO.intro?.length ? (
@@ -37,7 +37,7 @@ export async function HomeView({ base }: { base?: string }) {
 export async function PathView({ path, base }: { path: string; base?: string }) {
   const removed = await removedItemIds();
   const wrap = (children: React.ReactNode) => (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">
+    <div className="phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">
       {!base && <AgentCircleRow />}
       {children}
     </div>
