@@ -363,6 +363,24 @@ export default function QuoteBuilder({ items, me, catalogHref, recordId }: { ite
               <Field label="תאריכים">
                 <input className={input} value={q.dates} onChange={e => set({ dates: e.target.value })} placeholder="למשל 12–14.1.2027" data-testid="client-dates" />
               </Field>
+              <Field label="כמות משתתפים">
+                <input
+                  className={input}
+                  type="number"
+                  min={1}
+                  step={1}
+                  inputMode="numeric"
+                  value={q.participants ?? ""}
+                  onChange={e => {
+                    const n = toInt(e.target.value);
+                    set({ participants: n != null && n >= 1 ? Math.min(9999, n) : null });
+                  }}
+                  placeholder="למשל 12"
+                  dir="ltr"
+                  style={{ textAlign: "right" }}
+                  data-testid="client-participants"
+                />
+              </Field>
             </div>
           </section>
 

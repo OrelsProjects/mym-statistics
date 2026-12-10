@@ -17,6 +17,7 @@ export interface SavedDraft {
   client: { name: string; phone: string; email: string };
   agent: { name: string; phone: string; email: string };
   dates: string;
+  participants: number | null;
   notes: string;
   lines: SavedLine[];
 }
@@ -44,6 +45,13 @@ function lineOf(raw: unknown): SavedLine | null {
   };
 }
 
+/** כמות משתתפים: whole number 1–9999, or null when empty / invalid. */
+export function participantsOf(v: unknown): number | null {
+  if (v == null || v === "") return null;
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 1 ? Math.min(9999, n) : null;
+}
+
 export function sanitizeDraft(raw: unknown, fallbackCreatedAt = new Date().toISOString()): SavedDraft | null {
   if (!raw || typeof raw !== "object") return null;
   const d = raw as Record<string, unknown>;
@@ -58,6 +66,7 @@ export function sanitizeDraft(raw: unknown, fallbackCreatedAt = new Date().toISO
     client: { name: clip(client.name, 80), phone: clip(client.phone, 30), email: clip(client.email, 120) },
     agent: { name: clip(agent.name, 80), phone: clip(agent.phone, 30), email: clip(agent.email, 120) },
     dates: clip(d.dates, 80),
+    participants: participantsOf(d.participants),
     notes: clip(d.notes, 2000),
     lines,
   };
@@ -78,6 +87,7 @@ export function searchBlob(d: SavedDraft, updatedAt?: string): string {
     d.client.phone,
     d.client.email,
     d.dates,
+    d.participants != null ? `${d.participants} משתתפים` : "",
     d.notes,
     when(d.createdAt),
     updatedAt ? when(updatedAt) : "",

@@ -29,6 +29,8 @@ export interface QuoteDraft {
   client: QuoteParty;
   agent: QuoteParty;
   dates: string;
+  /** כמות משתתפים (optional; null/missing = not filled). Older drafts do not have it. */
+  participants?: number | null;
   notes: string;
   lines: QuoteLine[];
 }
@@ -55,10 +57,14 @@ export function emptyDraft(agent: QuoteParty, now = new Date()): QuoteDraft {
     client: { name: "", phone: "", email: "" },
     agent,
     dates: "",
+    participants: null,
     notes: "",
     lines: [],
   };
 }
+
+/** Participants as text for the exports, "" when not filled. */
+export const participantsText = (q: { participants?: number | null }) => (q.participants != null && q.participants >= 1 ? String(q.participants) : "");
 
 export const lineTotal = (l: QuoteLine): number | null => (l.price == null ? null : l.price * Math.max(0, l.qty));
 
@@ -105,6 +111,7 @@ export function quoteText(q: QuoteDraft, opts: { whatsapp?: boolean } = {}): str
   out.push(`מס׳ הצעה: ${q.number} · תאריך: ${dateOf(q.createdAt)}`);
   if (q.client.name) out.push(`לכבוד: ${q.client.name}`);
   if (q.dates) out.push(`תאריכים: ${q.dates}`);
+  if (participantsText(q)) out.push(`כמות משתתפים: ${participantsText(q)}`);
   out.push("");
   out.push(b("פירוט:"));
   q.lines.forEach((l, i) => {
@@ -259,7 +266,7 @@ export async function quoteDocx(q: QuoteDraft): Promise<Blob> {
     para([run(q.title || "הצעת מחיר", { bold: true, size: 40, color: ORANGE })], { align: "center", after: 60 }),
     para([run(`מס׳ הצעה ${q.number} · תאריך ${dateOf(q.createdAt)}`, { size: 20, color: GREY })], { align: "center", after: 240 }),
   ];
-  const client = kv([["שם", q.client.name], ["טלפון", q.client.phone], ["אימייל", q.client.email], ["תאריכים", q.dates]]);
+  const client = kv([["שם", q.client.name], ["טלפון", q.client.phone], ["אימייל", q.client.email], ["תאריכים", q.dates], ["כמות משתתפים", participantsText(q)]]);
   if (client.length) blocks.push(para([run("לכבוד", { bold: true, size: 26 })], { after: 80 }), ...client);
   const agent = kv([["שם", q.agent.name], ["טלפון", q.agent.phone], ["אימייל", q.agent.email]]);
   if (agent.length) blocks.push(para([run("מגיש ההצעה", { bold: true, size: 26 })], { before: 160, after: 80 }), ...agent);

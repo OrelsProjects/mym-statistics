@@ -32,3 +32,12 @@ test("item note is kept and trimmed, client prices are not invented", () => {
   assert.equal(d?.lines[0].note, "הערה");
   assert.equal(d?.lines[0].price, 700);
 });
+
+test("participants (כמות משתתפים) is optional, a whole number from 1, and searchable", () => {
+  assert.equal(sanitizeDraft({ lines: [] })?.participants, null);
+  assert.equal(sanitizeDraft({ participants: "" })?.participants, null);
+  assert.equal(sanitizeDraft({ participants: 0 })?.participants, null);
+  assert.equal(sanitizeDraft({ participants: "12" })?.participants, 12);
+  const d = sanitizeDraft({ participants: 25, lines: [] });
+  assert.equal(matchesQuery(searchBlob(d!), "25 משתתפים"), true);
+});

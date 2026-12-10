@@ -303,6 +303,8 @@ model AgentSavedQuote {
   clientPhone String   @default("") @map("client_phone")
   clientEmail String   @default("") @map("client_email")
   dates       String   @default("")
+  /// כמות משתתפים; null when not filled
+  participants Int?
   notes       String   @default("")
   lines       Json
   agentName   String   @default("") @map("agent_name")

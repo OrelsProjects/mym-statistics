@@ -42,6 +42,8 @@ export function ensureSavedQuotesTable() {
         "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
         CONSTRAINT "agent_saved_quotes_pkey" PRIMARY KEY ("id")
       )`);
+    // כמות משתתפים (10.12.2026): nullable, so older rows and older deploys keep working.
+    await prisma.$executeRawUnsafe(`ALTER TABLE "agent_saved_quotes" ADD COLUMN IF NOT EXISTS "participants" INTEGER`);
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "agent_saved_quotes_agent_code_updated_at_idx" ON "agent_saved_quotes"("agent_code", "updated_at")`);
   })();
   return ready;
@@ -102,6 +104,7 @@ export function rowData(d: SavedDraft, status: SavedStatus, updatedAt = new Date
     clientPhone: d.client.phone,
     clientEmail: d.client.email,
     dates: d.dates,
+    participants: d.participants,
     notes: d.notes,
     lines: d.lines as unknown as Prisma.InputJsonValue,
     agentName: d.agent.name,
@@ -120,6 +123,7 @@ export function toClient(row: {
   clientPhone: string;
   clientEmail: string;
   dates: string;
+  participants?: number | null;
   notes: string;
   lines: unknown;
   agentName: string;
@@ -136,6 +140,7 @@ export function toClient(row: {
     client: { name: row.clientName, phone: row.clientPhone, email: row.clientEmail },
     agent: { name: row.agentName, phone: row.agentPhone, email: row.agentEmail },
     dates: row.dates,
+    participants: row.participants ?? null,
     notes: row.notes,
     lines: row.lines,
   });
@@ -148,6 +153,7 @@ export function toClient(row: {
     clientName: row.clientName,
     clientPhone: row.clientPhone,
     dates: row.dates,
+    participants: row.participants ?? null,
     notes: row.notes,
     itemCount: lines.length,
     total: quoteTotal(lines),
