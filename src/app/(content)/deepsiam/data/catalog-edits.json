@@ -1,0 +1,8 @@
+{
+  "_note": "Itzik's edits on top of the crawled catalog (10.12.2026), kept outside catalog.json so a recrawl does not undo them. Applied in order: move, then remove.",
+  "moveProducts": [
+    { "id": "94aa7e70", "to": "/deepsiam/promotions/jacobeilat", "path": "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839" }
+  ],
+  "removeProducts": ["f101d58d", "795ea223"],
+  "removeCategories": ["/deepsiam/promotions/Accommodation-in-Eilat"]
+}

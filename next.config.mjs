@@ -48,6 +48,11 @@ const nextConfig = {
         { source: `${publicWorkshops}${sub}`, destination: publicWorkshops, permanent: false },
       ]),
       ...deeptoursRedirects,
+      // Deep Siam lodging cleanup (Itzik, 10.12.2026; see deepsiam/data/catalog-edits.json):
+      // לינה משותפת was removed and its kept item moved to לינת צוללים.
+      { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839", permanent: false },
+      { source: "/deepsiam/promotions/Accommodation-in-Eilat/:rest*", destination: "/deepsiam/promotions/jacobeilat", permanent: false },
+      { source: "/deepsiam/promotions/jacobeilat/students-lodging", destination: "/deepsiam/promotions/jacobeilat", permanent: false },
     ];
   },
   async headers() {

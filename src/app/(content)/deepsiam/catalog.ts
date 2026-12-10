@@ -6,6 +6,7 @@ import raw from "./data/catalog.json";
 import discountOverrides from "./data/discount-overrides.json";
 import imageOverrides from "./data/image-overrides.json";
 import seoOverrides from "./data/seo-overrides.json";
+import catalogEdits from "./data/catalog-edits.json";
 
 export type Block = { t: "h" | "h3" | "p" | "li"; text: string };
 export interface SubCat { title: string; banner: string | null; path: string }
@@ -39,6 +40,43 @@ interface Catalog {
 }
 
 export const CATALOG = raw as unknown as Catalog;
+
+/**
+ * Itzik's catalog edits (data/catalog-edits.json): move a product to another category (as its last item),
+ * remove products, and remove whole categories (their tile, sub-links, products and share page go with them).
+ */
+const EDITS = catalogEdits as {
+  moveProducts: { id: string; to: string; path?: string }[];
+  removeProducts: string[];
+  removeCategories: string[];
+};
+const unlinkProduct = (id: string) => {
+  for (const c of Object.values(CATALOG.categories)) c.products = c.products.filter(x => x !== id);
+};
+for (const m of EDITS.moveProducts) {
+  const p = CATALOG.products[m.id];
+  const to = CATALOG.categories[m.to];
+  if (!p || !to) continue;
+  unlinkProduct(m.id);
+  to.products.push(m.id);
+  p.categories = [m.to];
+  if (m.path) p.path = m.path;
+}
+for (const id of EDITS.removeProducts) {
+  unlinkProduct(id);
+  delete CATALOG.products[id];
+}
+for (const path of EDITS.removeCategories) {
+  const c = CATALOG.categories[path];
+  if (!c) continue;
+  for (const id of c.products) {
+    const p = CATALOG.products[id];
+    if (p && (p.categories ?? []).every(x => x === path)) delete CATALOG.products[id];
+  }
+  delete CATALOG.categories[path];
+  for (const other of Object.values(CATALOG.categories)) other.subs = other.subs.filter(s => s.path !== path);
+  CATALOG.tiles = CATALOG.tiles.filter(t => t.path !== path);
+}
 
 /** Local product photos that should survive a recrawl of catalog.json. */
 const IMAGE_OVERRIDES = imageOverrides as Record<string, { thumb: string; images: string[] }>;
