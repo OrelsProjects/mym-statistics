@@ -32,7 +32,7 @@ export function MessageActionsSheet({
     <Dialog open={!!message} onOpenChange={open => { if (!open) onClose(); }}>
       <DialogContent
         dir="rtl"
-        className="bottom-0 top-auto !left-3 !right-[calc(5.5rem+0.25rem)] !w-auto max-w-md !translate-x-0 translate-y-0 gap-2 rounded-t-3xl rounded-b-none pb-8 pt-5 sm:bottom-auto sm:top-[50%] sm:translate-y-[-50%] sm:rounded-3xl lg:!left-1/2 lg:!right-auto lg:!w-[calc(100%-1.5rem)] lg:!translate-x-[-50%]"
+        className="bottom-0 top-auto !left-3 !right-3 md:!right-[calc(5.5rem+0.25rem)] !w-auto max-w-md !translate-x-0 translate-y-0 gap-2 rounded-t-3xl rounded-b-none pb-8 pt-5 sm:bottom-auto sm:top-[50%] sm:translate-y-[-50%] sm:rounded-3xl lg:!left-1/2 lg:!right-auto lg:!w-[calc(100%-1.5rem)] lg:!translate-x-[-50%]"
         aria-describedby={undefined}
       >
         <DialogHeader>

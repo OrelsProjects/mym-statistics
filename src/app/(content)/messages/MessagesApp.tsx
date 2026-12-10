@@ -21,6 +21,7 @@ import { EditMessageComponent } from "@/app/(content)/messages/components/editMe
 import { MessageActionsSheet, type MessageAction } from "@/app/(content)/messages/components/messageActionsSheet";
 import { CopyToFolderDialog } from "@/app/(content)/messages/components/copyToFolderDialog";
 import { copyMessageText, forwardMessageText } from "@/app/(content)/messages/components/messageShare";
+import { NEW_MESSAGE_EVENT } from "@/app/(content)/messages/newMessageEvent";
 
 interface MessagePageProps {}
 
@@ -36,6 +37,25 @@ const MessagePage: React.FC<MessagePageProps> = () => {
   const [actionMessage, setActionMessage] = useState<Omit<Message, "createdAt"> | null>(null);
   const [copyFolderMessage, setCopyFolderMessage] = useState<Omit<Message, "createdAt"> | null>(null);
   const [copyBusy, setCopyBusy] = useState(false);
+
+  const openNewMessage = useCallback(() => {
+    setMessageToEdit({
+      id: "",
+      userId: "",
+      title: "",
+      shortTitle: "",
+      body: "",
+      position: 0,
+      timesUsed: 0,
+      isActive: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    const onNew = () => openNewMessage();
+    window.addEventListener(NEW_MESSAGE_EVENT, onNew);
+    return () => window.removeEventListener(NEW_MESSAGE_EVENT, onNew);
+  }, [openNewMessage]);
 
   const getLatestOngoingCallRef = useRef(getLatestOngoingCall);
   getLatestOngoingCallRef.current = getLatestOngoingCall;
@@ -124,7 +144,7 @@ const MessagePage: React.FC<MessagePageProps> = () => {
     return (
       <Loading
         spinnerClassName="w-20 h-20"
-        className="w-full h-full flex items-center justify-center"
+        className="messages-app w-full h-full flex items-center justify-center"
       />
     );
 
@@ -133,7 +153,7 @@ const MessagePage: React.FC<MessagePageProps> = () => {
   );
 
   return (
-    <div className="h-full w-full flex flex-col gap-4 pb-4 4k:pb-10" dir="rtl">
+    <div className="messages-app h-full w-full flex flex-col gap-4 pb-4 4k:pb-10" dir="rtl">
       <FoldersDropdown
         onFolderSelected={setSelectedFolder}
         selectedFolderId={selectedFolder?.id}
@@ -193,19 +213,8 @@ const MessagePage: React.FC<MessagePageProps> = () => {
       }
       <Button
         variant="secondary"
-        className="4k:py-8 4k:text-2xl"
-        onClick={() => {
-          setMessageToEdit({
-            id: "",
-            userId: "",
-            title: "",
-            shortTitle: "",
-            body: "",
-            position: 0,
-            timesUsed: 0,
-            isActive: true,
-          });
-        }}
+        className="max-md:hidden 4k:py-8 4k:text-2xl"
+        onClick={openNewMessage}
       >
         הוסף הודעה
       </Button>

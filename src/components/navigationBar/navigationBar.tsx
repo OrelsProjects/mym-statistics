@@ -2,10 +2,12 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Plus } from "lucide-react";
 import { NavigationBarItem, BottomBarItems } from "./_consts";
 import { cn } from "../../lib/utils";
 import Link from "next/link";
 import { useAppSelector } from "../../lib/hooks/redux";
+import { NEW_MESSAGE_EVENT } from "@/app/(content)/messages/newMessageEvent";
 
 interface NavigationBar {
   ref?: React.RefObject<HTMLDivElement>;
@@ -214,7 +216,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     <nav
       aria-label="ניווט"
       data-testid="mobile-side-nav"
-      className="fixed inset-y-0 right-0 z-[60] flex w-[5.5rem] flex-col gap-5 overflow-y-auto overscroll-contain border-l border-base-content/10 bg-base-200 px-1.5 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-[max(env(safe-area-inset-top),0.75rem)] select-none lg:hidden"
+      className="fixed inset-y-0 right-0 z-[60] flex w-[5.5rem] flex-col gap-5 overflow-y-auto overscroll-contain border-l border-base-content/10 bg-base-200 px-1.5 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-[max(env(safe-area-inset-top),0.75rem)] select-none lg:hidden max-md:[.app-shell:has(.messages-app)_&]:!hidden"
     >
       {items.map(item => (
         <MobileItem item={item} key={item.href} />
@@ -222,10 +224,87 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     </nav>
   );
 
+  // Phones on the messages screen only: the right-hand rail moves into this footer.
+  // Tablet (md) and desktop keep MobileNavigationBar / SideNavigationBar unchanged.
+  const FooterItem = ({ item }: { item: NavigationBarItem }) => {
+    const active = isItemActive(item);
+    const alert = quotesAlert(item);
+    return (
+      <Link
+        href={item.href}
+        className={cn(
+          "flex h-14 min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 px-2",
+          active && !alert && "bg-muted-foreground/15",
+          alert && "bg-[#7C3AED]/15",
+        )}
+        data-onboarding-id={`navigation-bar-item-${item.label}-mobile-footer`}
+        data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined}
+        aria-label={
+          isQuotes(item)
+            ? alert
+              ? `בקשות הצעת מחיר, ${unread} חדשות`
+              : "בקשות הצעת מחיר"
+            : item.label
+        }
+        title={item.label}
+      >
+        <span className="indicator relative">
+          {active ? (
+            <item.iconActive className={cn("h-6 w-6", alert && PURPLE)} />
+          ) : (
+            <item.icon className={cn("h-6 w-6", alert && PURPLE)} />
+          )}
+          <Badge item={item} />
+        </span>
+        <span
+          className={cn(
+            "whitespace-nowrap text-center text-[0.625rem] font-semibold leading-none text-base-content/75",
+            alert && "font-extrabold text-[#7C3AED]",
+          )}
+        >
+          {item.shortLabel ?? item.label}
+        </span>
+      </Link>
+    );
+  };
+
+  const MessagesPhoneFooter = () => (
+    <nav
+      aria-label="ניווט"
+      data-testid="messages-mobile-footer"
+      className="fixed inset-x-0 bottom-0 z-[60] hidden w-full flex-col border-t border-base-content/10 bg-base-200 pb-[env(safe-area-inset-bottom)] select-none max-md:[.app-shell:has(.messages-app)_&]:!flex"
+    >
+      <div className="flex h-14 w-full items-stretch">
+        <button
+          type="button"
+          data-testid="footer-new-message"
+          aria-label="הודעה חדשה"
+          className="flex h-14 w-14 min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 border-l border-white/25 bg-[#C2410C] px-0.5 text-white active:bg-[#9A3412]"
+          onClick={() => window.dispatchEvent(new Event(NEW_MESSAGE_EVENT))}
+        >
+          <Plus className="h-5 w-5" strokeWidth={2.75} />
+          <span className="text-center text-[0.625rem] font-extrabold leading-[0.7rem]">
+            הודעה
+            <br />
+            חדשה
+          </span>
+        </button>
+        <div className="flex h-14 min-w-0 flex-1 overflow-x-auto overscroll-x-contain scrollbar-hide">
+          <div className="flex h-full w-max min-w-full items-stretch justify-evenly">
+            {items.map(item => (
+              <FooterItem item={item} key={item.href} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+
   return (
     <>
       <SideNavigationBar />
       <MobileNavigationBar />
+      <MessagesPhoneFooter />
     </>
   );
 };

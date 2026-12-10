@@ -106,7 +106,7 @@ export const MessagesContainer = ({
         {changesMade && (
           <motion.div
             key="commit-changes"
-            className="fixed bottom-0 left-0 z-40 flex h-12 w-auto max-lg:right-[5.5rem] lg:right-0 items-center justify-center gap-4 border-t border-foreground/40 bg-muted 4k:h-32"
+            className="fixed left-0 z-40 flex h-12 w-auto items-center justify-center gap-4 border-t border-foreground/40 bg-muted 4k:h-32 max-md:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-md:right-0 max-md:z-[61] md:bottom-0 md:max-lg:right-[5.5rem] lg:right-0"
             initial={{ opacity: 0, y: 100 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 100 }}
