@@ -22,8 +22,8 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { token: string } }): Metadata {
   const list = findListByToken(params.token);
   if (list?.id === SUPPLIERS_LIST_ID) return { title: "מחירון", robots: { index: false, follow: false } };
-  const title = list ? `מחירון ${list.tab ?? list.title} – דיפ סיאם אילת` : "מחירון – דיפ סיאם אילת";
-  const description = list ? `מחירון ${list.tab ?? ""} של דיפ סיאם באילת${list.title ? `: ${list.title}` : ""}. המחירים המעודכנים מוצגים בעמוד.` : undefined;
+  const title = list ? `מחירון ${list.tab ?? list.title} – Deep Siam אילת` : "מחירון – Deep Siam אילת";
+  const description = list ? `מחירון ${list.tab ?? ""} של Deep Siam באילת${list.title ? `: ${list.title}` : ""}. המחירים המעודכנים מוצגים בעמוד.` : undefined;
   return {
     title: { absolute: title },
     description,

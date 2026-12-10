@@ -15,9 +15,9 @@ export function HomeView({ base }: { base?: string }) {
       {HOME_SEO.intro.length > 0 && (
         <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={HOME_SEO.intro} /></section>
       )}
-      <SearchBox items={searchIndex()} base={base} root={ROOT} shareToken={DEEPSIAM_CATALOG_TOKEN} shareTitle="דיפ סיאם" />
+      <SearchBox items={searchIndex()} base={base} root={ROOT} shareToken={DEEPSIAM_CATALOG_TOKEN} shareTitle="Deep Siam" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {tiles.map(t => <CategoryTile key={t.path} path={t.path} title={t.title} banner={t.image} base={base} alt={t.path === "/deepsiam/insurance" ? "קטגוריית ביטוח צלילה בדיפ סיאם אילת" : ""} />)}
+        {tiles.map(t => <CategoryTile key={t.path} path={t.path} title={t.title} banner={t.image} base={base} alt={t.path === "/deepsiam/insurance" ? "קטגוריית ביטוח צלילה Deep Siam אילת" : ""} />)}
       </div>
       <p className="pt-1 text-center text-xs font-semibold text-[#94A3B8]">התוכן הועתק מהדפים הפומביים של deepsiam.co.il ({CATALOG.fetchedAt.split("-").reverse().join("/")}). מחירים רגילים בלבד, ללא מחירי סוכן.</p>
     </div>
@@ -47,5 +47,5 @@ export function PathView({ path, base, shareRoot }: { path: string; base?: strin
 }
 
 export function titleForPath(path: string) {
-  return getProductByPath(path)?.name ?? (getCategory(path) ? titleOf(path) : "דיפ סיאם");
+  return getProductByPath(path)?.name ?? (getCategory(path) ? titleOf(path) : "Deep Siam");
 }

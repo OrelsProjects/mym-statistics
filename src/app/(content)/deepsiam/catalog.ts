@@ -153,7 +153,7 @@ function parentOf(path: string): string | null {
 }
 
 export function crumbs(path: string): { path: string; title: string }[] {
-  const out = [{ path: ROOT, title: "דיפ סיאם" }];
+  const out = [{ path: ROOT, title: "Deep Siam" }];
   const product = getProductByPath(path);
   let cat: string | null = product ? product.categories[0] ?? null : parentOf(path);
   const chain: string[] = [];
@@ -174,8 +174,8 @@ export const allCatalogPaths = () => [...Object.values(CATALOG.categories).filte
 export function seoForPath(path: string): { title: string; description?: string } | null {
   if (path === ROOT) return { title: HOME_SEO.seoTitle, description: HOME_SEO.metaDescription };
   const p = getProductByPath(path);
-  if (p) return p.seo ? { title: p.seo.seoTitle, description: p.seo.metaDescription } : { title: `${p.name} | דיפ סיאם`, description: p.short || undefined };
+  if (p) return p.seo ? { title: p.seo.seoTitle, description: p.seo.metaDescription } : { title: `${p.name} | Deep Siam`, description: p.short || undefined };
   const c = getCategory(path);
-  if (c && !c.missing) return c.seo ? { title: c.seo.seoTitle, description: c.seo.metaDescription } : { title: `${titleOf(path)} | דיפ סיאם` };
+  if (c && !c.missing) return c.seo ? { title: c.seo.seoTitle, description: c.seo.metaDescription } : { title: `${titleOf(path)} | Deep Siam` };
   return null;
 }

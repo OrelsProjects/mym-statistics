@@ -12,11 +12,11 @@ import TopLoaderProvider from "../providers/TopLoaderProvider";
 import { cn } from "../lib/utils";
 import { Poppins } from "../lib/utils/fontUtils";
 
-/** Installed-app name (home-screen icon) stays as the staff know it; page titles and descriptions are Hebrew. */
-const APP_NAME = "MyMessages";
-const APP_DEFAULT_TITLE = "דיפ סיאם אילת – מועדון צלילה, אטרקציות וחנות ציוד";
-const APP_TITLE_TEMPLATE = "%s | דיפ סיאם";
-const APP_DESCRIPTION = "דיפ סיאם באילת: קורסי צלילה, צלילות היכרות, השכרת ציוד וחנות ציוד צלילה, לצד קטלוג אטרקציות, לינה ואירועים באילת לסוכנים ולקבוצות.";
+/** Installed-app name and the site name in titles are English "Deep Siam". */
+const APP_NAME = "Deep Siam";
+const APP_DEFAULT_TITLE = "Deep Siam אילת – מועדון צלילה, אטרקציות וחנות ציוד";
+const APP_TITLE_TEMPLATE = "%s | Deep Siam";
+const APP_DESCRIPTION = "Deep Siam באילת: קורסי צלילה, צלילות היכרות, השכרת ציוד וחנות ציוד צלילה, לצד קטלוג אטרקציות, לינה ואירועים באילת לסוכנים ולקבוצות.";
 
 interface RootLayoutProps {
   children: React.ReactNode;
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: APP_TITLE_TEMPLATE,
   },
   description: APP_DESCRIPTION,
-  manifest: "/manifest.webmanifest?v=3",
+  manifest: "/manifest.webmanifest?v=4",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "דיפ סיאם",
+    siteName: "Deep Siam",
     locale: "he_IL",
     title: {
       default: APP_DEFAULT_TITLE,

@@ -30,7 +30,7 @@ function firstProductWithImage(c: Category): Product | null {
 
 /** Which catalog product's hero a Deep Siam path should share, plus the alt text. */
 export function ogChoice(path: string): { id: string; alt: string } {
-  const fallbackAlt = CATALOG.products[DEEPSIAM_OG_FALLBACK_ID]?.name ?? "דיפ סיאם";
+  const fallbackAlt = CATALOG.products[DEEPSIAM_OG_FALLBACK_ID]?.name ?? "Deep Siam";
   const product = getProductByPath(path);
   if (product) {
     return { id: productImage(product) ? product.id : DEEPSIAM_OG_FALLBACK_ID, alt: product.name };
@@ -58,7 +58,7 @@ export function deepsiamShare(path: string, title: string, description?: string)
   return {
     url,
     meta: {
-      openGraph: { title, description, siteName: "דיפ סיאם", locale: "he_IL", type: "website", images: [image] },
+      openGraph: { title, description, siteName: "Deep Siam", locale: "he_IL", type: "website", images: [image] },
       twitter: { card: "summary_large_image", title, description, images: [url] },
     },
   };

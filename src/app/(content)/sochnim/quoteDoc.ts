@@ -75,7 +75,7 @@ export function quoteData(q: QuoteInput): QuoteData {
   const t = totalOf(q.items.map(i => ({ ...i, amount: amountOf(i) })));
   return {
     title: "הצעת מחיר לחבילת חופשה באילת",
-    brand: "דיפ סיאם · אתר הסוכנים · www.0542444505.com",
+    brand: "Deep Siam · אתר הסוכנים · www.0542444505.com",
     date,
     agent,
     meta,

@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MyMessages",
-    short_name: "MyMessages",
-    description: "דיפ סיאם אילת – הודעות, יומן, קטלוגים ומחירונים",
+    name: "Deep Siam",
+    short_name: "Deep Siam",
+    description: "Deep Siam אילת – הודעות, יומן, קטלוגים ומחירונים",
     start_url: "/",
     display: "standalone",
     background_color: "#000000",

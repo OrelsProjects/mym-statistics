@@ -37,7 +37,7 @@ export interface QuoteDraft {
 
 import { isolateLtr, splitBidi } from "@/lib/quoteBidi";
 
-export const BRAND = "דיפ סיאם · דיפ דזרט";
+export const BRAND = "Deep Siam · דיפ דזרט";
 export const SITE = "www.0542444505.com";
 
 export const fmtILS = (n: number) => "₪" + Math.round(n).toLocaleString("en-US");

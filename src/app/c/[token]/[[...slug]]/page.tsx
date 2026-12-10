@@ -32,8 +32,8 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
   const isDs = params.token === DEEPSIAM_CATALOG_TOKEN || !!scoped;
   const root = isDs ? "/deepsiam" : "/sochnim";
   const path = scoped && !(params.slug && params.slug.length) ? scoped.path : pathOf(root, params.slug);
-  const brand = isDs ? "דיפ סיאם" : "הסוכנים";
-  const t = path === root ? (isDs ? "דיפ סיאם" : "אתר סוכנים") : isDs ? ds.titleForPath(path) : titleForPath(path);
+  const brand = isDs ? "Deep Siam" : "הסוכנים";
+  const t = path === root ? (isDs ? "Deep Siam" : "אתר סוכנים") : isDs ? ds.titleForPath(path) : titleForPath(path);
   const seo = isDs ? dsSeo(path) : sochSeo(path);
   const title = seo?.title ?? `${t} | ${brand}`;
   const description = seo?.description;
