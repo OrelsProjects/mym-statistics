@@ -30,16 +30,16 @@ export const metadata: Metadata = {
     template: APP_TITLE_TEMPLATE,
   },
   description: APP_DESCRIPTION,
-  manifest: "/manifest.webmanifest?v=2",
+  manifest: "/manifest.webmanifest?v=3",
   icons: {
     icon: [
-      { url: "/icons/favicon-v2.ico", sizes: "16x16 32x32 48x48 256x256", type: "image/x-icon" },
-      { url: "/icons/icon-32-v2.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/icon-192-v2.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512-v2.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [
-      { url: "/icons/apple-touch-icon-v2.png", sizes: "180x180", type: "image/png" },
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
   },
   appleWebApp: {
