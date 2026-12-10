@@ -62,14 +62,14 @@ export default async function SharedProductPage({ params }: { params: { token: s
         {f.kind === "deepsiam" ? (
           <>
             <div className="flex items-center justify-center pt-1">
-              <img src="/deepsiam/logo.svg" alt="מועדון צלילה דיפ סיאם" className="h-10 w-auto" />
+              <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-11 w-auto max-w-full object-contain sm:h-12 md:h-14" />
             </div>
             <DsProductDetail p={f.p} standalone />
           </>
         ) : (
           <>
-            <div className="flex items-center justify-center gap-2 pt-1">
-              <img src="/sochnim/logo.svg" alt="הסוכנים" className="h-9 w-9" />
+            <div className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-1">
+              <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-10 w-auto max-w-[min(46vw,11rem)] shrink-0 object-contain sm:h-11" />
               <span className="text-lg font-black text-[#0F172A]">הסוכנים</span>
             </div>
             {f.kind === "info" ? <InfoView i={f.i} standalone /> : <ProductDetail p={f.p} standalone />}

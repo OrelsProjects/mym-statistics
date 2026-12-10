@@ -20,15 +20,15 @@ export function SochnimHeader({ title, subtitle, small, homeHref }: { title: str
           href={href}
           aria-label="דיפ תיירות מדבר וים — לכל האתר"
           data-testid="header-logo"
-          className="flex items-center"
+          className="flex max-w-full items-center"
         >
           <img
-            src="/sochnim/deep-tours-logo.png"
-            alt="דיפ תיירות מדבר וים"
-            width={209}
-            height={116}
-            dir="ltr"
-            className="h-32 w-auto max-w-[min(100%,16.5rem)] shrink-0 object-contain"
+            src="/logo-054.png"
+            alt="0542444505.com"
+            width={949}
+            height={384}
+            decoding="async"
+            className="h-11 w-auto max-w-full object-contain sm:h-12 md:h-14 lg:h-16"
           />
         </Link>
         <h1 className={`mt-3 font-black leading-tight text-[#0F172A] ${small ? "text-2xl" : "text-[1.85rem]"}`}>{title}</h1>

@@ -39,7 +39,7 @@ export function DeepSiamHeader({ title, subtitle, small }: { title: string; subt
         <div className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-[#00B2DD] opacity-30 blur-3xl" />
         <div className="pointer-events-none absolute bottom-[-5rem] right-0 h-52 w-52 rounded-full bg-[#F15F22] opacity-25 blur-3xl" />
         <div className="relative flex flex-col gap-2">
-          <img src="/deepsiam/logo.svg" alt="מועדון צלילה דיפ סיאם" className="h-9 w-auto self-start drop-shadow-[0_2px_10px_rgba(0,178,221,0.45)]" />
+          <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-11 w-auto max-w-full self-start object-contain drop-shadow-[0_0_1px_rgba(255,255,255,0.85)] sm:h-12 md:h-14" />
           <h1 className={`rgb-text text-balance font-black leading-tight ${small ? "text-2xl" : "text-[1.9rem]"}`}><HeadingText text={title} /></h1>
         </div>
         {subtitle && <p className="relative mt-2 text-sm font-semibold text-white/70">{subtitle}</p>}

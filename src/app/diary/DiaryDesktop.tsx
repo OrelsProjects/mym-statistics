@@ -192,7 +192,7 @@ export default function DiaryDesktop(p: DiaryDesktopProps) {
       <header className="text-white" style={{ background: HERO }}>
         <div className="mx-auto flex w-full max-w-[1800px] items-center gap-6 px-8 py-5">
           <Link href="/c/uiMqxpklD6CyuyT6Hw6FAi_4" aria-label="חזרה לאתר" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"><ChevronRight className="h-6 w-6" /></Link>
-          <img src="/sochnim/deep-tours-logo.svg" alt="דיפ תיירות מדבר וים" className="h-12 w-auto shrink-0" style={{ filter: "brightness(0) invert(1)" }} />
+          <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-14 w-auto max-w-full shrink-0 object-contain drop-shadow-[0_0_1px_rgba(255,255,255,0.75)] xl:h-16" />
           <div className="min-w-0 flex-1 pr-4">
             <div className="text-sm font-semibold text-white/75">יומן משימות</div>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight" style={{ background: "linear-gradient(90deg,#fff 0%,#b8f3ff 45%,#ffd19a 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }} data-testid="diary-heading">{heading.big}</h1>

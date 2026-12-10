@@ -263,7 +263,7 @@ export default function DiaryClient({ today }: { today: string }) {
           <Link href="/c/uiMqxpklD6CyuyT6Hw6FAi_4" aria-label="חזרה לאתר" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
             <ChevronRight className="h-5 w-5" />
           </Link>
-          <img src="/sochnim/deep-tours-logo.svg" alt="דיפ תיירות מדבר וים" className="h-9 w-auto" style={{ filter: "brightness(0) invert(1)" }} />
+          <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-11 w-auto max-w-[calc(100%-4.75rem)] object-contain drop-shadow-[0_0_1px_rgba(255,255,255,0.75)] sm:h-12" />
           <label className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15" aria-label="בחירת תאריך">
             <CalendarDays className="h-[18px] w-[18px]" />
             <input
