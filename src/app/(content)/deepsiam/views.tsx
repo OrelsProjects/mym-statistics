@@ -106,7 +106,15 @@ const INSURANCE_BUY_URLS: Record<string, string> = {
   "1801": "https://insurance.idive.co.il/Insurance/Buy?agentid=21627&onlyOneInsurance=1532",
 };
 
-export const cartUrl = (p: Product) => INSURANCE_BUY_URLS[p.id] ?? `${p.source}?execute=addToCart`;
+/**
+ * Private lodging ("לינה פרטית"): no prices are shown, and every unit's "הזמן עכשיו" on deepsiam.co.il
+ * (a ScubaCloud site) opens the same Deep Siam hotel booking frame. Our purchase button goes to that same place.
+ */
+export const LODGING_CATEGORY = "/deepsiam/promotions/lina-pratit";
+export const LODGING_BOOKING_URL = "https://frame1.hotelpms.io/BookingFrameClient/hotel/20C6E5743A6C0F557D420F76738BAF43/6373bb8a-5622-4976-87ff-a3717a322943/book/rooms";
+export const isLodging = (p: Product) => (p.categories ?? []).includes(LODGING_CATEGORY);
+
+export const cartUrl = (p: Product) => (isLodging(p) ? LODGING_BOOKING_URL : INSURANCE_BUY_URLS[p.id] ?? `${p.source}?execute=addToCart`);
 const CART_PURPLE = "#7f00ff";
 
 function CartIcon({ className }: { className?: string }) {
@@ -121,7 +129,7 @@ function CartIcon({ className }: { className?: string }) {
 }
 
 /** Purple "buy" pill: cart + "לרכישה" in white, same add-to-cart URL as before. */
-function CartButton({ p }: { p: Product }) {
+function CartButton({ p, className = "" }: { p: Product; className?: string }) {
   const insurance = !!INSURANCE_BUY_URLS[p.id];
   const label = insurance ? "רכישת ביטוח" : "לרכישה";
   return (
@@ -132,7 +140,7 @@ function CartButton({ p }: { p: Product }) {
       title={label}
       aria-label={`${label}: ${p.name}`}
       data-testid="cart-link"
-      className="flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full px-3.5 text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(127,0,255,0.35)] transition-transform active:scale-95"
+      className={`flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full px-3.5 text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(127,0,255,0.35)] transition-transform active:scale-95 ${className}`}
       style={{ backgroundColor: CART_PURPLE }}
     >
       <CartIcon className="block h-5 w-5" />
@@ -143,6 +151,15 @@ function CartButton({ p }: { p: Product }) {
 
 /** Cart sits directly above the share button on cards, product pages and share pages. */
 function CartAndShare({ p, shareLabel }: { p: Product; shareLabel?: string }) {
+  if (isLodging(p)) {
+    // Lodging: one full-width row, purchase on the right (RTL start), share on the left.
+    return (
+      <div className="flex w-full items-stretch gap-2" data-testid="lodging-actions">
+        <CartButton p={p} className="flex-1 text-sm" />
+        <ShareButton token={p.shareToken} title={p.name} basePath="/s" label={shareLabel} className="flex-1" />
+      </div>
+    );
+  }
   return (
     <div className="flex shrink-0 flex-col items-stretch gap-1.5">
       <CartButton p={p} />
@@ -166,7 +183,7 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
         </div>
       </Link>
       <div className="flex items-end justify-between gap-2 px-3.5 pb-3">
-        <Price p={p} />
+        {!isLodging(p) && <Price p={p} />}
         <CartAndShare p={p} />
       </div>
     </article>
@@ -207,7 +224,7 @@ export function ProductDetail({ p, standalone, base }: { p: Product; standalone?
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
           <h1 className="break-words text-2xl font-black leading-tight text-[#0F172A]">{p.seo?.h1 ?? p.name}</h1>
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <Price p={p} big />
+            {!isLodging(p) && <Price p={p} big />}
             <CartAndShare p={p} shareLabel="שיתוף המוצר" />
           </div>
           {p.short && !HIDE_PRODUCT_LEAD.has(p.id) && <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>}

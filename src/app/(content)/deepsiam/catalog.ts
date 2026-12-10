@@ -165,8 +165,11 @@ export function crumbs(path: string): { path: string; title: string }[] {
   return out;
 }
 
+/** Private lodging is shown without any price (also in search results). */
+const noPublicPrice = (p: Product) => (p.categories ?? []).includes("/deepsiam/promotions/lina-pratit");
+
 export const searchIndex = () =>
-  PRODUCTS.map(p => ({ id: p.id, name: p.name, short: p.short.slice(0, 90), path: p.path, price: p.price, discount: discountPriceOf(p.price, p.id), thumb: p.thumb, cat: titleOf(p.categories[0] ?? "") }));
+  PRODUCTS.map(p => ({ id: p.id, name: p.name, short: p.short.slice(0, 90), path: p.path, price: noPublicPrice(p) ? null : p.price, discount: noPublicPrice(p) ? null : discountPriceOf(p.price, p.id), thumb: p.thumb, cat: titleOf(p.categories[0] ?? "") }));
 
 export const allCatalogPaths = () => [...Object.values(CATALOG.categories).filter(c => !c.missing).map(c => c.path), ...PRODUCTS.map(p => p.path)];
 
