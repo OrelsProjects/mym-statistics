@@ -1,0 +1,5 @@
+{
+  "_note": "Category tile images swapped by Itzik (10.12.2026), kept outside catalog.json so a recrawl does not undo it. Key = category path, value = image shown on its tile.",
+  "/deepsiam/promotions/jacobeilat": "/deepsiam/img/ecbd4daa04218a.webp",
+  "/deepsiam/promotions/Accommodation-in-Eilat": "/deepsiam/img/9a52dbf35692fd.webp"
+}

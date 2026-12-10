@@ -7,6 +7,7 @@ import discountOverrides from "./data/discount-overrides.json";
 import imageOverrides from "./data/image-overrides.json";
 import seoOverrides from "./data/seo-overrides.json";
 import catalogEdits from "./data/catalog-edits.json";
+import bannerOverrides from "./data/category-banner-overrides.json";
 
 export type Block = { t: "h" | "h3" | "p" | "li"; text: string };
 export interface SubCat { title: string; banner: string | null; path: string }
@@ -40,6 +41,16 @@ interface Catalog {
 }
 
 export const CATALOG = raw as unknown as Catalog;
+const ROOT_PATH = "/deepsiam";
+
+/** Category tile images that should survive a recrawl (data/category-banner-overrides.json; "_note" is skipped). */
+const BANNER_OVERRIDES = Object.fromEntries(
+  Object.entries(bannerOverrides as Record<string, string>).filter(([k]) => k.startsWith(ROOT_PATH)),
+);
+for (const c of Object.values(CATALOG.categories)) {
+  for (const s of c.subs) if (BANNER_OVERRIDES[s.path]) s.banner = BANNER_OVERRIDES[s.path];
+}
+for (const t of CATALOG.tiles) if (BANNER_OVERRIDES[t.path]) t.image = BANNER_OVERRIDES[t.path];
 
 /**
  * Itzik's catalog edits (data/catalog-edits.json): move a product to another category (as its last item),
