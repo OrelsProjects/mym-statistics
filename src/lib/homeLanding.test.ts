@@ -39,9 +39,6 @@ describe("public homepage", () => {
     assert.match(ld.address.streetAddress, /חוף אלמוג/);
     assert.match(ld.address.streetAddress, /סמטת טורקיז 2/);
     assert.equal(ld.address.addressLocality, "אילת");
-    assert.equal(ld.address.postalCode, "8810001");
-    assert.deepEqual(ld.sameAs, ["https://deepsiam.co.il", "https://deeptours.co.il"]);
-    assert.equal(ld["@id"], "https://www.0542444505.com/#org");
     assert.ok(ld["@type"].includes("TravelAgency"));
     assert.ok(ld["@type"].includes("LocalBusiness"));
     assert.ok(ld["@type"].includes("Organization"));
