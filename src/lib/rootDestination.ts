@@ -1,25 +1,18 @@
 import { CATALOG_SHARE_TOKEN } from "../app/(content)/sochnim/catalog";
 
-/** Public agents catalog. */
+/** Public agents catalog — the default front door for visitors and travel agents. */
 export const AGENTS_CATALOG_PATH = `/c/${CATALOG_SHARE_TOKEN}`;
 
-/** Messaging system («מערכת הודעות»). A signed-in owner reaches it from /login. */
+/** Admin / management home («לאתר הניהול»). */
 export const ADMIN_HOME_PATH = "/messages";
 
-/** Travel-agent area («כניסת סוכן»). */
-export const AGENT_ENTRY_PATH = "/agent";
-
-/** Owner login («התחברות») for the messaging system. */
-export const OWNER_LOGIN_PATH = "/login";
-
 /**
- * Where `/` sends this visitor.
- * The bare root is the public landing page for everyone — staff, agents and
- * guests — and it does not redirect. Owners open the messaging system from
- * the «התחברות» banner; agents open their area from «כניסת סוכן».
+ * Where `/` should send this visitor.
+ * Staff/owner = a Google /login session that has an app_users row (`userId`).
+ * Agent-code sessions and anonymous visitors are not staff.
  */
 export function rootPathForSession(
-  _session: { user?: { userId?: string | null } } | null | undefined,
+  session: { user?: { userId?: string | null } } | null | undefined,
 ): string {
-  return "/";
+  return session?.user?.userId ? ADMIN_HOME_PATH : AGENTS_CATALOG_PATH;
 }
