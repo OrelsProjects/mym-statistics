@@ -80,7 +80,8 @@ export default function AuthProvider({
   // /prices is gated in its own server page (owner, or an agent code for the agents list), so the client redirect must not interfere.
   // The Deep Siam catalog (/deepsiam and everything under it) is a public site: guests from a WhatsApp link must not be sent to sign-in.
   const isDeepSiam = pathname === "/deepsiam" || pathname.startsWith("/deepsiam/");
-  const isPublicShare = isDeepSiam || pathname === "/" || pathname === "/prices" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/") || pathname === "/quotes" || pathname.startsWith("/quotes/");
+  const is360 = pathname === "/360" || pathname.startsWith("/360/");
+  const isPublicShare = isDeepSiam || is360 || pathname === "/" || pathname === "/prices" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/") || pathname === "/quotes" || pathname.startsWith("/quotes/");
   // /messages is gated in its server page (login redirect or "אין הרשאה"). Render it so that gate runs.
   const isMessagesGate = pathname === "/messages";
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;
