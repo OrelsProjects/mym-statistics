@@ -3,13 +3,15 @@ import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CATALOG_SHARE_TOKEN, allCatalogPaths, seoForPath as sochSeo } from "@/app/(content)/sochnim/catalog";
+import { CATALOG_SHARE_TOKEN, allCatalogPaths, crumbs, getCategory, getProductByPath, productsOf, seoForPath as sochSeo, titleOf } from "@/app/(content)/sochnim/catalog";
 import { HomeView, PathView, titleForPath } from "@/app/(content)/sochnim/pages";
 import { DEEPSIAM_CATALOG_TOKEN, seoForPath as dsSeo } from "@/app/(content)/deepsiam/catalog";
 import { getCategoryByShareToken, pathInCategoryScope } from "@/app/(content)/deepsiam/categoryShare";
 import * as ds from "@/app/(content)/deepsiam/pages";
 import IpadAutoRedirect from "@/app/ipad/IpadAutoRedirect";
 import { agentsCanonical, agentsOgImage, deepsiamCanonical, isPackageSlug } from "@/lib/agentsSeo";
+import { categoryJsonLd, homeJsonLd, jsonLdHtml, type JsonLd } from "@/lib/seoJsonLd";
+import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { deepsiamShare } from "@/lib/deepsiamOg";
 
 /**
@@ -26,6 +28,28 @@ export function generateStaticParams() {
 }
 
 const pathOf = (root: string, slug?: string[]) => (slug && slug.length ? `${root}/` + slug.map(decodeURIComponent).join("/") : root);
+const catalogUrl = (path: string) => agentsCanonical(path.split("/").filter(Boolean).slice(1));
+
+/** JSON-LD for the public agents catalog only: TravelAgency + WebSite on the home, BreadcrumbList + ItemList on a section. */
+async function catalogJsonLd(path: string): Promise<JsonLd | null> {
+  if (path === "/sochnim") return homeJsonLd();
+  if (getProductByPath(path)) return null;
+  const category = getCategory(path);
+  if (!category || category.missing) return null;
+  const removed = await removedItemIds();
+  const subs = (category.subs ?? []).filter(s => {
+    const child = getCategory(s.path);
+    return !!child && !child.missing;
+  });
+  const products = productsOf(category).filter(p => !removed.has(p.id));
+  const items = [
+    ...subs.map(s => ({ name: s.title, url: catalogUrl(s.path) })),
+    ...products.map(p => ({ name: p.name, url: catalogUrl(p.path) })),
+  ];
+  const trail = crumbs(path).map(c => ({ name: c.path === "/sochnim" ? "הסוכנים" : c.title, url: catalogUrl(c.path) }));
+  const name = category.seo?.h1 || titleOf(path);
+  return categoryJsonLd({ name, url: catalogUrl(path), crumbs: [...trail, { name, url: catalogUrl(path) }], items });
+}
 
 export function generateMetadata({ params }: { params: { token: string; slug?: string[] } }): Metadata {
   const scoped = getCategoryByShareToken(params.token);
@@ -88,8 +112,12 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
     }
   }
   if (!view) notFound();
+  const jsonLd = params.token === CATALOG_SHARE_TOKEN && !isPackageSlug(params.slug)
+    ? await catalogJsonLd(pathOf("/sochnim", params.slug))
+    : null;
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
+      {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} /> : null}
       {params.token === CATALOG_SHARE_TOKEN && <IpadAutoRedirect token={params.token} slug={params.slug} />}
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">
         {params.token === CATALOG_SHARE_TOKEN && <AgentCircleRow homeHref={`/c/${CATALOG_SHARE_TOKEN}`} />}

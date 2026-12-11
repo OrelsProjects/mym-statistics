@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 
 /** Swipeable photo gallery (scroll-snap), dots under it. */
-export default function Gallery({ images, alt }: { images: string[]; alt: string }) {
+export default function Gallery({ images, alt, alts }: { images: string[]; alt: string; alts?: string[] }) {
   const [i, setI] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   if (!images.length) return null;
@@ -21,7 +21,7 @@ export default function Gallery({ images, alt }: { images: string[]; alt: string
     <div className="relative overflow-hidden rounded-[1.5rem] bg-[#0B1224] shadow-[0_8px_30px_rgba(15,23,42,0.15)]">
       <div ref={ref} onScroll={onScroll} className="flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto scrollbar-hide" dir="rtl">
         {images.map((src, n) => (
-          <img key={n} src={src} alt={n === 0 ? alt : ""} loading={n === 0 ? "eager" : "lazy"} className="h-full w-full shrink-0 snap-center object-cover" />
+          <img key={n} src={src} alt={(alts?.[n] || alt || "").trim()} loading={n === 0 ? "eager" : "lazy"} className="h-full w-full shrink-0 snap-center object-cover" />
         ))}
       </div>
       {images.length > 1 && (

@@ -222,6 +222,16 @@ export const searchIndex = () =>
 
 export const allCatalogPaths = () => [...Object.values(CATALOG.categories).filter(c => !c.missing).map(c => c.path), ...PRODUCTS.map(p => p.path)];
 
+/**
+ * Routes that may be indexed: diving insurance and lodging (לינה).
+ * Every other /deepsiam path, including consumer-club prices, is noindex.
+ * robots.txt is unchanged in this step; the tag is what keeps a later opening from exposing the rest.
+ */
+export function isIndexableDeepSiamPath(path: string): boolean {
+  return path === "/deepsiam/insurance" || path.startsWith("/deepsiam/insurance/")
+    || path === "/deepsiam/promotions" || path.startsWith("/deepsiam/promotions/");
+}
+
 /** <title> and meta description for a /deepsiam path (home, category or product); null for unknown paths. */
 export function seoForPath(path: string): { title: string; description?: string } | null {
   if (path === ROOT) return { title: HOME_SEO.seoTitle, description: HOME_SEO.metaDescription };

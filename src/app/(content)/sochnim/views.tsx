@@ -4,6 +4,7 @@ import { ChevronLeft, ExternalLink, MapPin, MessageCircle, Phone } from "lucide-
 import { ShareButton } from "../prices/priceViews";
 import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
 import Gallery from "./gallery";
+import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import { INFO_BY_ID, coverOf, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
 
 export const ORANGE = "#F95C19";
@@ -60,7 +61,7 @@ export function CategoryTile({ path, title, banner, base }: { path: string; titl
     <Link href={L(path, base)} className="group relative block overflow-hidden rounded-[1.25rem] bg-white shadow-[0_6px_22px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0]">
       <span className="rgb-bar absolute inset-x-0 top-0 z-10 h-1" />
       {img ? (
-        <img src={img} alt="" loading="lazy" className="block aspect-[16/10] w-full object-cover" />
+        <img src={img} alt={imageAlt(img, title)} loading="lazy" className="block aspect-[16/10] w-full object-cover" />
       ) : (
         <span className="block aspect-[16/10] w-full bg-[#F1F5F9]" />
       )}
@@ -74,7 +75,7 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
     <article className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
       <Link href={L(p.path, base)} className="block">
         {p.thumb ? (
-          <img src={p.thumb} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+          <img src={p.thumb} alt={imageAlt(p.thumb, p.name)} loading="lazy" className="aspect-[16/9] w-full object-cover" />
         ) : (
           <span className="block aspect-[16/9] w-full bg-[#F1F5F9]" />
         )}
@@ -134,7 +135,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
   ].filter(s => !!s.href);
   return (
     <div className="flex flex-col gap-4">
-      <Gallery images={images.length ? images : p.thumb ? [p.thumb] : []} alt={p.name} />
+      <Gallery images={images.length ? images : p.thumb ? [p.thumb] : []} alt={p.name} alts={galleryAlts(images.length ? images : p.thumb ? [p.thumb] : [], p.name)} />
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
         <div className="rgb-bar h-1.5 w-full" />
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
@@ -208,7 +209,7 @@ function InfoLink({ i, base }: { i: InfoPage; base?: string }) {
   return (
     <div className="flex items-center gap-2 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]">
       <Link href={L(i.path, base)} className="flex min-w-0 flex-1 items-center gap-3">
-        {i.images[0] ? <img src={i.images[0]} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />}
+        {i.images[0] ? <img src={i.images[0]} alt={imageAlt(i.images[0], i.title)} loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F1F5F9]" />}
         <span className="min-w-0 flex-1 break-words text-sm font-extrabold text-[#0F172A]">{i.title}</span>
         <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />
       </Link>
@@ -220,7 +221,7 @@ function InfoLink({ i, base }: { i: InfoPage; base?: string }) {
 export function InfoView({ i, standalone }: { i: InfoPage; standalone?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
-      {i.images.length > 0 && <Gallery images={i.images} alt={i.title} />}
+      {i.images.length > 0 && <Gallery images={i.images} alt={i.title} alts={galleryAlts(i.images, i.title)} />}
       <div className="flex justify-start">
         <ShareButton token={i.shareToken} title={i.title} basePath="/s" />
       </div>

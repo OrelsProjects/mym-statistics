@@ -8,7 +8,7 @@ export function generateMetadata(): Metadata {
   const title = HOME_SEO.seoTitle;
   const description = HOME_SEO.metaDescription;
   const { meta } = deepsiamShare(ROOT, title, description);
-  return { title: { absolute: title }, description, ...meta };
+  return { title: { absolute: title }, description, ...meta, robots: { index: false, follow: false } };
 }
 
 /** Deep Siam: copied from the public deepsiam.co.il site. */

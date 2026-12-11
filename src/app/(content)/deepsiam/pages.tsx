@@ -17,7 +17,7 @@ export function HomeView({ base }: { base?: string }) {
       )}
       <SearchBox items={searchIndex()} base={base} root={ROOT} shareToken={DEEPSIAM_CATALOG_TOKEN} shareTitle="Deep Siam" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {tiles.map(t => <CategoryTile key={t.path} path={t.path} title={t.title} banner={t.image} base={base} alt={t.path === "/deepsiam/insurance" ? "קטגוריית ביטוח צלילה Deep Siam אילת" : ""} />)}
+        {tiles.map(t => <CategoryTile key={t.path} path={t.path} title={t.title} banner={t.image} base={base} />)}
       </div>
       <p className="pt-1 text-center text-xs font-semibold text-[#94A3B8]">התוכן הועתק מהדפים הפומביים של deepsiam.co.il ({CATALOG.fetchedAt.split("-").reverse().join("/")}). מחירים רגילים בלבד, ללא מחירי סוכן.</p>
     </div>

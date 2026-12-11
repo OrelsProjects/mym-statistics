@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
+import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import Gallery from "../sochnim/gallery";
 import { DISCOUNT_LABEL, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
 import { DiscountWhoLink } from "./DiscountWhoLink";
@@ -69,7 +70,7 @@ export function CategoryTile({ path, title, banner, base, alt = "" }: { path: st
   return (
     <Link href={L(path, base)} className="group relative block overflow-hidden rounded-[1.25rem] bg-white shadow-[0_6px_22px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0]">
       <span className="rgb-bar absolute inset-x-0 top-0 z-10 h-1" />
-      {img ? <img src={img} alt={alt} loading="lazy" className="block aspect-[16/10] w-full object-cover" /> : <span className="block aspect-[16/10] w-full bg-[#F1F5F9]" />}
+      {img ? <img src={img} alt={(alt || imageAlt(img, title)).trim()} loading="lazy" className="block aspect-[16/10] w-full object-cover" /> : <span className="block aspect-[16/10] w-full bg-[#F1F5F9]" />}
       <span className="block px-3.5 py-2.5 text-lg font-black leading-tight text-[#0F172A]">{title}</span>
     </Link>
   );
@@ -171,11 +172,10 @@ function CartAndShare({ p, shareLabel }: { p: Product; shareLabel?: string }) {
 const isInsurance = (p: Product) => (p.categories ?? []).includes("/deepsiam/insurance");
 
 export function ProductCard({ p, base }: { p: Product; base?: string }) {
-  const alt = isInsurance(p) ? (p.seo?.h1 || p.name) : "";
   return (
     <article className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
       <Link href={L(p.path, base)} className="block">
-        {p.thumb ? <img src={p.thumb} alt={alt} loading="lazy" className="aspect-[16/9] w-full object-cover" /> : <span className="block aspect-[16/9] w-full bg-[#F1F5F9]" />}
+        {p.thumb ? <img src={p.thumb} alt={imageAlt(p.thumb, p.seo?.h1 || p.name)} loading="lazy" className="aspect-[16/9] w-full object-cover" /> : <span className="block aspect-[16/9] w-full bg-[#F1F5F9]" />}
         <div className="flex flex-col gap-1 px-3.5 pb-2 pt-3">
           <h3 className="break-words text-base font-extrabold leading-snug text-[#0F172A]">{p.name}</h3>
           {p.short && <p className="line-clamp-3 break-words text-sm font-medium leading-snug text-[#64748B]">{p.short}</p>}
@@ -218,7 +218,7 @@ export function ProductDetail({ p, standalone, base }: { p: Product; standalone?
   const images = p.images.length ? p.images : p.thumb ? [p.thumb] : [];
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
-      <Gallery images={images} alt={p.name} />
+      <Gallery images={images} alt={p.name} alts={galleryAlts(images, p.seo?.h1 || p.name)} />
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
         <div className="rgb-bar h-1.5 w-full" />
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
