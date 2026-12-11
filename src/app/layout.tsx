@@ -68,6 +68,9 @@ export const metadata: Metadata = {
     },
     description: APP_DESCRIPTION,
   },
+  verification: {
+    google: "XkzpEy6NuyKmUrW9uSxx0v7DrdpG_uJ4XATJUXb6qxY",
+  },
 };
 
 export default function Layout({ children }: RootLayoutProps) {
