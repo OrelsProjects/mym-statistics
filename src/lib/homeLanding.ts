@@ -52,14 +52,17 @@ export const HOME_BANNERS: readonly HomeBanner[] = [
   { kind: "entry", href: "/login", title: "התחברות", tone: "login" },
 ];
 
-/** Organization + LocalBusiness + TravelAgency for the public homepage. */
+/**
+ * Same business record as the catalog JSON-LD (`src/lib/seoJsonLd.ts`, confirmed 11 Dec 2026):
+ * address, phone, geo and sameAs. The visible name on this page is 054 אילת.
+ */
 export function homeJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": ["Organization", "LocalBusiness", "TravelAgency"],
-    "@id": `${HOME_CANONICAL}#organization`,
+    "@id": `${SITE_ORIGIN}/#org`,
     name: "054 אילת",
-    alternateName: ["Deep Siam", "דיפ סי ים", "דיפ מדבר"],
+    alternateName: ["הסוכנים – Deep Siam ו-Deep Tours", "Deep Siam", "דיפ סי ים", "דיפ מדבר"],
     url: HOME_CANONICAL,
     logo: `${SITE_ORIGIN}/logo-054.png`,
     image: HOME_OG_IMAGE,
@@ -69,8 +72,11 @@ export function homeJsonLd() {
       "@type": "PostalAddress",
       streetAddress: HOME_STREET,
       addressLocality: HOME_CITY,
+      postalCode: "8810001",
       addressCountry: "IL",
     },
-    areaServed: HOME_CITY,
+    geo: { "@type": "GeoCoordinates", latitude: 29.5134, longitude: 34.9258 },
+    areaServed: "אילת והערבה הדרומית",
+    sameAs: ["https://deepsiam.co.il", "https://deeptours.co.il"],
   };
 }
