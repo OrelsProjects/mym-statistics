@@ -567,8 +567,41 @@ body:has(.eilat360) {
 }
 @media (max-width: 767px) {
   .eilat360 .nav {
+    flex-wrap: nowrap;
+    height: 68px;
+    row-gap: 0;
+    padding: 0 10px;
     border-bottom: 1px solid #eae2d9;
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  .eilat360 .social {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index: 50;
+    flex: none;
+    width: auto;
+    justify-content: space-between;
+    gap: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  .eilat360 .social .ico {
+    pointer-events: auto;
+    width: 48px;
+    height: 48px;
+    box-shadow: 0 8px 18px rgba(46, 87, 99, 0.18);
+  }
+  .eilat360 .social .ico svg {
+    width: 24px;
+    height: 24px;
+  }
+  .eilat360 .social .ico.wa {
+    box-shadow: 0 8px 18px rgba(37, 211, 102, 0.4);
+  }
+  .eilat360 .contact {
+    padding-bottom: 84px;
   }
   /* Search leaves the photo: hero ends at the pills, then 16px cream, then the banner, then 16px cream, then the cards. */
   .eilat360 .hero {
