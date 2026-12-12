@@ -12,7 +12,9 @@ export function ShareButton({ url, title }: { url: string; title: string }) {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const onClick = async () => {
+  const onClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title, text: title, url });

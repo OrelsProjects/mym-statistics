@@ -6,8 +6,10 @@ import {
   DIVING_PATH,
   HOME_HERO_PATH,
   HOME_LOGO_PATH,
+  INSTAGRAM_HREF,
   LOGIN_PATH,
   PHONE_HREF,
+  WHATSAPP_HREF,
   absolutePublicUrl,
   type HomeHit,
 } from "@/lib/homePage";
@@ -22,14 +24,41 @@ const rubik = Rubik({
   variable: "--font-rubik",
 });
 
-const DIVE_SHARE = absolutePublicUrl(DIVING_PATH);
-const ATTRACTION_SHARE = absolutePublicUrl(ATTRACTIONS_PATH);
-
 function PhoneIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />
     </svg>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="5" />
+      <circle cx="12" cy="12" r="3.5" />
+      <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function WhatsAppIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20.5a8.5 8.5 0 01-4.1-1l-3.4.9.9-3.3A8.5 8.5 0 1112 20.5z" />
+      <path d="M9.2 10.4c.3 1.8 2 3.4 3.7 3.8" />
+    </svg>
+  );
+}
+
+function CatalogCard({ href, shareTitle, children }: { href: string; shareTitle: string; children: React.ReactNode }) {
+  return (
+    <article className="card">
+      <Link className="card-link" href={href}>
+        {children}
+      </Link>
+      <ShareButton url={absolutePublicUrl(href)} title={shareTitle} />
+    </article>
   );
 }
 
@@ -104,11 +133,21 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
           <a href={PHONE_HREF}>צור קשר</a>
         </nav>
         <div className="nav-end">
-          <a className="ico" href={PHONE_HREF} aria-label="טלפון">
-            <PhoneIcon />
-          </a>
-          <Link className="pill auth" href={AGENT_ENTRY_PATH}>כניסת סוכן</Link>
-          <Link className="pill auth" href={LOGIN_PATH}>התחברות</Link>
+          <div className="social">
+            <a className="ico" href={PHONE_HREF} aria-label="התקשר 054-244-4505" title="054-244-4505">
+              <PhoneIcon />
+            </a>
+            <a className="ico" href={INSTAGRAM_HREF} target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם" title="אינסטגרם">
+              <InstagramIcon />
+            </a>
+            <a className="ico" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ" title="וואטסאפ">
+              <WhatsAppIcon />
+            </a>
+          </div>
+          <div className="auth-pair">
+            <Link className="pill auth" href={AGENT_ENTRY_PATH}>כניסת סוכן</Link>
+            <Link className="pill auth" href={LOGIN_PATH}>התחברות</Link>
+          </div>
         </div>
       </header>
       <section className="hero">
@@ -126,8 +165,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
         </form>
       </section>
       <main className="cards">
-        <article className="card">
-          <ShareButton url={DIVE_SHARE} title="מועדון צלילה דיפ סיאם" />
+        <CatalogCard href={DIVING_PATH} shareTitle="מועדון צלילה דיפ סיאם">
           <DiveIcon />
           <h3>מועדון צלילה דיפ סיאם</h3>
           <ul className="kw">
@@ -138,10 +176,9 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
             <li>השכרת ציוד צלילה</li>
             <li>שנורקלינג באילת</li>
           </ul>
-          <Link className="more" href={DIVING_PATH}>למידע נוסף</Link>
-        </article>
-        <article className="card">
-          <ShareButton url={ATTRACTION_SHARE} title="אטרקציות באילת" />
+          <span className="more">למידע נוסף</span>
+        </CatalogCard>
+        <CatalogCard href={ATTRACTIONS_PATH} shareTitle="אטרקציות באילת">
           <AttractionIcon />
           <h3>אטרקציות באילת</h3>
           <ul className="kw">
@@ -152,8 +189,8 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
             <li>אטרקציות למשפחה</li>
             <li>יום גיבוש באילת</li>
           </ul>
-          <Link className="more" href={ATTRACTIONS_PATH}>למידע נוסף</Link>
-        </article>
+          <span className="more">למידע נוסף</span>
+        </CatalogCard>
       </main>
       <Results query={query} hits={hits} total={total} tooShort={tooShort} />
       <div className="contact">
