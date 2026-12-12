@@ -89,6 +89,30 @@ for (const path of EDITS.removeCategories) {
   CATALOG.tiles = CATALOG.tiles.filter(t => t.path !== path);
 }
 
+/**
+ * Display names for three home categories. Paths stay the same, so links, slugs and queries do not change.
+ * Kept here (not in catalog.json) so a recrawl does not restore the old labels.
+ */
+const CATEGORY_LABELS: Record<string, string> = {
+  "/deepsiam/diving-school": "קורס צלילה באילת",
+  "/deepsiam/equipment": "חנות ציוד צלילה",
+  "/deepsiam/promotions": "לינה באילת",
+};
+for (const tile of CATALOG.tiles) {
+  const label = CATEGORY_LABELS[tile.path];
+  if (label) tile.title = label;
+}
+for (const [path, label] of Object.entries(CATEGORY_LABELS)) {
+  const category = CATALOG.categories[path];
+  if (category) category.title = label;
+}
+for (const category of Object.values(CATALOG.categories)) {
+  for (const sub of category.subs) {
+    const label = CATEGORY_LABELS[sub.path];
+    if (label) sub.title = label;
+  }
+}
+
 /** Local product photos that should survive a recrawl of catalog.json. */
 const IMAGE_OVERRIDES = imageOverrides as Record<string, { thumb: string; images: string[] }>;
 for (const [id, img] of Object.entries(IMAGE_OVERRIDES)) {
