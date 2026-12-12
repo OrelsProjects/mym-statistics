@@ -186,18 +186,18 @@ function AdminLoginPrompt({ onClose }: { onClose: () => void }) {
   );
 }
 
-function StaffMenu({ owner, onLogout }: { owner: boolean; onLogout: () => void }) {
+function StaffMenu({ owner, onLogout, compact = false }: { owner: boolean; onLogout: () => void; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const close = React.useCallback(() => setOpen(false), []);
   const box = useOutside(open, close);
   const links = STAFF_LINKS.filter(l => owner || !l.ownerOnly);
   return (
-    <div ref={box} className="min-w-0 flex-1">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} data-testid="staff-screens-button" className={`${BTN} w-full text-white`} style={CIRCLE_BG}>
-        <LayoutDashboard className="h-5 w-5" aria-hidden /> מסכי צוות
+    <div ref={box} className={compact ? "ds-menu" : "min-w-0 flex-1"}>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} data-testid="staff-screens-button" className={compact ? "ds-auth ds-auth-staff" : `${BTN} w-full text-white`} style={compact ? undefined : CIRCLE_BG}>
+        {!compact && <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden />} מסכי צוות
       </button>
       {open && (
-        <div className="absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0] sm:mx-auto sm:max-w-sm" dir="rtl" role="menu" data-testid="staff-screens-menu">
+        <div className={compact ? "ds-menu-pop" : "absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0] sm:mx-auto sm:max-w-sm"} dir="rtl" role="menu" data-testid="staff-screens-menu">
           <div className="flex flex-col gap-0.5">
             {links.map(l => (
               <Link key={l.href} href={l.href} role="menuitem" className="rounded-xl px-3 py-2.5 text-sm font-extrabold text-[#334155] hover:bg-[#F8FAFC]">{l.label}</Link>
@@ -268,17 +268,22 @@ export function AccessControls({ variant = "row", tone = "default" }: { variant?
   }
 
   const name = me?.name || me?.code || me?.email || "";
-  const chipCls = "flex min-h-12 min-w-0 items-center gap-2 rounded-2xl bg-white px-3 shadow-md ring-1 ring-[#E2E8F0]";
-  const outBtn = "flex min-h-12 items-center justify-center rounded-2xl bg-white px-4 text-sm font-extrabold text-[#DC2626] shadow-md ring-1 ring-[#E2E8F0]";
+  const chipCls = pills
+    ? "ds-chip"
+    : "flex min-h-12 min-w-0 items-center gap-2 rounded-2xl bg-white px-3 shadow-md ring-1 ring-[#E2E8F0]";
+  const outBtn = pills
+    ? "ds-auth ds-auth-out"
+    : "flex min-h-12 items-center justify-center rounded-2xl bg-white px-4 text-sm font-extrabold text-[#DC2626] shadow-md ring-1 ring-[#E2E8F0]";
+  const linkBtn = pills ? "ds-auth ds-auth-link" : `${BTN} bg-white text-[#C2410C] ring-1 ring-[#FED7AA]`;
 
   if (mode === "admin") {
     return (
       <div className={`${wrap} relative`} data-testid="access-controls" data-mode="admin">
         <div className={chipCls} data-testid="mode-badge">
-          <ShieldCheck className="h-5 w-5 shrink-0 text-[#16A34A]" aria-hidden />
-          <span className="truncate text-sm font-black text-[#0F172A]">מצב מנהל</span>
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#16A34A]" aria-hidden />
+          <span className={pills ? "ds-chip-label" : "truncate text-sm font-black text-[#0F172A]"}>מצב מנהל</span>
         </div>
-        <StaffMenu owner onLogout={logout} />
+        <StaffMenu owner onLogout={logout} compact={pills} />
         <button type="button" onClick={logout} className={outBtn} data-testid="agent-logout">יציאה</button>
       </div>
     );
@@ -287,14 +292,14 @@ export function AccessControls({ variant = "row", tone = "default" }: { variant?
   if (mode === "agent") {
     return (
       <div className={wrap} data-testid="access-controls" data-mode="agent">
-        <div className={`${chipCls} flex-1`} data-testid="mode-badge" data-agent-code={me?.code ?? ""}>
-          <Photo src={me?.image} name={name} email={me?.code} size={32} />
+        <div className={pills ? chipCls : `${chipCls} flex-1`} data-testid="mode-badge" data-agent-code={me?.code ?? ""}>
+          <Photo src={me?.image} name={name} email={me?.code} size={pills ? 22 : 32} />
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-sm font-black text-[#C2410C]">מצב סוכן</span>
-            <span className="block truncate text-xs font-semibold text-[#64748B]" dir="ltr">{me?.code}</span>
+            <span className={pills ? "ds-chip-label" : "block truncate text-sm font-black text-[#C2410C]"}>מצב סוכן</span>
+            {!pills && <span className="block truncate text-xs font-semibold text-[#64748B]" dir="ltr">{me?.code}</span>}
           </span>
         </div>
-        <Link href="/agent" data-testid="agent-area-link" className={`${BTN} bg-white text-[#C2410C] ring-1 ring-[#FED7AA]`}>האזור שלי</Link>
+        <Link href="/agent" data-testid="agent-area-link" className={linkBtn}>האזור שלי</Link>
         <button type="button" onClick={logout} className={outBtn} data-testid="agent-logout">יציאה</button>
       </div>
     );
@@ -303,14 +308,14 @@ export function AccessControls({ variant = "row", tone = "default" }: { variant?
   // signed in with Google but not the owner: another staff member, or a Google visitor who is not linked to an agent code
   return (
     <div className={wrap} data-testid="access-controls" data-mode={mode}>
-      <div className={`${chipCls} flex-1`} data-testid="mode-badge">
-        <Photo src={me?.image} name={me?.name} email={me?.email} size={32} />
-        <span className="min-w-0 truncate text-sm font-black text-[#0F172A]">{me?.name || me?.email}</span>
+      <div className={pills ? chipCls : `${chipCls} flex-1`} data-testid="mode-badge">
+        <Photo src={me?.image} name={me?.name} email={me?.email} size={pills ? 22 : 32} />
+        <span className={pills ? "ds-chip-label" : "min-w-0 truncate text-sm font-black text-[#0F172A]"}>{me?.name || me?.email}</span>
       </div>
       {mode === "staff" ? (
-        <Link href="/messages" className={`${BTN} bg-white text-[#334155] ring-1 ring-[#E2E8F0]`}>לאתר הניהול</Link>
+        <Link href="/messages" className={pills ? "ds-auth ds-auth-link" : `${BTN} bg-white text-[#334155] ring-1 ring-[#E2E8F0]`}>לאתר הניהול</Link>
       ) : (
-        <Link href="/agent" data-testid="agent-area-link" className={`${BTN} bg-white text-[#C2410C] ring-1 ring-[#FED7AA]`}>האזור שלי</Link>
+        <Link href="/agent" data-testid="agent-area-link" className={linkBtn}>האזור שלי</Link>
       )}
       <button type="button" onClick={logout} className={outBtn} data-testid="agent-logout">יציאה</button>
     </div>

@@ -76,32 +76,39 @@ export default function DeepSiamConcept({
 
   return (
     <div className="ds-concept" dir="rtl" data-testid="deepsiam-concept">
-      <header className="ds-nav">
-        <Link href="/deepsiam" className="ds-brand" data-testid="header-logo">
-          <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
-          <span className="ds-brand-name" data-testid="site-title">מועדון צלילה דיפ סיאם</span>
-        </Link>
-        <div className="ds-actions">
-          <Link href="/" className="ds-back">
+      <div className="ds-top">
+        <header className="ds-nav">
+          <Link href="/deepsiam" className="ds-brand" data-testid="header-logo">
+            <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
+            <span className="ds-brand-name" data-testid="site-title">מועדון צלילה דיפ סיאם</span>
+          </Link>
+          <div className="ds-actions">
+            <Link href="/" className="ds-back">
+              <ChevronRight className="h-4 w-4" aria-hidden />
+              אטרקציות באילת 360
+            </Link>
+            <span className="ds-contacts">
+              <a className="ds-dot phone" href="tel:0542444505" aria-label="טלפון">
+                <Phone className="h-4 w-4" aria-hidden />
+              </a>
+              <a className="ds-dot wa" href="https://wa.me/972542444505" aria-label="WhatsApp">
+                <WhatsAppIcon />
+              </a>
+            </span>
+            <div className="ds-auth-slot">
+              <AccessControls tone="pills" />
+            </div>
+          </div>
+        </header>
+        <div className="ds-crumb-wrap">
+          <Link href="/" className="ds-crumb">
             <ChevronRight className="h-4 w-4" aria-hidden />
             אטרקציות באילת 360
           </Link>
-          <span className="ds-contacts">
-            <a className="ds-dot phone" href="tel:0542444505" aria-label="טלפון">
-              <Phone className="h-4 w-4" aria-hidden />
-            </a>
-            <a className="ds-dot wa" href="https://wa.me/972542444505" aria-label="WhatsApp">
-              <WhatsAppIcon />
-            </a>
-          </span>
-          <AccessControls tone="pills" />
+          <div className="ds-auth-below">
+            <AccessControls tone="pills" />
+          </div>
         </div>
-      </header>
-      <div className="ds-crumb-wrap">
-        <Link href="/" className="ds-crumb">
-          <ChevronRight className="h-4 w-4" aria-hidden />
-          אטרקציות באילת 360
-        </Link>
       </div>
       <section className="ds-hero" aria-label="דיפ סיאם">
         <IconShare token={shareToken} />
