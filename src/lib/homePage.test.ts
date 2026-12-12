@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 import {
   ATTRACTIONS_PATH,
   DIVING_PATH,
-  INSTAGRAM_HREF,
   PHONE_HREF,
   WHATSAPP_HREF,
   HOME_CANONICAL,
@@ -25,7 +24,6 @@ describe("public homepage routes", () => {
     assert.equal(divingHref("/deepsiam/diving-school"), "/deepsiam/diving-school");
     assert.equal(absolutePublicUrl(DIVING_PATH), "https://www.0542444505.com/deepsiam");
     assert.equal(PHONE_HREF, "tel:0542444505");
-    assert.equal(INSTAGRAM_HREF, "https://www.instagram.com/deepsiamdivecenter/");
     assert.equal(WHATSAPP_HREF, "https://wa.me/972542444505");
   });
 

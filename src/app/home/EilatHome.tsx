@@ -6,7 +6,6 @@ import {
   DIVING_PATH,
   HOME_HERO_PATH,
   HOME_LOGO_PATH,
-  INSTAGRAM_HREF,
   LOGIN_PATH,
   PHONE_HREF,
   WHATSAPP_HREF,
@@ -32,21 +31,10 @@ function PhoneIcon() {
   );
 }
 
-function InstagramIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="4" width="16" height="16" rx="5" />
-      <circle cx="12" cy="12" r="3.5" />
-      <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
 function WhatsAppIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 20.5a8.5 8.5 0 01-4.1-1l-3.4.9.9-3.3A8.5 8.5 0 1112 20.5z" />
-      <path d="M9.2 10.4c.3 1.8 2 3.4 3.7 3.8" />
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#fff" d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.32 4.94L2 22l5.39-1.41a10.1 10.1 0 004.65 1.12h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.94c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.81-.11-.41-.14-.95-.31-1.63-.61-2.87-1.24-4.74-4.13-4.88-4.32-.14-.19-1.16-1.54-1.16-2.94s.73-2.08 1-2.37c.24-.27.64-.39.86-.39h.62c.2 0 .46-.07.72.55.27.66.93 2.28 1.01 2.45.08.17.14.37.03.59-.1.22-.16.36-.31.55-.16.19-.33.42-.47.56-.16.16-.32.33-.14.64.19.31.83 1.37 1.78 2.22 1.22 1.09 2.25 1.43 2.57 1.59.31.16.5.13.68-.08.19-.22.76-.88.96-1.18.2-.31.4-.25.68-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.34.08.13.08.73-.16 1.41z" />
     </svg>
   );
 }
@@ -137,10 +125,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
             <a className="ico" href={PHONE_HREF} aria-label="התקשר 054-244-4505" title="054-244-4505">
               <PhoneIcon />
             </a>
-            <a className="ico" href={INSTAGRAM_HREF} target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם" title="אינסטגרם">
-              <InstagramIcon />
-            </a>
-            <a className="ico" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ" title="וואטסאפ">
+            <a className="ico wa" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ" title="וואטסאפ">
               <WhatsAppIcon />
             </a>
           </div>

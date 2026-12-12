@@ -109,6 +109,17 @@ body:has(.eilat360) {
   background: #e3f5f4;
   border: 1px solid #cbeae8;
 }
+.eilat360 .ico.wa {
+  background: #25d366;
+  border-color: #25d366;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.38);
+}
+.eilat360 .ico.wa:hover {
+  background: #1ebe5d;
+  border-color: #1ebe5d;
+  box-shadow: 0 6px 16px rgba(30, 190, 93, 0.45);
+}
 .eilat360 .card-link {
   position: relative;
   z-index: 1;

@@ -26,8 +26,6 @@ export const DIVING_PATH = "/deepsiam";
 export const AGENT_ENTRY_PATH = "/agent";
 export const LOGIN_PATH = "/login";
 export const PHONE_HREF = "tel:0542444505";
-/** No Instagram URL is stored in this repo. This is the live Deep Siam profile from deepsiam.co.il. */
-export const INSTAGRAM_HREF = "https://www.instagram.com/deepsiamdivecenter/";
 /** Same WhatsApp thread the catalog pages already use. */
 export const WHATSAPP_HREF = "https://wa.me/972542444505";
 
