@@ -1,0 +1,169 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { ChevronRight, Phone, Share2 } from "lucide-react";
+import { toast } from "react-toastify";
+import { AccessControls } from "@/components/agent/AgentCircle";
+import "./deepsiam.css";
+
+export type ConceptTile = { path: string; title: string; image: string | null };
+export type ConceptHit = { id: string; name: string; short: string; path: string; thumb: string | null; cat: string };
+
+const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
+
+const QUICK = [
+  { path: "/deepsiam/diving-school", title: "קורס צלילה באילת", tone: "tq" },
+  { path: "/deepsiam/scuba-diving/diving-with-instructor", title: "צלילות עם מדריך", tone: "peach" },
+  { path: "/deepsiam/scuba-diving/equipment-for-rent", title: "השכרת ציוד צלילה", tone: "white" },
+];
+
+function WhatsAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+      <path d="M20.5 3.5A11 11 0 0 0 2.1 17.2L1 23l5.9-1.1A11 11 0 0 0 20.5 3.5zM12 20.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3.5.7.7-3.4-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7.9-.3.2-.5.1a6.7 6.7 0 0 1-2-1.2 7.4 7.4 0 0 1-1.4-1.7c-.1-.2 0-.4.1-.5l.4-.4.2-.3a.5.5 0 0 0 0-.5c0-.1-.5-1.3-.7-1.7s-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.5 11.5 0 0 0 4.4 3.9 14 14 0 0 0 1.5.5 3.6 3.6 0 0 0 1.6.1 2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.2-.1-.4-.2z" />
+    </svg>
+  );
+}
+
+function IconShare({ token }: { token: string }) {
+  const share = async () => {
+    const url = `${window.location.origin}/c/${token}`;
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ url });
+        return;
+      }
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("הקישור הועתק", { rtl: true });
+    } catch {
+      window.prompt("העתק את הקישור", url);
+    }
+  };
+  return (
+    <button type="button" className="ds-share" onClick={share} aria-label="שיתוף האתר" data-testid="deepsiam-share">
+      <Share2 className="h-4 w-4" aria-hidden />
+    </button>
+  );
+}
+
+export default function DeepSiamConcept({
+  tiles,
+  hits,
+  productCount,
+  sectionCount,
+  shareToken,
+  heading,
+}: {
+  tiles: ConceptTile[];
+  hits: ConceptHit[];
+  productCount: number;
+  sectionCount: number;
+  shareToken: string;
+  heading: string;
+}) {
+  const [q, setQ] = useState("");
+  const [submitted, setSubmitted] = useState("");
+  const query = norm((submitted || q).trim());
+  const found = useMemo(
+    () => (query ? hits.filter(h => norm(`${h.name} ${h.short} ${h.cat}`).includes(query)).slice(0, 30) : []),
+    [hits, query],
+  );
+
+  return (
+    <div className="ds-concept" dir="rtl" data-testid="deepsiam-concept">
+      <header className="ds-nav">
+        <Link href="/deepsiam" className="ds-brand" data-testid="header-logo">
+          <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
+          <span className="ds-brand-name" data-testid="site-title">מועדון צלילה דיפ סיאם</span>
+        </Link>
+        <div className="ds-actions">
+          <Link href="/" className="ds-back">
+            <ChevronRight className="h-4 w-4" aria-hidden />
+            אטרקציות באילת 360
+          </Link>
+          <span className="ds-contacts">
+            <a className="ds-dot phone" href="tel:0542444505" aria-label="טלפון">
+              <Phone className="h-4 w-4" aria-hidden />
+            </a>
+            <a className="ds-dot wa" href="https://wa.me/972542444505" aria-label="WhatsApp">
+              <WhatsAppIcon />
+            </a>
+          </span>
+          <AccessControls tone="pills" />
+        </div>
+      </header>
+      <div className="ds-crumb-wrap">
+        <Link href="/" className="ds-crumb">
+          <ChevronRight className="h-4 w-4" aria-hidden />
+          אטרקציות באילת 360
+        </Link>
+      </div>
+      <section className="ds-hero" aria-label="דיפ סיאם">
+        <IconShare token={shareToken} />
+        <div className="ds-pills">
+          {QUICK.map(q => (
+            <Link key={q.path} href={q.path} className={`ds-pill ${q.tone}`}>{q.title}</Link>
+          ))}
+        </div>
+      </section>
+      <h1 className="ds-heading">{heading}</h1>
+      <p className="ds-count">{productCount} מוצרים ב־{sectionCount} מדורים</p>
+      <form
+        className="ds-search"
+        role="search"
+        onSubmit={e => {
+          e.preventDefault();
+          setSubmitted(q.trim());
+        }}
+      >
+        <label className="sr-only" htmlFor="ds-q">חיפוש בקטלוג</label>
+        <input
+          id="ds-q"
+          value={q}
+          onChange={e => {
+            setQ(e.target.value);
+            setSubmitted("");
+          }}
+          placeholder="חיפוש בכל הקטלוג"
+          enterKeyHint="search"
+        />
+        <button type="submit">חיפוש</button>
+      </form>
+      {query && (
+        <div className="ds-results" data-testid="deepsiam-results">
+          <p className="ds-count">{found.length ? `נמצאו ${found.length} מוצרים` : "לא נמצאו מוצרים"}</p>
+          {found.map(h => (
+            <Link key={h.id} href={h.path} className="ds-hit">
+              {h.thumb ? <img src={h.thumb} alt="" /> : <i />}
+              <span>
+                <b>{h.name}</b>
+                <small>{h.cat}</small>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+      <div className="ds-tiles">
+        {tiles.map(t => (
+          <Link key={t.path} href={t.path} className="ds-tile">
+            {t.image ? <img src={t.image} alt="" /> : <i />}
+            <span>{t.title}</span>
+          </Link>
+        ))}
+      </div>
+      <div className="ds-floats" aria-label="יצירת קשר">
+        <a className="phone" href="tel:0542444505" aria-label="טלפון">
+          <Phone className="h-6 w-6" aria-hidden />
+        </a>
+        <a className="wa" href="https://wa.me/972542444505" aria-label="WhatsApp">
+          <WhatsAppIcon />
+        </a>
+      </div>
+    </div>
+  );
+}

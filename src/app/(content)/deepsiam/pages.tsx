@@ -1,14 +1,30 @@
 import React from "react";
-import { CATALOG, DEEPSIAM_CATALOG_TOKEN, HOME_SEO, ROOT, getCategory, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
+import { CATALOG, DEEPSIAM_CATALOG_TOKEN, HOME_SEO, ROOT, coverOf, getCategory, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
 import { shareTokenOfCategory } from "./categoryShare";
 import { CategoryTile, CategoryView, ContentBlocks, Crumbs, DeepSiamHeader, ProductDetail } from "./views";
 import SearchBox from "../sochnim/searchBox";
 import { ShareButton } from "../prices/priceViews";
+import DeepSiamConcept from "./DeepSiamConcept";
 
 /** Deep Siam home. `base` set = public copy (/c/<token>): links stay inside it. */
 export function HomeView({ base }: { base?: string }) {
   const tiles = homeTiles();
   const total = Object.keys(CATALOG.products).length;
+  if (!base) {
+    return (
+      <DeepSiamConcept
+        heading={HOME_SEO.h1}
+        productCount={total}
+        sectionCount={tiles.length}
+        shareToken={DEEPSIAM_CATALOG_TOKEN}
+        tiles={tiles.map(t => {
+          const category = getCategory(t.path);
+          return { path: t.path, title: t.title, image: t.image ?? (category ? coverOf(category) : null) };
+        })}
+        hits={searchIndex().map(i => ({ id: i.id, name: i.name, short: i.short, path: i.path, thumb: i.thumb, cat: i.cat }))}
+      />
+    );
+  }
   return (
     <div className="phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
       <DeepSiamHeader title={HOME_SEO.h1} subtitle={`${total} מוצרים ב־${tiles.length} מדורים`} />

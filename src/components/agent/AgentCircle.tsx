@@ -217,7 +217,7 @@ function StaffMenu({ owner, onLogout }: { owner: boolean; onLogout: () => void }
  *  admin  : "מצב מנהל" badge + "מסכי צוות" menu + "יציאה" (admin = the owner, decided by the server: /api/agent/prices answers staff:true).
  * The mode here only changes what is shown. The prices and every write are enforced on the server.
  */
-export function AccessControls({ variant = "row" }: { variant?: "row" | "stack" }) {
+export function AccessControls({ variant = "row", tone = "default" }: { variant?: "row" | "stack"; tone?: "default" | "pills" }) {
   const ap = useAgentPrices();
   const [prompt, setPrompt] = useState<null | "agent" | "admin">(null);
   const [me, setMe] = useState<CodeMe | null>(null);
@@ -248,17 +248,18 @@ export function AccessControls({ variant = "row" }: { variant?: "row" | "stack" 
     }
   };
 
-  const wrap = variant === "stack" ? "flex flex-col gap-2" : "flex items-stretch gap-2";
+  const pills = tone === "pills";
+  const wrap = variant === "stack" ? "flex flex-col gap-2" : pills ? "ds-auth-row flex items-center gap-2" : "flex items-stretch gap-2";
   const closeP = () => setPrompt(null);
 
   if (mode === "guest") {
     return (
       <div className={wrap} data-testid="access-controls" data-mode={meLoaded && ap.status !== "loading" ? "guest" : "loading"}>
-        <button type="button" data-testid="agent-login" onClick={() => setPrompt("agent")} className={`${BTN} min-w-0 flex-1 text-white`} style={CIRCLE_BG} aria-label="כניסת סוכן">
-          <KeyRound className="h-5 w-5 shrink-0" aria-hidden /> כניסת סוכן
+        <button type="button" data-testid="agent-login" onClick={() => setPrompt("agent")} className={pills ? "ds-auth ds-auth-agent" : `${BTN} min-w-0 flex-1 text-white`} style={pills ? undefined : CIRCLE_BG} aria-label="כניסת סוכן">
+          {!pills && <KeyRound className="h-5 w-5 shrink-0" aria-hidden />} כניסת סוכן
         </button>
-        <button type="button" data-testid="site-login" onClick={() => setPrompt("admin")} className={`${BTN} min-w-0 flex-1 bg-[#0F172A] text-white`} aria-label="התחברות">
-          <LogIn className="h-5 w-5 shrink-0" aria-hidden /> התחברות
+        <button type="button" data-testid="site-login" onClick={() => setPrompt("admin")} className={pills ? "ds-auth ds-auth-login" : `${BTN} min-w-0 flex-1 bg-[#0F172A] text-white`} aria-label="התחברות">
+          {!pills && <LogIn className="h-5 w-5 shrink-0" aria-hidden />} התחברות
         </button>
         {prompt === "agent" && <LoginPrompt onClose={closeP} />}
         {prompt === "admin" && <AdminLoginPrompt onClose={closeP} />}

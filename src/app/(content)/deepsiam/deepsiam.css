@@ -1,0 +1,409 @@
+/* Concept 1 ("טורקיז ים ואלמוג") — only the /deepsiam home. */
+.ds-concept {
+  --teal-d: #2e5763;
+  --ink: #24434c;
+  --mute: #4e6870;
+  --aqua: #e3f5f4;
+  --aqua2: #b8e6e4;
+  --aqua3: #9ee0df;
+  --peach: #fce9e1;
+  --peach2: #f5d5c1;
+  --cream: #fafbfd;
+  --wa: #25d366;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: Heebo, Assistant, Rubik, sans-serif;
+}
+
+/* The staff shell wraps every (content) route. Lift only this page out of it. */
+body:has(.ds-concept) .w-screen,
+body:has(.ds-concept) .app-shell,
+body:has(.ds-concept) .app-shell > .overflow-auto {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+body:has(.ds-concept) .app-shell {
+  display: block !important;
+  max-width: none !important;
+  padding: 0 !important;
+}
+body:has(.ds-concept) [data-testid="ongoing-call-banner"],
+body:has(.ds-concept) a[href="/settings"] {
+  display: none !important;
+}
+body:has(.ds-concept) .app-shell > [data-testid="mobile-side-nav"],
+body:has(.ds-concept) .app-shell > [data-testid="messages-mobile-footer"],
+body:has(.ds-concept) .app-shell > div[class*="lg:w-72"] {
+  display: none !important;
+}
+body:has(.ds-concept) .app-shell > .overflow-auto {
+  padding: 0 !important;
+}
+
+.ds-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 68px;
+  padding: 0 40px;
+  background: #fff;
+  border-bottom: 1px solid #e4efee;
+}
+.ds-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--teal-d);
+}
+.ds-brand img {
+  height: 42px;
+  width: auto;
+  flex: 0 0 auto;
+}
+.ds-brand-name {
+  border-inline-start: 1px solid #d6eeec;
+  padding-inline-start: 12px;
+  color: var(--teal-d);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.ds-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.ds-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--teal-d);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ds-contacts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ds-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+.ds-dot.phone {
+  background: var(--aqua);
+  border: 1px solid #cbeae8;
+  color: #3b626e;
+}
+.ds-dot.wa {
+  background: var(--wa);
+  color: #fff;
+  border: 0;
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
+}
+.ds-auth {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ds-auth-agent {
+  background: var(--aqua2);
+  border: 1px solid #a6dcd9;
+  color: #1f4a54;
+}
+.ds-auth-login {
+  background: var(--peach);
+  border: 1px solid #f2d9cb;
+  color: #5a3f31;
+}
+.ds-auth-row button,
+.ds-auth-row a {
+  min-height: 38px;
+  border-radius: 999px;
+}
+
+.ds-crumb-wrap { display: none; }
+
+.ds-hero {
+  position: relative;
+  max-width: 1240px;
+  height: 460px;
+  margin: 24px auto 0;
+  border-radius: 26px;
+  overflow: hidden;
+  background: url("/images/hero-eilat.jpg") center 62% / cover no-repeat;
+}
+.ds-share {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid #cbeae8;
+  background: #fff;
+  color: var(--teal-d);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.ds-pills {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ds-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ds-pill.tq { background: var(--aqua3); color: #16424b; }
+.ds-pill.peach { background: var(--peach2); color: #3d2e27; }
+.ds-pill.white { background: #fff; color: var(--teal-d); }
+
+.ds-heading {
+  margin: 28px 24px 0;
+  text-align: center;
+  color: var(--teal-d);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.ds-count {
+  margin: 6px 24px 0;
+  text-align: center;
+  color: var(--mute);
+  font-weight: 600;
+  font-size: 16px;
+}
+.ds-search {
+  display: flex;
+  align-items: center;
+  max-width: 640px;
+  height: 56px;
+  margin: 18px auto 0;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #d6eeec;
+  border-radius: 999px;
+}
+.ds-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+}
+.ds-search input::placeholder { color: #8aa3a8; }
+.ds-search button[type="submit"] {
+  height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--aqua3);
+  color: #16424b;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ds-results {
+  max-width: 640px;
+  margin: 12px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+}
+.ds-hit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid #e2f0ef;
+  border-radius: 16px;
+  padding: 8px 12px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.ds-hit img, .ds-hit i {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  background: var(--aqua);
+}
+.ds-hit b { display: block; font-size: 14px; }
+.ds-hit small { color: var(--mute); font-weight: 600; }
+
+.ds-tiles {
+  max-width: 1240px;
+  margin: 28px auto 48px;
+  padding: 0 40px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.ds-tile {
+  display: block;
+  background: #fff;
+  border: 1px solid #e2f0ef;
+  border-radius: 18px;
+  padding: 10px 10px 18px;
+  text-decoration: none;
+  color: var(--teal-d);
+}
+.ds-tile img, .ds-tile i {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--aqua);
+}
+.ds-tile span {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--teal-d);
+}
+
+.ds-floats { display: none; }
+
+@media (max-width: 1100px) {
+  .ds-nav { padding: 0 24px; }
+  .ds-brand img { height: 38px; }
+  .ds-brand-name { font-size: 18px; }
+  .ds-back { display: none; }
+  .ds-hero {
+    max-width: none;
+    margin: 22px 24px 0;
+    height: 620px;
+    background-position: center 40%;
+  }
+  .ds-tiles {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 0 24px;
+  }
+}
+
+@media (max-width: 820px) {
+  .ds-nav {
+    height: 58px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .ds-brand { gap: 8px; }
+  .ds-brand img { height: 26px; }
+  .ds-brand-name {
+    font-size: 12.5px;
+    padding-inline-start: 8px;
+  }
+  .ds-contacts { display: none; }
+  .ds-auth { height: 32px; padding: 0 8px; font-size: 12px; }
+  .ds-crumb-wrap { display: block; padding: 10px 16px 0; }
+  .ds-crumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--aqua);
+    border: 1px solid #cbeae8;
+    border-radius: 999px;
+    padding: 8px 14px;
+    color: var(--teal-d);
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .ds-hero {
+    margin: 12px 16px 0;
+    height: 290px;
+    border-radius: 20px;
+    background-position: 55% center;
+  }
+  .ds-share { top: 12px; left: 12px; }
+  .ds-pills { gap: 8px; bottom: 12px; left: 10px; right: 10px; }
+  .ds-pill { height: 40px; padding: 0 10px; font-size: 13px; }
+  .ds-heading { font-size: 21px; margin-top: 18px; }
+  .ds-search { height: 50px; margin-left: 16px; margin-right: 16px; }
+  .ds-search button[type="submit"] { height: 40px; padding: 0 14px; }
+  .ds-tiles {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0 16px;
+    margin-bottom: 100px;
+    gap: 12px;
+  }
+  .ds-tile span { font-size: 14px; }
+  .ds-floats { display: block; }
+  .ds-floats a {
+    position: fixed;
+    bottom: 18px;
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ds-floats .phone {
+    right: 16px;
+    background: var(--aqua);
+    border: 1px solid #cbeae8;
+    color: #3b626e;
+  }
+  .ds-floats .wa {
+    left: 16px;
+    background: var(--wa);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(37, 211, 102, 0.35);
+  }
+}
