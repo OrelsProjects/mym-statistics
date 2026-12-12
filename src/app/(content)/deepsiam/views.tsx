@@ -36,12 +36,22 @@ function HeadingText({ text }: { text: string }) {
 export function DeepSiamHeader({ title, subtitle, small }: { title: string; subtitle?: string; small?: boolean }) {
   return (
     <header className="rgb-ring rounded-[1.75rem]">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-[#06142A] px-5 pb-5 pt-5 text-white">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-[#06142A] px-4 pb-5 pt-4 text-white sm:px-5 sm:pt-5">
         <div className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-[#00B2DD] opacity-30 blur-3xl" />
         <div className="pointer-events-none absolute bottom-[-5rem] right-0 h-52 w-52 rounded-full bg-[#F15F22] opacity-25 blur-3xl" />
-        <div className="relative flex flex-col gap-2">
-          <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-11 w-auto max-w-full self-start object-contain drop-shadow-[0_0_1px_rgba(255,255,255,0.85)] sm:h-12 md:h-14" />
-          <h1 className={`rgb-text text-balance font-black leading-tight ${small ? "text-2xl" : "text-[1.9rem]"}`}><HeadingText text={title} /></h1>
+        <div className="relative flex min-w-0 flex-col gap-2">
+          <img
+            src="/images/logo-deepsiam.svg"
+            alt="Deep Siam"
+            width={280}
+            height={80}
+            decoding="async"
+            className="h-11 w-auto max-w-[10.5rem] self-start object-contain sm:h-12 sm:max-w-[12rem] md:h-14 md:max-w-[14rem]"
+          />
+          <p data-testid="site-title" className="max-w-full whitespace-nowrap text-[clamp(1.45rem,6.2vw,1.9rem)] font-black leading-tight text-white">
+            מועדון צלילה דיפ סיאם
+          </p>
+          <h1 className={`rgb-text max-w-full text-balance font-black leading-tight ${small ? "text-lg sm:text-2xl" : "text-lg sm:text-xl md:text-2xl"}`}><HeadingText text={title} /></h1>
         </div>
         {subtitle && <p className="relative mt-2 text-sm font-semibold text-white/70">{subtitle}</p>}
       </div>

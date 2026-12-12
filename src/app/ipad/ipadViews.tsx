@@ -28,8 +28,9 @@ async function Shell({ base, active, crumbsFor, children }: { base: string; acti
       </div>
       <div className="ipad-body md:flex">
       <aside className="ipad-rail flex flex-col gap-4 bg-white p-4 ring-1 ring-[#E2E8F0] md:sticky md:top-0 md:h-[100dvh] md:w-[16.5rem] md:shrink-0 md:overflow-y-auto xl:w-[18.5rem]" aria-label="ניווט">
-        <Link href={base} aria-label="דיפ תיירות מדבר וים — לכל האתר" data-testid="header-logo" className="flex justify-center">
-          <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-11 w-auto max-w-full object-contain sm:h-12 md:h-14" />
+        <Link href={base} aria-label="אטרקציות באילת — דיפ תיירות מדבר וים" data-testid="header-logo" className="flex !min-h-0 flex-col items-center gap-1.5 !px-1">
+          <img src="/images/logo-deep-tours.svg" alt="" width={209} height={116} decoding="async" className="h-auto w-full max-w-[14rem] object-contain" />
+          <span data-testid="site-title" className="block w-full whitespace-nowrap text-center font-black leading-tight text-[#0F172A]">אטרקציות באילת</span>
         </Link>
         <AccessControls variant="stack" />
         <Link

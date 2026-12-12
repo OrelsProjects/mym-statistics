@@ -61,16 +61,17 @@ export default async function SharedProductPage({ params }: { params: { token: s
         {f.kind !== "deepsiam" && <AgentCircleRow />}
         {f.kind === "deepsiam" ? (
           <>
-            <div className="flex items-center justify-center pt-1">
-              <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-11 w-auto max-w-full object-contain sm:h-12 md:h-14" />
+            <div className="flex min-w-0 flex-col items-center gap-2 pt-1">
+              <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} decoding="async" className="h-12 w-auto max-w-[11rem] object-contain sm:h-14 sm:max-w-[13rem]" />
+              <p data-testid="site-title" className="max-w-full text-center text-[clamp(1.15rem,5vw,1.6rem)] font-black leading-tight text-[#0F172A]">מועדון צלילה דיפ סיאם</p>
             </div>
             <DsProductDetail p={f.p} standalone />
           </>
         ) : (
           <>
-            <div className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-1">
-              <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-10 w-auto max-w-[min(46vw,11rem)] shrink-0 object-contain sm:h-11" />
-              <span className="text-lg font-black text-[#0F172A]">הסוכנים</span>
+            <div className="flex min-w-0 flex-col items-center gap-1.5 pt-1">
+              <img src="/images/logo-deep-tours.svg" alt="דיפ תיירות מדבר וים" width={209} height={116} decoding="async" className="h-auto w-[min(100%,13.5rem)] object-contain sm:w-[15rem]" />
+              <span data-testid="site-title" className="max-w-full text-center text-[clamp(1.2rem,5vw,1.6rem)] font-black leading-tight text-[#0F172A]">אטרקציות באילת</span>
             </div>
             {f.kind === "info" ? <InfoView i={f.i} standalone /> : <ProductDetail p={f.p} standalone />}
           </>

@@ -17,7 +17,7 @@ export const revalidate = 300;
  * copy (the /c page); the builder (/package) stays noindex.
  */
 export function generateMetadata({ params }: { params: { token: string; slug?: string[] } }): Metadata {
-  const base: Metadata = { applicationName: "הסוכנים", title: { absolute: "אתר סוכנים – תצוגת אייפד" } };
+  const base: Metadata = { applicationName: "אטרקציות באילת", title: { absolute: "אטרקציות באילת" } };
   if (params.token !== CATALOG_SHARE_TOKEN) return { ...base, robots: { index: false, follow: false } };
   const slug = (params.slug ?? []).map(decodeURIComponent);
   if (isPackageSlug(slug)) return { ...base, robots: { index: false, follow: true } };

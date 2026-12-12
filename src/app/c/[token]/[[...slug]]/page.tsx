@@ -59,7 +59,10 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
   const brand = isDs ? "Deep Siam" : "הסוכנים";
   const t = path === root ? (isDs ? "Deep Siam" : "אתר סוכנים") : isDs ? ds.titleForPath(path) : titleForPath(path);
   const seo = isDs ? dsSeo(path) : sochSeo(path);
-  const title = seo?.title ?? `${t} | ${brand}`;
+  const rawTitle = seo?.title ?? `${t} | ${brand}`;
+  const title = isDs && path === "/deepsiam" && !rawTitle.includes("מועדון צלילה דיפ סיאם")
+    ? `מועדון צלילה דיפ סיאם – ${rawTitle}`
+    : rawTitle;
   const description = seo?.description;
   if (params.token === CATALOG_SHARE_TOKEN) {
     // The public agents catalog is open to Google (Deep Siam and every other /c/<token> stay noindex below).

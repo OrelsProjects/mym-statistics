@@ -5,7 +5,9 @@ import { deepsiamShare } from "@/lib/deepsiamOg";
 import { HomeView } from "./pages";
 
 export function generateMetadata(): Metadata {
-  const title = HOME_SEO.seoTitle;
+  const title = HOME_SEO.seoTitle.includes("מועדון צלילה דיפ סיאם")
+    ? HOME_SEO.seoTitle
+    : `מועדון צלילה דיפ סיאם – ${HOME_SEO.seoTitle}`;
   const description = HOME_SEO.metaDescription;
   const { meta } = deepsiamShare(ROOT, title, description);
   return { title: { absolute: title }, description, ...meta, robots: { index: false, follow: false } };

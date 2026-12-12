@@ -4,8 +4,8 @@ import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
 
 /** Short door to the iPad presentation catalog. Same public token as /c/<token>. */
 export const metadata: Metadata = {
-  applicationName: "הסוכנים",
-  title: { absolute: "אתר סוכנים – תצוגת אייפד" },
+  applicationName: "אטרקציות באילת",
+  title: { absolute: "אטרקציות באילת" },
   robots: { index: false, follow: false },
 };
 

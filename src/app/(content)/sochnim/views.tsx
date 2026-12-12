@@ -16,24 +16,27 @@ export function SochnimHeader({ title, subtitle, small, homeHref }: { title: str
   const href = homeHref ?? "/sochnim";
   return (
     <header className="rounded-[1.75rem] bg-white ring-1 ring-[#E2E8F0]">
-      <div className="relative flex flex-col items-center px-4 pb-5 pt-5 text-center">
+      <div className="relative flex min-w-0 flex-col items-center px-4 pb-5 pt-4 text-center sm:px-5 sm:pt-5">
         <Link
           href={href}
-          aria-label="דיפ תיירות מדבר וים — לכל האתר"
+          aria-label="אטרקציות באילת — דיפ תיירות מדבר וים"
           data-testid="header-logo"
-          className="flex max-w-full items-center"
+          className="flex w-full max-w-full justify-center"
         >
           <img
-            src="/logo-054.png"
-            alt="0542444505.com"
-            width={949}
-            height={384}
+            src="/images/logo-deep-tours.svg"
+            alt="דיפ תיירות מדבר וים"
+            width={209}
+            height={116}
             decoding="async"
-            className="h-11 w-auto max-w-full object-contain sm:h-12 md:h-14 lg:h-16"
+            className="h-auto w-[min(100%,14.5rem)] object-contain sm:w-[16.5rem] md:w-[18.5rem]"
           />
         </Link>
-        <h1 className={`mt-3 font-black leading-tight text-[#0F172A] ${small ? "text-2xl" : "text-[1.85rem]"}`}>{title}</h1>
-        {subtitle && <p className="mt-1 text-sm font-semibold text-[#64748B]">{subtitle}</p>}
+        <p data-testid="site-title" className="mt-2 max-w-full whitespace-nowrap text-[clamp(1.5rem,6.2vw,2rem)] font-black leading-tight text-[#0F172A]">
+          אטרקציות באילת
+        </p>
+        <h1 className={`mt-1 max-w-full text-balance font-black leading-tight text-[#0F172A] ${small ? "text-lg sm:text-2xl" : "text-lg sm:text-xl md:text-[1.55rem]"}`}>{title}</h1>
+        {subtitle && <p className="mt-1 max-w-full text-sm font-semibold text-[#64748B]">{subtitle}</p>}
       </div>
     </header>
   );

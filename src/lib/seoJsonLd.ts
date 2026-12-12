@@ -16,7 +16,7 @@ export function homeJsonLd(): JsonLd {
         "@id": ORG_ID,
         name: "הסוכנים – Deep Siam ו-Deep Tours",
         url: `${ORIGIN}/`,
-        logo: `${ORIGIN}/logo-054.png`,
+        logo: `${ORIGIN}/images/logo-deep-tours.svg`,
         image: `${ORIGIN}/sochnim/header-desert-sea.webp`,
         telephone: "+972-54-244-4505",
         address: {

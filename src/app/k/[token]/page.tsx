@@ -70,11 +70,10 @@ export default async function SharedPackagePage({
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">
         <AgentCircleRow />
-        <div className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-1">
-          <img src="/logo-054.png" alt="0542444505.com" width={949} height={384} decoding="async" className="h-10 w-auto max-w-[min(46vw,11rem)] shrink-0 object-contain sm:h-11" />
-          <span className="text-lg font-black text-[#0F172A]">
-            החבילה שלכם באילת
-          </span>
+        <div className="flex min-w-0 flex-col items-center gap-1.5 pt-1">
+          <img src="/images/logo-deep-tours.svg" alt="דיפ תיירות מדבר וים" width={209} height={116} decoding="async" className="h-auto w-[min(100%,13.5rem)] object-contain sm:w-[15rem]" />
+          <span data-testid="site-title" className="max-w-full text-center text-[clamp(1.2rem,5vw,1.6rem)] font-black leading-tight text-[#0F172A]">אטרקציות באילת</span>
+          <span className="text-base font-bold text-[#334155]">החבילה שלכם באילת</span>
         </div>
         {(f.people || dates || days || hours || group || tier) && (
           <div className="flex flex-wrap justify-center gap-2 text-sm font-bold">

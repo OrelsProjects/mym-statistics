@@ -92,6 +92,23 @@
 .ipad-root .ipad-rail {
   padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
 }
+/* Brand lockup in the rail: beat the global anchor padding so the logo and title stay inside the column. */
+.ipad-root [data-testid="header-logo"] {
+  padding-inline: 0.25rem;
+  min-height: 0;
+}
+.ipad-root [data-testid="site-title"] {
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .ipad-root [data-testid="site-title"] { font-size: 1.15rem; }
+}
+@media (min-width: 1280px) {
+  .ipad-root [data-testid="site-title"] { font-size: 1.25rem; }
+}
 .ipad-root .ipad-nav-item {
   min-height: 3.75rem;
   font-size: 1.15rem;
