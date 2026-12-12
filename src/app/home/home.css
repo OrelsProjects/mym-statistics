@@ -215,16 +215,13 @@ body:has(.eilat360) {
   place-items: center;
   padding: 0;
 }
-.eilat360 .card .ic {
-  width: 64px;
-  height: 64px;
-  margin-bottom: 12px;
-  padding: 8px;
-  border-radius: 50%;
-  background: #fbece1;
-}
-.eilat360 .card + .card .ic {
-  background: #e3f5f4;
+.eilat360 .card .logo {
+  display: block;
+  width: min(100%, 210px);
+  height: 72px;
+  margin: 8px auto 14px;
+  object-fit: contain;
+  object-position: center;
 }
 .eilat360 .card h3 {
   font-family: var(--font-rubik), Heebo, sans-serif;

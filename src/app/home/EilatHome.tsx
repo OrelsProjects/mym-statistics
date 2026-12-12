@@ -50,28 +50,6 @@ function CatalogCard({ href, shareTitle, children }: { href: string; shareTitle:
   );
 }
 
-function DiveIcon() {
-  return (
-    <svg className="ic" viewBox="0 0 56 56" fill="none" stroke="#3B626E" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="6" y="16" width="38" height="24" rx="10" fill="#E3F5F4" />
-      <rect x="13" y="21" width="24" height="14" rx="6" fill="#fff" />
-      <path d="M25 35v3.5" />
-      <path d="M44 22c5 0 6 3 6 8v13" />
-      <path d="M50 43c0 3-2 5-4.5 5" />
-    </svg>
-  );
-}
-
-function AttractionIcon() {
-  return (
-    <svg className="ic" viewBox="0 0 56 56" fill="none" stroke="#3B626E" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 38l13-18 9 12 6-8 20 14z" fill="#E3F5F4" />
-      <circle cx="43" cy="14" r="4" />
-      <path d="M4 45c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 8-3 4 3 4 3" />
-    </svg>
-  );
-}
-
 function Results({ query, hits, total, tooShort }: { query: string; hits: HomeHit[]; total: number; tooShort: boolean }) {
   if (!query) return null;
   const heading = tooShort
@@ -151,7 +129,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
       </section>
       <main className="cards">
         <CatalogCard href={DIVING_PATH} shareTitle="מועדון צלילה דיפ סיאם">
-          <DiveIcon />
+          <img className="logo" src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
           <h3>מועדון צלילה דיפ סיאם</h3>
           <ul className="kw">
             <li>צלילת היכרות באילת</li>
@@ -164,7 +142,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
           <span className="more">למידע נוסף</span>
         </CatalogCard>
         <CatalogCard href={ATTRACTIONS_PATH} shareTitle="אטרקציות באילת">
-          <AttractionIcon />
+          <img className="logo" src="/sochnim/deep-tours-logo.svg" alt="דיפ תיירות מדבר וים" width={209} height={116} />
           <h3>אטרקציות באילת</h3>
           <ul className="kw">
             <li>טיול ג&apos;יפים באילת</li>
