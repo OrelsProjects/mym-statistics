@@ -529,18 +529,32 @@ body:has(.eilat360) {
     border-bottom: 1px solid #eae2d9;
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
   }
+  /* Search leaves the photo: hero ends at the pills, then 16px cream, then the banner, then 16px cream, then the cards. */
   .eilat360 .hero {
     margin: 16px 16px 0;
-    height: 320px;
+    height: 258px;
     padding: 0 20px 18px;
     justify-content: flex-end;
     border-radius: 18px;
-    overflow: hidden;
+    overflow: visible;
     box-shadow: 0 6px 18px rgba(46, 87, 99, 0.1);
-    background-position: 58% top;
+    background-position: center top;
+  }
+  .eilat360 .hero-search {
+    position: absolute;
+    top: calc(100% + 16px);
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    height: 52px;
+    margin-top: 0;
+    z-index: 4;
+    background: #fff;
   }
   .eilat360 .cards {
-    margin-top: 16px;
+    /* 16px under the hero + 52px search + 16px under the search */
+    margin-top: 84px;
     padding: 0 16px;
   }
   .eilat360 .results {
