@@ -3,7 +3,7 @@ import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
 import { SITE_ORIGIN } from "@/lib/agentsSeo";
 
 /**
- * Only the public agents catalog is open to Google: /c/<agents token> (categories, products, info pages) and its iPad twin.
+ * The public homepage (/) and the agents catalog are open to Google: /c/<agents token> (categories, products, info pages) and its iPad twin.
  * Everything private stays disallowed: price lists, quote/package/share pages, agent area, login, staff screens, /api,
  * Deep Siam (/deepsiam and every other /c/<token>). Google uses the longest matching rule, so the agents token wins over "/c/".
  * Catalog images under /sochnim/img etc. stay allowed even though "/sochnim" (logged-in agents area) is disallowed.
@@ -14,6 +14,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: [
+          "/",
+          "/images/",
+          "/favicon-360.svg",
+          "/favicon-360.png",
           `/c/${CATALOG_SHARE_TOKEN}`,
           `/ipad/${CATALOG_SHARE_TOKEN}`,
           "/sochnim/img/",

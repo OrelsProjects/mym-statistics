@@ -7,7 +7,8 @@ export const AGENTS_CATALOG_PATH = `/c/${CATALOG_SHARE_TOKEN}`;
 export const ADMIN_HOME_PATH = "/messages";
 
 /**
- * Where `/` should send this visitor.
+ * Old targets from when `/` redirected. The public homepage no longer calls this:
+ * everyone who opens `/` stays on the page, agents use /agent, and owners use /login.
  * Staff/owner = a Google /login session that has an app_users row (`userId`).
  * Agent-code sessions and anonymous visitors are not staff.
  */

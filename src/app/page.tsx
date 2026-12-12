@@ -1,26 +1,67 @@
 import type { Metadata } from "next";
-import { unstable_noStore as noStore } from "next/cache";
-import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/auth/authOptions";
-import { rootPathForSession } from "@/lib/rootDestination";
-
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+import { EilatHome } from "@/app/home/EilatHome";
+import { removedItemIds } from "@/lib/removedCatalogItems.server";
+import { jsonLdHtml } from "@/lib/seoJsonLd";
+import {
+  HOME_CANONICAL,
+  HOME_DESCRIPTION,
+  HOME_NAME,
+  HOME_OG_DESCRIPTION,
+  HOME_TITLE,
+  homeJsonLd,
+  homeSearch,
+} from "@/lib/homePage";
 
 export const metadata: Metadata = {
-  title: { absolute: "אתר סוכנים | הסוכנים" },
-  robots: { index: false, follow: false },
+  applicationName: HOME_NAME,
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
+  robots: { index: true, follow: true },
+  alternates: { canonical: HOME_CANONICAL },
+  icons: {
+    icon: [
+      { url: "/favicon-360.svg", type: "image/svg+xml" },
+      { url: "/favicon-360.png", sizes: "96x96", type: "image/png" },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: HOME_NAME,
+  },
+  openGraph: {
+    type: "website",
+    url: HOME_CANONICAL,
+    siteName: HOME_NAME,
+    locale: "he_IL",
+    title: { absolute: HOME_TITLE },
+    description: HOME_OG_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: { absolute: HOME_TITLE },
+  },
 };
 
+type HomeProps = { searchParams?: { q?: string | string[] } };
+
+function queryOf(searchParams: HomeProps["searchParams"]): string {
+  const raw = searchParams?.q;
+  return (Array.isArray(raw) ? raw[0] : raw) ?? "";
+}
+
 /**
- * The site root is cookie-aware and must not be cached across users:
- * staff/owner (Google /login session with userId) go to the admin home;
- * everyone else — including agents with only an agent-code session — goes
- * to the public agents catalog.
+ * Public front door. The old cookie-aware 307 (staff → /messages, everyone else →
+ * the agents catalog) is gone: https://www.0542444505.com/ answers 200 with this page.
  */
-export default async function Home() {
-  noStore();
-  const session = await getServerSession(authOptions);
-  redirect(rootPathForSession(session));
+export default async function Home({ searchParams }: HomeProps) {
+  const raw = queryOf(searchParams);
+  const removed = raw.trim().length >= 2 ? await removedItemIds() : new Set<string>();
+  const found = homeSearch(raw, removed);
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(homeJsonLd()) }} />
+      <EilatHome query={found.query} hits={found.hits} total={found.total} tooShort={found.tooShort} />
+    </>
+  );
 }

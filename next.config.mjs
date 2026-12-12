@@ -40,9 +40,8 @@ const nextConfig = {
       ...insuranceRedirects,
       { source: "/ipad", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
       { source: "/ipad/", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
-      // `/` is handled in src/app/page.tsx so staff reach the admin home and
-      // everyone else still lands on the agents catalog. Do not put a static
-      // `/` redirect here — it would be cached and ignore the session cookie.
+      // `/` is the public homepage in src/app/page.tsx (HTTP 200).
+      // Do not add a static redirect for `/` here.
       ...retiredWorkshopSubs.flatMap(sub => [
         { source: `${workshops}${sub}`, destination: workshops, permanent: false },
         { source: `${publicWorkshops}${sub}`, destination: publicWorkshops, permanent: false },
@@ -67,18 +66,7 @@ const nextConfig = {
       // logged-in agents area; the catalog images under /sochnim/img etc. stay indexable
       "/sochnim", "/sochnim/:path((?!img/|dt-img/|routes-img/|logo|header-desert-sea|deep-tours-logo).*)",
     ];
-    return [
-      ...privateSources.map(source => ({ source, headers: noindex })),
-      {
-        source: "/",
-        headers: [
-          { key: "Cache-Control", value: "private, no-store, no-cache, max-age=0, must-revalidate" },
-          { key: "CDN-Cache-Control", value: "private, no-store" },
-          { key: "Vercel-CDN-Cache-Control", value: "private, no-store" },
-          { key: "Vary", value: "Cookie" },
-        ],
-      },
-    ];
+    return privateSources.map(source => ({ source, headers: noindex }));
   },
   images: {
     unoptimized: true, // So NextJS doesn't cache images and bill you for it
