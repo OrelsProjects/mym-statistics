@@ -6,6 +6,7 @@ import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
 import Gallery from "./gallery";
 import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import { INFO_BY_ID, coverOf, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
+import "./entryBanners.css";
 
 export const ORANGE = "#F95C19";
 
@@ -57,9 +58,36 @@ export function Crumbs({ path, base }: { path: string; base?: string }) {
   );
 }
 
-export function CategoryTile({ path, title, banner, base }: { path: string; title: string; banner?: string | null; text?: string; base?: string }) {
+export function CategoryTile({ path, title, banner, base, variant = "plain" }: { path: string; title: string; banner?: string | null; text?: string; base?: string; variant?: "plain" | "sand" }) {
   const c = getCategory(path);
   const img = banner ?? promotedOf(path)?.image ?? (c ? coverOf(c) : null);
+  if (variant === "sand") {
+    return (
+      <Link href={L(path, base)} className="cat-banner cat-banner-sand">
+        <span className="cat-banner-mast">
+          <span className="cat-banner-kicker">
+            <svg className="cat-banner-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" />
+            </svg>
+            <span>{title}</span>
+          </span>
+          <svg className="cat-banner-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 18C48 6 96 22 160 14c72-8 120 10 168 4 28-2 48 2 72 0v6H0Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span className="cat-banner-body">
+          <span className="cat-banner-plate">
+            {img ? (
+              <img src={img} alt={imageAlt(img, title)} loading="lazy" />
+            ) : (
+              <i />
+            )}
+          </span>
+        </span>
+      </Link>
+    );
+  }
   return (
     <Link href={L(path, base)} className="group relative block overflow-hidden rounded-[1.25rem] bg-white shadow-[0_6px_22px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0]">
       <span className="rgb-bar absolute inset-x-0 top-0 z-10 h-1" />

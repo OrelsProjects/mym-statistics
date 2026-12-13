@@ -158,8 +158,23 @@ export default function DeepSiamConcept({
       <div className="ds-tiles">
         {tiles.map(t => (
           <Link key={t.path} href={t.path} className="ds-tile">
-            {t.image ? <img src={t.image} alt="" /> : <i />}
-            <span>{t.title}</span>
+            <span className="ds-tile-mast">
+              <span className="ds-tile-kicker">
+                <svg className="ds-tile-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 15c1.8 0 2.2-2 4-2s2.2 2 4 2 2.2-2 4-2 2.2 2 4 2 2.2-2 4-2" />
+                  <path d="M2 19c1.8 0 2.2-2 4-2s2.2 2 4 2 2.2-2 4-2 2.2 2 4 2 2.2-2 4-2" />
+                </svg>
+                <span>{t.title}</span>
+              </span>
+              <svg className="ds-tile-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 14c30 10 60 10 90 0s60-10 90 0 60 10 90 0 60-10 90 0 60 10 90 0 30 6 40 6V24H0Z" fill="currentColor" />
+              </svg>
+            </span>
+            <span className="ds-tile-body">
+              <span className="ds-tile-plate">
+                {t.image ? <img src={t.image} alt="" /> : <i />}
+              </span>
+            </span>
           </Link>
         ))}
       </div>
