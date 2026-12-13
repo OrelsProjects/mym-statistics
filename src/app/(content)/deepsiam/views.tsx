@@ -136,7 +136,7 @@ export const LODGING_BOOKING_URL = "https://frame1.hotelpms.io/BookingFrameClien
 export const isLodging = (p: Product) => (p.categories ?? []).includes(LODGING_CATEGORY);
 
 export const cartUrl = (p: Product) => (isLodging(p) ? LODGING_BOOKING_URL : INSURANCE_BUY_URLS[p.id] ?? `${p.source}?execute=addToCart`);
-const CART_SEA = "#0b7d99";
+const CART_SEA = "#9ee0df";
 
 function CartIcon({ className }: { className?: string }) {
   return (
@@ -161,7 +161,7 @@ function CartButton({ p, className = "" }: { p: Product; className?: string }) {
       title={label}
       aria-label={`${label}: ${p.name}`}
       data-testid="cart-link"
-      className={`flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full px-3.5 text-xs font-extrabold text-white shadow-[0_6px_14px_rgba(11,125,153,0.28)] transition-transform active:scale-95 ${className}`}
+      className={`flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full border border-[#7ecfcb] px-3.5 text-xs font-extrabold text-[#16424b] shadow-[0_6px_14px_rgba(80,170,170,0.28)] transition-transform active:scale-95 ${className}`}
       style={{ backgroundColor: CART_SEA }}
     >
       <CartIcon className="block h-5 w-5" />

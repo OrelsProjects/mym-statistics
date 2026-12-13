@@ -172,9 +172,10 @@ body:has(.eilat360) {
   box-shadow: 0 8px 22px rgba(20, 60, 70, 0.22);
 }
 .eilat360 .cta.tq {
-  background: #0b7d99;
-  color: #fff;
-  box-shadow: 0 8px 22px rgba(8, 90, 110, 0.32);
+  background: #9ee0df;
+  color: #16424b;
+  border: 1px solid #7ecfcb;
+  box-shadow: 0 6px 16px rgba(80, 170, 170, 0.28);
 }
 .eilat360 .cta.dk {
   background: #c2410c;
@@ -415,8 +416,10 @@ body:has(.eilat360) {
   text-decoration: none;
 }
 .eilat360 .card-sea .more {
-  background: #0b7d99;
-  box-shadow: 0 8px 18px rgba(11, 125, 153, 0.32);
+  background: #9ee0df;
+  color: #16424b;
+  border: 1px solid #7ecfcb;
+  box-shadow: 0 6px 16px rgba(80, 170, 170, 0.28);
 }
 .eilat360 .card-sand .more {
   background: #c2410c;

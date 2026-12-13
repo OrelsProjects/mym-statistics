@@ -181,10 +181,10 @@ body:has(.ds-concept) .app-shell > .overflow-auto {
   align-items: center;
   height: 34px;
   padding: 0 12px;
-  border: 0;
+  border: 1px solid #7ecfcb;
   border-radius: 999px;
-  background: #0b7d99;
-  color: #fff;
+  background: #9ee0df;
+  color: #16424b;
   font-size: 13px;
   font-weight: 800;
   line-height: 1;

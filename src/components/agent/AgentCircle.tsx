@@ -115,7 +115,7 @@ function LoginPrompt({ onClose, tone = "default" }: { onClose: () => void; tone?
             disabled={busy}
             data-testid="agent-code-submit"
             className="h-12 rounded-xl text-base font-black text-white disabled:opacity-70"
-            style={tone === "pills" ? { background: "#0b7d99" } : tone === "sand" ? { background: "#c2410c" } : CIRCLE_BG}
+            style={tone === "pills" ? { background: "#9ee0df", color: "#16424b", border: "1px solid #7ecfcb" } : tone === "sand" ? { background: "#c2410c" } : CIRCLE_BG}
           >
             {busy ? "בודקת…" : "כניסה"}
           </button>
@@ -176,7 +176,7 @@ function AdminLoginPrompt({ onClose, tone = "default" }: { onClose: () => void; 
           <button type="button" onClick={onClose} className="rounded-full px-2 py-1 text-sm font-extrabold text-[#64748B] hover:bg-[#F8FAFC]" aria-label="סגירה">סגירה</button>
         </div>
         <p className="mb-4 text-sm font-medium text-[#475569]">התחברות לצוות ולמנהל האתר עם חשבון גוגל. אחרי ההתחברות רואים את כל המחירים, מסכי הצוות ועריכת מחירים.</p>
-        <button type="button" onClick={go} data-testid="admin-login-google" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-black text-white" style={{ background: tone === "pills" ? "#0b7d99" : tone === "sand" ? "#c2410c" : "#0F172A" }}>
+        <button type="button" onClick={go} data-testid="admin-login-google" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-black text-white" style={tone === "pills" ? { background: "#9ee0df", color: "#16424b", border: "1px solid #7ecfcb" } : { background: tone === "sand" ? "#c2410c" : "#0F172A" }}>
           <LogIn className="h-5 w-5" aria-hidden /> התחברות עם Google
         </button>
         <p className="mt-3 text-xs font-semibold text-[#64748B]">סוכנים נכנסים עם קוד סוכן, בלי חשבון גוגל.</p>

@@ -318,8 +318,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  background: #0b7d99;
-  color: #fff;
+  background: #9ee0df;
+  color: #16424b;
+  border: 1px solid #7ecfcb;
   flex: none;
 }
 @media (min-width: 640px) {
