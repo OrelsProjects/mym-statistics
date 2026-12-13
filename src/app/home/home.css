@@ -228,8 +228,8 @@ body:has(.eilat360) {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 68px;
-  padding: 16px 52px 22px;
+  min-height: 108px;
+  padding: 22px 96px 28px;
   color: #fff;
 }
 .eilat360 .card-sea .card-mast {
@@ -260,11 +260,13 @@ body:has(.eilat360) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
   font-family: var(--font-rubik), Heebo, sans-serif;
   font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.2px;
   line-height: 1;
+  white-space: nowrap;
 }
 .eilat360 .mast-ico {
   flex: none;
@@ -307,8 +309,8 @@ body:has(.eilat360) {
   top: 14px;
   left: 14px;
   z-index: 2;
-  width: 34px;
-  height: 34px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   border: 0;
   background: #fff;
@@ -316,7 +318,11 @@ body:has(.eilat360) {
   display: grid;
   place-items: center;
   padding: 0;
-  box-shadow: 0 4px 14px rgba(15, 40, 50, 0.18);
+  box-shadow: 0 6px 18px rgba(15, 40, 50, 0.18);
+}
+.eilat360 .share svg {
+  width: 32px;
+  height: 32px;
 }
 .eilat360 .card-sea .share {
   color: #0a7594;
@@ -789,5 +795,15 @@ body:has(.eilat360) {
   .eilat360 .results {
     padding: 0 16px;
     margin-top: 16px;
+  }
+}
+@media (max-width: 374px) {
+  /* The doubled share button needs the corner; keep the longer header on one line beside it. */
+  .eilat360 .card-mast {
+    padding-left: 90px;
+    padding-right: 12px;
+  }
+  .eilat360 .card-kicker {
+    font-size: 15px;
   }
 }
