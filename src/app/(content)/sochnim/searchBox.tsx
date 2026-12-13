@@ -28,7 +28,7 @@ export default function SearchBox({
   packageItems?: PackageItem[];
   shareToken?: string;
   shareTitle?: string;
-  shareTone?: "sea";
+  shareTone?: "sea" | "sand";
 }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"search" | "package">("search");
@@ -66,10 +66,8 @@ export default function SearchBox({
               }}
               className="flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-black leading-none text-white transition active:scale-95"
               style={{
-                background: tab === "package"
-                  ? "linear-gradient(135deg, #E03900 0%, #FF2D55 100%)"
-                  : "linear-gradient(135deg, #FF8A00 0%, #FF4D00 48%, #FF2D55 100%)",
-                boxShadow: "0 8px 22px rgba(255, 61, 20, 0.45)",
+                background: "#c2410c",
+                boxShadow: tab === "package" ? "0 6px 16px rgba(194, 65, 12, 0.4)" : "0 6px 16px rgba(194, 65, 12, 0.28)",
               }}
             >
               <Sparkles className="h-5 w-5 shrink-0" />
@@ -93,7 +91,7 @@ export default function SearchBox({
       <label
         role="tab"
         aria-selected={tab === "search"}
-        className={`flex min-w-0 items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-sm ring-1 focus-within:ring-2 ${shareTone === "sea" ? "focus-within:ring-[#0b7d99]" : "focus-within:ring-[#F95C19]"} ${tab === "search" ? "ring-[#E2E8F0]" : "opacity-70 ring-[#E2E8F0]"}`}
+        className={`flex min-w-0 items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-sm ring-1 focus-within:ring-2 ${shareTone === "sea" ? "focus-within:ring-[#0b7d99]" : "focus-within:ring-[#c2410c]"} ${tab === "search" ? shareTone === "sand" ? "ring-[rgba(194,90,20,0.28)]" : "ring-[#E2E8F0]" : "opacity-70 ring-[#E2E8F0]"}`}
       >
         <Search className="h-5 w-5 shrink-0 text-[#94A3B8]" />
         <input
@@ -131,7 +129,7 @@ export default function SearchBox({
                   ? base + i.path.slice(root.length)
                   : i.path
               }
-              className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#E2E8F0]"
+              className={`flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ${shareTone === "sand" ? "ring-[rgba(194,90,20,0.28)]" : "ring-[#E2E8F0]"}`}
             >
               {i.thumb ? (
                 <img

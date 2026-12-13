@@ -60,7 +60,7 @@ export function woohoo() {
   }
 }
 
-const COLORS = ["#FF4D00", "#FF2D55", "#FFB800", "#00C2FF", "#7C4DFF", "#00D68F", "#FF8A00"];
+const COLORS = ["#C2410C", "#E07A1A", "#F0C49A", "#9A3412", "#F6C89A", "#D06A22", "#7C2D12"];
 
 export function celebrate(opts: { sound?: boolean } = {}) {
   if (typeof window === "undefined") return;

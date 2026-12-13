@@ -119,7 +119,7 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
     ? await catalogJsonLd(pathOf("/sochnim", params.slug))
     : null;
   return (
-    <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
+    <div className={`min-h-[100dvh] ${params.token === CATALOG_SHARE_TOKEN ? "bg-[#fbf6f1]" : "bg-[#F8FAFC]"}`} dir="rtl">
       {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} /> : null}
       {params.token === CATALOG_SHARE_TOKEN && <IpadAutoRedirect token={params.token} slug={params.slug} />}
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">

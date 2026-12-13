@@ -183,7 +183,7 @@ body:has(.ds-concept) .app-shell > .overflow-auto {
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ff8a00 0%, #ff4d00 55%, #ff2d55 100%);
+  background: #0b7d99;
   color: #fff;
   font-size: 13px;
   font-weight: 800;

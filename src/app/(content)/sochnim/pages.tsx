@@ -13,11 +13,11 @@ export async function HomeView({ base }: { base?: string }) {
   const secs = homeTiles();
   const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
   return (
-    <div className="phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
+    <div className="ea-site phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
       {!base && <AgentCircleRow />}
       <SochnimHeader title={HOME_SEO.h1} subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} />
       {HOME_SEO.intro?.length ? (
-        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={HOME_SEO.intro} base={base} /></section>
+        <section className="ea-note"><ContentBlocks blocks={HOME_SEO.intro} base={base} /></section>
       ) : null}
       <SearchBox
         items={searchIndex().filter(i => !removed.has(i.id))}
@@ -25,6 +25,7 @@ export async function HomeView({ base }: { base?: string }) {
         packageItems={packageItems().filter(i => !removed.has(i.id))}
         shareToken={CATALOG_SHARE_TOKEN}
         shareTitle="אתר סוכנים"
+        shareTone="sand"
       />
       <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
         {secs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.image} text={s.text} base={base} variant="sand" />)}
@@ -38,7 +39,7 @@ export async function HomeView({ base }: { base?: string }) {
 export async function PathView({ path, base }: { path: string; base?: string }) {
   const removed = await removedItemIds();
   const wrap = (children: React.ReactNode) => (
-    <div className="phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">
+    <div className="ea-site phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">
       {!base && <AgentCircleRow />}
       {children}
     </div>
@@ -56,7 +57,7 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
         <SochnimHeader title={seo.h1} small homeHref={base ?? "/sochnim"} />
         <Crumbs path={path} base={base} />
         {seo.intro?.length ? (
-          <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={seo.intro} base={base} /></section>
+          <section className="ea-note"><ContentBlocks blocks={seo.intro} base={base} /></section>
         ) : null}
         <ConsumerPriceList base={base} removed={removed} />
       </>,

@@ -38,14 +38,14 @@ export function ConsumerPriceList({ base, removed }: { base?: string; removed: S
     <div className="flex flex-col gap-4">
       {sections.map(s => (
         <section key={s.path} className="flex flex-col gap-2">
-          <h2 className="px-1 text-lg font-black text-[#0F172A]">
-            <Link href={L(s.path, base)} className="underline decoration-[#CBD5E1] underline-offset-4">{s.title}</Link>
+          <h2 className="px-1 text-lg font-black text-[#7c2d12]">
+            <Link href={L(s.path, base)} className="underline decoration-[#f0c9a4] underline-offset-4">{s.title}</Link>
           </h2>
           <ul className="flex flex-col gap-2">
             {s.items.map(p => (
-              <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3.5 py-3 ring-1 ring-[#E2E8F0]">
-                <Link href={L(p.path, base)} className="min-w-0 flex-1 break-words text-sm font-extrabold leading-snug text-[#0F172A]">{p.name}</Link>
-                <span dir="ltr" className="shrink-0 text-sm font-black tabular-nums text-[#0F172A]">{p.price}</span>
+              <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3.5 py-3 ring-1 ring-[rgba(194,90,20,0.28)]">
+                <Link href={L(p.path, base)} className="min-w-0 flex-1 break-words text-sm font-extrabold leading-snug text-[#7c2d12]">{p.name}</Link>
+                <span dir="ltr" className="shrink-0 text-sm font-black tabular-nums text-[#9a3412]">{p.price}</span>
               </li>
             ))}
           </ul>

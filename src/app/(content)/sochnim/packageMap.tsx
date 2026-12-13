@@ -36,7 +36,7 @@ export default function PackageMap({ items }: { items: PackageItem[] }) {
         L.marker([pl.lat, pl.lng], {
           icon: L.divIcon({
             className: "",
-            html: `<div style="display:flex;align-items:center;justify-content:center;gap:1px;min-width:28px;height:28px;padding:0 6px;border-radius:9999px;background:linear-gradient(135deg,#FF8A00,#FF2D55);color:#fff;font-weight:900;font-size:13px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)">${label}</div>`,
+            html: `<div style="display:flex;align-items:center;justify-content:center;gap:1px;min-width:28px;height:28px;padding:0 6px;border-radius:9999px;background:#c2410c;color:#fff;font-weight:900;font-size:13px;border:2px solid #fff;box-shadow:0 2px 8px rgba(120,50,10,.25)">${label}</div>`,
             iconSize: [28, 28],
             iconAnchor: [14, 14],
           }),

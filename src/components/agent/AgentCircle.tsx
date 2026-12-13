@@ -45,7 +45,7 @@ interface CodeMe {
 
 const CIRCLE_BG = { background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 55%, #FF2D55 100%)" };
 
-function LoginPrompt({ onClose }: { onClose: () => void }) {
+function LoginPrompt({ onClose, tone = "default" }: { onClose: () => void; tone?: "default" | "pills" | "sand" }) {
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -107,7 +107,7 @@ function LoginPrompt({ onClose }: { onClose: () => void }) {
             spellCheck={false}
             placeholder="לדוגמה r125"
             data-testid="agent-code-input"
-            className="h-12 w-full rounded-xl bg-white px-3 text-left text-base font-semibold outline-none ring-1 ring-[#CBD5E1] focus:ring-2 focus:ring-[#F95C19]"
+            className={`h-12 w-full rounded-xl bg-white px-3 text-left text-base font-semibold outline-none ring-1 ring-[#CBD5E1] focus:ring-2 ${tone === "pills" ? "focus:ring-[#0b7d99]" : "focus:ring-[#c2410c]"}`}
           />
           {err && <p data-testid="agent-code-error" className="text-sm font-bold text-[#DC2626]" role="alert">{err}</p>}
           <button
@@ -115,7 +115,7 @@ function LoginPrompt({ onClose }: { onClose: () => void }) {
             disabled={busy}
             data-testid="agent-code-submit"
             className="h-12 rounded-xl text-base font-black text-white disabled:opacity-70"
-            style={CIRCLE_BG}
+            style={tone === "pills" ? { background: "#0b7d99" } : tone === "sand" ? { background: "#c2410c" } : CIRCLE_BG}
           >
             {busy ? "בודקת…" : "כניסה"}
           </button>
@@ -156,7 +156,7 @@ function useOutside(open: boolean, close: () => void) {
 }
 
 /** "התחברות": the owner's Google sign-in. The agent_login cookie keeps a random Google visitor from being created as staff. */
-function AdminLoginPrompt({ onClose }: { onClose: () => void }) {
+function AdminLoginPrompt({ onClose, tone = "default" }: { onClose: () => void; tone?: "default" | "pills" | "sand" }) {
   const titleId = useId();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -176,7 +176,7 @@ function AdminLoginPrompt({ onClose }: { onClose: () => void }) {
           <button type="button" onClick={onClose} className="rounded-full px-2 py-1 text-sm font-extrabold text-[#64748B] hover:bg-[#F8FAFC]" aria-label="סגירה">סגירה</button>
         </div>
         <p className="mb-4 text-sm font-medium text-[#475569]">התחברות לצוות ולמנהל האתר עם חשבון גוגל. אחרי ההתחברות רואים את כל המחירים, מסכי הצוות ועריכת מחירים.</p>
-        <button type="button" onClick={go} data-testid="admin-login-google" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0F172A] text-base font-black text-white">
+        <button type="button" onClick={go} data-testid="admin-login-google" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-black text-white" style={{ background: tone === "pills" ? "#0b7d99" : tone === "sand" ? "#c2410c" : "#0F172A" }}>
           <LogIn className="h-5 w-5" aria-hidden /> התחברות עם Google
         </button>
         <p className="mt-3 text-xs font-semibold text-[#64748B]">סוכנים נכנסים עם קוד סוכן, בלי חשבון גוגל.</p>
@@ -217,7 +217,7 @@ function StaffMenu({ owner, onLogout, compact = false }: { owner: boolean; onLog
  *  admin  : "מצב מנהל" badge + "מסכי צוות" menu + "יציאה" (admin = the owner, decided by the server: /api/agent/prices answers staff:true).
  * The mode here only changes what is shown. The prices and every write are enforced on the server.
  */
-export function AccessControls({ variant = "row", tone = "default" }: { variant?: "row" | "stack"; tone?: "default" | "pills" }) {
+export function AccessControls({ variant = "row", tone = "default" }: { variant?: "row" | "stack"; tone?: "default" | "pills" | "sand" }) {
   const ap = useAgentPrices();
   const [prompt, setPrompt] = useState<null | "agent" | "admin">(null);
   const [me, setMe] = useState<CodeMe | null>(null);
@@ -249,20 +249,22 @@ export function AccessControls({ variant = "row", tone = "default" }: { variant?
   };
 
   const pills = tone === "pills";
+  const sand = tone === "sand";
+  const sandBtn = "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full px-4 text-[15px] font-bold";
   const wrap = variant === "stack" ? "flex flex-col gap-2" : pills ? "ds-auth-row flex items-center gap-2" : "flex items-stretch gap-2";
   const closeP = () => setPrompt(null);
 
   if (mode === "guest") {
     return (
       <div className={wrap} data-testid="access-controls" data-mode={meLoaded && ap.status !== "loading" ? "guest" : "loading"}>
-        <button type="button" data-testid="agent-login" onClick={() => setPrompt("agent")} className={pills ? "ds-auth ds-auth-agent" : `${BTN} min-w-0 flex-1 text-white`} style={pills ? undefined : CIRCLE_BG} aria-label="כניסת סוכן">
-          {!pills && <KeyRound className="h-5 w-5 shrink-0" aria-hidden />} כניסת סוכן
+        <button type="button" data-testid="agent-login" onClick={() => setPrompt("agent")} className={pills ? "ds-auth ds-auth-agent" : sand ? `${sandBtn} bg-[#ffe4cc] text-[#7c2d12] ring-1 ring-[#f0c9a4]` : `${BTN} min-w-0 flex-1 text-white`} style={pills || sand ? undefined : CIRCLE_BG} aria-label="כניסת סוכן">
+          {!pills && !sand && <KeyRound className="h-5 w-5 shrink-0" aria-hidden />} כניסת סוכן
         </button>
-        <button type="button" data-testid="site-login" onClick={() => setPrompt("admin")} className={pills ? "ds-auth ds-auth-login" : `${BTN} min-w-0 flex-1 bg-[#0F172A] text-white`} aria-label="התחברות">
-          {!pills && <LogIn className="h-5 w-5 shrink-0" aria-hidden />} התחברות
+        <button type="button" data-testid="site-login" onClick={() => setPrompt("admin")} className={pills ? "ds-auth ds-auth-login" : sand ? `${sandBtn} bg-[#fff7f0] text-[#9a3412] ring-1 ring-[#e8c4a8]` : `${BTN} min-w-0 flex-1 bg-[#0F172A] text-white`} aria-label="התחברות">
+          {!pills && !sand && <LogIn className="h-5 w-5 shrink-0" aria-hidden />} התחברות
         </button>
-        {prompt === "agent" && <LoginPrompt onClose={closeP} />}
-        {prompt === "admin" && <AdminLoginPrompt onClose={closeP} />}
+        {prompt === "agent" && <LoginPrompt onClose={closeP} tone={tone} />}
+        {prompt === "admin" && <AdminLoginPrompt onClose={closeP} tone={tone} />}
       </div>
     );
   }
@@ -338,11 +340,11 @@ export function AgentCircleRow(_props?: { homeHref?: string }) {
 
   return (
     <div
-      className="sticky top-0 z-[80] -mx-3 bg-[#F8FAFC]/95 px-3 pb-2 backdrop-blur-md"
+      className="sticky top-0 z-[80] -mx-3 bg-[#fbf6f1]/95 px-3 pb-2 backdrop-blur-md"
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))" }}
       dir="rtl"
     >
-      <AccessControls />
+      <AccessControls tone="sand" />
     </div>
   );
 }
