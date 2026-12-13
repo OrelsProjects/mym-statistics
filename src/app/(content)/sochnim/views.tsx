@@ -66,7 +66,7 @@ export function CategoryTile({ path, title, banner, base, variant = "plain" }: {
       <Link href={L(path, base)} className="cat-banner cat-banner-sand">
         <span className="cat-banner-mast">
           <span className="cat-banner-kicker">
-            <svg className="cat-banner-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <svg className="cat-banner-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4" />
               <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" />
             </svg>

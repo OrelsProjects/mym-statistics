@@ -6,6 +6,7 @@ import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import Gallery from "../sochnim/gallery";
 import { DISCOUNT_LABEL, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
 import { DiscountWhoLink } from "./DiscountWhoLink";
+import "./seaTiles.css";
 import { crumbsInScope } from "./categoryShare";
 import { CourseFacts, courseFactsOf } from "./CourseFacts";
 import { PackageComparison } from "./ComparisonTable";
@@ -73,15 +74,29 @@ export function Crumbs({ path, base, root }: { path: string; base?: string; root
   );
 }
 
-/** Category tile: the original image at full brightness (no overlay), only the name under it. */
+/** Subcategory card in the same light sea language as the Deep Siam entry tiles. */
 export function CategoryTile({ path, title, banner, base, alt = "" }: { path: string; title: string; banner?: string | null; base?: string; alt?: string }) {
   const c = getCategory(path);
   const img = banner ?? (c ? coverOf(c) : null);
   return (
-    <Link href={L(path, base)} className="group relative block overflow-hidden rounded-[1.25rem] bg-white shadow-[0_6px_22px_rgba(15,23,42,0.12)] ring-1 ring-[#E2E8F0]">
-      <span className="rgb-bar absolute inset-x-0 top-0 z-10 h-1" />
-      {img ? <img src={img} alt={(alt || imageAlt(img, title)).trim()} loading="lazy" className="block aspect-[16/10] w-full object-cover" /> : <span className="block aspect-[16/10] w-full bg-[#F1F5F9]" />}
-      <span className="block px-3.5 py-2.5 text-lg font-black leading-tight text-[#0F172A]">{title}</span>
+    <Link href={L(path, base)} className="ds-tile ds-tile-sub">
+      <span className="ds-tile-mast">
+        <span className="ds-tile-kicker">
+          <svg className="ds-tile-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 15c1.8 0 2.2-2 4-2s2.2 2 4 2 2.2-2 4-2 2.2 2 4 2 2.2-2 4-2" />
+            <path d="M2 19c1.8 0 2.2-2 4-2s2.2 2 4 2 2.2-2 4-2 2.2 2 4 2 2.2-2 4-2" />
+          </svg>
+          <span>{title}</span>
+        </span>
+        <svg className="ds-tile-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 14c30 10 60 10 90 0s60-10 90 0 60 10 90 0 60-10 90 0 60 10 90 0 30 6 40 6V24H0Z" fill="currentColor" />
+        </svg>
+      </span>
+      <span className="ds-tile-body">
+        <span className="ds-tile-plate">
+          {img ? <img src={img} alt={(alt || imageAlt(img, title)).trim()} loading="lazy" /> : <i />}
+        </span>
+      </span>
     </Link>
   );
 }
@@ -287,7 +302,7 @@ export function CategoryView({ c, base }: { c: Category; base?: string }) {
   return (
     <div className="flex flex-col gap-4">
       {subs.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {subs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.banner} base={base} />)}
         </div>
       )}

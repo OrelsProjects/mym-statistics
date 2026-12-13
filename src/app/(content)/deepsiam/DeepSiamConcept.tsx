@@ -6,6 +6,7 @@ import { ChevronRight, Phone, Share2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { AccessControls } from "@/components/agent/AgentCircle";
 import "./deepsiam.css";
+import "./seaTiles.css";
 
 export type ConceptTile = { path: string; title: string; image: string | null };
 export type ConceptHit = { id: string; name: string; short: string; path: string; thumb: string | null; cat: string };
@@ -160,7 +161,7 @@ export default function DeepSiamConcept({
           <Link key={t.path} href={t.path} className="ds-tile">
             <span className="ds-tile-mast">
               <span className="ds-tile-kicker">
-                <svg className="ds-tile-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg className="ds-tile-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M2 15c1.8 0 2.2-2 4-2s2.2 2 4 2 2.2-2 4-2 2.2 2 4 2 2.2-2 4-2" />
                   <path d="M2 19c1.8 0 2.2-2 4-2s2.2 2 4 2 2.2-2 4-2 2.2 2 4 2 2.2-2 4-2" />
                 </svg>
