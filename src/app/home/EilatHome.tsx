@@ -39,9 +39,36 @@ function WhatsAppIcon() {
   );
 }
 
-function CatalogCard({ href, shareTitle, children }: { href: string; shareTitle: string; children: React.ReactNode }) {
+function WavesIcon() {
   return (
-    <article className="card">
+    <svg className="mast-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 15c1.8 0 2.2-2 4-2s2.2 2 4 2 2.2-2 4-2 2.2 2 4 2 2.2-2 4-2" />
+      <path d="M2 19c1.8 0 2.2-2 4-2s2.2 2 4 2 2.2-2 4-2 2.2 2 4 2 2.2-2 4-2" />
+    </svg>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg className="mast-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg className="more-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M19 12H5" />
+      <path d="M11 6l-6 6 6 6" />
+    </svg>
+  );
+}
+
+function CatalogCard({ href, shareTitle, tone, children }: { href: string; shareTitle: string; tone: "sea" | "sand"; children: React.ReactNode }) {
+  return (
+    <article className={`card card-${tone}`}>
       <Link className="card-link" href={href}>
         {children}
       </Link>
@@ -128,31 +155,51 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
         </form>
       </section>
       <main className="cards">
-        <CatalogCard href={DIVING_PATH} shareTitle="מועדון צלילה דיפ סיאם">
-          <img className="logo" src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
-          <h3>מועדון צלילה דיפ סיאם</h3>
-          <ul className="kw">
-            <li>צלילת היכרות באילת</li>
-            <li>קורס צלילה באילת</li>
-            <li>צלילה מודרכת</li>
-            <li>צלילת רענון</li>
-            <li>השכרת ציוד צלילה</li>
-            <li>שנורקלינג באילת</li>
-          </ul>
-          <span className="more">למידע נוסף</span>
+        <CatalogCard href={DIVING_PATH} shareTitle="מועדון צלילה דיפ סיאם" tone="sea">
+          <div className="card-mast">
+            <span className="card-kicker"><WavesIcon />אתר הצלילה</span>
+            <svg className="card-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 14c30 10 60 10 90 0s60-10 90 0 60 10 90 0 60-10 90 0 30 6 40 6V24H0Z" fill="currentColor" />
+            </svg>
+          </div>
+          <div className="card-body">
+            <span className="logo-plate">
+              <img className="logo" src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
+            </span>
+            <h3>מועדון צלילה דיפ סיאם</h3>
+            <ul className="kw">
+              <li>צלילת היכרות באילת</li>
+              <li>קורס צלילה באילת</li>
+              <li>צלילה מודרכת</li>
+              <li>צלילת רענון</li>
+              <li>השכרת ציוד צלילה</li>
+              <li>שנורקלינג באילת</li>
+            </ul>
+            <span className="more">כניסה לאתר הצלילה<ArrowIcon /></span>
+          </div>
         </CatalogCard>
-        <CatalogCard href={ATTRACTIONS_PATH} shareTitle="אטרקציות באילת">
-          <img className="logo" src="/sochnim/deep-tours-logo.svg" alt="דיפ תיירות מדבר וים" width={209} height={116} />
-          <h3>אטרקציות באילת</h3>
-          <ul className="kw">
-            <li>טיול ג&apos;יפים באילת</li>
-            <li>ספורט ימי באילת</li>
-            <li>שייט ביאכטה</li>
-            <li>אופנוע ים</li>
-            <li>אטרקציות למשפחה</li>
-            <li>יום גיבוש באילת</li>
-          </ul>
-          <span className="more">למידע נוסף</span>
+        <CatalogCard href={ATTRACTIONS_PATH} shareTitle="אטרקציות באילת" tone="sand">
+          <div className="card-mast">
+            <span className="card-kicker"><SunIcon />אתר האטרקציות</span>
+            <svg className="card-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 18C48 6 96 22 160 14c72-8 120 10 168 4 28-2 48 2 72 0v6H0Z" fill="currentColor" />
+            </svg>
+          </div>
+          <div className="card-body">
+            <span className="logo-plate">
+              <img className="logo" src="/sochnim/deep-tours-logo.svg" alt="דיפ תיירות מדבר וים" width={209} height={116} />
+            </span>
+            <h3>אטרקציות באילת</h3>
+            <ul className="kw">
+              <li>טיול ג&apos;יפים באילת</li>
+              <li>ספורט ימי באילת</li>
+              <li>שייט ביאכטה</li>
+              <li>אופנוע ים</li>
+              <li>אטרקציות למשפחה</li>
+              <li>יום גיבוש באילת</li>
+            </ul>
+            <span className="more">כניסה לאתר האטרקציות<ArrowIcon /></span>
+          </div>
         </CatalogCard>
       </main>
       <Results query={query} hits={hits} total={total} tooShort={tooShort} />
