@@ -293,6 +293,15 @@ export function CategoryView({ c, base }: { c: Category; base?: string }) {
   const subs = c.subs.filter(s => getCategory(s.path) && !getCategory(s.path).missing);
   return (
     <div className="flex flex-col gap-4">
+      {c.path === "/deepsiam/promotions" && (
+        <Link href="/deepsiam/lodging-booking" className="ds-lodge-cta" data-testid="lodging-booking-cta">
+          <span className="ds-lodge-copy">
+            <b>לינה באילת</b>
+            <small>הזמנת לינה לצוללים ולינה פרטית — בוחרים תאריכים ויחידה כאן באתר</small>
+          </span>
+          <span className="ds-lodge-go">להזמנת לינה</span>
+        </Link>
+      )}
       {subs.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {subs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.banner} base={base} />)}

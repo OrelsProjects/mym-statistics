@@ -1,0 +1,590 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { Phone, Share2 } from "lucide-react";
+import { AccessControls } from "@/components/agent/AgentCircle";
+import { CERT_LEVELS, CLUB_TEL, CLUB_WA, MIN_NIGHTS, nis, whatsappHref, type LodgingUnit } from "./lodgingReference";
+import "./lodgingBooking.css";
+
+const MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+const DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+const DOW = ["א", "ב", "ג", "ד", "ה", "ו", "ש"];
+const PRESETS = [
+  { n: 2, label: "סופ״ש · 2 לילות" },
+  { n: 3, label: "3 לילות" },
+  { n: 5, label: "5 לילות" },
+  { n: 7, label: "שבוע" },
+];
+
+type Guests = { adults: number; divers: number; kids: number; rooms: number };
+type Cat = "all" | "dive" | "private";
+
+const GUEST_ROWS: { key: keyof Guests; label: string; hint: string; min: number; max: number }[] = [
+  { key: "adults", label: "מבוגרים", hint: "גיל 18 ומעלה", min: 0, max: 12 },
+  { key: "divers", label: "צוללים", hint: "עליהם חל מחיר החבילה בלינת צוללים", min: 0, max: 12 },
+  { key: "kids", label: "ילדים", hint: "עד גיל 12, בתיאום מול הצוות", min: 0, max: 8 },
+  { key: "rooms", label: "יחידות", hint: "כמה יחידות לינה פרטית", min: 1, max: 4 },
+];
+
+function todayIso() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function parseIso(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1, 12);
+}
+function toIso(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function addDays(iso: string, n: number) {
+  const d = parseIso(iso);
+  d.setDate(d.getDate() + n);
+  return toIso(d);
+}
+function nightsBetween(a: string, b: string) {
+  return Math.round((parseIso(b).getTime() - parseIso(a).getTime()) / 86400000);
+}
+function fmtLong(iso: string) {
+  const d = parseIso(iso);
+  return `יום ${DAYS[d.getDay()]}, ${d.getDate()} ב${MONTHS[d.getMonth()]}`;
+}
+function fmtShort(iso: string) {
+  const d = parseIso(iso);
+  return `${DAYS[d.getDay()].slice(0, 3)}׳ ${d.getDate()}.${d.getMonth() + 1}`;
+}
+function capOf(note: string) {
+  const m = note.match(/(?:עד|מקסימום)\s+(\d+)/);
+  return m ? Number(m[1]) : null;
+}
+
+function ShareIconButton({ label, onShare, small }: { label: string; onShare: () => void; small?: boolean }) {
+  return (
+    <button type="button" className={small ? "lb-share sm" : "lb-share"} aria-label={label} onClick={onShare}>
+      <Share2 className="h-4 w-4" aria-hidden />
+    </button>
+  );
+}
+
+function WhatsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24s8.24 3.7 8.24 8.24-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.57c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.29z" />
+    </svg>
+  );
+}
+
+export default function LodgingBooking({ units }: { units: LodgingUnit[] }) {
+  const today = useMemo(() => todayIso(), []);
+  const [monthShift, setMonthShift] = useState(0);
+  const [cin, setCin] = useState<string | null>(null);
+  const [cout, setCout] = useState<string | null>(null);
+  const [calOpen, setCalOpen] = useState(true);
+  const [guests, setGuests] = useState<Guests>({ adults: 2, divers: 0, kids: 0, rooms: 1 });
+  const [guestOpen, setGuestOpen] = useState(false);
+  const [cat, setCat] = useState<Cat>("all");
+  const [unitId, setUnitId] = useState<string | null>(null);
+  const [thumbs, setThumbs] = useState<Record<string, number>>({});
+  const [calMsg, setCalMsg] = useState("");
+  const [toast, setToast] = useState("");
+  const [done, setDone] = useState<{ reference: string; summary: string } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [bad, setBad] = useState<Record<string, boolean>>({});
+
+  const nights = cin && cout ? nightsBetween(cin, cout) : 0;
+  const headcount = guests.adults + guests.divers + guests.kids;
+  const unit = units.find(u => u.id === unitId) ?? null;
+  const ready = !!(unit && cin && cout && nights >= MIN_NIGHTS);
+  const step = done ? 4 : ready ? 3 : cin && cout ? 2 : 1;
+
+  const base = useMemo(() => {
+    const [y, m] = today.split("-").map(Number);
+    const d = new Date(y, (m || 1) - 1 + monthShift, 1, 12);
+    return { year: d.getFullYear(), month: d.getMonth() };
+  }, [today, monthShift]);
+
+  const showToast = (text: string) => {
+    setToast(text);
+    window.setTimeout(() => setToast(""), 2200);
+  };
+
+  const share = async (path: string) => {
+    const url = `${window.location.origin}${path}`;
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ url });
+        return;
+      }
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("הקישור הועתק");
+    } catch {
+      showToast(path);
+    }
+  };
+
+  const pickDay = (iso: string) => {
+    if (iso < today) return;
+    setCalMsg("");
+    if (!cin || cout || iso <= cin) {
+      setCin(iso);
+      setCout(null);
+      return;
+    }
+    const n = nightsBetween(cin, iso);
+    if (n < MIN_NIGHTS) {
+      setCalMsg(`מינימום ${MIN_NIGHTS} לילות. בחרו תאריך יציאה מאוחר יותר.`);
+      return;
+    }
+    setCout(iso);
+    setCalOpen(false);
+  };
+
+  const applyPreset = (n: number) => {
+    const start = cin && cin >= today ? cin : today;
+    setCalMsg("");
+    setCin(start);
+    setCout(addDays(start, n));
+    setCalOpen(false);
+  };
+
+  const setGuest = (key: keyof Guests, delta: number) => {
+    const row = GUEST_ROWS.find(r => r.key === key)!;
+    setGuests(g => ({ ...g, [key]: Math.min(row.max, Math.max(row.min, g[key] + delta)) }));
+  };
+
+  const guestLabel = () => {
+    const n = headcount;
+    let t = `${n} ${n === 1 ? "אורח" : "אורחים"}`;
+    if (guests.divers) t += ` · ${guests.divers} צוללים`;
+    return t;
+  };
+
+  const scrollToId = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 12;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  };
+
+  const visible = units.filter(u => cat === "all" || u.kind === cat);
+  const counts = {
+    all: units.length,
+    dive: units.filter(u => u.kind === "dive").length,
+    private: units.filter(u => u.kind === "private").length,
+  };
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!unit || !cin || !cout) return;
+    const data = new FormData(e.currentTarget);
+    const name = String(data.get("name") || "").trim();
+    const phone = String(data.get("phone") || "").trim();
+    const email = String(data.get("email") || "").trim();
+    const cert = String(data.get("cert") || "");
+    const notes = String(data.get("notes") || "").trim();
+    const ok = data.get("ok") === "on";
+    const nextBad: Record<string, boolean> = {
+      name: name.length < 2,
+      phone: phone.replace(/\D/g, "").length < 9,
+      email: !!email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),
+      ok: !ok,
+    };
+    setBad(nextBad);
+    if (Object.values(nextBad).some(Boolean)) {
+      setFormError(nextBad.ok && !nextBad.name && !nextBad.phone && !nextBad.email
+        ? "נא לאשר שצוות המועדון יחזור אליכם לאישור."
+        : "נא למלא שם וטלפון תקינים. אימייל אינו חובה, ואם מולא — צריך להיות תקין.");
+      return;
+    }
+    setFormError("");
+    setSending(true);
+    try {
+      const r = await fetch("/api/lodging-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name, phone, email, cert, notes,
+          unitId: unit.id, checkIn: cin, checkOut: cout,
+          adults: guests.adults, divers: guests.divers, kids: guests.kids, rooms: guests.rooms,
+        }),
+      });
+      const body = await r.json().catch(() => null);
+      if (!r.ok || !body?.reference || !body?.summary) {
+        setFormError(typeof body?.message === "string" ? body.message : "לא הצלחנו לשמור את הבקשה. נסו שוב, או שלחו אותה בוואטסאפ.");
+        setSending(false);
+        return;
+      }
+      setDone({ reference: body.reference, summary: body.summary });
+      setSending(false);
+      scrollToId("lb-form");
+    } catch {
+      setFormError("לא הצלחנו לשמור את הבקשה. בדקו את החיבור ונסו שוב.");
+      setSending(false);
+    }
+  };
+
+  const reset = () => {
+    setDone(null);
+    setUnitId(null);
+    setCin(null);
+    setCout(null);
+    setCalOpen(true);
+    setFormError("");
+    setBad({});
+  };
+
+  const renderMonth = (year: number, month: number, which: 0 | 1) => {
+    const firstDow = new Date(year, month, 1).getDay();
+    const dim = new Date(year, month + 1, 0).getDate();
+    const cells: React.ReactNode[] = [];
+    for (let i = 0; i < firstDow; i++) cells.push(<span key={`e${i}`} className="lb-d empty" />);
+    for (let day = 1; day <= dim; day++) {
+      const iso = toIso(new Date(year, month, day, 12));
+      const past = iso < today;
+      const inRange = !!(cin && cout && iso > cin && iso < cout);
+      const start = iso === cin;
+      const end = iso === cout;
+      const cls = ["lb-d", past ? "past" : "", inRange ? "rng" : "", start ? "start" : "", end ? "end" : ""].filter(Boolean).join(" ");
+      cells.push(
+        <button key={iso} type="button" className={cls} disabled={past} onClick={() => pickDay(iso)} aria-label={fmtLong(iso)}>
+          {day}
+        </button>,
+      );
+    }
+    return (
+      <div className={which === 1 ? "lb-mon lb-mon2" : "lb-mon"} key={which}>
+        <div className="lb-mon-h">
+          {which === 0 ? (
+            <button type="button" className="lb-navb" aria-label="חודש קודם" disabled={monthShift <= 0} onClick={() => setMonthShift(s => Math.max(0, s - 1))}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+          ) : <span className="lb-navb hide" />}
+          <b>{MONTHS[month]} {year}</b>
+          {which === 0 ? (
+            <button type="button" className="lb-navb lb-next-mobile" aria-label="חודש הבא" disabled={monthShift >= 11} onClick={() => setMonthShift(s => Math.min(11, s + 1))}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+            </button>
+          ) : (
+            <button type="button" className="lb-navb lb-next-desktop" aria-label="חודש הבא" disabled={monthShift >= 11} onClick={() => setMonthShift(s => Math.min(11, s + 1))}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+            </button>
+          )}
+        </div>
+        <div className="lb-dow">{DOW.map(d => <span key={d}>{d}</span>)}</div>
+        <div className="lb-days">{cells}</div>
+      </div>
+    );
+  };
+
+  const nextMonthDate = new Date(base.year, base.month + 1, 1, 12);
+  const barPrice = unit?.kind === "dive"
+    ? (unit.packagePrice != null ? nis(unit.packagePrice) : unit.listPrice != null ? nis(unit.listPrice) : "באישור")
+    : "באישור";
+  const barSub = !unit
+    ? "בחרו יחידה"
+    : unit.kind === "private"
+      ? `מחיר באישור · ${unit.name}`
+      : `${unit.packageLabel ?? "מחירון"} ללילה · ${unit.name}`;
+
+  return (
+    <div className={done ? "lb is-done" : "lb"} dir="rtl" data-testid="lodging-booking">
+      <div className="lb-top">
+        <header className="lb-nav">
+          <Link href="/deepsiam" className="lb-brand">
+            <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
+            <span className="lb-brand-name">מועדון צלילה דיפ סיאם</span>
+          </Link>
+          <div className="lb-nav-end">
+            <a className="lb-ico ph" href={CLUB_TEL} aria-label="טלפון"><Phone className="h-4 w-4" aria-hidden /></a>
+            <a className="lb-ico wa" href={CLUB_WA} aria-label="וואטסאפ"><WhatsIcon /></a>
+            <div className="lb-auth-slot"><AccessControls tone="pills" /></div>
+          </div>
+        </header>
+        <div className="lb-auth-below"><AccessControls tone="pills" /></div>
+      </div>
+
+      <div className="lb-wrap">
+        <nav className="lb-crumbs" aria-label="פירורי לחם">
+          <div className="lb-trail">
+            <Link href="/deepsiam">מועדון צלילה דיפ סיאם</Link>
+            <span className="sep">‹</span>
+            <Link href="/deepsiam/promotions">לינה באילת</Link>
+            <span className="sep">‹</span>
+            <b>הזמנת לינה</b>
+          </div>
+          <Link className="lb-back" href="/">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 6l6 6-6 6" /></svg>
+            אטרקציות באילת 360
+          </Link>
+        </nav>
+
+        <section className="lb-head">
+          <div>
+            <h1>הזמנת לינה באילת</h1>
+            <p className="lb-lead">בוחרים תאריכים ואורחים, בוחרים יחידה ושולחים בקשת הזמנה — הכול כאן באתר. הצוות חוזר אליכם לאישור סופי.</p>
+            <span className="lb-note">הזמינות תאושר סופית מול המועדון. מחירי לינת הצוללים הם מחירי האתר; ללינה פרטית אין מחיר שמוצג כאן.</span>
+          </div>
+          <ShareIconButton label="שיתוף" onShare={() => share("/deepsiam/lodging-booking")} />
+        </section>
+
+        <ol className="lb-steps" aria-label="שלבי הזמנה">
+          {[
+            ["1", "תאריכים ואורחים"],
+            ["2", "בחירת יחידה"],
+            ["3", "פרטי הזמנה ואישור"],
+          ].map(([n, label], i) => {
+            const k = i + 1;
+            const cls = k < step ? "done" : k === step ? "cur" : "";
+            return <li key={n} className={cls}><b>{n}</b><span>{label}</span></li>;
+          })}
+        </ol>
+
+        <div className="lb-layout">
+          <main className="lb-main">
+            <div className="lb-sbar">
+              <div className="lb-sbar-in">
+                <button type="button" className={calOpen && !cout ? "lb-fld on" : "lb-fld"} onClick={() => setCalOpen(true)} aria-label="תאריך כניסה">
+                  <small>כניסה</small><strong>{cin ? fmtShort(cin) : "—"}</strong>
+                </button>
+                <span className="lb-nights">{nights ? `${nights} ${nights === 1 ? "לילה" : "לילות"}` : "בחרו יציאה"}</span>
+                <button type="button" className="lb-fld" onClick={() => setCalOpen(true)} aria-label="תאריך יציאה">
+                  <small>יציאה</small><strong>{cout ? fmtShort(cout) : "—"}</strong>
+                </button>
+                <div className="lb-gwrap">
+                  <button type="button" className={guestOpen ? "lb-fld on" : "lb-fld"} aria-haspopup="dialog" aria-expanded={guestOpen} onClick={() => setGuestOpen(o => !o)}>
+                    <small>אורחים</small><strong>{guestLabel()}</strong>
+                  </button>
+                  <div className={guestOpen ? "lb-gpop open" : "lb-gpop"} role="dialog" aria-label="בחירת אורחים">
+                    <div className="lb-gsheet-h"><b>אורחים ויחידות</b><button type="button" className="lb-gclose" onClick={() => setGuestOpen(false)}>אישור</button></div>
+                    {GUEST_ROWS.map(row => (
+                      <div className="lb-grow" key={row.key}>
+                        <div><b>{row.label}</b><small>{row.hint}</small></div>
+                        <div className="lb-stp">
+                          <button type="button" aria-label="הפחתה" disabled={guests[row.key] <= row.min} onClick={() => setGuest(row.key, -1)}>−</button>
+                          <output>{guests[row.key]}</output>
+                          <button type="button" aria-label="הוספה" disabled={guests[row.key] >= row.max} onClick={() => setGuest(row.key, 1)}>+</button>
+                        </div>
+                      </div>
+                    ))}
+                    <p className="lb-ghint">ילדים עד גיל 12 בתיאום מול הצוות, ואינם נכללים במחיר שמוצג.</p>
+                  </div>
+                </div>
+                <button type="button" className="lb-go" onClick={() => { setCalOpen(false); setGuestOpen(false); scrollToId("lb-tabs"); }}>הצגת יחידות</button>
+              </div>
+            </div>
+
+            <section className="lb-cal" hidden={!calOpen} aria-label="בחירת תאריכים">
+              <div className="lb-cal-top">
+                <div className="lb-cal-ttl">
+                  <b>בחירת תאריכים</b>
+                  <span className="lb-minn">מינימום {MIN_NIGHTS} לילות</span>
+                </div>
+                <button type="button" className="lb-cbtn" onClick={() => setCalOpen(false)}>סגירה</button>
+              </div>
+              <div className="lb-presets">
+                {PRESETS.map(p => (
+                  <button key={p.n} type="button" className={nights === p.n ? "on" : ""} onClick={() => applyPreset(p.n)}>{p.label}</button>
+                ))}
+              </div>
+              <div className="lb-months">
+                {renderMonth(base.year, base.month, 0)}
+                {renderMonth(nextMonthDate.getFullYear(), nextMonthDate.getMonth(), 1)}
+              </div>
+              <div className="lb-cal-ft">
+                <p className="lb-cal-sum">
+                  {cin && cout ? `${nights} לילות · ${fmtShort(cin)} ← ${fmtShort(cout)}` : cin ? "בחרו תאריך יציאה" : "בחרו תאריך כניסה"}
+                </p>
+              </div>
+              <p className="lb-cal-note">הזמינות תאושר סופית מול המועדון.</p>
+              <p className="lb-cal-msg" role="status">{calMsg}</p>
+            </section>
+
+            <div className="lb-tabs" id="lb-tabs" role="tablist">
+              {([
+                ["all", "הכול", counts.all],
+                ["dive", "לינת צוללים", counts.dive],
+                ["private", "לינה פרטית", counts.private],
+              ] as const).map(([id, label, n]) => (
+                <button key={id} type="button" role="tab" className={cat === id ? "lb-tab on" : "lb-tab"} aria-selected={cat === id} onClick={() => setCat(id)}>
+                  {label} <em>{n}</em>
+                </button>
+              ))}
+            </div>
+
+            <div className="lb-units">
+              {visible.map(u => {
+                const ti = thumbs[u.id] ?? 0;
+                const photo = u.images[ti] || u.images[0];
+                const selected = unitId === u.id;
+                const cap = u.kind === "private" ? capOf(u.note) : null;
+                const over = cap != null && headcount > cap * guests.rooms;
+                return (
+                  <article key={u.id} className={selected ? "lb-unit sel" : "lb-unit"} id={`u-${u.id}`}>
+                    <div className="lb-ph">{photo ? <img src={photo} alt={u.name} /> : null}</div>
+                    {u.images.length > 1 && (
+                      <div className="lb-thumbs">
+                        {u.images.slice(0, 4).map((src, i) => (
+                          <button key={src} type="button" className={i === ti ? "on" : ""} aria-label={`תמונה ${i + 1}`} onClick={() => setThumbs(t => ({ ...t, [u.id]: i }))}>
+                            <img src={src} alt="" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <div className="lb-ubd">
+                      <div className="lb-utop">
+                        <span className={u.kind === "private" ? "lb-cat pv" : "lb-cat"}>{u.kind === "dive" ? "לינת צוללים" : "לינה פרטית"}</span>
+                        <ShareIconButton small label={`שיתוף ${u.name}`} onShare={() => share(u.path)} />
+                      </div>
+                      <h3><Link href={u.path}>{u.name}</Link></h3>
+                      <p className="lb-unote">{u.note}</p>
+                      {u.amenities.length > 0 && (
+                        <div className="lb-ams">{u.amenities.map(a => <span className="lb-am" key={a}>{a}</span>)}</div>
+                      )}
+                      <p className="lb-soft">{over ? `מעל הקיבולת שמופיעה באתר (${cap} אורחים ליחידה). הצוות יאשר אם אפשר.` : "הזמינות תאושר סופית מול המועדון"}</p>
+                      <div className="lb-pb">
+                        {u.kind === "dive" ? (
+                          <>
+                            {u.packagePrice != null && (
+                              <div className="r mem"><span>{u.packageLabel} ללילה<small>מחיר באתר</small></span><span>{nis(u.packagePrice)}</span></div>
+                            )}
+                            {u.listPrice != null && (
+                              <div className="r"><span>מחירון ללילה<small>מחיר באתר</small></span><span>{nis(u.listPrice)}</span></div>
+                            )}
+                            <p className="fn">מחיר ללילה מהאתר. הסכום הסופי והזמינות יאושרו מול המועדון.</p>
+                          </>
+                        ) : (
+                          <>
+                            <div className="r ask"><span>מחיר</span><span>מחיר באישור מול המועדון</span></div>
+                            <p className="fn">אין מחיר ללילה שמוצג ליחידה הזו באתר. המועדון יאשר מחיר לפי התאריכים.</p>
+                          </>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className="lb-choose"
+                        disabled={!cin || !cout}
+                        onClick={() => { setUnitId(u.id); showToast("היחידה נוספה לסיכום הבקשה"); }}
+                      >
+                        {selected ? "נבחרה ✓ · בחירה לבקשה" : "בחירה לבקשה"}
+                      </button>
+                      {u.buyUrl && (
+                        <a className="lb-buy" href={u.buyUrl} target="_blank" rel="noopener noreferrer">
+                          {u.buyLabel}
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17L17 7M9 7h8v8" /></svg>
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <section className="lb-form" id="lb-form">
+              {done ? (
+                <div className="lb-done" data-testid="lodging-confirmation">
+                  <div className="lb-done-ic" aria-hidden>
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  </div>
+                  <h3>בקשת ההזמנה נשמרה</h3>
+                  <p>הצוות יחזור אליכם לאישור זמינות ומחיר סופיים. אפשר גם לשלוח את הסיכום עכשיו לוואטסאפ של המועדון.</p>
+                  <div className="lb-ref" dir="ltr">{done.reference}</div>
+                  <pre className="lb-summary">{done.summary}</pre>
+                  <div className="lb-done-acts">
+                    <a className="lb-wa-go" href={whatsappHref(done.summary)} target="_blank" rel="noopener noreferrer">שלחו את הבקשה בוואטסאפ למועדון</a>
+                    <a className="lb-call-go" href={CLUB_TEL}><Phone className="h-5 w-5" aria-hidden /> שיחה למועדון · 054-2444505</a>
+                    <div className="lb-done-links">
+                      <Link className="lb-btn-s" href="/deepsiam/promotions">חזרה ללינה באילת</Link>
+                      <button type="button" className="lb-btn-s alt" onClick={reset}>בקשה חדשה</button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <h2>פרטי הזמנה ואישור</h2>
+                  <div className="lb-chosen">
+                    {ready && unit && cin && cout ? (
+                      <>
+                        <b>{unit.name}</b>
+                        {` · ${fmtLong(cin)} ← ${fmtLong(cout)} · ${nights} לילות · ${guestLabel()}`}
+                        {unit.kind === "dive" && unit.packagePrice != null ? ` · ${unit.packageLabel} ${nis(unit.packagePrice)} ללילה` : ""}
+                        {unit.kind === "dive" && unit.listPrice != null ? ` · מחירון ${nis(unit.listPrice)} ללילה` : ""}
+                        {unit.kind === "private" ? " · מחיר באישור מול המועדון" : ""}
+                      </>
+                    ) : "בחרו תאריכים ויחידה כדי להמשיך."}
+                  </div>
+                  <form onSubmit={submit} noValidate>
+                    <div className="lb-fgrid">
+                      <label>שם מלא<input name="name" autoComplete="name" required placeholder="שם ושם משפחה" className={bad.name ? "bad" : ""} /></label>
+                      <label>טלפון<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="05X-XXXXXXX" dir="ltr" className={bad.phone ? "bad" : ""} /></label>
+                      <label>אימייל <span className="lb-opt">(לא חובה)</span><input name="email" type="email" autoComplete="email" placeholder="name@example.com" dir="ltr" className={bad.email ? "bad" : ""} /></label>
+                      <label>דרגת הסמכה
+                        <select name="cert" defaultValue={CERT_LEVELS[0]}>
+                          {CERT_LEVELS.map(c => <option key={c}>{c}</option>)}
+                        </select>
+                      </label>
+                      <label className="full">הערות לצוות<textarea name="notes" rows={3} placeholder="לדוגמה: מגיעים לקורס צלילה, צריכים מקום לאחסון ציוד" /></label>
+                    </div>
+                    <label className="lb-chk">
+                      <input type="checkbox" name="ok" className={bad.ok ? "bad" : ""} />
+                      <span>מאשר/ת שצוות Deep Siam יחזור אליי לאישור זמינות ומחיר סופיים</span>
+                    </label>
+                    {formError && <p className="lb-err" role="alert">{formError}</p>}
+                    <button className="lb-submit" type="submit" disabled={!ready || sending}>{sending ? "שולחים…" : "שליחת בקשת הזמנה"}</button>
+                  </form>
+                </>
+              )}
+            </section>
+          </main>
+
+          <aside className="lb-side">
+            <div className="lb-sum">
+              <h2>סיכום הבקשה</h2>
+              {unit ? (
+                <>
+                  <div className="lb-su">
+                    {unit.images[0] ? <img src={unit.images[0]} alt="" /> : null}
+                    <div><b>{unit.name}</b><small>{unit.kind === "dive" ? "לינת צוללים" : "לינה פרטית"}</small></div>
+                  </div>
+                  <dl>
+                    <div><dt>כניסה</dt><dd>{cin ? fmtLong(cin) : "—"}</dd></div>
+                    <div><dt>יציאה</dt><dd>{cout ? fmtLong(cout) : "—"}</dd></div>
+                    <div><dt>לילות</dt><dd>{nights || "—"}</dd></div>
+                    <div><dt>אורחים</dt><dd>{guestLabel()}{unit.kind === "private" ? ` · ${guests.rooms} יח׳` : ""}</dd></div>
+                  </dl>
+                  <div className="t">
+                    <span>{unit.kind === "dive" ? (unit.packageLabel ?? "מחירון") : "מחיר"}</span>
+                    <b>{unit.kind === "dive" && unit.packagePrice != null ? `${nis(unit.packagePrice)} ללילה` : unit.kind === "dive" && unit.listPrice != null ? `${nis(unit.listPrice)} ללילה` : "באישור מול המועדון"}</b>
+                  </div>
+                  {unit.kind === "dive" && unit.listPrice != null && <p className="sn">מחירון {nis(unit.listPrice)} ללילה. הסכום הסופי יאושר מול המועדון.</p>}
+                  {unit.kind === "private" && <p className="sn">אין מחיר ללילה שמוצג ליחידה הזו. המחיר והזמינות יאושרו מול המועדון.</p>}
+                </>
+              ) : <div className="lb-empty">טרם נבחרה יחידה. בחרו יחידה מהרשימה כדי לראות סיכום.</div>}
+              <button type="button" className="lb-cta" disabled={!ready} onClick={() => scrollToId("lb-form")}>המשך לפרטי הזמנה</button>
+            </div>
+            <div className="lb-help">
+              <b>צריכים עזרה בהזמנה?</b>
+              <div className="lb-help-a">
+                <a className="pill lb-h-ph" href={CLUB_TEL}>054-2444505</a>
+                <a className="pill lb-h-wa" href={CLUB_WA} target="_blank" rel="noopener noreferrer">וואטסאפ</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div className="lb-bbar">
+        <div className="lb-bb-info"><strong>{unit ? barPrice : "—"}</strong><span>{barSub}</span></div>
+        <button type="button" className="lb-bb-go" disabled={!ready} onClick={() => scrollToId("lb-form")}>המשך להזמנה</button>
+      </div>
+      <button type="button" className={guestOpen ? "lb-gback on" : "lb-gback"} aria-label="סגירה" onClick={() => setGuestOpen(false)} />
+      <a className="lb-fab ph" href={CLUB_TEL} aria-label="טלפון"><Phone className="h-6 w-6" aria-hidden /></a>
+      <a className="lb-fab wa" href={CLUB_WA} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ"><WhatsIcon /></a>
+      <div className={toast ? "lb-toast on" : "lb-toast"} role="status">{toast}</div>
+    </div>
+  );
+}

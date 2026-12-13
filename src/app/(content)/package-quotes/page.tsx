@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown, FileText } from "lucide-react";
+import { lodgingReference } from "@/app/(content)/deepsiam/lodgingReference";
 
 interface Quote {
   id: string;
@@ -28,6 +29,8 @@ interface Quote {
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+const isLodging = (q: Quote) => q.format === "lodging";
 
 const announceUnread = (n: number) =>
   window.dispatchEvent(new CustomEvent("package-quotes-unread", { detail: n }));
@@ -73,6 +76,7 @@ export default function PackageQuotesPage() {
       {quotes?.map(q => {
         const open = openId === q.id;
         const fresh = !q.viewedAt;
+        const lodging = isLodging(q);
         return (
           <article
             key={q.id}
@@ -94,28 +98,29 @@ export default function PackageQuotesPage() {
               </span>
               <span className="flex shrink-0 items-center gap-1.5">
                 <span className="flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2 py-0.5 text-xs font-black text-[#C2410C]">
-                  <FileText className="h-3.5 w-3.5" /> {q.format === "pdf" ? "PDF" : "Word"}
+                  <FileText className="h-3.5 w-3.5" /> {lodging ? "לינה" : q.format === "pdf" ? "PDF" : "Word"}
                 </span>
                 <ChevronDown className={`h-4 w-4 text-[#94A3B8] transition-transform ${open ? "rotate-180" : ""}`} />
               </span>
             </button>
             <p className="text-xs font-bold text-[#475569]" data-testid="quote-agent-line">
-              {q.requesterType === "visitor" ? <b className="text-[#7C3AED]">מבקר (ללא קוד סוכן)</b> : q.agentCode ? <>סוכן · קוד <span dir="ltr">{q.agentCode}</span></> : "ללא קוד סוכן (בקשה ישנה)"}
+              {lodging ? <b className="text-[#2E5763]">בקשת לינה</b> : q.requesterType === "visitor" ? <b className="text-[#7C3AED]">מבקר (ללא קוד סוכן)</b> : q.agentCode ? <>סוכן · קוד <span dir="ltr">{q.agentCode}</span></> : "ללא קוד סוכן (בקשה ישנה)"}
               {q.agentPhone && <> · <span dir="ltr">{q.agentPhone}</span></>}
             </p>
             <p className="text-xs font-bold text-[#64748B]">
-              {when(q.createdAt)} · {q.itemCount} פריטים · ₪{q.totalFixed.toLocaleString("en-US")}
-              {q.agentCode ? "" : " במחירי האתר"}
+              {lodging
+                ? `${when(q.createdAt)} · ${q.dates ?? ""} · ${q.days ?? ""} לילות · ${lodgingReference(q.id)}`
+                : <>{when(q.createdAt)} · {q.itemCount} פריטים · ₪{q.totalFixed.toLocaleString("en-US")}{q.agentCode ? "" : " במחירי האתר"}</>}
             </p>
             {open && (
               <div className="mt-1 flex flex-col gap-1 border-t border-[#E2E8F0] pt-2">
                 <div className="flex flex-col gap-0.5 rounded-xl bg-[#FFF7ED] p-2 text-sm font-semibold text-[#334155]" data-testid="quote-agent-details">
-                  <span className="text-xs font-black text-[#C2410C]">{q.requesterType === "visitor" ? "מבקר (ללא קוד סוכן)" : "פרטי הסוכן"}</span>
+                  <span className="text-xs font-black text-[#C2410C]">{lodging ? "בקשת לינה" : q.requesterType === "visitor" ? "מבקר (ללא קוד סוכן)" : "פרטי הסוכן"}</span>
                   <span>שם: <b>{q.agentName}</b></span>
                   {q.requesterType === "visitor" ? (
                     <>
                       <span>טלפון נייד: <b dir="ltr">{q.agentPhone}</b></span>
-                      <span>מייל: <b dir="ltr">{q.agentEmail}</b></span>
+                      {q.agentEmail && <span>מייל: <b dir="ltr">{q.agentEmail}</b></span>}
                     </>
                   ) : (
                     <span>קוד סוכן: {q.agentCode ? <b dir="ltr">{q.agentCode}</b> : "אין (בקשה ישנה)"}</span>
@@ -127,7 +132,9 @@ export default function PackageQuotesPage() {
                   {q.agentCode && <span className="text-[#C2410C]">{q.priceList === 3 ? "מחיר סוכן" : q.priceList === 2 ? "מחיר לקוח" : "מחיר צרכן"}</span>}
                 </div>
                 <p className="text-xs font-semibold text-[#64748B]">
-                  {[q.groupType, q.tier, q.people && `${q.people} אנשים`, q.dates, q.days, q.hours].filter(Boolean).join(" · ")}
+                  {lodging
+                    ? [q.groupType, q.tier, q.people, q.dates, q.days && `${q.days} לילות`].filter(Boolean).join(" · ")
+                    : [q.groupType, q.tier, q.people && `${q.people} אנשים`, q.dates, q.days, q.hours].filter(Boolean).join(" · ")}
                 </p>
                 {Array.isArray(q.items) && q.items.length > 0 && (
                   <ul className="flex flex-col gap-1" data-testid="quote-items">
@@ -135,12 +142,13 @@ export default function PackageQuotesPage() {
                       <li key={item.id || i} className="rounded-lg bg-[#F8FAFC] px-2 py-1.5 text-sm">
                         <span className="font-extrabold text-[#0F172A]">{item.name}</span>
                         {item.price != null && <span className="font-black text-[#C2410C]" dir="ltr"> · ₪{item.price.toLocaleString("en-US")}</span>}
-                        {item.note?.trim() && <p className="mt-0.5 text-xs font-semibold text-[#334155]" data-testid="request-item-note">הערות פריט: {item.note}</p>}
+                        {item.note?.trim() && <p className="mt-0.5 whitespace-pre-wrap text-xs font-semibold text-[#334155]" data-testid="request-item-note">{lodging ? item.note : `הערות פריט: ${item.note}`}</p>}
                       </li>
                     ))}
                   </ul>
                 )}
-                <a href={q.packageUrl} target="_blank" rel="noopener noreferrer" className="self-start text-xs font-bold text-[#F95C19] underline">לחבילה</a>
+                {lodging && <p className="text-xs font-black text-[#2E5763]" dir="ltr">{lodgingReference(q.id)}</p>}
+                <a href={q.packageUrl} target="_blank" rel="noopener noreferrer" className="self-start text-xs font-bold text-[#F95C19] underline">{lodging ? "למודול ההזמנה" : "לחבילה"}</a>
               </div>
             )}
           </article>

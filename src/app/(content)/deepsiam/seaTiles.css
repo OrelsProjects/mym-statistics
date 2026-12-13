@@ -103,6 +103,40 @@
   aspect-ratio: 16 / 10;
 }
 
+/* Promotions entry into the internal lodging request. Stays on this site. */
+.ds-lodge-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  text-decoration: none;
+  color: #16424b;
+  background: linear-gradient(180deg, #e3f5f4 0%, #fce9e1 100%);
+  border: 1.5px solid rgba(8, 132, 168, 0.45);
+  box-shadow: 0 8px 20px rgba(10, 100, 130, 0.08);
+}
+.ds-lodge-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ds-lodge-copy b { font-size: 18px; font-weight: 800; color: #2e5763; }
+.ds-lodge-copy small { font-size: 13px; font-weight: 600; color: #4e6870; line-height: 1.4; }
+.ds-lodge-go {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #2e5763;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 820px) {
+  .ds-lodge-cta { align-items: stretch; flex-direction: column; }
+  .ds-lodge-go { justify-content: center; }
+}
+
 @media (max-width: 820px) {
   .ds-tile-mast { padding: 9px 8px 14px; }
   .ds-tile-kicker { font-size: 13.5px; gap: 5px; }
