@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isIndexableDeepSiamPath, seoForPath } from "../catalog";
+import { lodgingJsonLd } from "../lodgingJsonLd";
 import { deepsiamShare } from "@/lib/deepsiamOg";
 import { deepsiamCanonical } from "@/lib/agentsSeo";
+import { jsonLdHtml } from "@/lib/seoJsonLd";
 import { PathView } from "../pages";
 
 // ~1,500 pages: rendered on first visit and then cached, instead of all at build time.
@@ -35,5 +37,11 @@ export default function DeepSiamPath({ params }: { params: { slug: string[] } })
   const path = "/deepsiam/" + params.slug.map(decodeURIComponent).join("/");
   const view = PathView({ path });
   if (!view) notFound();
-  return view;
+  const jsonLd = lodgingJsonLd(path);
+  return (
+    <>
+      {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} /> : null}
+      {view}
+    </>
+  );
 }

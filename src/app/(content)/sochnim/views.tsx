@@ -126,7 +126,32 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
 /** Public price level copied from deeptours.co.il ("רמת מחירים"), used when sochnim.net shows no price. */
 export const levelOf = (p: Product) => p.priceLevel ?? p.dt?.priceLevel ?? null;
 
-export function ContentBlocks({ blocks }: { blocks: Block[] }) {
+/** First occurrence of each anchor phrase becomes an internal link. External "a" blocks stay external. */
+function linkedText(text: string, links: { text: string; href: string }[] | undefined, base?: string) {
+  if (!links?.length) return text;
+  const sorted = [...links].sort((a, b) => b.text.length - a.text.length);
+  type Part = { t: string; href?: string };
+  let parts: Part[] = [{ t: text }];
+  for (const link of sorted) {
+    if (!link.text || !link.href) continue;
+    const next: Part[] = [];
+    for (const part of parts) {
+      if (part.href) { next.push(part); continue; }
+      const i = part.t.indexOf(link.text);
+      if (i < 0) { next.push(part); continue; }
+      if (i > 0) next.push({ t: part.t.slice(0, i) });
+      next.push({ t: link.text, href: link.href });
+      const rest = part.t.slice(i + link.text.length);
+      if (rest) next.push({ t: rest });
+    }
+    parts = next;
+  }
+  return parts.map((part, i) => part.href
+    ? <Link key={i} href={L(part.href, base)} className="font-bold text-[#0284C7] underline">{part.t}</Link>
+    : <span key={i}>{part.t}</span>);
+}
+
+export function ContentBlocks({ blocks, base }: { blocks: Block[]; base?: string }) {
   const out: React.ReactNode[] = [];
   let list: string[] = [];
   const flush = (k: number) => {
@@ -143,7 +168,7 @@ export function ContentBlocks({ blocks }: { blocks: Block[] }) {
         {b.text} <ExternalLink className="h-3.5 w-3.5" />
       </a>,
     );
-    else out.push(<p key={k} className="whitespace-pre-line">{b.text}</p>);
+    else out.push(<p key={k} className="whitespace-pre-line">{linkedText(b.text, b.links, base)}</p>);
   });
   flush(blocks.length);
   return <div className="flex flex-col gap-2 text-[0.95rem] leading-relaxed text-[#334155]">{out}</div>;
@@ -249,7 +274,7 @@ function InfoLink({ i, base }: { i: InfoPage; base?: string }) {
   );
 }
 
-export function InfoView({ i, standalone }: { i: InfoPage; standalone?: boolean }) {
+export function InfoView({ i, standalone, base }: { i: InfoPage; standalone?: boolean; base?: string }) {
   return (
     <div className="flex flex-col gap-4">
       {i.images.length > 0 && <Gallery images={i.images} alt={i.title} alts={galleryAlts(i.images, i.title)} />}
@@ -281,11 +306,13 @@ export function InfoView({ i, standalone }: { i: InfoPage; standalone?: boolean 
           )}
         </p>
       )}
-      {i.seo?.intro?.length ? <section className={card}><ContentBlocks blocks={i.seo.intro} /></section> : null}
-      {i.content.length > 0 && <section className={card}><ContentBlocks blocks={i.content} /></section>}
-      <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
-        המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />
-      </a>
+      {i.seo?.intro?.length ? <section className={card}><ContentBlocks blocks={i.seo.intro} base={base} /></section> : null}
+      {i.content.length > 0 && <section className={card}><ContentBlocks blocks={i.content} base={base} /></section>}
+      {i.source ? (
+        <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
+          המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      ) : null}
     </div>
   );
 }
@@ -317,10 +344,10 @@ export function CategoryView({ c, title, base, removed }: { c: Category; title: 
         </div>
       )}
       {c.seo?.intro?.length ? (
-        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={c.seo.intro} /></section>
+        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={c.seo.intro} base={base} /></section>
       ) : null}
       {c.intro && c.intro.length > 0 && (
-        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={c.intro} /></section>
+        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={c.intro} base={base} /></section>
       )}
       {c.iframe && (
         <section className="flex flex-col items-center gap-3 rounded-[1.5rem] bg-white px-5 py-8 text-center ring-1 ring-[#E2E8F0]">

@@ -4,7 +4,7 @@ import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import Gallery from "../sochnim/gallery";
-import { DISCOUNT_LABEL, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
+import { DISCOUNT_LABEL, PRIVATE_LODGING_IDS, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
 import { DiscountWhoLink } from "./DiscountWhoLink";
 import "./seaTiles.css";
 import { crumbsInScope } from "./categoryShare";
@@ -210,7 +210,31 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
   );
 }
 
-export function ContentBlocks({ blocks }: { blocks: Block[] }) {
+function linkedText(text: string, links: { text: string; href: string }[] | undefined, base?: string) {
+  if (!links?.length) return text;
+  const sorted = [...links].sort((a, b) => b.text.length - a.text.length);
+  type Part = { t: string; href?: string };
+  let parts: Part[] = [{ t: text }];
+  for (const link of sorted) {
+    if (!link.text || !link.href) continue;
+    const next: Part[] = [];
+    for (const part of parts) {
+      if (part.href) { next.push(part); continue; }
+      const i = part.t.indexOf(link.text);
+      if (i < 0) { next.push(part); continue; }
+      if (i > 0) next.push({ t: part.t.slice(0, i) });
+      next.push({ t: link.text, href: link.href });
+      const rest = part.t.slice(i + link.text.length);
+      if (rest) next.push({ t: rest });
+    }
+    parts = next;
+  }
+  return parts.map((part, i) => part.href
+    ? <Link key={i} href={L(part.href, base)} className="font-bold text-[#0369A1] underline">{part.t}</Link>
+    : <span key={i}>{part.t}</span>);
+}
+
+export function ContentBlocks({ blocks, base }: { blocks: Block[]; base?: string }) {
   const out: React.ReactNode[] = [];
   let list: string[] = [];
   const flush = (k: number) => {
@@ -222,7 +246,7 @@ export function ContentBlocks({ blocks }: { blocks: Block[] }) {
     flush(k);
     if (b.t === "h") out.push(<h2 key={k} className="pt-2 text-lg font-black leading-snug text-[#06485c]">{b.text}</h2>);
     else if (b.t === "h3") out.push(<h3 key={k} className="pt-1 text-base font-extrabold text-[#06485c]">{b.text}</h3>);
-    else out.push(<p key={k} className="whitespace-pre-line">{b.text}</p>);
+    else out.push(<p key={k} className="whitespace-pre-line">{linkedText(b.text, b.links, base)}</p>);
   });
   flush(blocks.length);
   return <div className="flex flex-col gap-2 text-[0.95rem] leading-relaxed text-[#334155]">{out}</div>;
@@ -251,7 +275,7 @@ export function ProductDetail({ p, standalone, base }: { p: Product; standalone?
         </div>
       </section>
       <CourseFacts facts={courseFactsOf(p.id)} />
-      {p.content.length > 0 && <section className={card}><ContentBlocks blocks={p.content} /></section>}
+      {p.content.length > 0 && <section className={card}><ContentBlocks blocks={p.content} base={base} /></section>}
       {p.id === "ede850a9" && <PackageComparison base={base} />}
       {isInsurance(p) && <InsuranceLinks current={p} />}
       <a href="tel:0542444505" className="ds-help">
@@ -289,7 +313,7 @@ function InsuranceLinks({ current }: { current: Product }) {
 }
 
 export function CategoryView({ c, base }: { c: Category; base?: string }) {
-  const list = productsOf(c);
+  const list = productsOf(c).filter(p => !PRIVATE_LODGING_IDS.has(p.id));
   const subs = c.subs.filter(s => getCategory(s.path) && !getCategory(s.path).missing);
   return (
     <div className="flex flex-col gap-4">
@@ -307,7 +331,7 @@ export function CategoryView({ c, base }: { c: Category; base?: string }) {
           {subs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.banner} base={base} />)}
         </div>
       )}
-      {c.intro && c.intro.length > 0 && <section className="ds-note"><ContentBlocks blocks={c.intro} /></section>}
+      {c.intro && c.intro.length > 0 && <section className="ds-note"><ContentBlocks blocks={c.intro} base={base} /></section>}
       {list.length > 0 && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{list.map(p => <ProductCard key={p.id} p={p} base={base} />)}</div>}
       {!subs.length && !list.length && !(c.intro && c.intro.length) && (
         <p className="ds-note text-center text-sm font-semibold text-[#3d7384]">אין כרגע מוצרים בקטגוריה הזו באתר המקורי.</p>

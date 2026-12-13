@@ -1,6 +1,7 @@
 import React from "react";
-import { CATALOG, CATALOG_SHARE_TOKEN, HOME_SEO, getCategory, getInfoByPath, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
+import { CATALOG, CATALOG_SHARE_TOKEN, CONSUMER_PRICES_PATH, HOME_SEO, getCategory, getInfoByPath, getProductByPath, homeTiles, infoSeo, searchIndex, titleOf } from "./catalog";
 import { CategoryTile, CategoryView, ContentBlocks, Crumbs, InfoView, ProductDetail, SochnimHeader } from "./views";
+import { ConsumerPriceList } from "./consumerPrices";
 import SearchBox from "./searchBox";
 import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { packageItems } from "./packageItems";
@@ -16,7 +17,7 @@ export async function HomeView({ base }: { base?: string }) {
       {!base && <AgentCircleRow />}
       <SochnimHeader title={HOME_SEO.h1} subtitle={`${total} מוצרים ב־${secs.length} מדורים`} homeHref={base ?? "/sochnim"} />
       {HOME_SEO.intro?.length ? (
-        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={HOME_SEO.intro} /></section>
+        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={HOME_SEO.intro} base={base} /></section>
       ) : null}
       <SearchBox
         items={searchIndex().filter(i => !removed.has(i.id))}
@@ -47,8 +48,22 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
     if (removed.has(product.id)) return null;
     return wrap(<><Crumbs path={path} base={base} /><ProductDetail p={product} standalone={!!base} /></>);
   }
+  if (path === CONSUMER_PRICES_PATH) {
+    const seo = infoSeo("consumer-prices");
+    if (!seo) return null;
+    return wrap(
+      <>
+        <SochnimHeader title={seo.h1} small homeHref={base ?? "/sochnim"} />
+        <Crumbs path={path} base={base} />
+        {seo.intro?.length ? (
+          <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={seo.intro} base={base} /></section>
+        ) : null}
+        <ConsumerPriceList base={base} removed={removed} />
+      </>,
+    );
+  }
   const info = getInfoByPath(path);
-  if (info) return wrap(<><SochnimHeader title={info.seo?.h1 ?? info.title} small homeHref={base ?? "/sochnim"} /><Crumbs path={path} base={base} /><InfoView i={info} /></>);
+  if (info) return wrap(<><SochnimHeader title={info.seo?.h1 ?? info.title} small homeHref={base ?? "/sochnim"} /><Crumbs path={path} base={base} /><InfoView i={info} base={base} /></>);
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const title = titleOf(path);
@@ -56,5 +71,6 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
 }
 
 export function titleForPath(path: string) {
+  if (path === CONSUMER_PRICES_PATH) return infoSeo("consumer-prices")?.h1 ?? "מחירון לצרכן";
   return getProductByPath(path)?.name ?? getInfoByPath(path)?.title ?? (getCategory(path) ? titleOf(path) : "אתר סוכנים");
 }

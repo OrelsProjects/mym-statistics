@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronLeft, ExternalLink, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
-import { CATALOG, CATALOG_SHARE_TOKEN, HOME_SEO, INFO_BY_ID, countProducts, coverOf, getCategory, getInfoByPath, getProductByPath, homeTiles, productsOf, promotedOf, searchIndex, titleOf, type Block, type Category, type InfoPage, type Product } from "@/app/(content)/sochnim/catalog";
+import { CATALOG, CATALOG_SHARE_TOKEN, CONSUMER_PRICES_PATH, HOME_SEO, INFO_BY_ID, countProducts, coverOf, getCategory, getInfoByPath, getProductByPath, homeTiles, infoSeo, productsOf, promotedOf, searchIndex, titleOf, type Block, type Category, type InfoPage, type Product } from "@/app/(content)/sochnim/catalog";
+import { ConsumerPriceList } from "@/app/(content)/sochnim/consumerPrices";
 import { ContentBlocks, Crumbs, L, levelOf } from "@/app/(content)/sochnim/views";
 import { packageItems } from "@/app/(content)/sochnim/packageItems";
 import PackageBuilder from "@/app/(content)/sochnim/packageBuilder";
@@ -123,8 +124,8 @@ function Heading({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
-const TextCard = ({ blocks }: { blocks: Block[] }) => (
-  <section className={`${card} ipad-cols`}><ContentBlocks blocks={blocks} /></section>
+const TextCard = ({ blocks, base }: { blocks: Block[]; base?: string }) => (
+  <section className={`${card} ipad-cols`}><ContentBlocks blocks={blocks} base={base} /></section>
 );
 
 export async function IpadHome({ base }: { base: string }) {
@@ -137,7 +138,7 @@ export async function IpadHome({ base }: { base: string }) {
         <div className={`${card} flex min-w-0 flex-1 flex-col justify-center gap-3`}>
           <h1 className="text-4xl font-black leading-tight text-[#0F172A]">{HOME_SEO.h1}</h1>
           <p className="text-base font-semibold text-[#64748B]">{`${total} מוצרים ב־${secs.length} מדורים`}</p>
-          {HOME_SEO.intro?.length ? <div className="text-[1.05rem]"><ContentBlocks blocks={HOME_SEO.intro} /></div> : null}
+          {HOME_SEO.intro?.length ? <div className="text-[1.05rem]"><ContentBlocks blocks={HOME_SEO.intro} base={base} /></div> : null}
         </div>
         <Link
           href={`${base}/package`}
@@ -176,8 +177,19 @@ export async function IpadPath({ path, base }: { path: string; base: string }) {
     const sec = sectionOf(product.categories?.[0] ?? "");
     return <Shell base={base} active={sec} crumbsFor={crumbPath}><ProductPage p={product} /></Shell>;
   }
+  if (path === CONSUMER_PRICES_PATH) {
+    const seo = infoSeo("consumer-prices");
+    if (!seo) return null;
+    return (
+      <Shell base={base} active="" crumbsFor={path}>
+        <Heading title={seo.h1} />
+        {seo.intro?.length ? <section className={card}><ContentBlocks blocks={seo.intro} base={base} /></section> : null}
+        <ConsumerPriceList base={base} removed={removed} />
+      </Shell>
+    );
+  }
   const info = getInfoByPath(path);
-  if (info) return <Shell base={base} active="" crumbsFor={path}><InfoPage_ i={info} /></Shell>;
+  if (info) return <Shell base={base} active="" crumbsFor={path}><InfoPage_ i={info} base={base} /></Shell>;
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const title = titleOf(path);
@@ -201,8 +213,8 @@ function CategoryPage({ c, title, base, removed }: { c: Category; title: string;
           {subs.map(s => <Tile key={s.path} path={s.path} title={s.title} image={s.banner} base={base} />)}
         </div>
       )}
-      {c.seo?.intro?.length ? <TextCard blocks={c.seo.intro} /> : null}
-      {c.intro && c.intro.length > 0 && <TextCard blocks={c.intro} />}
+      {c.seo?.intro?.length ? <TextCard blocks={c.seo.intro} base={base} /> : null}
+      {c.intro && c.intro.length > 0 && <TextCard blocks={c.intro} base={base} />}
       {c.iframe && (
         <section className={`${card} flex flex-col items-center gap-3 !py-8 text-center`}>
           <p className="text-base font-semibold text-[#64748B]">ההזמנה ב{title} נעשית במערכת הזמנות חיצונית באתר המקורי.</p>
@@ -297,7 +309,7 @@ function ProductPage({ p }: { p: Product }) {
   );
 }
 
-function InfoPage_({ i }: { i: InfoPage }) {
+function InfoPage_({ i, base }: { i: InfoPage; base: string }) {
   return (
     <>
       <Heading title={i.seo?.h1 ?? i.title} />
@@ -305,13 +317,15 @@ function InfoPage_({ i }: { i: InfoPage }) {
         {i.images.length > 0 && <IpadGallery images={i.images} alt={i.title} />}
         <div className="flex flex-col gap-4">
           <div className="flex justify-start"><ShareButton token={i.shareToken} title={i.title} basePath="/s" className="!min-h-16 !px-5 !text-lg" /></div>
-          {i.seo?.intro?.length ? <section className={card}><ContentBlocks blocks={i.seo.intro} /></section> : null}
+          {i.seo?.intro?.length ? <section className={card}><ContentBlocks blocks={i.seo.intro} base={base} /></section> : null}
         </div>
       </section>
-      {i.content.length > 0 && <TextCard blocks={i.content} />}
-      <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
-        המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />
-      </a>
+      {i.content.length > 0 && <TextCard blocks={i.content} base={base} />}
+      {i.source ? (
+        <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
+          המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      ) : null}
     </>
   );
 }

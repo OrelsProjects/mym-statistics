@@ -1,6 +1,7 @@
 import { readFileSync } from "fs";
 
 const deeptoursRedirects = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/redirects.json", import.meta.url), "utf8"));
+const pricelistSlugs = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/pricelist-slugs.json", import.meta.url), "utf8"));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -62,6 +63,28 @@ const nextConfig = {
       destination: `${publicCatalog}/accommodation-in-eilat`,
       permanent: true,
     }));
+    // PricelistItem URLs -> descriptive slugs. statusCode 301 (not Next's default 308).
+    const pricelistRedirects = Object.entries(pricelistSlugs).flatMap(([from, to]) => {
+      const relFrom = from.replace(/^\/sochnim/, "");
+      const relTo = to.replace(/^\/sochnim/, "");
+      return [
+        { source: from, destination: to, statusCode: 301 },
+        { source: `${publicCatalog}${relFrom}`, destination: `${publicCatalog}${relTo}`, statusCode: 301 },
+        { source: `${ipadCatalog}${relFrom}`, destination: `${ipadCatalog}${relTo}`, statusCode: 301 },
+      ];
+    });
+    const lodgingSlugRedirects = [
+      ["/deepsiam/promotions/jacobeilat/manual-signup", "/deepsiam/promotions/jacobeilat/divers-lodging-gold"],
+      ["/deepsiam/promotions/jacobeilat/PricelistItem5998570392884", "/deepsiam/promotions/jacobeilat/divers-lodging-savings"],
+    ].flatMap(([from, to]) => {
+      const relFrom = from.replace(/^\/deepsiam/, "");
+      const relTo = to.replace(/^\/deepsiam/, "");
+      return [
+        { source: from, destination: to, statusCode: 301 },
+        { source: `/c/Fw0rQxPXCGyD0LJofRKE1a_f${relFrom}`, destination: `/c/Fw0rQxPXCGyD0LJofRKE1a_f${relTo}`, statusCode: 301 },
+        { source: `/c/Ms6pVsiBslQqajdddDU0${relFrom}`, destination: `/c/Ms6pVsiBslQqajdddDU0${relTo}`, statusCode: 301 },
+      ];
+    });
     return [
       ...insuranceRedirects,
       { source: "/ipad", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
@@ -73,6 +96,8 @@ const nextConfig = {
         { source: `${publicWorkshops}${sub}`, destination: publicWorkshops, permanent: false },
       ]),
       ...deeptoursRedirects,
+      ...pricelistRedirects,
+      ...lodgingSlugRedirects,
       ...retiredLodgingRedirects,
       ...retiredShareRedirects,
       // Deep Siam lodging cleanup (Itzik, 10.12.2026; see deepsiam/data/catalog-edits.json):

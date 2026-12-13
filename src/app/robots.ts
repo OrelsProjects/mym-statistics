@@ -4,9 +4,10 @@ import { SITE_ORIGIN } from "@/lib/agentsSeo";
 
 /**
  * The public homepage (/) and the agents catalog are open to Google: /c/<agents token> (categories, products, info pages) and its iPad twin.
- * Everything private stays disallowed: price lists, quote/package/share pages, agent area, login, staff screens, /api,
- * Deep Siam (/deepsiam and every other /c/<token>). Google uses the longest matching rule, so the agents token wins over "/c/".
- * Catalog images under /sochnim/img etc. stay allowed even though "/sochnim" (logged-in agents area) is disallowed.
+ * Deep Siam lodging (/deepsiam/promotions) and diving insurance are open. Google uses the longest matching rule,
+ * so those Allow lines win over Disallow: /deepsiam, and the club-lodging Disallow wins over the promotions Allow.
+ * Everything else stays disallowed: price lists, quotes, agent area, login, staff screens, /api, other /deepsiam pages,
+ * and every other /c/<token>. Catalog images under /sochnim/img etc. stay allowed even though "/sochnim" is disallowed.
  */
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -28,13 +29,18 @@ export default function robots(): MetadataRoute.Robots {
           "/sochnim/deep-tours-logo",
           "/ds-og/",
           "/deepsiam/insurance",
+          "/deepsiam/promotions",
         ],
         disallow: [
           "/api/",
           "/c/",
           "/deepsiam",
+          // Club lodging (מיטל איזנברג). Longer than Allow: /deepsiam/promotions, so it stays closed.
+          "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839",
+          "/deepsiam/promotions/Accommodation-in-Eilat",
           "/sochnim",
           "/prices",
+          "/quotes",
           "/p/",
           "/k/",
           "/s/",

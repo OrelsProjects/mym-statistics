@@ -9,7 +9,7 @@ import seoOverrides from "./data/seo-overrides.json";
 import catalogEdits from "./data/catalog-edits.json";
 import bannerOverrides from "./data/category-banner-overrides.json";
 
-export type Block = { t: "h" | "h3" | "p" | "li"; text: string };
+export type Block = { t: "h" | "h3" | "p" | "li"; text: string; links?: { text: string; href: string }[] };
 export interface SubCat { title: string; banner: string | null; path: string }
 /** Our own SEO copy (data/seo-overrides.json), kept outside catalog.json so a recrawl doesn't wipe it. */
 export interface Seo { seoTitle: string; metaDescription: string; h1: string }
@@ -88,6 +88,17 @@ for (const path of EDITS.removeCategories) {
   for (const other of Object.values(CATALOG.categories)) other.subs = other.subs.filter(s => s.path !== path);
   CATALOG.tiles = CATALOG.tiles.filter(t => t.path !== path);
 }
+/** Descriptive paths for the two diver-lodging packages that are opened to Google. Old paths 301 here. */
+const LODGING_CANONICAL_PATHS: Record<string, string> = {
+  "10ca02d1": "/deepsiam/promotions/jacobeilat/divers-lodging-gold",
+  "493799e2": "/deepsiam/promotions/jacobeilat/divers-lodging-savings",
+};
+for (const [id, path] of Object.entries(LODGING_CANONICAL_PATHS)) {
+  const p = CATALOG.products[id];
+  if (p) p.path = path;
+}
+/** Club lodging (מיטל איזנברג). The URL stays for old links, but it is not indexed and not listed on lodging pages. */
+export const PRIVATE_LODGING_IDS = new Set(["94aa7e70"]);
 
 /**
  * Display names for three home categories. Paths stay the same, so links, slugs and queries do not change.
@@ -247,13 +258,28 @@ export const searchIndex = () =>
 export const allCatalogPaths = () => [...Object.values(CATALOG.categories).filter(c => !c.missing).map(c => c.path), ...PRODUCTS.map(p => p.path)];
 
 /**
- * Routes that may be indexed: diving insurance and lodging (לינה).
- * Every other /deepsiam path, including consumer-club prices, is noindex.
- * robots.txt is unchanged in this step; the tag is what keeps a later opening from exposing the rest.
+ * Routes that may be indexed: diving insurance, and Deep Siam lodging
+ * (the promotions section, its two categories, and the unit pages).
+ * Club lodging, removed categories, consumer-club prices and every other /deepsiam path stay noindex.
  */
 export function isIndexableDeepSiamPath(path: string): boolean {
-  return path === "/deepsiam/insurance" || path.startsWith("/deepsiam/insurance/")
-    || path === "/deepsiam/promotions" || path.startsWith("/deepsiam/promotions/");
+  if (path === "/deepsiam/insurance" || path.startsWith("/deepsiam/insurance/")) return true;
+  if (path.startsWith("/deepsiam/promotions/Accommodation-in-Eilat")) return false;
+  const product = getProductByPath(path);
+  if (product && PRIVATE_LODGING_IDS.has(product.id)) return false;
+  if (path === "/deepsiam/promotions" || path === "/deepsiam/promotions/jacobeilat" || path === "/deepsiam/promotions/lina-pratit") return true;
+  if (path.startsWith("/deepsiam/promotions/jacobeilat/") || path.startsWith("/deepsiam/promotions/lina-pratit/")) return !!product;
+  return false;
+}
+
+/** Lodging URLs that belong in the sitemap: the section, two categories, and indexable units. Insurance is separate. */
+export function indexableLodgingPaths(): string[] {
+  const paths = ["/deepsiam/promotions", "/deepsiam/promotions/jacobeilat", "/deepsiam/promotions/lina-pratit"];
+  for (const p of PRODUCTS) {
+    if (!p.path.startsWith("/deepsiam/promotions/")) continue;
+    if (isIndexableDeepSiamPath(p.path) && !paths.includes(p.path)) paths.push(p.path);
+  }
+  return paths;
 }
 
 /** <title> and meta description for a /deepsiam path (home, category or product); null for unknown paths. */

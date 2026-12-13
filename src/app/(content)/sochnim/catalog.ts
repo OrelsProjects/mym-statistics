@@ -7,8 +7,10 @@ import mergedRaw from "./data/merged.json";
 import routeImagesRaw from "./data/routeImages.json";
 import infoShareTokensRaw from "./data/infoShareTokens.json";
 import seoOverridesRaw from "./data/seo-overrides.json";
+import pricelistSlugs from "./data/pricelist-slugs.json";
 
-export type Block = { t: "h" | "h3" | "p" | "li" | "a"; text: string; href?: string };
+export type InlineLink = { text: string; href: string };
+export type Block = { t: "h" | "h3" | "p" | "li" | "a"; text: string; href?: string; links?: InlineLink[] };
 export interface SubCat { title: string; banner: string | null; path: string }
 /** Our own SEO copy (data/seo-overrides.json): <title>, meta description, H1 and a short intro written for this site. */
 export interface Seo { seoTitle: string; metaDescription: string; h1: string; intro?: Block[] }
@@ -99,6 +101,12 @@ export const CATALOG: Catalog = {
     ...MERGED.products,
   },
 };
+/** PricelistItem paths become descriptive slugs here (not in catalog.json), so a recrawl keeps the old path and the 301 still matches. */
+const PRICELIST_SLUGS = pricelistSlugs as Record<string, string>;
+for (const p of Object.values(CATALOG.products)) {
+  const next = PRICELIST_SLUGS[p.path];
+  if (next) p.path = next;
+}
 /** SEO copy is merged here (not in catalog.json), so a recrawl keeps it. Names, order, prices and agent prices are untouched. */
 const SEO = seoOverridesRaw as unknown as { home: Seo; categories: Record<string, Seo>; products: Record<string, Seo>; info: Record<string, Seo> };
 export const HOME_SEO: Seo = SEO.home;
@@ -125,7 +133,26 @@ export const INFO_BY_ID: Record<string, InfoPage> = Object.fromEntries(
     return [k, { ...page, images: [image], imageCredit: credit }];
   }),
 );
+/** Public "for agents" page. Kept here, like the SEO file, so a recrawl of merged.json does not delete it. */
+export const FOR_AGENTS_PATH = "/sochnim/more/for-agents";
+/** Public consumer price list. Not an info page: prices are read from the catalog at render, never hardcoded. */
+export const CONSUMER_PRICES_PATH = "/sochnim/more/consumer-prices";
+const forAgentsSeo = SEO.info["for-agents"];
+if (forAgentsSeo) {
+  INFO_BY_ID["for-agents"] = {
+    id: "for-agents",
+    kind: "page",
+    path: FOR_AGENTS_PATH,
+    source: "",
+    title: forAgentsSeo.h1,
+    content: [],
+    images: [],
+    shareToken: "kR7mQ2pL9xVw4nHs8YdA",
+    seo: forAgentsSeo,
+  };
+}
 export const INFO = Object.values(INFO_BY_ID);
+export const infoSeo = (id: string) => SEO.info[id];
 export const PRODUCTS = Object.values(CATALOG.products);
 const byPath = new Map(PRODUCTS.map(p => [p.path, p]));
 const byToken = new Map<string, Product>();
@@ -249,9 +276,11 @@ export function crumbs(path: string): { path: string; title: string }[] {
   const product = getProductByPath(path);
   let cat: string | null = product
     ? product.categories?.[0] ?? null
-    : getInfoByPath(path)
-      ? "/sochnim/more/info"
-      : parentOf(path);
+    : path === FOR_AGENTS_PATH || path === CONSUMER_PRICES_PATH
+      ? null
+      : getInfoByPath(path)
+        ? "/sochnim/more/info"
+        : parentOf(path);
   const chain: string[] = [];
   while (cat && !chain.includes(cat)) {
     if (getCategory(cat)) chain.unshift(cat);
@@ -274,11 +303,16 @@ export const allCatalogPaths = () => [
   ...Object.values(CATALOG.categories).filter(c => !c.missing).map(c => c.path),
   ...PRODUCTS.map(p => p.path),
   ...INFO.map(i => i.path),
+  CONSUMER_PRICES_PATH,
 ];
 
 /** <title> and meta description for a /sochnim path (home, category, product or info page); null for unknown paths. */
 export function seoForPath(path: string): { title: string; description?: string } | null {
   if (path === "/sochnim") return { title: HOME_SEO.seoTitle, description: HOME_SEO.metaDescription };
+  if (path === CONSUMER_PRICES_PATH) {
+    const e = SEO.info["consumer-prices"];
+    return e ? { title: e.seoTitle, description: e.metaDescription } : null;
+  }
   const e = getProductByPath(path)?.seo ?? getInfoByPath(path)?.seo ?? getCategory(path)?.seo;
   return e ? { title: e.seoTitle, description: e.metaDescription } : null;
 }
