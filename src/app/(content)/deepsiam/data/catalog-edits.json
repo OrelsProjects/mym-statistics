@@ -3,6 +3,6 @@
   "moveProducts": [
     { "id": "94aa7e70", "to": "/deepsiam/promotions/jacobeilat", "path": "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839" }
   ],
-  "removeProducts": ["f101d58d", "795ea223"],
+  "removeProducts": ["f101d58d", "795ea223", "2233"],
   "removeCategories": ["/deepsiam/promotions/Accommodation-in-Eilat"]
 }

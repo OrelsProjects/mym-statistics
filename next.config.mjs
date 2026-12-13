@@ -80,6 +80,11 @@ const nextConfig = {
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839", permanent: false },
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/:rest*", destination: "/deepsiam/promotions/jacobeilat", permanent: false },
       { source: "/deepsiam/promotions/jacobeilat/students-lodging", destination: "/deepsiam/promotions/jacobeilat", permanent: false },
+      // Deep Siam specialisations cleanup (Itzik, 13.12.2026): טכנאי אודייב IANTD (2233) was removed.
+      // Old product, public-catalog, and share URLs land on the specialisations category.
+      { source: "/deepsiam/diving-school/specialisations/PricelistItem17199112982233", destination: "/deepsiam/diving-school/specialisations", permanent: true },
+      { source: "/c/:token/diving-school/specialisations/PricelistItem17199112982233", destination: "/c/:token/diving-school/specialisations", permanent: true },
+      { source: "/s/Gqzx0SqEzllOxsE-ibAY", destination: "/deepsiam/diving-school/specialisations", permanent: true },
     ];
   },
   async headers() {
