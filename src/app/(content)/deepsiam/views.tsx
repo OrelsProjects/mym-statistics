@@ -11,8 +11,6 @@ import { crumbsInScope } from "./categoryShare";
 import { CourseFacts, courseFactsOf } from "./CourseFacts";
 import { PackageComparison } from "./ComparisonTable";
 
-export const BLUE = "#00B2DD";
-
 /** In the public catalog copy (/c/<token>) every internal /deepsiam link is rewritten to stay inside it. */
 export const L = (path: string, base?: string) => (base && path.startsWith(ROOT) ? base + path.slice(ROOT.length) : path);
 
@@ -36,25 +34,22 @@ function HeadingText({ text }: { text: string }) {
 
 export function DeepSiamHeader({ title, subtitle, small }: { title: string; subtitle?: string; small?: boolean }) {
   return (
-    <header className="rgb-ring rounded-[1.75rem]">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-[#06142A] px-4 pb-5 pt-4 text-white sm:px-5 sm:pt-5">
-        <div className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-[#00B2DD] opacity-30 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-[-5rem] right-0 h-52 w-52 rounded-full bg-[#F15F22] opacity-25 blur-3xl" />
-        <div className="relative flex min-w-0 flex-col gap-2">
-          <img
-            src="/images/logo-deepsiam.svg"
-            alt="Deep Siam"
-            width={280}
-            height={80}
-            decoding="async"
-            className="h-11 w-auto max-w-[10.5rem] self-start object-contain sm:h-12 sm:max-w-[12rem] md:h-14 md:max-w-[14rem]"
-          />
-          <p data-testid="site-title" className="max-w-full whitespace-nowrap text-[clamp(1.45rem,6.2vw,1.9rem)] font-black leading-tight text-white">
-            מועדון צלילה דיפ סיאם
-          </p>
-          <h1 className={`rgb-text max-w-full text-balance font-black leading-tight ${small ? "text-lg sm:text-2xl" : "text-lg sm:text-xl md:text-2xl"}`}><HeadingText text={title} /></h1>
-        </div>
-        {subtitle && <p className="relative mt-2 text-sm font-semibold text-white/70">{subtitle}</p>}
+    <header className="ds-page-head">
+      <div className="ds-page-mast">
+        <img
+          src="/images/logo-deepsiam.svg"
+          alt="Deep Siam"
+          width={280}
+          height={80}
+          decoding="async"
+          className="ds-page-logo"
+        />
+        <p data-testid="site-title" className="ds-page-brand">מועדון צלילה דיפ סיאם</p>
+        <h1 className={small ? "ds-page-title ds-page-title-sm" : "ds-page-title"}><HeadingText text={title} /></h1>
+        {subtitle && <p className="ds-page-sub">{subtitle}</p>}
+        <svg className="ds-page-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 14c30 10 60 10 90 0s60-10 90 0 60 10 90 0 60-10 90 0 60 10 90 0 30 6 40 6V24H0Z" fill="currentColor" />
+        </svg>
       </div>
     </header>
   );
@@ -66,8 +61,8 @@ export function Crumbs({ path, base, root }: { path: string; base?: string; root
     <nav aria-label="ניווט" className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 text-sm font-bold text-[#64748B] scrollbar-hide">
       {list.map((c, i) => (
         <React.Fragment key={c.path}>
-          {i > 0 && <ChevronLeft className="h-4 w-4 shrink-0 text-[#CBD5E1]" />}
-          <Link href={L(c.path, base)} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-white px-3 ring-1 ring-[#E2E8F0]">{c.title}</Link>
+          {i > 0 && <ChevronLeft className="h-4 w-4 shrink-0 text-[#8ec4d2]" />}
+          <Link href={L(c.path, base)} className="ds-crumb">{c.title}</Link>
         </React.Fragment>
       ))}
     </nav>
@@ -105,9 +100,9 @@ function Price({ p, big }: { p: Product; big?: boolean }) {
   if (!p.price) return <span className="text-xs font-semibold text-[#94A3B8]">ללא מחיר באתר</span>;
   const discount = discountPriceOf(p.price, p.id);
   return (
-    <span className={`${big ? "rounded-2xl px-4 py-2" : "rounded-xl px-3 py-1"} flex flex-col`} style={{ background: `${BLUE}14`, boxShadow: `inset 0 0 0 1px ${BLUE}55` }}>
-      {big && <span className="text-[0.7rem] font-bold text-[#64748B]">מחיר</span>}
-      <span className={`${big ? "text-2xl" : "text-lg"} font-black tabular-nums text-[#0F172A]`} dir="ltr">{p.price}</span>
+    <span className={`${big ? "rounded-2xl px-4 py-2" : "rounded-xl px-3 py-1"} flex flex-col bg-[#e5f4f8] shadow-[inset_0_0_0_1px_rgba(8,132,168,0.35)]`}>
+      {big && <span className="text-[0.7rem] font-bold text-[#3d7384]">מחיר</span>}
+      <span className={`${big ? "text-2xl" : "text-lg"} font-black tabular-nums text-[#06485c]`} dir="ltr">{p.price}</span>
       {discount != null && (
         <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-t border-[#00B2DD]/25 pt-0.5" data-testid="discount-price">
           <span className={`${big ? "text-xs" : "text-[0.7rem]"} font-bold text-[#7C3AED]`}>{DISCOUNT_LABEL}</span>
@@ -141,7 +136,7 @@ export const LODGING_BOOKING_URL = "https://frame1.hotelpms.io/BookingFrameClien
 export const isLodging = (p: Product) => (p.categories ?? []).includes(LODGING_CATEGORY);
 
 export const cartUrl = (p: Product) => (isLodging(p) ? LODGING_BOOKING_URL : INSURANCE_BUY_URLS[p.id] ?? `${p.source}?execute=addToCart`);
-const CART_PURPLE = "#7f00ff";
+const CART_SEA = "#0b7d99";
 
 function CartIcon({ className }: { className?: string }) {
   return (
@@ -154,7 +149,7 @@ function CartIcon({ className }: { className?: string }) {
   );
 }
 
-/** Purple "buy" pill: cart + "לרכישה" in white, same add-to-cart URL as before. */
+/** Sea "buy" pill: cart + "לרכישה" in white, same add-to-cart URL as before. */
 function CartButton({ p, className = "" }: { p: Product; className?: string }) {
   const insurance = !!INSURANCE_BUY_URLS[p.id];
   const label = insurance ? "רכישת ביטוח" : "לרכישה";
@@ -166,8 +161,8 @@ function CartButton({ p, className = "" }: { p: Product; className?: string }) {
       title={label}
       aria-label={`${label}: ${p.name}`}
       data-testid="cart-link"
-      className={`flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full px-3.5 text-xs font-extrabold text-white shadow-[0_2px_8px_rgba(127,0,255,0.35)] transition-transform active:scale-95 ${className}`}
-      style={{ backgroundColor: CART_PURPLE }}
+      className={`flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-full px-3.5 text-xs font-extrabold text-white shadow-[0_6px_14px_rgba(11,125,153,0.28)] transition-transform active:scale-95 ${className}`}
+      style={{ backgroundColor: CART_SEA }}
     >
       <CartIcon className="block h-5 w-5" />
       {label}
@@ -182,14 +177,14 @@ function CartAndShare({ p, shareLabel }: { p: Product; shareLabel?: string }) {
     return (
       <div className="flex w-full items-stretch gap-2" data-testid="lodging-actions">
         <CartButton p={p} className="flex-1 text-sm" />
-        <ShareButton token={p.shareToken} title={p.name} basePath="/s" label={shareLabel} className="flex-1" />
+        <ShareButton token={p.shareToken} title={p.name} basePath="/s" label={shareLabel} tone="sea" className="flex-1" />
       </div>
     );
   }
   return (
     <div className="flex shrink-0 flex-col items-stretch gap-1.5">
       <CartButton p={p} />
-      <ShareButton token={p.shareToken} title={p.name} basePath="/s" label={shareLabel} />
+      <ShareButton token={p.shareToken} title={p.name} basePath="/s" label={shareLabel} tone="sea" />
     </div>
   );
 }
@@ -198,16 +193,16 @@ const isInsurance = (p: Product) => (p.categories ?? []).includes("/deepsiam/ins
 
 export function ProductCard({ p, base }: { p: Product; base?: string }) {
   return (
-    <article className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
+    <article className="ds-product">
       <Link href={L(p.path, base)} className="block">
-        {p.thumb ? <img src={p.thumb} alt={imageAlt(p.thumb, p.seo?.h1 || p.name)} loading="lazy" className="aspect-[16/9] w-full object-cover" /> : <span className="block aspect-[16/9] w-full bg-[#F1F5F9]" />}
-        <div className="flex flex-col gap-1 px-3.5 pb-2 pt-3">
-          <h3 className="break-words text-base font-extrabold leading-snug text-[#0F172A]">{p.name}</h3>
-          {p.short && <p className="line-clamp-3 break-words text-sm font-medium leading-snug text-[#64748B]">{p.short}</p>}
-          {p.note && <p className="text-xs font-bold text-[#F15F22]">{p.note}</p>}
+        {p.thumb ? <img src={p.thumb} alt={imageAlt(p.thumb, p.seo?.h1 || p.name)} loading="lazy" /> : <span className="ds-product-ph" />}
+        <div className="ds-product-body">
+          <h3 className="break-words">{p.name}</h3>
+          {p.short && <p className="line-clamp-3 break-words">{p.short}</p>}
+          {p.note && <p className="ds-product-note">{p.note}</p>}
         </div>
       </Link>
-      <div className="flex items-end justify-between gap-2 px-3.5 pb-3">
+      <div className="ds-product-foot">
         {!isLodging(p) && <Price p={p} />}
         <CartAndShare p={p} />
       </div>
@@ -225,15 +220,15 @@ export function ContentBlocks({ blocks }: { blocks: Block[] }) {
   blocks.forEach((b, k) => {
     if (b.t === "li") { list.push(b.text); return; }
     flush(k);
-    if (b.t === "h") out.push(<h2 key={k} className="pt-2 text-lg font-black leading-snug text-[#0F172A]">{b.text}</h2>);
-    else if (b.t === "h3") out.push(<h3 key={k} className="pt-1 text-base font-extrabold text-[#0F172A]">{b.text}</h3>);
+    if (b.t === "h") out.push(<h2 key={k} className="pt-2 text-lg font-black leading-snug text-[#06485c]">{b.text}</h2>);
+    else if (b.t === "h3") out.push(<h3 key={k} className="pt-1 text-base font-extrabold text-[#06485c]">{b.text}</h3>);
     else out.push(<p key={k} className="whitespace-pre-line">{b.text}</p>);
   });
   flush(blocks.length);
   return <div className="flex flex-col gap-2 text-[0.95rem] leading-relaxed text-[#334155]">{out}</div>;
 }
 
-const card = "rounded-[1.5rem] bg-white px-4 py-4 shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0]";
+const card = "ds-note";
 
 /** Gold and savings star 1+2: the lead sentence is the removed intro, so it stays off these two pages. Category cards still use it. */
 const HIDE_PRODUCT_LEAD = new Set(["ede850a9", "d0cfa687"]);
@@ -244,29 +239,26 @@ export function ProductDetail({ p, standalone, base }: { p: Product; standalone?
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
       <Gallery images={images} alt={p.name} alts={galleryAlts(images, p.seo?.h1 || p.name)} />
-      <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
-        <div className="rgb-bar h-1.5 w-full" />
+      <section className="ds-detail">
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
-          <h1 className="break-words text-2xl font-black leading-tight text-[#0F172A]">{p.seo?.h1 ?? p.name}</h1>
+          <h1 className="break-words text-2xl font-black leading-tight text-[#06485c]">{p.seo?.h1 ?? p.name}</h1>
           <div className="flex flex-wrap items-end justify-between gap-2">
             {!isLodging(p) && <Price p={p} big />}
             <CartAndShare p={p} shareLabel="שיתוף המוצר" />
           </div>
           {p.short && !HIDE_PRODUCT_LEAD.has(p.id) && <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>}
-          {p.note && <p className="text-sm font-bold text-[#F15F22]">{p.note}</p>}
+          {p.note && <p className="text-sm font-bold text-[#0b7d99]">{p.note}</p>}
         </div>
       </section>
       <CourseFacts facts={courseFactsOf(p.id)} />
       {p.content.length > 0 && <section className={card}><ContentBlocks blocks={p.content} /></section>}
       {p.id === "ede850a9" && <PackageComparison base={base} />}
       {isInsurance(p) && <InsuranceLinks current={p} />}
-      <a href="tel:0542444505" className="rgb-ring rounded-[1.5rem]">
-        <span className="flex items-center gap-3 rounded-[1.5rem] bg-[#06142A] px-4 py-4 text-white">
-          <span className="rgb-bg flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"><Phone className="h-5 w-5" /></span>
-          <span className="flex flex-col">
-            <span className="text-base font-extrabold">אנחנו כאן כדי לעזור לך בכל שאלה</span>
-            <span className="text-sm font-semibold text-white/75" dir="ltr">054-2444505</span>
-          </span>
+      <a href="tel:0542444505" className="ds-help">
+        <span className="ds-help-ico"><Phone className="h-5 w-5" /></span>
+        <span className="flex flex-col">
+          <span className="text-base font-extrabold">אנחנו כאן כדי לעזור לך בכל שאלה</span>
+          <span className="text-sm font-semibold text-[#3d7384]" dir="ltr">054-2444505</span>
         </span>
       </a>
       <a href="https://wa.me/972542444505" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 text-base font-extrabold text-white shadow-[0_6px_18px_rgba(37,211,102,0.35)]">
@@ -287,7 +279,7 @@ function InsuranceLinks({ current }: { current: Product }) {
   const others = cat ? productsOf(cat).filter(p => p.id !== current.id) : [];
   return (
     <nav aria-label="ביטוחי צלילה נוספים" className={card}>
-      <h2 className="text-lg font-black text-[#0F172A]">ביטוחי צלילה נוספים</h2>
+      <h2 className="text-lg font-black text-[#06485c]">ביטוחי צלילה נוספים</h2>
       <ul className="mt-2 flex flex-col gap-1 text-sm font-bold text-[#0369A1]">
         <li><Link href="/deepsiam/insurance">כל ביטוחי הצלילה</Link></li>
         {others.map(p => <li key={p.id}><Link href={p.path}>{p.seo?.h1 || p.name}</Link></li>)}
@@ -306,10 +298,10 @@ export function CategoryView({ c, base }: { c: Category; base?: string }) {
           {subs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.banner} base={base} />)}
         </div>
       )}
-      {c.intro && c.intro.length > 0 && <section className={card}><ContentBlocks blocks={c.intro} /></section>}
+      {c.intro && c.intro.length > 0 && <section className="ds-note"><ContentBlocks blocks={c.intro} /></section>}
       {list.length > 0 && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{list.map(p => <ProductCard key={p.id} p={p} base={base} />)}</div>}
       {!subs.length && !list.length && !(c.intro && c.intro.length) && (
-        <p className="rounded-[1.5rem] bg-white px-5 py-8 text-center text-sm font-semibold text-[#94A3B8] ring-1 ring-[#E2E8F0]">אין כרגע מוצרים בקטגוריה הזו באתר המקורי.</p>
+        <p className="ds-note text-center text-sm font-semibold text-[#3d7384]">אין כרגע מוצרים בקטגוריה הזו באתר המקורי.</p>
       )}
     </div>
   );

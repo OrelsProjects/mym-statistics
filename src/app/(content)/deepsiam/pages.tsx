@@ -26,12 +26,12 @@ export function HomeView({ base }: { base?: string }) {
     );
   }
   return (
-    <div className="phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
+    <div className="ds-site phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
       <DeepSiamHeader title={HOME_SEO.h1} subtitle={`${total} מוצרים ב־${tiles.length} מדורים`} />
       {HOME_SEO.intro.length > 0 && (
-        <section className="rounded-[1.5rem] bg-white px-4 py-4 ring-1 ring-[#E2E8F0]"><ContentBlocks blocks={HOME_SEO.intro} /></section>
+        <section className="ds-note"><ContentBlocks blocks={HOME_SEO.intro} /></section>
       )}
-      <SearchBox items={searchIndex()} base={base} root={ROOT} shareToken={DEEPSIAM_CATALOG_TOKEN} shareTitle="Deep Siam" />
+      <SearchBox items={searchIndex()} base={base} root={ROOT} shareToken={DEEPSIAM_CATALOG_TOKEN} shareTitle="Deep Siam" shareTone="sea" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {tiles.map(t => <CategoryTile key={t.path} path={t.path} title={t.title} banner={t.image} base={base} />)}
       </div>
@@ -41,7 +41,7 @@ export function HomeView({ base }: { base?: string }) {
 }
 
 export function PathView({ path, base, shareRoot }: { path: string; base?: string; shareRoot?: string }) {
-  const wrap = (children: React.ReactNode) => <div className="phone-footer-nav mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">{children}</div>;
+  const wrap = (children: React.ReactNode) => <div className="ds-site phone-footer-nav mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">{children}</div>;
   const product = getProductByPath(path);
   if (product) return wrap(<><Crumbs path={path} base={base} root={shareRoot} /><ProductDetail p={product} standalone={!!base} base={base} /></>);
   const category = getCategory(path);
@@ -54,7 +54,7 @@ export function PathView({ path, base, shareRoot }: { path: string; base?: strin
       <DeepSiamHeader title={category.seo?.h1 ?? title} small />
       {shareToken && (
         <div className="flex justify-start">
-          <ShareButton token={shareToken} title={title} basePath="/c" label="שיתוף הקטגוריה" className="h-11 px-4 py-0 text-[15px]" />
+          <ShareButton token={shareToken} title={title} basePath="/c" label="שיתוף הקטגוריה" tone="sea" className="h-11 px-4 py-0 text-[15px]" />
         </div>
       )}
       <CategoryView c={category} base={base} />

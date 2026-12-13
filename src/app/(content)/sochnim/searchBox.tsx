@@ -20,6 +20,7 @@ export default function SearchBox({
   packageItems,
   shareToken,
   shareTitle,
+  shareTone,
 }: {
   items: (SearchItem & { discount?: number | null })[];
   base?: string;
@@ -27,6 +28,7 @@ export default function SearchBox({
   packageItems?: PackageItem[];
   shareToken?: string;
   shareTitle?: string;
+  shareTone?: "sea";
 }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"search" | "package">("search");
@@ -85,13 +87,13 @@ export default function SearchBox({
             </Link>
           )}
           {/* phone: keep "הרכיבו חבילה" + "שיתוף האתר" on the first row; "הצעות מחיר" wraps below. sm+: package · quotes · share */}
-          {shareToken && (showQuotes ? <span className="order-2 sm:order-3"><ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" className="h-11 px-4 py-0 text-[15px]" /></span> : <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" className="h-11 px-4 py-0 text-[15px]" />)}
+          {shareToken && (showQuotes ? <span className="order-2 sm:order-3"><ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" tone={shareTone} className="h-11 px-4 py-0 text-[15px]" /></span> : <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" tone={shareTone} className="h-11 px-4 py-0 text-[15px]" />)}
         </div>
       )}
       <label
         role="tab"
         aria-selected={tab === "search"}
-        className={`flex min-w-0 items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-sm ring-1 focus-within:ring-2 focus-within:ring-[#F95C19] ${tab === "search" ? "ring-[#E2E8F0]" : "opacity-70 ring-[#E2E8F0]"}`}
+        className={`flex min-w-0 items-center gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-sm ring-1 focus-within:ring-2 ${shareTone === "sea" ? "focus-within:ring-[#0b7d99]" : "focus-within:ring-[#F95C19]"} ${tab === "search" ? "ring-[#E2E8F0]" : "opacity-70 ring-[#E2E8F0]"}`}
       >
         <Search className="h-5 w-5 shrink-0 text-[#94A3B8]" />
         <input

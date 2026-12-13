@@ -116,7 +116,7 @@ function InfoTip({ label, note }: { label: string; note: string }) {
 export function PackageComparison({ base }: { base?: string }) {
   const savings = base && SAVINGS.startsWith("/deepsiam") ? base + SAVINGS.slice("/deepsiam".length) : SAVINGS;
   return (
-    <section aria-label={table.title} className="min-w-0 max-w-full rounded-[1.5rem] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.06)] ring-1 ring-[#E2E8F0]" data-testid="package-comparison">
+    <section aria-label={table.title} className="min-w-0 max-w-full rounded-[1.25rem] bg-white shadow-[0_6px_16px_rgba(10,100,130,0.06)] ring-1 ring-[rgba(8,132,168,0.28)]" data-testid="package-comparison">
       <h2 className="px-3 pt-4 text-lg font-black text-[#0F172A]">{table.title}</h2>
       <div className="min-w-0 max-w-full px-1 pb-3">
         <table className="w-full table-fixed border-collapse text-[0.8rem] leading-tight">

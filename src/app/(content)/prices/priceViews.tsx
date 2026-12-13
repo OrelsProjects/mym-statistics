@@ -25,7 +25,7 @@ function matches(item: PriceItem, q: string) {
 
 
 /** Share one price list: native share sheet on phones (URL only), copy + toast elsewhere. */
-export function ShareButton({ token, basePath = "/p", label = "שיתוף", prominent = false, className }: { token?: string; title?: string; basePath?: string; label?: string; prominent?: boolean; className?: string }) {
+export function ShareButton({ token, basePath = "/p", label = "שיתוף", prominent = false, className, tone }: { token?: string; title?: string; basePath?: string; label?: string; prominent?: boolean; className?: string; tone?: "sea" }) {
   const [copied, setCopied] = useState(false);
   if (!token) return null;
   const share = async () => {
@@ -58,7 +58,7 @@ export function ShareButton({ token, basePath = "/p", label = "שיתוף", prom
         prominent
           ? "h-12 w-full gap-2 rounded-2xl text-base active:scale-[0.98] sm:h-11 sm:w-auto sm:shrink-0 sm:rounded-full sm:px-6"
           : "min-h-11 shrink-0 gap-1.5 rounded-full px-3.5 text-sm active:scale-95",
-        copied ? "bg-[#00B86B]" : "rgb-bg shadow-[0_0_14px_rgba(101,31,255,0.45)]",
+        copied ? "bg-[#00B86B]" : tone === "sea" ? "bg-[#0b7d99] shadow-[0_6px_16px_rgba(11,125,153,0.28)]" : "rgb-bg shadow-[0_0_14px_rgba(101,31,255,0.45)]",
         className,
       )}
     >
