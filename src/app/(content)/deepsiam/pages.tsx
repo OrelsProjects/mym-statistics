@@ -3,6 +3,8 @@ import { CATALOG, DEEPSIAM_CATALOG_TOKEN, HOME_SEO, PRIVATE_LODGING_IDS, ROOT, c
 import { lodgingUnits } from "./lodgingUnits";
 import { shareTokenOfCategory } from "./categoryShare";
 import { CategoryTile, CategoryView, ContentBlocks, Crumbs, DeepSiamHeader, ProductDetail } from "./views";
+import { CentralParkDetail, PrivateLodgingCatalog } from "./CentralParkPages";
+import { CENTRAL_PARK_CATEGORY, isCentralParkPath } from "./centralPark";
 import SearchBox from "../sochnim/searchBox";
 import { ShareButton } from "../prices/priceViews";
 import DeepSiamConcept from "./DeepSiamConcept";
@@ -47,7 +49,9 @@ export function HomeView({ base }: { base?: string }) {
 
 export function PathView({ path, base, shareRoot }: { path: string; base?: string; shareRoot?: string }) {
   const wrap = (children: React.ReactNode) => <div className="ds-site phone-footer-nav mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">{children}</div>;
+  if (path === CENTRAL_PARK_CATEGORY && !base) return <PrivateLodgingCatalog />;
   const product = getProductByPath(path);
+  if (product && isCentralParkPath(product.path)) return <CentralParkDetail path={product.path} base={base} />;
   if (product) return wrap(<><Crumbs path={path} base={base} root={shareRoot} /><ProductDetail p={product} standalone={!!base} base={base} /></>);
   const category = getCategory(path);
   if (!category || category.missing) return null;

@@ -74,7 +74,7 @@ function WhatsIcon() {
   );
 }
 
-export default function LodgingBooking({ units }: { units: LodgingUnit[] }) {
+export default function LodgingBooking({ units, initialUnitId = null }: { units: LodgingUnit[]; initialUnitId?: string | null }) {
   const today = useMemo(() => todayIso(), []);
   const [monthShift, setMonthShift] = useState(0);
   const [cin, setCin] = useState<string | null>(null);
@@ -82,8 +82,9 @@ export default function LodgingBooking({ units }: { units: LodgingUnit[] }) {
   const [calOpen, setCalOpen] = useState(true);
   const [guests, setGuests] = useState<Guests>({ adults: 2, divers: 0, kids: 0, rooms: 1 });
   const [guestOpen, setGuestOpen] = useState(false);
-  const [cat, setCat] = useState<Cat>("all");
-  const [unitId, setUnitId] = useState<string | null>(null);
+  const initialUnit = units.find(unit => unit.id === initialUnitId) ?? null;
+  const [cat, setCat] = useState<Cat>(initialUnit?.kind ?? "all");
+  const [unitId, setUnitId] = useState<string | null>(initialUnit?.id ?? null);
   const [thumbs, setThumbs] = useState<Record<string, number>>({});
   const [calMsg, setCalMsg] = useState("");
   const [toast, setToast] = useState("");

@@ -106,9 +106,9 @@ const nextConfig = {
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/:rest*", destination: "/lodging", statusCode: 301 },
       { source: "/deepsiam/promotions/jacobeilat/students-lodging", destination: "/lodging", statusCode: 301 },
       ...[
-        "/deepsiam/promotions",
+        // /deepsiam/promotions and /deepsiam/promotions/lina-pratit stay on this site (HTTP 200)
+        // so the private-lodging catalog and the Central Park unit pages remain public.
         "/deepsiam/promotions/jacobeilat",
-        "/deepsiam/promotions/lina-pratit",
         "/sochnim/accommodation-in-eilat",
         "/c/uiMqxpklD6CyuyT6Hw6FAi_4/accommodation-in-eilat",
         "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions",

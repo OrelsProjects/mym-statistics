@@ -5,6 +5,8 @@ import { ShareButton } from "../prices/priceViews";
 import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import Gallery from "../sochnim/gallery";
 import { DISCOUNT_LABEL, PRIVATE_LODGING_IDS, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
+import { isCentralParkId } from "./centralPark";
+import { CentralParkSection } from "./CentralParkSection";
 import { DiscountWhoLink } from "./DiscountWhoLink";
 import "./seaTiles.css";
 import { crumbsInScope } from "./categoryShare";
@@ -316,10 +318,11 @@ function InsuranceLinks({ current }: { current: Product }) {
 }
 
 export function CategoryView({ c, base }: { c: Category; base?: string }) {
-  const list = productsOf(c).filter(p => !PRIVATE_LODGING_IDS.has(p.id));
+  const list = productsOf(c).filter(p => !PRIVATE_LODGING_IDS.has(p.id) && !isCentralParkId(p.id));
   const subs = c.subs.filter(s => getCategory(s.path) && !getCategory(s.path).missing);
   return (
     <div className="flex flex-col gap-4">
+      {c.path === "/deepsiam/promotions" && <CentralParkSection base={base} />}
       {c.path === "/deepsiam/promotions" && (
         <Link href="/lodging" className="ds-lodge-cta" data-testid="lodging-booking-cta">
           <span className="ds-lodge-copy">

@@ -6,6 +6,7 @@
 import { SITE_ORIGIN } from "@/lib/agentsSeo";
 import { CATALOG_SHARE_TOKEN, getProductByPath, type Product } from "@/app/(content)/sochnim/catalog";
 import { PRIVATE_BOOKING_URL, lodgingUnitById, lodgingUnits } from "@/app/(content)/deepsiam/lodgingUnits";
+import { CENTRAL_PARK_PRICE, CENTRAL_PARK_UNITS, centralParkBookingHref } from "@/app/(content)/deepsiam/centralPark";
 import { nis } from "@/app/(content)/deepsiam/lodgingReference";
 import type { JsonLd } from "@/lib/seoJsonLd";
 
@@ -138,6 +139,25 @@ export function suites(): StayCard[] {
   return cards;
 }
 
+/** Central Park suites. No nightly rate — the line is "מחיר באישור מול המועדון". */
+export function centralParkStays(): StayCard[] {
+  return CENTRAL_PARK_UNITS.map(unit => ({
+    id: unit.id,
+    anchor: unit.slug,
+    name: unit.name,
+    guests: unit.guests,
+    summary: unit.card,
+    bullets: unit.amenities.slice(0, 4),
+    images: unit.images.slice(0, 5),
+    detailHref: unit.path,
+    clubHref: centralParkBookingHref(unit.id),
+    priceLines: [],
+    priceNote: CENTRAL_PARK_PRICE,
+    buyHref: BOOKING_FRAME_URL,
+    buyLabel: "לרכישה",
+  }));
+}
+
 export function diverStays(): StayCard[] {
   return lodgingUnits()
     .filter(unit => unit.kind === "dive")
@@ -171,7 +191,7 @@ export function lodgingCoverImages(): string[] {
 
 export function lodgingSearchHits(): { id: string; name: string; short: string; cat: string; href: string }[] {
   const cat = LODGING_NAME;
-  const stays = [...suites(), ...diverStays()].map(stay => ({
+  const stays = [...suites(), ...centralParkStays(), ...diverStays()].map(stay => ({
     id: stay.id,
     name: stay.name,
     short: stay.summary,
@@ -225,6 +245,7 @@ export function lodgingJsonLd(): JsonLd {
         },
         containsPlace: [
           ...suites().map(stay => placeNode(stay, "Suite")),
+          ...centralParkStays().map(stay => placeNode(stay, "Suite")),
           ...diverStays().map(stay => placeNode(stay, "Room")),
         ],
       },

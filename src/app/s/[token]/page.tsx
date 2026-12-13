@@ -7,6 +7,8 @@ import * as soch from "@/app/(content)/sochnim/catalog";
 import * as ds from "@/app/(content)/deepsiam/catalog";
 import { InfoView, ProductDetail } from "@/app/(content)/sochnim/views";
 import { ProductDetail as DsProductDetail } from "@/app/(content)/deepsiam/views";
+import { CentralParkDetail } from "@/app/(content)/deepsiam/CentralParkPages";
+import { isCentralParkPath } from "@/app/(content)/deepsiam/centralPark";
 import { deepsiamCanonical } from "@/lib/agentsSeo";
 
 /**
@@ -59,7 +61,9 @@ export default async function SharedProductPage({ params }: { params: { token: s
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 pb-12 pt-3 font-heebo">
         {f.kind !== "deepsiam" && <AgentCircleRow />}
-        {f.kind === "deepsiam" ? (
+        {f.kind === "deepsiam" && isCentralParkPath(f.p.path) ? (
+          <CentralParkDetail path={f.p.path} />
+        ) : f.kind === "deepsiam" ? (
           <>
             <div className="flex min-w-0 flex-col items-center gap-2 pt-1">
               <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} decoding="async" className="h-12 w-auto max-w-[11rem] object-contain sm:h-14 sm:max-w-[13rem]" />

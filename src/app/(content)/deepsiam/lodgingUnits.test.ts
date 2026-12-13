@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
+import { CENTRAL_PARK_PRICE, CENTRAL_PARK_UNITS } from "./centralPark";
+import { lodgingJsonLd } from "./lodgingJsonLd";
 import { lodgingUnitById, lodgingUnits } from "./lodgingUnits";
 
 test("lodging units are the public promotions units, without the personal test item", () => {
@@ -8,7 +11,7 @@ test("lodging units are the public promotions units, without the personal test i
   assert.equal(names.some(n => n.includes("מיטל") || n.includes("איזנברג")), false);
   assert.deepEqual(
     units.map(u => u.id),
-    ["10ca02d1", "493799e2", "3008", "3007", "3005", "3009"],
+    ["10ca02d1", "493799e2", "3008", "3007", "3005", "3009", "cp-garden", "cp-royal", "cp-tulip", "cp-royal-tulip", "cp-prime"],
   );
 });
 
@@ -41,4 +44,26 @@ test("private lodging has no invented nightly rate and keeps the promotions book
   assert.ok(garden);
   assert.ok(garden.amenities.some(a => a.includes("גינה")));
   assert.ok(garden.images.length >= 1);
+});
+
+test("central park suites are bookable, indexable, and carry no numeric price", () => {
+  assert.equal(CENTRAL_PARK_UNITS.length, 5);
+  for (const spec of CENTRAL_PARK_UNITS) {
+    const unit = lodgingUnitById(spec.id);
+    assert.ok(unit);
+    assert.equal(unit.kind, "private");
+    assert.equal(unit.name, spec.name);
+    assert.equal(unit.path, spec.path);
+    assert.equal(unit.listPrice, null);
+    assert.equal(unit.packagePrice, null);
+    assert.match(unit.buyUrl ?? "", /^https:\/\/frame1\.hotelpms\.io\//);
+    assert.equal(existsSync(`public${spec.images[0]}`), true);
+    const ld = lodgingJsonLd(spec.path);
+    assert.equal(ld?.["@type"], "Suite");
+    const json = JSON.stringify(ld);
+    assert.equal(json.includes("\"price\""), false);
+    assert.equal(json.includes("₪"), false);
+    assert.match(json, /LodgingBusiness/);
+    assert.equal(json.includes(CENTRAL_PARK_PRICE), false);
+  }
 });

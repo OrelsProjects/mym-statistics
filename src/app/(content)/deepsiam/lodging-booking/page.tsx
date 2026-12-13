@@ -11,6 +11,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function LodgingBookingPage() {
-  return <LodgingBooking units={lodgingUnits()} />;
+export default function LodgingBookingPage({ searchParams }: { searchParams?: { unit?: string } }) {
+  return <LodgingBooking units={lodgingUnits()} initialUnitId={searchParams?.unit ?? null} />;
 }

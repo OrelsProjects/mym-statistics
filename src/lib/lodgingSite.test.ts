@@ -4,10 +4,12 @@ import {
   BOOKING_FRAME_URL,
   LODGING_CANONICAL,
   LODGING_DESCRIPTION,
+  centralParkStays,
   diverStays,
   lodgingJsonLd,
   suites,
 } from "./lodgingSite";
+import { CENTRAL_PARK_PRICE } from "@/app/(content)/deepsiam/centralPark";
 
 describe("eilat lodging site", () => {
   it("lists the four private suites without a nightly rate, then the published diver packages", () => {
@@ -37,8 +39,15 @@ describe("eilat lodging site", () => {
     assert.equal(LODGING_CANONICAL, "https://www.0542444505.com/lodging");
     assert.match(LODGING_DESCRIPTION, /054-2444505/);
     assert.equal(JSON.stringify(ld).includes("\"price\""), false);
-    const business = graph[0] as { containsPlace: unknown[]; telephone: string };
+    const business = graph[0] as unknown as { containsPlace: unknown[]; telephone: string };
     assert.equal(business.telephone, "+972-54-244-4505");
-    assert.equal(business.containsPlace.length, 6);
+    assert.equal(business.containsPlace.length, 11);
+    const park = centralParkStays();
+    assert.equal(park.length, 5);
+    for (const stay of park) {
+      assert.equal(stay.priceLines.length, 0);
+      assert.equal(stay.priceNote, CENTRAL_PARK_PRICE);
+      assert.match(stay.detailHref, /^\/deepsiam\/promotions\/lina-pratit\/central-park-/);
+    }
   });
 });

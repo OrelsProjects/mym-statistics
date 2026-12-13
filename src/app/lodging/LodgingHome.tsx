@@ -7,10 +7,12 @@ import {
   LODGING_CANONICAL,
   LODGING_FAQS,
   LODGING_NAME,
+  centralParkStays,
   diverStays,
   suites,
   type StayCard,
 } from "@/lib/lodgingSite";
+import { CENTRAL_PARK_PRICE } from "@/app/(content)/deepsiam/centralPark";
 import { LodgeShare } from "./LodgeShare";
 import "./lodging.css";
 
@@ -166,6 +168,36 @@ export function LodgingHome() {
             <p>ארבע יחידות האירוח: סטודיו לזוגות, סוויטת גארדן, יחידת אגס וסוויטת משפחה. לכל יחידה התמונות והפרטים מהקטלוג, בלי מחיר ללילה קבוע.</p>
             <div className="stays">
               {rooms.map(stay => <StayArticle key={stay.id} stay={stay} bookLabel="להזמנה במודול" />)}
+            </div>
+          </div>
+        </section>
+
+        <section className="band" id="central-park">
+          <div className="wrap">
+            <h2>סנטרל פארק רזידנס – 5 סוויטות חדשות</h2>
+            <p>גן בנימין 20, מול שבעת הכוכבים. {CENTRAL_PARK_PRICE}. פרטי כל סוויטה נמצאים בעמוד שלה באתר.</p>
+            <div className="stays">
+              {centralParkStays().map(stay => (
+                <article className="stay" id={stay.anchor} key={stay.id} data-testid="central-park-unit">
+                  <StayFigure stay={stay} />
+                  <div className="stay-body">
+                    <p className="stay-guests">{stay.guests}</p>
+                    <h3>{stay.name}</h3>
+                    <p className="stay-sum">{stay.summary}</p>
+                    {stay.bullets.length > 0 && (
+                      <ul className="stay-points">
+                        {stay.bullets.map(point => <li key={point}>{point}</li>)}
+                      </ul>
+                    )}
+                    <p className="stay-note" data-testid="central-park-price">{CENTRAL_PARK_PRICE}</p>
+                    <div className="stay-acts">
+                      <Link className="btn solid" href={stay.clubHref || "/deepsiam/lodging-booking"}>בקשת הזמנה באתר</Link>
+                      <a className="btn ghost" href={BOOKING_FRAME_URL} target="_blank" rel="noopener noreferrer">לרכישה</a>
+                      <Link className="btn ghost" href={stay.detailHref}>לפרטי היחידה</Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>

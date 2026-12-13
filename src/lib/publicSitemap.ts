@@ -112,9 +112,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
   }
 
   const redirectedLodging = new Set([
-    "/deepsiam/promotions",
     "/deepsiam/promotions/jacobeilat",
-    "/deepsiam/promotions/lina-pratit",
   ]);
   pages.push(entry(`${SITE_ORIGIN}${LODGING_PATH}`, PHASE2, 0.9, imagesOf(lodgingCoverImages())));
 

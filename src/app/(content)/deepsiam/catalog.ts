@@ -8,6 +8,7 @@ import imageOverrides from "./data/image-overrides.json";
 import seoOverrides from "./data/seo-overrides.json";
 import catalogEdits from "./data/catalog-edits.json";
 import bannerOverrides from "./data/category-banner-overrides.json";
+import { CENTRAL_PARK_CATEGORY, CENTRAL_PARK_UNITS, centralParkProducts } from "./centralPark";
 
 export type Block = { t: "h" | "h3" | "p" | "li"; text: string; links?: { text: string; href: string }[] };
 export interface SubCat { title: string; banner: string | null; path: string }
@@ -155,6 +156,26 @@ for (const [path, e] of Object.entries(SEO.categories)) {
   if (e.intro?.length) c.intro = e.intro;
 }
 export const HOME_SEO: Seo & { intro: Block[] } = { ...pickSeo(SEO.home), intro: SEO.home.intro ?? [] };
+
+/** Central Park suites live beside the existing private units. No nightly rate is stored. */
+const centralParkCategory = CATALOG.categories[CENTRAL_PARK_CATEGORY];
+for (const product of centralParkProducts()) {
+  CATALOG.products[product.id] = product;
+  if (centralParkCategory && !centralParkCategory.products.includes(product.id)) centralParkCategory.products.push(product.id);
+}
+const centralParkIntro: Block[] = [
+  { t: "h", text: "סנטרל פארק רזידנס" },
+  {
+    t: "p",
+    text: "חמש סוויטות חדשות בגן בנימין 20, מול שבעת הכוכבים: גארדן, Royal, Tulip, Royal Tulip ו-Prime. מחיר באישור מול המועדון, ובקשת ההזמנה נשלחת מהאתר.",
+    links: CENTRAL_PARK_UNITS.map(unit => ({ text: unit.tab, href: unit.path })),
+  },
+];
+for (const introPath of ["/deepsiam/promotions", CENTRAL_PARK_CATEGORY]) {
+  const category = CATALOG.categories[introPath];
+  if (!category || category.intro?.some(block => block.text.includes("סנטרל פארק רזידנס"))) continue;
+  category.intro = [...(category.intro ?? []), ...centralParkIntro];
+}
 
 export const ROOT = "/deepsiam";
 export const PRODUCTS = Object.values(CATALOG.products);
