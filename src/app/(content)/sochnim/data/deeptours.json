@@ -18,10 +18,8 @@
   "73",
   "74",
   "111",
-  "75",
   "93",
   "76",
-  "77",
   "78",
   "80",
   "79",
@@ -33,17 +31,6 @@
   "87"
  ],
  "categories": {
-  "77": {
-   "id": "77",
-   "path": "/deeptours/cat/77",
-   "source": "https://deeptours.co.il/סוג-אטרקציה/אברהם-הוסטל/",
-   "title": "אברהם הוסטל",
-   "parent": "74",
-   "products": [],
-   "intro": [],
-   "subs": [],
-   "banner": null
-  },
   "65": {
    "id": "65",
    "path": "/deeptours/cat/65",
@@ -262,7 +249,6 @@
    "title": "יחידות דיור",
    "parent": "74",
    "products": [
-    "7892",
     "6154"
    ],
    "intro": [],
@@ -276,7 +262,6 @@
    "title": "לינה באילת",
    "parent": null,
    "products": [
-    "7892",
     "7869",
     "7870",
     "7871",
@@ -284,10 +269,8 @@
    ],
    "intro": [],
    "subs": [
-    "77",
     "76",
     "93",
-    "75",
     "111"
    ],
    "banner": null
@@ -441,20 +424,6 @@
    "subs": [],
    "banner": null
   },
-  "75": {
-   "id": "75",
-   "path": "/deeptours/cat/75",
-   "source": "https://deeptours.co.il/סוג-אטרקציה/סוויטות-דיפ-סיאם/",
-   "title": "סוויטות דיפ סיאם",
-   "parent": "74",
-   "products": [
-    "6546",
-    "6545"
-   ],
-   "intro": [],
-   "subs": [],
-   "banner": null
-  },
   "110": {
    "id": "110",
    "path": "/deeptours/cat/110",
@@ -519,7 +488,6 @@
    "parent": "70",
    "products": [
     "6616",
-    "6614",
     "6613",
     "6609"
    ],
@@ -559,125 +527,6 @@
   }
  },
  "products": {
-  "7892": {
-   "id": "7892",
-   "source": "https://deeptours.co.il/attractions/יחידת-לוטוס/",
-   "path": "/deeptours/item/7892",
-   "name": "יחידת לוטוס",
-   "content": [
-    {
-     "t": "p",
-     "text": "יחידת דיור קסומה ונעימה המכילה עד 5 אורחים במיקום מדהים וקרוב להכל !"
-    },
-    {
-     "t": "p",
-     "text": "*כל המחירים המוצעים מבוססים על זוג בחדר. כל אדם נוסף נדרש בתשלום"
-    },
-    {
-     "t": "h",
-     "text": "מה כלול?"
-    },
-    {
-     "t": "li",
-     "text": "חדר שינה מאובזר במיטה זוגית וארון בגדים גדול"
-    },
-    {
-     "t": "li",
-     "text": "טלויזיה בחדר השינה"
-    },
-    {
-     "t": "li",
-     "text": "מזגן בחדר השינה, בסלון ובמטבח"
-    },
-    {
-     "t": "li",
-     "text": "סלון מאובזר בספה נפתחת וטלויזיה"
-    },
-    {
-     "t": "li",
-     "text": "שירותים ומקלחת"
-    },
-    {
-     "t": "li",
-     "text": "מטבח מאובזר בתנור, מכונת קפה, קומקום חשמלי, מיקרוגל, מקרר. וכלי המטבח הבסיסיים."
-    },
-    {
-     "t": "li",
-     "text": "יציאה דרך הסלון לחצר גדולה ומרווחת – גדר חיה ודק עץ חדש, פינת ישיבה, פינת בישול חוץ."
-    },
-    {
-     "t": "p",
-     "text": "* כ- 25 מטר | חצר 40 מטר"
-    },
-    {
-     "t": "h",
-     "text": "לו''ז"
-    },
-    {
-     "t": "p",
-     "text": "זמן קבלת חדרים: 15:00"
-    },
-    {
-     "t": "p",
-     "text": "זמן עזיבה: 11:00"
-    },
-    {
-     "t": "h",
-     "text": "טוב לדעת"
-    },
-    {
-     "t": "p",
-     "text": "האורחים אצלנו נהנים מהטבה מיוחדת למגוון רחב של אטרקציות במחיר מוזל:\n\n* פעילות ספורט ימית\n\n* טיול ג'יפים\n\n* שייט במפרץ\n\n* סיור רגלי בהרי אילת\n\n* טיול טרקטורונים\n\n* צלילות הכרות\n\n* צלילות שנרקול\n\nועוד המון אטרקציות נוספות – לבירורים ניתן להתקשר: 050-3233272"
-    },
-    {
-     "t": "h",
-     "text": "דגשים חשובים"
-    },
-    {
-     "t": "p",
-     "text": "בהגעה ללינה ביחידת “לוטוס” תקבלו גם:"
-    },
-    {
-     "t": "p",
-     "text": "20% הנחת חבר מועדון על פעילות צלילה במועדון הצלילה “דיפ סיאם”\n\nסט שנירקול בהשאלה ללא תשלום במועדון הצלילה."
-    }
-   ],
-   "map": null,
-   "specs": [
-    {
-     "label": "סוג אטרקציה",
-     "value": "יחידות דיור"
-    },
-    {
-     "label": "רמת מחירים",
-     "value": "החל מ-350 ש\"ח ללילה"
-    }
-   ],
-   "qa": [],
-   "price": "החל מ-350 ש\"ח ללילה",
-   "short": "יחידת דיור קסומה ונעימה המכילה עד 5 אורחים במיקום מדהים וקרוב להכל !",
-   "termIds": [
-    76,
-    74
-   ],
-   "categories": [
-    "/deeptours/cat/76",
-    "/deeptours/cat/74"
-   ],
-   "imagesTotal": 18,
-   "images": [
-    "/sochnim/dt-img/70c7d5ce614ba5.webp",
-    "/sochnim/dt-img/7da0951d6edbb0.webp",
-    "/sochnim/dt-img/8f805e5b41c3ec.webp",
-    "/sochnim/dt-img/f4dcf517294e73.webp",
-    "/sochnim/dt-img/ec84972d26c799.webp",
-    "/sochnim/dt-img/59edf8c5e2651c.webp",
-    "/sochnim/dt-img/8ecba5d101d9eb.webp",
-    "/sochnim/dt-img/986e25ef249228.webp"
-   ],
-   "thumb": "/sochnim/dt-img/70c7d5ce614ba5.webp",
-   "shareToken": "toK6HUbKRBmc_769mnod"
-  },
   "7869": {
    "id": "7869",
    "source": "https://deeptours.co.il/attractions/sea-view/",
@@ -2730,128 +2579,6 @@
    "thumb": "/sochnim/dt-img/5d14c0efdde946.webp",
    "shareToken": "4OyroKyvD1m_8pr58pQd"
   },
-  "6641": {
-   "id": "6641",
-   "source": "https://deeptours.co.il/attractions/אברהם-הוסטל-אילת/",
-   "path": "/deeptours/item/6641",
-   "name": "אברהם הוסטל אילת",
-   "content": [
-    {
-     "t": "a",
-     "text": "הזמנות לינה",
-     "href": "https://www.abrahamhostels.com/eilat/he/%D7%97%D7%93%D7%A8%D7%99%D7%9D/?ref=2"
-    }
-   ],
-   "map": null,
-   "specs": [],
-   "qa": [],
-   "price": null,
-   "short": "",
-   "termIds": [],
-   "categories": [],
-   "imagesTotal": 1,
-   "images": [
-    "/sochnim/dt-img/bd3a67cac35be2.webp"
-   ],
-   "thumb": "/sochnim/dt-img/bd3a67cac35be2.webp",
-   "shareToken": "O7KgPn4TzdD6gt3wVL3W"
-  },
-  "6639": {
-   "id": "6639",
-   "source": "https://deeptours.co.il/attractions/אברהם-הוסטל-נצרת/",
-   "path": "/deeptours/item/6639",
-   "name": "אברהם הוסטל נצרת",
-   "content": [
-    {
-     "t": "a",
-     "text": "הזמנות לינה",
-     "href": "https://www.abrahamhostels.com/nazareth/he/%D7%97%D7%93%D7%A8%D7%99%D7%9D/?ref=14"
-    }
-   ],
-   "map": null,
-   "specs": [],
-   "qa": [],
-   "price": null,
-   "short": "",
-   "termIds": [],
-   "categories": [],
-   "imagesTotal": 7,
-   "images": [
-    "/sochnim/dt-img/94409e095f1b27.webp",
-    "/sochnim/dt-img/6c63a891cd77f3.webp",
-    "/sochnim/dt-img/a80c162021511d.webp",
-    "/sochnim/dt-img/ce4e910a3e306c.webp",
-    "/sochnim/dt-img/8df3a66a6b82ff.webp",
-    "/sochnim/dt-img/087ad632133ae4.webp",
-    "/sochnim/dt-img/23a9de1f082b1d.webp"
-   ],
-   "thumb": "/sochnim/dt-img/94409e095f1b27.webp",
-   "shareToken": "fmTeTYa-EEpNXlFZZpe6"
-  },
-  "6638": {
-   "id": "6638",
-   "source": "https://deeptours.co.il/attractions/אברהם-הוסטל-תל-אביב/",
-   "path": "/deeptours/item/6638",
-   "name": "אברהם הוסטל תל אביב",
-   "content": [
-    {
-     "t": "a",
-     "text": "הזמנות לינה",
-     "href": "https://www.abrahamhostels.com/tel-aviv/he/%D7%97%D7%93%D7%A8%D7%99%D7%9D/?ref=18"
-    }
-   ],
-   "map": null,
-   "specs": [],
-   "qa": [],
-   "price": null,
-   "short": "",
-   "termIds": [],
-   "categories": [],
-   "imagesTotal": 9,
-   "images": [
-    "/sochnim/dt-img/86dc661cf98910.webp",
-    "/sochnim/dt-img/6202db47789c1b.webp",
-    "/sochnim/dt-img/82a72596a726ec.webp",
-    "/sochnim/dt-img/c948c91add5cf6.webp",
-    "/sochnim/dt-img/1a22c492d652c3.webp",
-    "/sochnim/dt-img/c0ba11109283b3.webp",
-    "/sochnim/dt-img/7a268747d21403.webp",
-    "/sochnim/dt-img/a2d6eec438181f.webp"
-   ],
-   "thumb": "/sochnim/dt-img/86dc661cf98910.webp",
-   "shareToken": "oATlh-e2BkQq2fBuUjYS"
-  },
-  "6637": {
-   "id": "6637",
-   "source": "https://deeptours.co.il/attractions/אברהם-הוסטל-ירושלים/",
-   "path": "/deeptours/item/6637",
-   "name": "אברהם הוסטל ירושלים",
-   "content": [
-    {
-     "t": "a",
-     "text": "הזמנות לינה",
-     "href": "https://www.abrahamhostels.com/jerusalem/he/%D7%97%D7%93%D7%A8%D7%99%D7%9D/?ref=16"
-    }
-   ],
-   "map": null,
-   "specs": [],
-   "qa": [],
-   "price": null,
-   "short": "",
-   "termIds": [],
-   "categories": [],
-   "imagesTotal": 6,
-   "images": [
-    "/sochnim/dt-img/57abea30852c72.webp",
-    "/sochnim/dt-img/773e2bebfea101.webp",
-    "/sochnim/dt-img/43f8d07939a5ee.webp",
-    "/sochnim/dt-img/5dd91a3db6f403.webp",
-    "/sochnim/dt-img/c25fa5f9035cab.webp",
-    "/sochnim/dt-img/7f65d63f716dc8.webp"
-   ],
-   "thumb": "/sochnim/dt-img/57abea30852c72.webp",
-   "shareToken": "R2HtzIRc75DgvQWnrsEH"
-  },
   "6616": {
    "id": "6616",
    "source": "https://deeptours.co.il/attractions/קורס-נייטרוקס/",
@@ -2897,66 +2624,6 @@
    ],
    "thumb": "/sochnim/dt-img/fe17c618c0117e.webp",
    "shareToken": "tXTtdRJDd_3dbDclN3ya"
-  },
-  "6614": {
-   "id": "6614",
-   "source": "https://deeptours.co.il/attractions/לינת-חניכי-קורס-צלילה-באברהם-הוסטל/",
-   "path": "/deeptours/item/6614",
-   "name": "לינת חניכי קורס צלילה באברהם הוסטל",
-   "content": [
-    {
-     "t": "p",
-     "text": "לינת הצוללים שלנו היא במלון “אברהם הוסטלס” ברחוב שפיפון 3 באילת ממש במרכז העיר ותהיה פעילה מתאריך 1/6/2021.\n\nלרשותכם שרותים נלווים כמו מטבח מאובזר לשימושכם האישי, משרד קבלה פתוח 24 שעות ביממה, לובי מרווח לשרותכם, בר פתוח מצהרי היום ועד הלילה,אינטרנט אלחוטי חינם, בריכת שחיה הפתוחה בימי הקיץ."
-    },
-    {
-     "t": "p",
-     "text": "המלון עבר חידוש ושיפוץ ומציע לכם חדרי דורם עם מיטות קומותיים ברמה שלא תמצאו באילת."
-    },
-    {
-     "t": "p",
-     "text": "מיקום המלון מאפשר לכם נגישות לכל השרותים שצריך באילת כולל בנקים, סופרמרקטים וסופר פארם. רמת הניקיון ואיכות המוצר היא ללא תחרות. לכל חדר שירותים ומקלחת צמודים ומצעים מלאים. במלון מגוון חדרים נוספים כגון חדרי משפחה, חדרי אקונומי וחדרי סופיריור."
-    },
-    {
-     "t": "p",
-     "text": "הבריכה\n\nלב המלון, מרכז הבילוי העיקרי במלון. לרשותכם פינות ישיבה מגניבות שבהם תוכלו ליהנות מסביב לבריכה ודיג’יי שינעים את האווירה ."
-    },
-    {
-     "t": "p",
-     "text": "המטבח\n\nמטבח האורחים המאובזר זמין לכם 24 שעות ביממה 7 ימים בשבוע עם כל כלי המטבח, מחבתות וסירים שתצטרכו להכנת הארוחות שלכם. חשוב לציין שאין השגחת כשרות למטבח ולכן שומרי כשרות חשוב שיביאו כלים משלהם."
-    },
-    {
-     "t": "p",
-     "text": "חדר טלוויזיה\n\nחדר הטלוויזיה הוא חלל שקט עם מסך טלוויזיה גדול ובו תוכלו ליהנות מסרט טוב או לצפות בחדשות."
-    },
-    {
-     "t": "p",
-     "text": "אינטרנט אלחוטי\n\nלרשותכם אינטרנט אלחוטי חינם בכל המלון מה שישאיר אתכם מחוברים לעולם ויחסוך לכם עלויות אינטרנט סלולארי."
-    }
-   ],
-   "map": null,
-   "specs": [
-    {
-     "label": "סוג אטרקציה",
-     "value": "צלילה באילת"
-    }
-   ],
-   "qa": [],
-   "price": null,
-   "short": "לינת הצוללים שלנו היא במלון “אברהם הוסטלס” ברחוב שפיפון 3 באילת ממש במרכז העיר ותהיה פעילה מתאריך 1/6/2021.\n\nלרשותכם שרותים נלווים כמו מטבח מאובזר לשימושכם האישי, משרד קבלה פתוח 24 שעות ביממה, לובי מרווח לשרותכם, בר פתוח",
-   "termIds": [
-    90
-   ],
-   "categories": [
-    "/deeptours/cat/90"
-   ],
-   "imagesTotal": 3,
-   "images": [
-    "/sochnim/dt-img/f0a1bc6fcab1db.webp",
-    "/sochnim/dt-img/e882c641a34b22.webp",
-    "/sochnim/dt-img/ba4c839fa845bb.webp"
-   ],
-   "thumb": "/sochnim/dt-img/f0a1bc6fcab1db.webp",
-   "shareToken": "nkHyLRDoS1sTAoL6lq6q"
   },
   "6613": {
    "id": "6613",
@@ -3271,229 +2938,6 @@
    ],
    "thumb": "/sochnim/dt-img/03617e9652c6a1.webp",
    "shareToken": "IJmzlOfgbcuiPSemzMU6"
-  },
-  "6546": {
-   "id": "6546",
-   "source": "https://deeptours.co.il/attractions/חדר-5/",
-   "path": "/deeptours/item/6546",
-   "name": "סוויטות דיפ סיאם – חדר 5",
-   "content": [
-    {
-     "t": "p",
-     "text": "פנינת חוף אלמוג ממוקמת מעל מועדון הצלילה דיפ סיאם בחוף אלמג באילת."
-    },
-    {
-     "t": "p",
-     "text": "לרשותכם 2 סוגי חדרים מפנקים עם נוף לים וגישה מיידית לחוף. הדרך הטובה ביותר לבלות בים האדום ולישון הכי קרוב למים. במהלך החופשה בפנינת חוף אלמוג תוכלו לרדת ולאכול במסעדת בר ביץ’ הממוקמת מתחת לפנינה ועל קו המים."
-    },
-    {
-     "t": "p",
-     "text": "בבר ביץ’ תמצאו מסעדת חוף איכותיות לאורך כל היום והערב במחירים מפתים. בערב תוכלו לשבת על קוקטייל או כוס בירה איכותית על שפת הים ולהנות מאיוושת המים המרגיעה של הים האדום. הכי קרוב לים, הכי קרוב לדגים, אין חדרים כאלו בכל אילת."
-    },
-    {
-     "t": "p",
-     "text": "*כל המחירים המוצעים מבוססים על זוג בחדר. כל אדם נוסף נדרש בתשלום"
-    },
-    {
-     "t": "h",
-     "text": "מה כלול?"
-    },
-    {
-     "t": "p",
-     "text": "החדר מכיל מיטה זוגית ופונה לים מצידו הדרומי."
-    },
-    {
-     "t": "p",
-     "text": "קיימת פינת קפה ומקרר, מקלחת ושירותים, טלויזיה עם כבלים לשירותכם."
-    },
-    {
-     "t": "p",
-     "text": "בחדר, מרפסת קטנה הפונה לצד הים מדרום וצופה על שמורת האלמוגים האילתית."
-    },
-    {
-     "t": "h",
-     "text": "לו''ז"
-    },
-    {
-     "t": "p",
-     "text": "זמן קבלת חדרים: 15:00"
-    },
-    {
-     "t": "p",
-     "text": "זמן עזיבה: 11:00"
-    },
-    {
-     "t": "h",
-     "text": "טוב לדעת"
-    },
-    {
-     "t": "p",
-     "text": "האורחים אצלנו נהנים מהטבה מיוחדת למגוון רחב של אטרקציות במחיר מוזל:\n\n* פעילות ספורט ימית\n\n* טיול ג'יפים\n\n* שייט במפרץ\n\n* סיור רגלי בהרי אילת\n\n* טיול טרקטורונים\n\n* צלילות הכרות\n\n* צלילות שנרקול\n\nועוד המון אטרקציות נוספות – לבירורים ניתן להתקשר: 050-3233272"
-    },
-    {
-     "t": "h",
-     "text": "דגשים חשובים"
-    },
-    {
-     "t": "a",
-     "text": "אורחינו יקבלו הנחה מיוחדת ל צלילת הכרות באילת",
-     "href": "https://deepdivers.co.il/%d7%a6%d7%9c%d7%99%d7%9c%d7%aa-%d7%94%d7%99%d7%9b%d7%a8%d7%95%d7%aa-%d7%91%d7%90%d7%99%d7%9c%d7%aa/"
-    },
-    {
-     "t": "a",
-     "text": "וגם צלילת רענון באילת",
-     "href": "https://deepdivers.co.il/%d7%a6%d7%9c%d7%99%d7%9c%d7%aa-%d7%a8%d7%a2%d7%a0%d7%95%d7%9f/"
-    },
-    {
-     "t": "p",
-     "text": "במועדון הצלילה דיפ סיאם."
-    }
-   ],
-   "map": null,
-   "specs": [
-    {
-     "label": "סוג אטרקציה",
-     "value": "סוויטות דיפ סיאם"
-    },
-    {
-     "label": "רמת מחירים",
-     "value": "החל מ-600 ש\"ח ללילה"
-    }
-   ],
-   "qa": [],
-   "price": "החל מ-600 ש\"ח ללילה",
-   "short": "פנינת חוף אלמוג ממוקמת מעל מועדון הצלילה דיפ סיאם בחוף אלמג באילת.",
-   "termIds": [
-    75
-   ],
-   "categories": [
-    "/deeptours/cat/75"
-   ],
-   "imagesTotal": 5,
-   "images": [
-    "/sochnim/dt-img/4065230aad09bd.webp",
-    "/sochnim/dt-img/1a2a53aad327e5.webp",
-    "/sochnim/dt-img/a07fed845fa943.webp",
-    "/sochnim/dt-img/9a94df58d89b7e.webp",
-    "/sochnim/dt-img/500ffeb729a324.webp"
-   ],
-   "thumb": "/sochnim/dt-img/4065230aad09bd.webp",
-   "shareToken": "5smVG_7UzgElIYz8mJgC"
-  },
-  "6545": {
-   "id": "6545",
-   "source": "https://deeptours.co.il/attractions/חדר-4/",
-   "path": "/deeptours/item/6545",
-   "name": "סוויטות דיפ סיאם – חדר 4",
-   "content": [
-    {
-     "t": "p",
-     "text": "פנינת חוף אלמוג ממוקמת מעל מועדון הצלילה דיפ סיאם בחוף אלמג באילת."
-    },
-    {
-     "t": "p",
-     "text": "לרשותכם 2 סוגי חדרים מפנקים עם נוף לים וגישה מיידית לחוף. הדרך הטובה ביותר לבלות בים האדום ולישון הכי קרוב למים."
-    },
-    {
-     "t": "p",
-     "text": "במהלך החופשה בפנינת חוף אלמוג תוכלו לרדת ולאכול במסעדת בר ביץ’ הממוקמת מתחת לפנינה ועל קו המים. בבר ביץ’ תמצאו מסעדת חוף איכותיות לאורך כל היום והערב במחירים מפתים. בערב תוכלו לשבת על קוקטייל או כוס בירה איכותית על שפת הים ולהנות מאיוושת המים המרגיעה של הים האדום. הכי קרוב לים, הכי קרוב לדגים, אין חדרים כאלו בכל אילת."
-    },
-    {
-     "t": "p",
-     "text": "*כל המחירים המוצעים מבוססים על זוג בחדר. כל אדם נוסף נדרש בתשלום"
-    },
-    {
-     "t": "h",
-     "text": "מה כלול?"
-    },
-    {
-     "t": "p",
-     "text": "בחדר מקלחת ושרותים, עמדת קפה כולל מקרר לשימושכם בתוך החדר."
-    },
-    {
-     "t": "p",
-     "text": "טלויזיה עם כבלים"
-    },
-    {
-     "t": "p",
-     "text": "מיטה זוגית קינגסייז ו 2 מיטות נוספות הנשלפות מתחת למיטה."
-    },
-    {
-     "t": "p",
-     "text": "החדר מאכלס עד 4 אנשים בנוחות. לחדר מרפסת ענקית הנפתחת לים ורק לים."
-    },
-    {
-     "t": "h",
-     "text": "לו''ז"
-    },
-    {
-     "t": "p",
-     "text": "זמן קבלת חדרים: 15:00"
-    },
-    {
-     "t": "p",
-     "text": "זמן עזיבה: 11:00"
-    },
-    {
-     "t": "h",
-     "text": "טוב לדעת"
-    },
-    {
-     "t": "p",
-     "text": "האורחים אצלנו נהנים מהטבה מיוחדת למגוון רחב של אטרקציות במחיר מוזל:\n\n* פעילות ספורט ימית\n\n* טיול ג'יפים\n\n* שייט במפרץ\n\n* סיור רגלי בהרי אילת\n\n* טיול טרקטורונים\n\n* צלילות הכרות\n\n* צלילות שנרקול\n\nועוד המון אטרקציות נוספות – לבירורים ניתן להתקשר: 050-3233272"
-    },
-    {
-     "t": "h",
-     "text": "דגשים חשובים"
-    },
-    {
-     "t": "a",
-     "text": "אורחינו יקבלו הנחה מיוחדת ל צלילת הכרות באילת",
-     "href": "https://deepdivers.co.il/%d7%a6%d7%9c%d7%99%d7%9c%d7%aa-%d7%94%d7%99%d7%9b%d7%a8%d7%95%d7%aa-%d7%91%d7%90%d7%99%d7%9c%d7%aa/"
-    },
-    {
-     "t": "a",
-     "text": "וגם צלילת רענון באילת",
-     "href": "https://deepdivers.co.il/%d7%a6%d7%9c%d7%99%d7%9c%d7%aa-%d7%a8%d7%a2%d7%a0%d7%95%d7%9f/"
-    },
-    {
-     "t": "p",
-     "text": "במועדון הצלילה דיפ סיאם."
-    }
-   ],
-   "map": null,
-   "specs": [
-    {
-     "label": "סוג אטרקציה",
-     "value": "סוויטות דיפ סיאם"
-    },
-    {
-     "label": "רמת מחירים",
-     "value": "החל מ-800 ש\"ח ללילה"
-    }
-   ],
-   "qa": [],
-   "price": "החל מ-800 ש\"ח ללילה",
-   "short": "פנינת חוף אלמוג ממוקמת מעל מועדון הצלילה דיפ סיאם בחוף אלמג באילת.",
-   "termIds": [
-    75
-   ],
-   "categories": [
-    "/deeptours/cat/75"
-   ],
-   "imagesTotal": 8,
-   "images": [
-    "/sochnim/dt-img/806d76c84745f6.webp",
-    "/sochnim/dt-img/7ad5c994adc695.webp",
-    "/sochnim/dt-img/5d6807753872d1.webp",
-    "/sochnim/dt-img/4dc9249eb57d24.webp",
-    "/sochnim/dt-img/6f275014a64fb7.webp",
-    "/sochnim/dt-img/a386fa3c82bf92.webp",
-    "/sochnim/dt-img/121d346d000ba8.webp",
-    "/sochnim/dt-img/a629eb7aaa8c33.webp"
-   ],
-   "thumb": "/sochnim/dt-img/806d76c84745f6.webp",
-   "shareToken": "n3PReLVSTjRtkDXwbIgY"
   },
   "6541": {
    "id": "6541",
@@ -8084,7 +7528,7 @@
     },
     {
      "t": "p",
-     "text": "לינה בחניון לילה / לינה באברהם הוסטל."
+     "text": "לינה בחניון לילה."
     },
     {
      "t": "p",
@@ -8140,7 +7584,7 @@
     },
     {
      "t": "p",
-     "text": "או – נסיעה חזרה לעיר. לינה באברהם הוסטל/דירה בעיר."
+     "text": "או – נסיעה חזרה לעיר. לינה בדירה בעיר."
     },
     {
      "t": "p",
@@ -9563,116 +9007,6 @@
     },
     {
      "t": "h",
-     "text": "Lotus unit"
-    },
-    {
-     "t": "p",
-     "text": "A magical and pleasant housing unit that accommodates up to 5 guests in an amazing location close to everything!"
-    },
-    {
-     "t": "p",
-     "text": "A bedroom with a double bed and a large wardrobe"
-    },
-    {
-     "t": "p",
-     "text": "Air conditioner in the bedroom, living room and kitchen"
-    },
-    {
-     "t": "p",
-     "text": "The living room is equipped with a sofa bed and a TV"
-    },
-    {
-     "t": "p",
-     "text": "Toilet and shower"
-    },
-    {
-     "t": "p",
-     "text": "Kitchen equipped with an oven, coffee machine, electric kettle, microwave, refrigerator and basic kitchen utensils"
-    },
-    {
-     "t": "p",
-     "text": "Exit through the living room to a large and spacious yard – a hedge and a new wooden deck, sitting area and outdoor cooking area"
-    },
-    {
-     "t": "p",
-     "text": "*About 25 m’  / 40 m’ yard"
-    },
-    {
-     "t": "p",
-     "text": "In addition: 20% club member discount on diving activities at the Deep Siam Diving Center"
-    },
-    {
-     "t": "p",
-     "text": "A snorkel set can be borrowed for free at the Diving Center"
-    },
-    {
-     "t": "p",
-     "text": "Price:"
-    },
-    {
-     "t": "p",
-     "text": "From NIS 350 per night"
-    },
-    {
-     "t": "h",
-     "text": "Looking for accommodation in Eilat near the sea? Then you have Pninat Chof Almog in Eilat!"
-    },
-    {
-     "t": "p",
-     "text": "Pninat Chof Almog is located above the Deep Siam Diving Center at the Almog Beach in Eilat. There are 2 types of pampering rooms with a view of the sea and immediate access to the beach. The best way to spend time at the Red Sea and sleep closest to the water. During your vacation at the Pninat Chof Almog, you can go down and eat at the Bar Beach restaurant located below the unit, on the waterfront. The Bar Beach is a quality beach restaurant which is open throughout the day and evening with reasonable prices. During the evening you can sit and sip a cocktail or a glass of quality beer by the sea and enjoy the relaxing sound of the lapping waves of the Red Sea. The closest to the sea, the closest to the fish, there are no rooms like this in Eilat."
-    },
-    {
-     "t": "h",
-     "text": "Deluxe suite room 4"
-    },
-    {
-     "t": "p",
-     "text": "A large and spacious suite located above the water. In the room there is a shower and toilet. There is also a coffee station, refrigerator, cable TV, a king-size double bed and 2 additional beds that can be pulled out from under the bed. The room accommodates up to 4 people comfortably and has a huge balcony that overlooks the sea. When you lie down in bed with the blinds open, you will feel like your bed is located on the water."
-    },
-    {
-     "t": "p",
-     "text": "Price:\nFrom 800 NIS per night"
-    },
-    {
-     "t": "h",
-     "text": "Mini-suite room 5"
-    },
-    {
-     "t": "p",
-     "text": "A smaller room containing a double bed which is facing the sea from its southern side. In the room there is a coffee station and fridge, shower and toilet. The room also has cable TV. The unit is suitable for couples and has a small balcony facing the sea to the south and overlooking the Eilat coral reserve."
-    },
-    {
-     "t": "p",
-     "text": "Under the Pnina you will find the Beach Bar restaurant located on the sea serving wonderful meals throughout the day, including high-quality breakfast and lunch at reasonable prices."
-    },
-    {
-     "t": "p",
-     "text": "It is very important to book a room in advance in order to reserve a place. Minimum booking: 2 nights."
-    },
-    {
-     "t": "a",
-     "text": "Our guests will receive a special discount for an introductory dive in Eilat",
-     "href": "https://deepdivers.co.il/%d7%a6%d7%9c%d7%99%d7%9c%d7%aa-%d7%94%d7%99%d7%9b%d7%a8%d7%95%d7%aa-%d7%91%d7%90%d7%99%d7%9c%d7%aa/"
-    },
-    {
-     "t": "a",
-     "text": "and also a refresher dive in Eilat",
-     "href": "https://deepdivers.co.il/%d7%a6%d7%9c%d7%99%d7%9c%d7%aa-%d7%a8%d7%a2%d7%a0%d7%95%d7%9f/"
-    },
-    {
-     "t": "p",
-     "text": "at the Deep Siam Diving Center."
-    },
-    {
-     "t": "p",
-     "text": "Price:"
-    },
-    {
-     "t": "p",
-     "text": "From NIS 600 per night"
-    },
-    {
-     "t": "h",
      "text": "For details and orders, call Izik every day from 08:00 to 19:00"
     },
     {
@@ -9896,124 +9230,6 @@
     {
      "t": "p",
      "text": "החל מ-400 ש”ח ללילה"
-    },
-    {
-     "t": "h3",
-     "text": "כל המחירים המוצעים מבוססים על זוג בחדר. כל אדם נוסף נדרש בתשלום."
-    },
-    {
-     "t": "h",
-     "text": "יחידת לוטוס"
-    },
-    {
-     "t": "p",
-     "text": "יחידת דיור קסומה ונעימה המכילה עד 5 אורחים במיקום מדהים וקרוב להכל !"
-    },
-    {
-     "t": "p",
-     "text": "חדר שינה מאובזר במיטה זוגית וארון בגדים גדול"
-    },
-    {
-     "t": "p",
-     "text": "מזגן בחדר השינה, בסלון ובמטבח"
-    },
-    {
-     "t": "p",
-     "text": "סלון מאובזר בספה נפתחת וטלויזיה"
-    },
-    {
-     "t": "p",
-     "text": "שירותים ומקלחת"
-    },
-    {
-     "t": "p",
-     "text": "מטבח מאובזר בתנור, מכונת קפה, קומקום חשמלי, מיקרוגל, מקרר.\nוכלי המטבח הבסיסיים."
-    },
-    {
-     "t": "p",
-     "text": "יציאה דרך הסלון לחצר גדולה ומרווחת – גדר חיה ודק עץ חדש,\nפינת ישיבה, פינת בישול חוץ."
-    },
-    {
-     "t": "p",
-     "text": "*כ- 25 מטר | חצר 40 מטר"
-    },
-    {
-     "t": "p",
-     "text": "בנוסף: 20% הנחת חבר מועדון על פעילות צלילה במועדון הצלילה “דיפ סיאם”\nסט שנירקול בהשאלה ללא תשלום במועדון הצלילה."
-    },
-    {
-     "t": "p",
-     "text": "מחיר:"
-    },
-    {
-     "t": "p",
-     "text": "החל מ-350 ש”ח ללילה"
-    },
-    {
-     "t": "h3",
-     "text": "כל המחירים המוצעים מבוססים על זוג בחדר. כל אדם נוסף נדרש בתשלום."
-    },
-    {
-     "t": "h",
-     "text": "מחפשים לינה באילת על הים? יש לכם פנינת חוף אלמוג באילת!"
-    },
-    {
-     "t": "p",
-     "text": "פנינת חוף אלמוג ממוקמת מעל מועדון הצלילה דיפ סיאם בחוף אלמג באילת. לרשותכם 2 סוגי חדרים מפנקים עם נוף לים וגישה מיידית לחוף. הדרך הטובה ביותר לבלות בים האדום ולישון הכי קרוב למים. במהלך החופשה בפנינת חוף אלמוג תוכלו לרדת ולאכול במסעדת בר ביץ’ הממוקמת מתחת לפנינה ועל קו המים. בבר ביץ’ תמצאו מסעדת חוף איכותיות לאורך כל היום והערב במחירים מפתים. בערב תוכלו לשבת על קוקטייל או כוס בירה איכותית על שפת הים ולהנות מאיוושת המים המרגיעה של הים האדום. הכי קרוב לים, הכי קרוב לדגים, אין חדרים כאלו בכל אילת."
-    },
-    {
-     "t": "h3",
-     "text": "סוויטה דהלוקס חדר 4"
-    },
-    {
-     "t": "p",
-     "text": "סוויטה הממוקמת מעל המים גדולה ומרווחת. בחדר מקלחת ושרותים . עמדת קפה כולל מקרר לשימושכם בתוך החדר. טלויזיה עם כבלים, מיטה זוגית קינגסייז ו 2 מיטות נוספות הנשלפות מתחת למיטה. החדר מאכלס עד 4 אנשים בנוחות. לחדר מרפסת ענקית הנפתחת לים ורק לים. כשתשכבו במיטה עם תריס פתוח תרגישו שהמיטה שלכם על המים."
-    },
-    {
-     "t": "p",
-     "text": "מחיר:"
-    },
-    {
-     "t": "p",
-     "text": "החל מ-800 ש”ח ללילה"
-    },
-    {
-     "t": "h3",
-     "text": "כל המחירים המוצעים מבוססים על זוג בחדר. כל אדם נוסף נדרש בתשלום."
-    },
-    {
-     "t": "h3",
-     "text": "מיני סוויטה חדר 5"
-    },
-    {
-     "t": "p",
-     "text": "חדר קטן יותר המכיל מיטה זוגית ופונה לים מצידו הדרומי. בחדר פינת קפה ומקרר, מקלחת ושירותים. בחדר גם טלויזיה עם כבלים לשירותכם. החדר מתאים לזוג. לחדר מרפסת קטנה הפונה לצד הים מדרום וצופה על שמורת האלמוגים האילתית."
-    },
-    {
-     "t": "p",
-     "text": "מתחת לפנינה תמצאו את מסעדת הבר ביץ’ עם ארוחות נפלאות על הים לאורף כל היום כולל ארוחות בוקר, צהריים העשויות באיכות גבוהה במחירים שווים.\nחשוב מאוד להזמין מראש בכדי שיהיה לכם מקום. מינימום הזמנה: 2 לילות."
-    },
-    {
-     "t": "a",
-     "text": "אורחינו יקבלו הנחה מיוחדת ל צלילת הכרות באילת",
-     "href": "https://deepdivers.co.il/%d7%a6%d7%9c%d7%99%d7%9c%d7%aa-%d7%94%d7%99%d7%9b%d7%a8%d7%95%d7%aa-%d7%91%d7%90%d7%99%d7%9c%d7%aa/"
-    },
-    {
-     "t": "a",
-     "text": "וגם צלילת רענון באילת",
-     "href": "https://deepdivers.co.il/%d7%a6%d7%9c%d7%99%d7%9c%d7%aa-%d7%a8%d7%a2%d7%a0%d7%95%d7%9f/"
-    },
-    {
-     "t": "p",
-     "text": "במועדון הצלילה דיפ סיאם."
-    },
-    {
-     "t": "p",
-     "text": "מחיר:"
-    },
-    {
-     "t": "p",
-     "text": "החל מ-600 ש”ח ללילה"
     },
     {
      "t": "h3",

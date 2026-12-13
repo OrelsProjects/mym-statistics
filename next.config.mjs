@@ -36,6 +36,32 @@ const nextConfig = {
         permanent: true,
       })),
     );
+    // Eilat Attractions lodging cleanup: Abraham Hostel, Lotus, Room 4 and Room 5
+    // were removed. Old product and share URLs land on the lodging category.
+    const retiredLodgingIds = ["7892", "6641", "6639", "6638", "6637", "6614", "6546", "6545"];
+    const publicCatalog = "/c/uiMqxpklD6CyuyT6Hw6FAi_4";
+    const ipadCatalog = "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4";
+    const lodgingCategory = "/sochnim/accommodation-in-eilat";
+    const retiredLodgingRedirects = retiredLodgingIds.flatMap(id => [
+      { source: `/sochnim/dt/${id}`, destination: lodgingCategory, permanent: true },
+      { source: `${publicCatalog}/dt/${id}`, destination: `${publicCatalog}/accommodation-in-eilat`, permanent: true },
+      { source: `${ipadCatalog}/dt/${id}`, destination: `${ipadCatalog}/accommodation-in-eilat`, permanent: true },
+    ]);
+    const retiredShareTokens = [
+      "toK6HUbKRBmc_769mnod", // יחידת לוטוס
+      "O7KgPn4TzdD6gt3wVL3W", // אברהם הוסטל אילת
+      "fmTeTYa-EEpNXlFZZpe6", // אברהם הוסטל נצרת
+      "oATlh-e2BkQq2fBuUjYS", // אברהם הוסטל תל אביב
+      "R2HtzIRc75DgvQWnrsEH", // אברהם הוסטל ירושלים
+      "nkHyLRDoS1sTAoL6lq6q", // לינת חניכי קורס צלילה באברהם הוסטל
+      "5smVG_7UzgElIYz8mJgC", // סוויטות דיפ סיאם – חדר 5
+      "n3PReLVSTjRtkDXwbIgY", // סוויטות דיפ סיאם – חדר 4
+    ];
+    const retiredShareRedirects = retiredShareTokens.map(token => ({
+      source: `/s/${token}`,
+      destination: `${publicCatalog}/accommodation-in-eilat`,
+      permanent: true,
+    }));
     return [
       ...insuranceRedirects,
       { source: "/ipad", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
@@ -47,6 +73,8 @@ const nextConfig = {
         { source: `${publicWorkshops}${sub}`, destination: publicWorkshops, permanent: false },
       ]),
       ...deeptoursRedirects,
+      ...retiredLodgingRedirects,
+      ...retiredShareRedirects,
       // Deep Siam lodging cleanup (Itzik, 10.12.2026; see deepsiam/data/catalog-edits.json):
       // לינה משותפת was removed and its kept item moved to לינת צוללים.
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839", permanent: false },
