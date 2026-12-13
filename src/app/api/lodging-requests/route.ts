@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "../_db/db";
 import Logger from "../../../loggerServer";
 import { lodgingUnitById } from "@/app/(content)/deepsiam/lodgingUnits";
-import { CERT_LEVELS, isCertLevel, lodgingReference, MIN_NIGHTS, nis } from "@/app/(content)/deepsiam/lodgingReference";
+import { CERT_LEVELS, isCertLevel, LODGING_BOOKING_ENABLED, lodgingReference, MIN_NIGHTS, nis } from "@/app/(content)/deepsiam/lodgingReference";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +34,7 @@ function nightsBetween(a: string, b: string) {
  * so it shows up for the club next to other leads. Nothing is sent to Mini Hotel, ScubaCloud, or deepsiam.co.il.
  */
 export async function POST(req: NextRequest) {
+  if (!LODGING_BOOKING_ENABLED) return NextResponse.json({ message: "המודול אינו פעיל כרגע." }, { status: 404 });
   try {
     const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     if (!b) return NextResponse.json({ message: "בקשה לא תקינה." }, { status: 400 });

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Phone } from "lucide-react";
 import { AccessControls } from "@/components/agent/AgentCircle";
-import { CLUB_TEL, CLUB_WA } from "./lodgingReference";
+import { CLUB_TEL, CLUB_WA, LODGING_BOOKING_ENABLED } from "./lodgingReference";
 import { PRIVATE_BOOKING_URL } from "./lodgingUnits";
 import { PRIVATE_LODGING_IDS, getCategory, productsOf } from "./catalog";
 import { ContentBlocks, ProductCard } from "./views";
@@ -66,7 +66,9 @@ function Trail({ base, current }: { base?: string; current?: string }) {
 function BookActions({ id }: { id: string }) {
   return (
     <div className="cp-actions">
-      <Link className="cp-btn solid" href={centralParkBookingHref(id)} data-testid="central-park-book">בקשת הזמנה באתר</Link>
+      {LODGING_BOOKING_ENABLED && (
+        <Link className="cp-btn solid" href={centralParkBookingHref(id)} data-testid="central-park-book">בקשת הזמנה באתר</Link>
+      )}
       <a className="cp-btn ghost" href={PRIVATE_BOOKING_URL} target="_blank" rel="noopener noreferrer" data-testid="central-park-buy">לרכישה</a>
     </div>
   );

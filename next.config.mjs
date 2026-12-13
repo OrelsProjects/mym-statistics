@@ -1,6 +1,10 @@
 import { readFileSync } from "fs";
 
 const deeptoursRedirects = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/redirects.json", import.meta.url), "utf8"));
+// Follows LODGING_BOOKING_ENABLED in src/app/(content)/deepsiam/lodgingReference.ts. Flip that one constant to bring the module back.
+const lodgingBookingEnabled = /export const LODGING_BOOKING_ENABLED = true\b/.test(
+  readFileSync(new URL("./src/app/(content)/deepsiam/lodgingReference.ts", import.meta.url), "utf8"),
+);
 const pricelistSlugs = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/pricelist-slugs.json", import.meta.url), "utf8"));
 
 /** @type {import('next').NextConfig} */
@@ -86,6 +90,7 @@ const nextConfig = {
       ];
     });
     return [
+      ...(lodgingBookingEnabled ? [] : [{ source: "/deepsiam/lodging-booking", destination: "/deepsiam/promotions", permanent: false }]),
       ...insuranceRedirects,
       { source: "/ipad", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
       { source: "/ipad/", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },

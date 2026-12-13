@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PRIVATE_BOOKING_URL } from "./lodgingUnits";
+import { LODGING_BOOKING_ENABLED } from "./lodgingReference";
 import {
   CENTRAL_PARK_ADDRESS,
   CENTRAL_PARK_COMPLEX,
@@ -40,7 +41,9 @@ export function CentralParkSection({ base, showHeading = true }: { base?: string
             <div className="cp-foot">
               <span className="cp-price" data-testid="central-park-price">{CENTRAL_PARK_PRICE}</span>
               <div className="cp-actions">
-                <Link className="cp-btn solid" href={centralParkBookingHref(unit.id)} data-testid="central-park-book">בקשת הזמנה באתר</Link>
+                {LODGING_BOOKING_ENABLED && (
+                  <Link className="cp-btn solid" href={centralParkBookingHref(unit.id)} data-testid="central-park-book">בקשת הזמנה באתר</Link>
+                )}
                 <a className="cp-btn ghost" href={PRIVATE_BOOKING_URL} target="_blank" rel="noopener noreferrer" data-testid="central-park-buy">לרכישה</a>
               </div>
             </div>

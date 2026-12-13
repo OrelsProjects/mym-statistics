@@ -13,6 +13,7 @@ import {
   type StayCard,
 } from "@/lib/lodgingSite";
 import { CENTRAL_PARK_PRICE } from "@/app/(content)/deepsiam/centralPark";
+import { LODGING_BOOKING_ENABLED } from "@/app/(content)/deepsiam/lodgingReference";
 import { LodgeShare } from "./LodgeShare";
 import "./lodging.css";
 
@@ -191,7 +192,9 @@ export function LodgingHome() {
                     )}
                     <p className="stay-note" data-testid="central-park-price">{CENTRAL_PARK_PRICE}</p>
                     <div className="stay-acts">
-                      <Link className="btn solid" href={stay.clubHref || "/deepsiam/lodging-booking"}>בקשת הזמנה באתר</Link>
+                      {LODGING_BOOKING_ENABLED && (
+                        <Link className="btn solid" href={stay.clubHref || "/deepsiam/lodging-booking"}>בקשת הזמנה באתר</Link>
+                      )}
                       <a className="btn ghost" href={BOOKING_FRAME_URL} target="_blank" rel="noopener noreferrer">לרכישה</a>
                       <Link className="btn ghost" href={stay.detailHref}>לפרטי היחידה</Link>
                     </div>

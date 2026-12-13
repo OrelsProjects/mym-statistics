@@ -6,6 +6,7 @@ import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { getCategory as dsCategory, getProductByPath as dsProduct, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
 import { SITE_ORIGIN, agentsCanonical, deepsiamCanonical } from "@/lib/agentsSeo";
 import { LODGING_PATH, lodgingCoverImages } from "@/lib/lodgingSite";
+import { LODGING_BOOKING_ENABLED } from "@/app/(content)/deepsiam/lodgingReference";
 
 /**
  * Public sitemap rows. Next 14.2 MetadataRoute.Sitemap has no `images` field, so this is rendered
@@ -64,6 +65,7 @@ function entry(url: string, lastModified: Date, priority: number, images?: strin
 }
 
 function lodgingBookingUrl(): string | null {
+  if (!LODGING_BOOKING_ENABLED) return null;
   const candidates = [
     "src/app/(content)/deepsiam/lodging-booking/page.tsx",
     "src/app/deepsiam/lodging-booking/page.tsx",

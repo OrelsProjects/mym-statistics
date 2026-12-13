@@ -6,6 +6,7 @@ import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import Gallery from "../sochnim/gallery";
 import { DISCOUNT_LABEL, PRIVATE_LODGING_IDS, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
 import { isCentralParkId } from "./centralPark";
+import { LODGING_BOOKING_ENABLED } from "./lodgingReference";
 import { CentralParkSection } from "./CentralParkSection";
 import { DiscountWhoLink } from "./DiscountWhoLink";
 import "./seaTiles.css";
@@ -268,7 +269,7 @@ export function ProductDetail({ p, standalone, base }: { p: Product; standalone?
       <section className="ds-detail">
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
           <h1 className="break-words text-2xl font-black leading-tight text-[#06485c]">{p.seo?.h1 ?? p.name}</h1>
-          {(p.categories ?? []).some(c => c.startsWith("/deepsiam/promotions")) && (
+          {LODGING_BOOKING_ENABLED && (p.categories ?? []).some(c => c.startsWith("/deepsiam/promotions")) && (
             <Link href="/lodging" className="text-sm font-extrabold text-[#0b7d99] underline">לאתר לינה באילת ולהזמנה</Link>
           )}
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -323,7 +324,7 @@ export function CategoryView({ c, base }: { c: Category; base?: string }) {
   return (
     <div className="flex flex-col gap-4">
       {c.path === "/deepsiam/promotions" && <CentralParkSection base={base} />}
-      {c.path === "/deepsiam/promotions" && (
+      {LODGING_BOOKING_ENABLED && c.path === "/deepsiam/promotions" && (
         <Link href="/lodging" className="ds-lodge-cta" data-testid="lodging-booking-cta">
           <span className="ds-lodge-copy">
             <b>לינה באילת</b>

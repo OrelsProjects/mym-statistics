@@ -1,4 +1,8 @@
-/** Shared lodging-booking constants. No catalog import, so client pages can use this without bundling the catalog. */
+/**
+ * Shared lodging-booking constants. No catalog import, so client pages can use this without bundling the catalog.
+ * Set to true to show /deepsiam/lodging-booking and its entry buttons again. The module code stays either way.
+ */
+export const LODGING_BOOKING_ENABLED = false;
 
 export type LodgingKind = "dive" | "private";
 

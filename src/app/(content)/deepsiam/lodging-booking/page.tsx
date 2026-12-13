@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import LodgingBooking from "../LodgingBooking";
 import { lodgingUnits } from "../lodgingUnits";
+import { LODGING_BOOKING_ENABLED } from "../lodgingReference";
 
 const TITLE = "הזמנת לינה באילת | מועדון צלילה דיפ סיאם";
 const DESCRIPTION = "בקשת לינה באילת דרך Deep Siam: לינת צוללים ולינה פרטית. בוחרים תאריכים ויחידה באתר, והמועדון מאשר זמינות ומחיר.";
@@ -12,5 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default function LodgingBookingPage({ searchParams }: { searchParams?: { unit?: string } }) {
+  if (!LODGING_BOOKING_ENABLED) redirect("/deepsiam/promotions");
   return <LodgingBooking units={lodgingUnits()} initialUnitId={searchParams?.unit ?? null} />;
 }
