@@ -29,7 +29,7 @@ describe("public homepage routes", () => {
 
   it("keeps the approved name, title and tourist-information JSON-LD", () => {
     assert.equal(HOME_NAME, "אטרקציות באילת 360");
-    assert.equal(HOME_TITLE, "אטרקציות באילת 360 | צלילה ואטרקציות באילת");
+    assert.equal(HOME_TITLE, "אטרקציות באילת 360 | צלילה, אטרקציות ולינה באילת");
     assert.match(HOME_DESCRIPTION, /054-2444505/);
     assert.equal(HOME_CANONICAL, "https://www.0542444505.com/");
     const ld = homeJsonLd();
@@ -57,6 +57,12 @@ describe("homepage search", () => {
       const hidden = homeSearch("היכרות", new Set([id]));
       assert.equal(hidden.hits.some(h => h.id === `a-${id}`), false);
     }
+  });
+
+  it("sends a lodging query to the lodging site", () => {
+    const stay = homeSearch("סוויטת גארדן");
+    assert.ok(stay.hits.some(hit => hit.href.startsWith("/lodging")));
+    assert.equal(stay.hits.some(hit => hit.href.includes("/accommodation-in-eilat/")), false);
   });
 
   it("does not search a blank or one-letter query", () => {

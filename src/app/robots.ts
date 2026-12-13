@@ -30,6 +30,7 @@ export default function robots(): MetadataRoute.Robots {
           "/ds-og/",
           "/deepsiam/insurance",
           "/deepsiam/promotions",
+          "/lodging",
         ],
         disallow: [
           "/api/",

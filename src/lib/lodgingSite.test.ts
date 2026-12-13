@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  BOOKING_FRAME_URL,
+  LODGING_CANONICAL,
+  LODGING_DESCRIPTION,
+  diverStays,
+  lodgingJsonLd,
+  suites,
+} from "./lodgingSite";
+
+describe("eilat lodging site", () => {
+  it("lists the four private suites without a nightly rate, then the published diver packages", () => {
+    const rooms = suites();
+    assert.deepEqual(rooms.map(s => s.name), [
+      "יחידה זוגית סטודיו רקפת",
+      "סוויטת גארדן",
+      "יחידת אגס",
+      "סוויטת משפחה רקפת",
+    ]);
+    for (const room of rooms) {
+      assert.equal(room.priceLines.length, 0);
+      assert.ok(room.images.length >= 1);
+      assert.match(room.detailHref, /^\/c\/uiMqxpklD6CyuyT6Hw6FAi_4\/accommodation-in-eilat\//);
+    }
+    const divers = diverStays();
+    assert.equal(divers.length, 2);
+    assert.equal(divers[0].priceLines.some(line => line.value.includes("98")), true);
+    assert.equal(divers[1].priceLines.some(line => line.value.includes("149")), true);
+    assert.match(BOOKING_FRAME_URL, /^https:\/\/frame1\.hotelpms\.io\//);
+  });
+
+  it("publishes lodging JSON-LD without prices", () => {
+    const ld = lodgingJsonLd();
+    const graph = ld["@graph"] as { "@type": string }[];
+    assert.deepEqual(graph.map(node => node["@type"]), ["LodgingBusiness", "BreadcrumbList", "FAQPage"]);
+    assert.equal(LODGING_CANONICAL, "https://www.0542444505.com/lodging");
+    assert.match(LODGING_DESCRIPTION, /054-2444505/);
+    assert.equal(JSON.stringify(ld).includes("\"price\""), false);
+    const business = graph[0] as { containsPlace: unknown[]; telephone: string };
+    assert.equal(business.telephone, "+972-54-244-4505");
+    assert.equal(business.containsPlace.length, 6);
+  });
+});

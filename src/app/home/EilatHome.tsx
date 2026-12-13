@@ -4,6 +4,7 @@ import {
   AGENT_ENTRY_PATH,
   ATTRACTIONS_PATH,
   DIVING_PATH,
+  LODGING_PATH,
   HOME_HERO_PATH,
   HOME_LOGO_PATH,
   LOGIN_PATH,
@@ -57,6 +58,16 @@ function SunIcon() {
   );
 }
 
+function HouseIcon() {
+  return (
+    <svg className="mast-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 10.5 12 4l8 6.5" />
+      <path d="M6.5 9.8V20h11V9.8" />
+      <path d="M10 20v-5.2h4V20" />
+    </svg>
+  );
+}
+
 function ArrowIcon() {
   return (
     <svg className="more-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -66,7 +77,7 @@ function ArrowIcon() {
   );
 }
 
-function CatalogCard({ href, shareTitle, tone, children }: { href: string; shareTitle: string; tone: "sea" | "sand"; children: React.ReactNode }) {
+function CatalogCard({ href, shareTitle, tone, children }: { href: string; shareTitle: string; tone: "sea" | "sand" | "olive"; children: React.ReactNode }) {
   return (
     <article className={`card card-${tone}`}>
       <Link className="card-link" href={href}>
@@ -102,7 +113,7 @@ function Results({ query, hits, total, tooShort }: { query: string; hits: HomeHi
         </ul>
       ) : !tooShort ? (
         <p className="empty">
-          אפשר לעיין ב<Link href={DIVING_PATH}>צלילה באילת</Link> או ב<Link href={ATTRACTIONS_PATH}>אטרקציות באילת</Link>.
+          אפשר לעיין ב<Link href={DIVING_PATH}>צלילה באילת</Link>, ב<Link href={ATTRACTIONS_PATH}>אטרקציות באילת</Link> או ב<Link href={LODGING_PATH}>לינה באילת</Link>.
         </p>
       ) : null}
     </section>
@@ -123,6 +134,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
           <Link className="on" href="/">ראשי</Link>
           <Link href={DIVING_PATH}>צלילה</Link>
           <Link href={ATTRACTIONS_PATH}>אטרקציות</Link>
+          <Link href={LODGING_PATH}>לינה</Link>
           <a href={PHONE_HREF}>צור קשר</a>
         </nav>
         <div className="nav-end">
@@ -144,6 +156,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
         <div className="ctas">
           <Link className="pill cta tq" href={DIVING_PATH}>צלילה באילת</Link>
           <Link className="pill cta dk" href={ATTRACTIONS_PATH}>אטרקציות באילת</Link>
+          <Link className="pill cta ol" href={LODGING_PATH}>לינה באילת</Link>
         </div>
         <form className="hero-search" role="search" action="/" method="get">
           <svg className="hs-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B626E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -201,12 +214,40 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
             <span className="more">כניסה לאתר האטרקציות<ArrowIcon /></span>
           </div>
         </CatalogCard>
+        <CatalogCard href={LODGING_PATH} shareTitle="לינה באילת" tone="olive">
+          <div className="card-mast">
+            <span className="card-kicker"><HouseIcon />אתר הלינה</span>
+            <svg className="card-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 16c50 8 90-8 150-2s110 10 160 2 60-8 90 0v8H0Z" fill="currentColor" />
+            </svg>
+          </div>
+          <div className="card-body">
+            <span className="logo-plate">
+              <span className="emblem">
+                <HouseIcon />
+                <span>לינה באילת</span>
+              </span>
+            </span>
+            <h3>לינה באילת</h3>
+            <ul className="kw">
+              <li>יחידות אירוח באילת</li>
+              <li>סוויטות למשפחות</li>
+              <li>לינה לזוגות באילת</li>
+              <li>לינה לצוללים</li>
+              <li>הזמנת לינה אונליין</li>
+              <li>חופשה באילת</li>
+            </ul>
+            <span className="more">כניסה לאתר הלינה<ArrowIcon /></span>
+          </div>
+        </CatalogCard>
       </main>
       <Results query={query} hits={hits} total={total} tooShort={tooShort} />
       <div className="contact">
         <span className="cn">אטרקציות באילת 360</span>
         <i>·</i>
         <span><a href={PHONE_HREF}>054-2444505</a></span>
+        <i>·</i>
+        <span><Link href={LODGING_PATH}>לינה באילת</Link></span>
         <i>·</i>
         <span>חוף אלמוג, אילת</span>
         <i>·</i>

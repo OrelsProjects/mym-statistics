@@ -5,6 +5,7 @@ import pricelistSlugs from "@/app/(content)/sochnim/data/pricelist-slugs.json";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { getCategory as dsCategory, getProductByPath as dsProduct, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
 import { SITE_ORIGIN, agentsCanonical, deepsiamCanonical } from "@/lib/agentsSeo";
+import { LODGING_PATH, lodgingCoverImages } from "@/lib/lodgingSite";
 
 /**
  * Public sitemap rows. Next 14.2 MetadataRoute.Sitemap has no `images` field, so this is rendered
@@ -79,7 +80,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
   pages.push(entry(agentsCanonical(), PHASE2, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
 
   for (const catalogPath of Array.from(new Set(allCatalogPaths()))) {
-    if (removedPaths.has(catalogPath)) continue;
+    if (removedPaths.has(catalogPath) || catalogPath === "/sochnim/accommodation-in-eilat") continue;
     const slug = catalogPath.split("/").filter(Boolean).slice(1);
     const product = getProductByPath(catalogPath);
     const info = getInfoByPath(catalogPath);
@@ -110,7 +111,15 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
     });
   }
 
+  const redirectedLodging = new Set([
+    "/deepsiam/promotions",
+    "/deepsiam/promotions/jacobeilat",
+    "/deepsiam/promotions/lina-pratit",
+  ]);
+  pages.push(entry(`${SITE_ORIGIN}${LODGING_PATH}`, PHASE2, 0.9, imagesOf(lodgingCoverImages())));
+
   for (const lodgingPath of indexableLodgingPaths()) {
+    if (redirectedLodging.has(lodgingPath)) continue;
     const product = dsProduct(lodgingPath);
     const category = dsCategory(lodgingPath);
     const images = product

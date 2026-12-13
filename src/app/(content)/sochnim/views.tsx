@@ -206,6 +206,9 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
       <section className="ea-detail">
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
           <h1 className="break-words text-2xl font-black leading-tight text-[#7c2d12]">{p.seo?.h1 ?? p.name}</h1>
+          {(p.categories ?? []).includes("/sochnim/accommodation-in-eilat") && (
+            <Link href="/lodging" className="text-sm font-extrabold underline" style={{ color: "#c2410c" }}>לאתר לינה באילת ולהזמנה</Link>
+          )}
           <div className="flex flex-col gap-2">
             <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={level} variant="detail" />
             <div className="self-end">

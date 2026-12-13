@@ -42,10 +42,10 @@ const nextConfig = {
     const retiredLodgingIds = ["7892", "6641", "6639", "6638", "6637", "6614", "6546", "6545"];
     const publicCatalog = "/c/uiMqxpklD6CyuyT6Hw6FAi_4";
     const ipadCatalog = "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4";
-    const lodgingCategory = "/sochnim/accommodation-in-eilat";
+    const lodgingHome = "/lodging";
     const retiredLodgingRedirects = retiredLodgingIds.flatMap(id => [
-      { source: `/sochnim/dt/${id}`, destination: lodgingCategory, permanent: true },
-      { source: `${publicCatalog}/dt/${id}`, destination: `${publicCatalog}/accommodation-in-eilat`, permanent: true },
+      { source: `/sochnim/dt/${id}`, destination: lodgingHome, permanent: true },
+      { source: `${publicCatalog}/dt/${id}`, destination: lodgingHome, permanent: true },
       { source: `${ipadCatalog}/dt/${id}`, destination: `${ipadCatalog}/accommodation-in-eilat`, permanent: true },
     ]);
     const retiredShareTokens = [
@@ -60,7 +60,7 @@ const nextConfig = {
     ];
     const retiredShareRedirects = retiredShareTokens.map(token => ({
       source: `/s/${token}`,
-      destination: `${publicCatalog}/accommodation-in-eilat`,
+      destination: "/lodging",
       permanent: true,
     }));
     // PricelistItem URLs -> descriptive slugs. statusCode 301 (not Next's default 308).
@@ -103,8 +103,21 @@ const nextConfig = {
       // Deep Siam lodging cleanup (Itzik, 10.12.2026; see deepsiam/data/catalog-edits.json):
       // לינה משותפת was removed and its kept item moved to לינת צוללים.
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839", permanent: false },
-      { source: "/deepsiam/promotions/Accommodation-in-Eilat/:rest*", destination: "/deepsiam/promotions/jacobeilat", permanent: false },
-      { source: "/deepsiam/promotions/jacobeilat/students-lodging", destination: "/deepsiam/promotions/jacobeilat", permanent: false },
+      { source: "/deepsiam/promotions/Accommodation-in-Eilat/:rest*", destination: "/lodging", statusCode: 301 },
+      { source: "/deepsiam/promotions/jacobeilat/students-lodging", destination: "/lodging", statusCode: 301 },
+      ...[
+        "/deepsiam/promotions",
+        "/deepsiam/promotions/jacobeilat",
+        "/deepsiam/promotions/lina-pratit",
+        "/sochnim/accommodation-in-eilat",
+        "/c/uiMqxpklD6CyuyT6Hw6FAi_4/accommodation-in-eilat",
+        "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions",
+        "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions/jacobeilat",
+        "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions/lina-pratit",
+        "/c/Ms6pVsiBslQqajdddDU0/promotions",
+        "/c/Ms6pVsiBslQqajdddDU0/promotions/jacobeilat",
+        "/c/Ms6pVsiBslQqajdddDU0/promotions/lina-pratit",
+      ].map(source => ({ source, destination: "/lodging", statusCode: 301 })),
       // Deep Siam specialisations cleanup (Itzik, 13.12.2026): טכנאי אודייב IANTD (2233) was removed.
       // Old product, public-catalog, and share URLs land on the specialisations category.
       { source: "/deepsiam/diving-school/specialisations/PricelistItem17199112982233", destination: "/deepsiam/diving-school/specialisations", permanent: true },

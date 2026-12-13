@@ -1,0 +1,380 @@
+/* לינה באילת. Sage / olive, separate from sea turquoise and desert terracotta. */
+html:has(.lodge),
+body:has(.lodge) {
+  background: #f6f7f3;
+}
+
+.lodge,
+.lodge * { box-sizing: border-box; }
+.lodge * { margin: 0; padding: 0; }
+.lodge {
+  --ink: #2c432c;
+  --mute: #5c6b58;
+  --line: #d5e0cc;
+  --paper: #f6f7f3;
+  --sage: #4f6a45;
+  --sage-soft: #e7f0df;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Heebo, var(--font-rubik), Assistant, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.lodge a { color: inherit; text-decoration: none; }
+.lodge button { font-family: inherit; cursor: pointer; border: 0; background: transparent; }
+
+.lodge-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+  padding: 0 28px;
+  background: #f8faf6;
+  border-bottom: 1px solid var(--line);
+}
+.lodge-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lodge-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--sage);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 14px rgba(70, 100, 60, 0.08);
+}
+.lodge-brand-name {
+  font-family: var(--font-rubik), Heebo, sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.lodge-links { display: flex; gap: 26px; height: 68px; }
+.lodge-links a {
+  display: flex;
+  align-items: center;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--mute);
+  border-bottom: 2px solid transparent;
+}
+.lodge-links a.on { color: var(--sage); border-bottom-color: #8aaa78; font-weight: 700; }
+.lodge-end { display: flex; align-items: center; gap: 10px; }
+.lodge-social { display: flex; align-items: center; gap: 8px; }
+.lodge .ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--sage);
+  background: var(--sage-soft);
+  border: 1px solid #c9d9bf;
+}
+.lodge .ico.wa {
+  background: #25d366;
+  border-color: #25d366;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.38);
+}
+.lodge-auth { display: flex; align-items: center; }
+
+.lodge .ds-auth {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lodge .ds-auth-agent,
+.lodge .ds-auth-link {
+  background: var(--sage-soft);
+  border: 1px solid #c5d7b8;
+  color: #2c432c;
+}
+.lodge .ds-auth-login {
+  background: #f7faf4;
+  border: 1px solid var(--line);
+  color: #3d5340;
+}
+.lodge .ds-auth-staff {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sage);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.lodge .ds-auth-out {
+  color: #9f3a32;
+  background: #fff;
+  border: 1px solid #f0d0cc;
+}
+.lodge .ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.lodge .ds-chip-label { color: var(--ink); font-size: 13px; font-weight: 800; }
+.lodge .ds-menu { position: relative; }
+.lodge .ds-menu-pop {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  inset-inline-start: 0;
+  min-width: 220px;
+  border-radius: 16px;
+  background: #fff;
+  padding: 8px;
+  box-shadow: 0 12px 28px rgba(50, 70, 45, 0.12);
+  border: 1px solid var(--line);
+}
+.lodge .ds-auth-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.lodge-hero {
+  position: relative;
+  max-width: 1080px;
+  margin: 22px auto 0;
+  padding: 42px 88px 36px 28px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(165deg, #e7f0df 0%, #f4f7f0 100%);
+  box-shadow: 0 12px 28px rgba(70, 100, 60, 0.08);
+}
+.lodge-hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #d5e4c8, #8aaa78 48%, #e4eedc);
+}
+.lodge-hero .kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--sage);
+}
+.lodge-hero .mast-ico { color: var(--sage); }
+.lodge-hero h1 {
+  margin-top: 8px;
+  font-family: var(--font-rubik), Heebo, sans-serif;
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  line-height: 1.15;
+  font-weight: 700;
+}
+.lodge-hero .lead {
+  max-width: 42rem;
+  margin-top: 10px;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #3d5340;
+}
+.lodge-hero .lead a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.hero-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+.lodge-share {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--sage);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px rgba(50, 70, 45, 0.12);
+}
+.lodge-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--sage-soft);
+  color: var(--ink);
+  border: 1px solid #c5d7b8;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 700;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.btn.solid {
+  background: var(--sage-soft);
+  color: #243824;
+  border: 1px solid #c5d7b8;
+  box-shadow: 0 6px 14px rgba(70, 100, 60, 0.08);
+}
+.btn.ghost {
+  background: #fff;
+  color: var(--sage);
+  border: 1px solid var(--line);
+}
+
+.band { padding: 28px 0 8px; }
+.band.alt { background: transparent; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px 18px; }
+.wrap h2 {
+  font-family: var(--font-rubik), Heebo, sans-serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.wrap > p { max-width: 46rem; color: #3d5340; line-height: 1.65; margin-bottom: 16px; }
+
+.frame-box {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(70, 100, 60, 0.08);
+}
+.frame-box iframe { display: block; width: 100%; height: 760px; border: 0; background: #fff; }
+.frame-fallback { margin-top: 10px; font-weight: 700; color: var(--sage); }
+.frame-fallback a { text-decoration: underline; text-underline-offset: 3px; }
+
+.stays { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.stay {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 22px rgba(70, 100, 60, 0.07);
+  scroll-margin-top: 16px;
+}
+.stay-photos img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #e4eedc; }
+.stay-thumbs { display: flex; gap: 6px; padding: 8px; }
+.stay-thumbs img { width: 72px; height: 54px; aspect-ratio: auto; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.stay-ph { display: block; width: 100%; aspect-ratio: 16 / 10; background: #e4eedc; }
+.stay-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+.stay-guests {
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sage);
+  background: var(--sage-soft);
+  border: 1px solid #c9d9bf;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.stay-body h3 { font-size: 1.25rem; line-height: 1.3; }
+.stay-sum, .stay-note { color: #3d5340; line-height: 1.55; font-size: 0.95rem; }
+.stay-points { padding-inline-start: 1.1rem; color: #3d5340; line-height: 1.5; }
+.stay-prices { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.stay-prices li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f7faf4;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-weight: 700;
+}
+.stay-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.prose h3 { margin: 16px 0 6px; font-size: 1.15rem; }
+.prose p { margin-bottom: 8px; }
+.prose a { color: var(--sage); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.faqs { display: flex; flex-direction: column; gap: 12px; }
+.faqs article {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 18px rgba(70, 100, 60, 0.05);
+}
+.faqs h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.faqs p { color: #3d5340; line-height: 1.6; }
+
+.cross {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 22px 0;
+}
+.cross a {
+  min-height: 40px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--sage);
+  font-weight: 700;
+}
+.lodge-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 22px 18px 36px;
+  color: var(--mute);
+  font-weight: 600;
+}
+.lodge-foot a { color: var(--sage); font-weight: 800; }
+
+.lodge a:focus-visible,
+.lodge button:focus-visible {
+  outline: 2px solid #8aaa78;
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .stays { grid-template-columns: 1fr; }
+  .lodge-links { display: none; }
+  .lodge-nav { padding: 10px 12px; flex-wrap: wrap; }
+  .lodge-hero { margin: 12px 12px 0; padding: 28px 16px 22px; }
+  .lodge-share { width: 52px; height: 52px; top: 12px; left: 12px; }
+  .frame-box iframe { height: 680px; }
+}
+@media (max-width: 767px) {
+  .lodge-nav { gap: 8px; }
+  .lodge-brand-name { font-size: 17px; }
+  .lodge-end { gap: 8px; }
+  .lodge .ico { width: 34px; height: 34px; }
+  .lodge .ds-auth { height: 34px; padding: 0 10px; font-size: 12.5px; }
+  .stay-acts { display: grid; grid-template-columns: 1fr 1fr; }
+  .stay-acts .btn.solid { grid-column: 1 / -1; }
+}

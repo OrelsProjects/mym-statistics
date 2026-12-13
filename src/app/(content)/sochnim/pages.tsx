@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { CATALOG, CATALOG_SHARE_TOKEN, CONSUMER_PRICES_PATH, HOME_SEO, getCategory, getInfoByPath, getProductByPath, homeTiles, infoSeo, searchIndex, titleOf } from "./catalog";
 import { CategoryTile, CategoryView, ContentBlocks, Crumbs, InfoView, ProductDetail, SochnimHeader } from "./views";
 import { ConsumerPriceList } from "./consumerPrices";
@@ -8,10 +9,15 @@ import { packageItems } from "./packageItems";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 
 /** Catalog home. `base` set = public copy (/c/<token>): links stay inside it. */
+const LODGING_TILE = "/sochnim/accommodation-in-eilat";
+
 export async function HomeView({ base }: { base?: string }) {
   const removed = await removedItemIds();
-  const secs = homeTiles();
-  const total = Object.keys(CATALOG.products).filter(id => !removed.has(id)).length;
+  const lodgingIds = new Set(
+    Object.values(CATALOG.products).filter(product => (product.categories ?? []).includes(LODGING_TILE)).map(product => product.id),
+  );
+  const secs = homeTiles().filter(section => section.path !== LODGING_TILE);
+  const total = Object.keys(CATALOG.products).filter(id => !removed.has(id) && !lodgingIds.has(id)).length;
   return (
     <div className="ea-site phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10 font-heebo" dir="rtl">
       {!base && <AgentCircleRow />}
@@ -30,6 +36,7 @@ export async function HomeView({ base }: { base?: string }) {
       <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
         {secs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.image} text={s.text} base={base} variant="sand" />)}
       </div>
+      <p className="text-center text-sm font-extrabold"><Link href="/lodging" className="underline" style={{ color: "#c2410c" }}>לינה באילת — אתר הלינה והזמנה</Link></p>
       <p className="pt-1 text-center text-xs font-semibold text-[#94A3B8]">התוכן הועתק מהדפים הפומביים של sochnim.net ({CATALOG.fetchedAt.split("-").reverse().join("/")}). ללא מחירי סוכן.</p>
     </div>
   );

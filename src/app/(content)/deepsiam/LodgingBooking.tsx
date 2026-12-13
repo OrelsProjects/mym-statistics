@@ -313,7 +313,7 @@ export default function LodgingBooking({ units }: { units: LodgingUnit[] }) {
           <div className="lb-trail">
             <Link href="/deepsiam">מועדון צלילה דיפ סיאם</Link>
             <span className="sep">‹</span>
-            <Link href="/deepsiam/promotions">לינה באילת</Link>
+            <Link href="/lodging">לינה באילת</Link>
             <span className="sep">‹</span>
             <b>הזמנת לינה</b>
           </div>
@@ -498,7 +498,7 @@ export default function LodgingBooking({ units }: { units: LodgingUnit[] }) {
                     <a className="lb-wa-go" href={whatsappHref(done.summary)} target="_blank" rel="noopener noreferrer">שלחו את הבקשה בוואטסאפ למועדון</a>
                     <a className="lb-call-go" href={CLUB_TEL}><Phone className="h-5 w-5" aria-hidden /> שיחה למועדון · 054-2444505</a>
                     <div className="lb-done-links">
-                      <Link className="lb-btn-s" href="/deepsiam/promotions">חזרה ללינה באילת</Link>
+                      <Link className="lb-btn-s" href="/lodging">חזרה ללינה באילת</Link>
                       <button type="button" className="lb-btn-s alt" onClick={reset}>בקשה חדשה</button>
                     </div>
                   </div>

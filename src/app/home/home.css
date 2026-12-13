@@ -163,7 +163,7 @@ body:has(.eilat360) {
   gap: 16px;
 }
 .eilat360 .cta {
-  min-width: 200px;
+  min-width: 176px;
   height: 50px;
   padding: 0 30px;
   font-size: 17px;
@@ -182,12 +182,17 @@ body:has(.eilat360) {
   color: #fff;
   box-shadow: 0 8px 22px rgba(154, 52, 18, 0.32);
 }
+.eilat360 .cta.ol {
+  background: #4f6a45;
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(60, 90, 50, 0.28);
+}
 .eilat360 .cards {
-  max-width: 920px;
+  max-width: 1180px;
   margin: -76px auto 0;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 48px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
   padding: 0 24px;
   position: relative;
   z-index: 3;
@@ -214,6 +219,11 @@ body:has(.eilat360) {
   border-color: #e07a1a;
   box-shadow: 0 18px 40px rgba(180, 80, 16, 0.18);
 }
+.eilat360 .card-olive {
+  background: linear-gradient(180deg, #eef3e8 0%, #f7faf4 140px, #ffffff 240px);
+  border-color: #6d8a5c;
+  box-shadow: 0 18px 40px rgba(70, 100, 60, 0.16);
+}
 @media (hover: hover) {
   .eilat360 .card-sea:hover {
     transform: translateY(-6px);
@@ -222,6 +232,10 @@ body:has(.eilat360) {
   .eilat360 .card-sand:hover {
     transform: translateY(-6px);
     box-shadow: 0 24px 48px rgba(180, 80, 16, 0.26);
+  }
+  .eilat360 .card-olive:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 48px rgba(70, 100, 60, 0.22);
   }
 }
 .eilat360 .card-mast {
@@ -243,6 +257,11 @@ body:has(.eilat360) {
     radial-gradient(ellipse at 82% 0%, rgba(255, 214, 150, 0.45), transparent 50%),
     linear-gradient(110deg, #7c2d12 0%, #c2410c 55%, #e07a1a 100%);
 }
+.eilat360 .card-olive .card-mast {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(214, 230, 196, 0.5), transparent 52%),
+    linear-gradient(110deg, #2f4632 0%, #4d6844 55%, #6d8a5c 100%);
+}
 .eilat360 .card-mast::before {
   content: "";
   position: absolute;
@@ -256,6 +275,9 @@ body:has(.eilat360) {
 }
 .eilat360 .card-sand .card-mast::before {
   background: linear-gradient(90deg, #ffd7a1, #ffb15a 40%, #ffe08a);
+}
+.eilat360 .card-olive .card-mast::before {
+  background: linear-gradient(90deg, #d7e6c8, #8aaa78 45%, #e7f0df);
 }
 .eilat360 .card-kicker {
   display: inline-flex;
@@ -287,6 +309,9 @@ body:has(.eilat360) {
 .eilat360 .card-sand .card-wave {
   color: #fff1e4;
 }
+.eilat360 .card-olive .card-wave {
+  color: #eef3e8;
+}
 .eilat360 .card-body {
   display: flex;
   flex: 1;
@@ -301,6 +326,9 @@ body:has(.eilat360) {
 }
 .eilat360 .card-sand:has(.card-link:focus-visible) {
   outline-color: #c2410c;
+}
+.eilat360 .card-olive:has(.card-link:focus-visible) {
+  outline-color: #4f6a45;
 }
 .eilat360 .card-link:focus-visible {
   outline: none;
@@ -331,6 +359,9 @@ body:has(.eilat360) {
 .eilat360 .card-sand .share {
   color: #c2410c;
 }
+.eilat360 .card-olive .share {
+  color: #4f6a45;
+}
 .eilat360 .logo-plate {
   display: flex;
   align-items: center;
@@ -349,6 +380,25 @@ body:has(.eilat360) {
 .eilat360 .card-sand .logo-plate {
   border: 1px solid #f3d2b4;
   box-shadow: 0 8px 18px rgba(190, 100, 30, 0.08);
+}
+.eilat360 .card-olive .logo-plate {
+  border: 1px solid #d5e0cc;
+  box-shadow: 0 8px 18px rgba(70, 100, 60, 0.08);
+}
+.eilat360 .emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #3d5340;
+  font-family: var(--font-rubik), Heebo, sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.eilat360 .emblem .mast-ico {
+  width: 28px;
+  height: 28px;
 }
 .eilat360 .card .logo {
   display: block;
@@ -376,6 +426,9 @@ body:has(.eilat360) {
 .eilat360 .card-sand h3 {
   color: #9a3412;
 }
+.eilat360 .card-olive h3 {
+  color: #2f4632;
+}
 .eilat360 .kw {
   list-style: none;
   display: flex;
@@ -399,6 +452,11 @@ body:has(.eilat360) {
   background: #fff0e0;
   border-color: #f5c99a;
   color: #9a3412;
+}
+.eilat360 .card-olive .kw li {
+  background: #eef3e8;
+  border-color: #c9d9bf;
+  color: #2f4632;
 }
 .eilat360 .card .more {
   margin-top: auto;
@@ -424,6 +482,10 @@ body:has(.eilat360) {
 .eilat360 .card-sand .more {
   background: #c2410c;
   box-shadow: 0 8px 18px rgba(194, 65, 12, 0.32);
+}
+.eilat360 .card-olive .more {
+  background: #4f6a45;
+  box-shadow: 0 8px 18px rgba(60, 90, 50, 0.28);
 }
 .eilat360 .more-arrow {
   flex: none;
@@ -624,9 +686,9 @@ body:has(.eilat360) {
     background-position: center 20%;
   }
   .eilat360 .cards {
-    max-width: 960px;
+    max-width: 1080px;
     margin-top: -90px;
-    gap: 40px;
+    gap: 18px;
   }
   .eilat360 .card h3 {
     font-size: 23px;
@@ -635,14 +697,27 @@ body:has(.eilat360) {
     font-size: 15px;
     padding: 7px 14px;
   }
+  .eilat360 .ctas {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 760px;
+  }
   .eilat360 .cta {
-    height: 56px;
-    min-width: 230px;
-    font-size: 18px;
+    height: 52px;
+    min-width: 0;
+    flex: 1 1 180px;
+    font-size: 17px;
   }
   .eilat360 .contact {
     margin-top: 48px;
     font-size: 15px;
+  }
+}
+@media (max-width: 1180px) {
+  .eilat360 .cards {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    gap: 28px;
   }
 }
 @media (max-width: 820px) {

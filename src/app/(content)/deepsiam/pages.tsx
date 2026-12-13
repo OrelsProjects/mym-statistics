@@ -1,5 +1,6 @@
 import React from "react";
-import { CATALOG, DEEPSIAM_CATALOG_TOKEN, HOME_SEO, ROOT, coverOf, getCategory, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
+import { CATALOG, DEEPSIAM_CATALOG_TOKEN, HOME_SEO, PRIVATE_LODGING_IDS, ROOT, coverOf, getCategory, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
+import { lodgingUnits } from "./lodgingUnits";
 import { shareTokenOfCategory } from "./categoryShare";
 import { CategoryTile, CategoryView, ContentBlocks, Crumbs, DeepSiamHeader, ProductDetail } from "./views";
 import SearchBox from "../sochnim/searchBox";
@@ -7,9 +8,12 @@ import { ShareButton } from "../prices/priceViews";
 import DeepSiamConcept from "./DeepSiamConcept";
 
 /** Deep Siam home. `base` set = public copy (/c/<token>): links stay inside it. */
+const LODGING_TILE = "/deepsiam/promotions";
+
 export function HomeView({ base }: { base?: string }) {
-  const tiles = homeTiles();
-  const total = Object.keys(CATALOG.products).length;
+  const moved = new Set<string>(Array.from(PRIVATE_LODGING_IDS).concat(lodgingUnits().map(unit => unit.id)));
+  const tiles = homeTiles().filter(tile => tile.path !== LODGING_TILE);
+  const total = Object.keys(CATALOG.products).filter(id => !moved.has(id)).length;
   if (!base) {
     return (
       <DeepSiamConcept
@@ -35,6 +39,7 @@ export function HomeView({ base }: { base?: string }) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {tiles.map(t => <CategoryTile key={t.path} path={t.path} title={t.title} banner={t.image} base={base} />)}
       </div>
+      <p className="text-center text-sm font-extrabold"><a href="/lodging" className="text-[#0b7d99] underline">לינה באילת — אתר הלינה והזמנה</a></p>
       <p className="pt-1 text-center text-xs font-semibold text-[#94A3B8]">התוכן הועתק מהדפים הפומביים של deepsiam.co.il ({CATALOG.fetchedAt.split("-").reverse().join("/")}). מחירים רגילים בלבד, ללא מחירי סוכן.</p>
     </div>
   );

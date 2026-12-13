@@ -1,17 +1,18 @@
 import { SITE_ORIGIN } from "@/lib/agentsSeo";
 import { CATALOG_SHARE_TOKEN, searchIndex as attractionIndex } from "@/app/(content)/sochnim/catalog";
 import { searchIndex as divingIndex } from "@/app/(content)/deepsiam/catalog";
+import { lodgingSearchHits } from "@/lib/lodgingSite";
 
 /** Public homepage of אטרקציות באילת 360. Visitors who open the bare domain stay here (HTTP 200). */
 export const HOME_CANONICAL = `${SITE_ORIGIN}/`;
 
-export const HOME_TITLE = "אטרקציות באילת 360 | צלילה ואטרקציות באילת";
+export const HOME_TITLE = "אטרקציות באילת 360 | צלילה, אטרקציות ולינה באילת";
 
 export const HOME_DESCRIPTION =
-  "אטרקציות באילת 360 – צלילה באילת עם מועדון צלילה דיפ סיאם, צלילת היכרות, קורס צלילה ושנורקלינג, וטיולי ג'יפים, ספורט ימי ושייט ביאכטה באילת. טלפון 054-2444505.";
+  "אטרקציות באילת 360 – צלילה באילת עם מועדון צלילה דיפ סיאם, אטרקציות וטיולי ג'יפים, ולינה באילת: יחידות אירוח, סוויטות והזמנת לינה אונליין. טלפון 054-2444505.";
 
 export const HOME_OG_DESCRIPTION =
-  "צלילה ואטרקציות באילת במקום אחד: צלילת היכרות, קורס צלילה, טיולי ג'יפים, ספורט ימי ושייט ביאכטה. חוף אלמוג, אילת.";
+  "צלילה, אטרקציות ולינה באילת במקום אחד: צלילת היכרות, טיולי ג'יפים, יחידות אירוח וסוויטות. חוף אלמוג, אילת.";
 
 export const HOME_NAME = "אטרקציות באילת 360";
 
@@ -23,6 +24,7 @@ export const HOME_NAME = "אטרקציות באילת 360";
  */
 export const ATTRACTIONS_PATH = `/c/${CATALOG_SHARE_TOKEN}`;
 export const DIVING_PATH = "/deepsiam";
+export const LODGING_PATH = "/lodging";
 export const AGENT_ENTRY_PATH = "/agent";
 export const LOGIN_PATH = "/login";
 export const PHONE_HREF = "tel:0542444505";
@@ -76,8 +78,14 @@ export function homeSearch(raw: string, removed: ReadonlySet<string> = new Set()
     ranked.push({ ...hit, rank });
   };
 
+  const extractedLodging = (path: string) =>
+    path === "/sochnim/accommodation-in-eilat" ||
+    path.startsWith("/sochnim/accommodation-in-eilat/") ||
+    path === "/deepsiam/promotions" ||
+    path.startsWith("/deepsiam/promotions/");
+
   for (const item of attractions()) {
-    if (removed.has(item.id)) continue;
+    if (removed.has(item.id) || extractedLodging(item.path)) continue;
     const blob = norm(`${item.name} ${item.short} ${item.cat}`);
     if (!blob.includes(q)) continue;
     push(
@@ -87,10 +95,20 @@ export function homeSearch(raw: string, removed: ReadonlySet<string> = new Set()
     );
   }
   for (const item of diving()) {
+    if (extractedLodging(item.path)) continue;
     const blob = norm(`${item.name} ${item.short} ${item.cat}`);
     if (!blob.includes(q)) continue;
     push(
       { id: `d-${item.id}`, name: item.name, cat: item.cat || "מועדון צלילה דיפ סיאם", href: divingHref(item.path) },
+      item.name,
+      item.cat,
+    );
+  }
+  for (const item of lodgingSearchHits()) {
+    const blob = norm(`${item.name} ${item.short} ${item.cat}`);
+    if (!blob.includes(q)) continue;
+    push(
+      { id: `l-${item.id}`, name: item.name, cat: item.cat, href: item.href },
       item.name,
       item.cat,
     );
@@ -123,6 +141,7 @@ export function homeJsonLd() {
         name: HOME_NAME,
         url: HOME_CANONICAL,
         logo: `${SITE_ORIGIN}${HOME_LOGO_PATH}`,
+        description: "צלילה באילת, אטרקציות באילת ולינה באילת.",
         telephone: "+972-54-244-4505",
         address: {
           "@type": "PostalAddress",

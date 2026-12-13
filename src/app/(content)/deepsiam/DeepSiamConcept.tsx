@@ -179,6 +179,7 @@ export default function DeepSiamConcept({
           </Link>
         ))}
       </div>
+      <p className="ds-count"><Link href="/lodging" className="ds-back">לינה באילת — אתר הלינה והזמנה</Link></p>
       <div className="ds-floats" aria-label="יצירת קשר">
         <a className="phone" href="tel:0542444505" aria-label="טלפון">
           <Phone className="h-6 w-6" aria-hidden />
