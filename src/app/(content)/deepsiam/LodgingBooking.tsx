@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Phone, Share2 } from "lucide-react";
 import { AccessControls } from "@/components/agent/AgentCircle";
@@ -76,9 +77,12 @@ function UnitDrawer({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const [photo, setPhoto] = useState(0);
+  const [mounted, setMounted] = useState(false);
   const titleId = "lb-drawer-title";
   const images = unit.images.length ? unit.images : [];
   const main = images[photo] || images[0];
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const root = dialogRef.current;
@@ -112,9 +116,10 @@ function UnitDrawer({
     };
   }, [unit.id]);
 
-  return (
+  if (!mounted) return null;
+  return createPortal(
     <>
-      <button type="button" className="lb-drawer-back" aria-label="סגירה" onClick={onClose} />
+      <div className="lb-drawer-back" onClick={onClose} />
       <div
         className="lb-drawer"
         role="dialog"
@@ -179,7 +184,8 @@ function UnitDrawer({
           <button type="button" className="lb-drawer-pick" onClick={onSelect}>בחירת יחידה זו</button>
         </footer>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }
 

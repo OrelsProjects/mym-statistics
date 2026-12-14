@@ -258,16 +258,16 @@ body:has(.lodge) {
 }
 .wrap > p { max-width: 46rem; color: #3d5340; line-height: 1.65; margin-bottom: 16px; }
 
-.frame-box {
+.lodge-module {
+  box-sizing: border-box;
+  margin-top: 22px;
+  padding: 18px 18px 8px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 22px;
+  box-shadow: 0 10px 26px rgba(70, 100, 60, 0.08);
   overflow: hidden;
-  box-shadow: 0 10px 24px rgba(70, 100, 60, 0.08);
 }
-.frame-box iframe { display: block; width: 100%; height: 760px; border: 0; background: #fff; }
-.frame-fallback { margin-top: 10px; font-weight: 700; color: var(--sage); }
-.frame-fallback a { text-decoration: underline; text-underline-offset: 3px; }
 
 .stays { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .stay {
@@ -367,7 +367,7 @@ body:has(.lodge) {
   .lodge-nav { padding: 10px 12px; flex-wrap: wrap; }
   .lodge-hero { margin: 12px 12px 0; padding: 28px 16px 22px; }
   .lodge-share { width: 52px; height: 52px; top: 12px; left: 12px; }
-  .frame-box iframe { height: 680px; }
+  .lodge-module { margin-top: 16px; padding: 12px 12px 4px; }
 }
 @media (max-width: 767px) {
   .lodge-nav { gap: 8px; }

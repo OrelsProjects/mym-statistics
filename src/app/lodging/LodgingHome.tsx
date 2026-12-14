@@ -150,7 +150,7 @@ export function LodgingHome() {
               בוחרים תאריכים ואורחים, בוחרים יחידה ושולחים בקשת הזמנה בעברית. הזמינות והמחיר הסופי יאושרו מול המועדון.
               לינת הצוללים נרכשת בקישור לרכישה של כל חבילה, כמו באתר המועדון.
             </p>
-            <div data-testid="lodging-booking-frame">
+            <div className="lodge-module" data-testid="lodging-booking-frame">
               <LodgingBooking embedded units={lodgingUnits()} />
             </div>
           </div>
