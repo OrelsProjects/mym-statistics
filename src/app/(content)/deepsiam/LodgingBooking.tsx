@@ -737,12 +737,10 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                   <div className="lb-done-ic" aria-hidden>
                     <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                   </div>
-                  <h3>הבקשה נשלחה</h3>
-                  <p>נחזור אליך עם הצעת מחיר.</p>
-                  <div className="lb-ref" dir="ltr">{done.reference}</div>
+                  <h3>תודה על הזמנתך, נחזור אליך בהקדם לביצוע</h3>
                   <div className="lb-done-acts">
-                    <a className="lb-wa-go" href={done.wa} target="_blank" rel="noopener noreferrer">פתיחת הוואטסאפ שוב</a>
-                    <a className="lb-call-go" href={CLUB_TEL}><Phone className="h-5 w-5" aria-hidden /> שיחה למועדון · 054-2444505</a>
+                    <a className="lb-wa-again" href={done.wa} target="_blank" rel="noopener noreferrer">פתיחת הוואטסאפ שוב</a>
+                    <div className="lb-ref" dir="ltr">{done.reference}</div>
                     <div className="lb-done-links">
                       <Link className="lb-btn-s" href="/lodging">חזרה ללינה באילת</Link>
                       <button type="button" className="lb-btn-s alt" onClick={reset}>בקשה חדשה</button>

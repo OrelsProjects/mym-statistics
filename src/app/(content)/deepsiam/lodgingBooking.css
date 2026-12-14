@@ -379,7 +379,12 @@ body:has(.lb) .app-shell > .overflow-auto {
 
 .lb-done { text-align: center; padding: 18px 8px 6px; }
 .lb-done-ic { width: 62px; height: 62px; border-radius: 50%; background: var(--aqua3); color: #16424b; display: grid; place-items: center; margin: 0 auto; }
-.lb-done h3 { font-size: 23px; color: var(--teal-d); margin-top: 14px; font-weight: 800; }
+.lb-done h3 { font-size: 23px; color: var(--teal-d); margin: 14px auto 0; max-width: 16em; font-weight: 800; line-height: 1.45; }
+.lb-wa-again {
+  display: inline-flex; align-items: center; justify-content: center; align-self: center;
+  min-height: 40px; margin-top: 4px; padding: 0 16px; border-radius: 999px;
+  background: var(--wa); color: #fff; font-size: 14px; font-weight: 800;
+}
 .lb-done p { margin-top: 8px; color: var(--mute); line-height: 1.6; font-size: 15px; font-weight: 600; }
 .lb-ref { display: inline-block; margin-top: 12px; padding: 8px 18px; border-radius: 999px; background: var(--peach); border: 1px solid #f2d9cb; font-weight: 800; color: #5a3f31; letter-spacing: 0.5px; }
 .lb-summary {
