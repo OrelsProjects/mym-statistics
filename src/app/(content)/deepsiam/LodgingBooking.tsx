@@ -53,11 +53,6 @@ function fmtShort(iso: string) {
   const d = parseIso(iso);
   return `${DAYS[d.getDay()].slice(0, 3)}׳ ${d.getDate()}.${d.getMonth() + 1}`;
 }
-function capOf(note: string) {
-  const m = note.match(/(?:עד|מקסימום)\s+(\d+)/);
-  return m ? Number(m[1]) : null;
-}
-
 function ShareIconButton({ label, onShare, small }: { label: string; onShare: () => void; small?: boolean }) {
   return (
     <button type="button" className={small ? "lb-share sm" : "lb-share"} aria-label={label} onClick={onShare}>
@@ -85,7 +80,6 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   const initialUnit = units.find(unit => unit.id === initialUnitId) ?? null;
   const [cat, setCat] = useState<Cat>(initialUnit?.kind ?? "all");
   const [unitId, setUnitId] = useState<string | null>(initialUnit?.id ?? null);
-  const [thumbs, setThumbs] = useState<Record<string, number>>({});
   const [calMsg, setCalMsg] = useState("");
   const [toast, setToast] = useState("");
   const [done, setDone] = useState<{ reference: string; summary: string } | null>(null);
@@ -96,8 +90,16 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   const nights = cin && cout ? nightsBetween(cin, cout) : 0;
   const headcount = guests.adults + guests.divers + guests.kids;
   const unit = units.find(u => u.id === unitId) ?? null;
-  const ready = !!(unit && cin && cout && nights >= MIN_NIGHTS);
-  const step = done ? 4 : ready ? 3 : cin && cout ? 2 : 1;
+  const datesReady = !!(cin && cout && nights >= MIN_NIGHTS);
+  const ready = !!(unit && datesReady);
+  const step = done ? 4 : ready ? 3 : datesReady ? 2 : 1;
+  const nextHint = !cin || !cout
+    ? "בחרו תאריכי כניסה ויציאה"
+    : nights < MIN_NIGHTS
+      ? `מינימום ${MIN_NIGHTS} לילות`
+      : !unit
+        ? "נא לבחור יחידת אירוח"
+        : `${nights} לילות · ${unit.name}`;
 
   const base = useMemo(() => {
     const [y, m] = today.split("-").map(Number);
@@ -143,6 +145,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
     }
     setCout(iso);
     setCalOpen(false);
+    afterRange(!!unit);
   };
 
   const applyPreset = (n: number) => {
@@ -151,6 +154,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
     setCin(start);
     setCout(addDays(start, n));
     setCalOpen(false);
+    afterRange(!!unit);
   };
 
   const setGuest = (key: keyof Guests, delta: number) => {
@@ -169,7 +173,28 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
     const el = document.getElementById(id);
     if (!el) return;
     const y = el.getBoundingClientRect().top + window.scrollY - 12;
-    window.scrollTo({ top: y, behavior: "smooth" });
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  };
+
+  const goNext = () => {
+    setGuestOpen(false);
+    if (!cin || !cout || nights < MIN_NIGHTS) {
+      setCalOpen(true);
+      setCalMsg(!cin || !cout ? "בחרו תאריך כניסה ותאריך יציאה." : `מינימום ${MIN_NIGHTS} לילות. בחרו תאריך יציאה מאוחר יותר.`);
+      scrollToId("lb-cal");
+      return;
+    }
+    setCalOpen(false);
+    if (!unit) {
+      showToast("נא לבחור יחידת אירוח");
+      scrollToId("lb-tabs");
+      return;
+    }
+    scrollToId("lb-form");
+  };
+
+  const afterRange = (hasUnit: boolean) => {
+    window.setTimeout(() => scrollToId(hasUnit ? "lb-form" : "lb-tabs"), 40);
   };
 
   const visible = units.filter(u => cat === "all" || u.kind === cat);
@@ -283,14 +308,6 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   };
 
   const nextMonthDate = new Date(base.year, base.month + 1, 1, 12);
-  const barPrice = unit?.kind === "dive"
-    ? (unit.packagePrice != null ? nis(unit.packagePrice) : unit.listPrice != null ? nis(unit.listPrice) : "באישור")
-    : "באישור";
-  const barSub = !unit
-    ? "בחרו יחידה"
-    : unit.kind === "private"
-      ? `מחיר באישור · ${unit.name}`
-      : `${unit.packageLabel ?? "מחירון"} ללילה · ${unit.name}`;
 
   return (
     <div className={`${done ? "lb is-done" : "lb"}${embedded ? " lb-embed" : ""}`} dir="rtl" lang="he" data-testid="lodging-booking">
@@ -375,11 +392,11 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                     <p className="lb-ghint">ילדים עד גיל 12 בתיאום מול הצוות, ואינם נכללים במחיר שמוצג.</p>
                   </div>
                 </div>
-                <button type="button" className="lb-go" onClick={() => { setCalOpen(false); setGuestOpen(false); scrollToId("lb-tabs"); }}>הצגת יחידות</button>
+                <button type="button" className="lb-go" onClick={goNext}>המשך</button>
               </div>
             </div>
 
-            <section className="lb-cal" hidden={!calOpen} aria-label="בחירת תאריכים">
+            <section className="lb-cal" id="lb-cal" hidden={!calOpen} aria-label="בחירת תאריכים">
               <div className="lb-cal-top">
                 <div className="lb-cal-ttl">
                   <b>בחירת תאריכים</b>
@@ -404,6 +421,10 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
               <p className="lb-cal-note">הזמינות תאושר סופית מול המועדון.</p>
               <p className="lb-cal-msg" role="status">{calMsg}</p>
             </section>
+            <div className="lb-advance">
+              <p role="status">{nextHint}</p>
+              <button type="button" className="lb-next" onClick={goNext}>המשך</button>
+            </div>
 
             <div className="lb-tabs" id="lb-tabs" role="tablist">
               {([
@@ -419,64 +440,32 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
 
             <div className="lb-units">
               {visible.map(u => {
-                const ti = thumbs[u.id] ?? 0;
-                const photo = u.images[ti] || u.images[0];
+                const photo = u.images[0];
                 const selected = unitId === u.id;
-                const cap = u.kind === "private" ? capOf(u.note) : null;
-                const over = cap != null && headcount > cap * guests.rooms;
+                const priceLine = u.kind === "dive" && u.packagePrice != null
+                  ? `${u.packageLabel ?? "חבילה"} ${nis(u.packagePrice)}`
+                  : u.kind === "dive" && u.listPrice != null
+                    ? `מחירון ${nis(u.listPrice)}`
+                    : "מחיר באישור";
                 return (
                   <article key={u.id} className={selected ? "lb-unit sel" : "lb-unit"} id={`u-${u.id}`}>
-                    <div className="lb-ph">{photo ? <img src={photo} alt={u.name} /> : null}</div>
-                    {u.images.length > 1 && (
-                      <div className="lb-thumbs">
-                        {u.images.slice(0, 4).map((src, i) => (
-                          <button key={src} type="button" className={i === ti ? "on" : ""} aria-label={`תמונה ${i + 1}`} onClick={() => setThumbs(t => ({ ...t, [u.id]: i }))}>
-                            <img src={src} alt="" />
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                    <div className="lb-ph">
+                      {photo ? <img src={photo} alt={u.name} /> : null}
+                      <ShareIconButton small label={`שיתוף ${u.name}`} onShare={() => share(u.path)} />
+                    </div>
                     <div className="lb-ubd">
-                      <div className="lb-utop">
-                        <span className={u.kind === "private" ? "lb-cat pv" : "lb-cat"}>{u.kind === "dive" ? "לינת צוללים" : "לינה פרטית"}</span>
-                        <ShareIconButton small label={`שיתוף ${u.name}`} onShare={() => share(u.path)} />
-                      </div>
                       <h3><Link href={u.path}>{u.name}</Link></h3>
-                      <p className="lb-unote">{u.note}</p>
-                      {u.amenities.length > 0 && (
-                        <div className="lb-ams">{u.amenities.map(a => <span className="lb-am" key={a}>{a}</span>)}</div>
-                      )}
-                      <p className="lb-soft">{over ? `מעל הקיבולת שמופיעה באתר (${cap} אורחים ליחידה). הצוות יאשר אם אפשר.` : "הזמינות תאושר סופית מול המועדון"}</p>
-                      <div className="lb-pb">
-                        {u.kind === "dive" ? (
-                          <>
-                            {u.packagePrice != null && (
-                              <div className="r mem"><span>{u.packageLabel} ללילה<small>מחיר באתר</small></span><span>{nis(u.packagePrice)}</span></div>
-                            )}
-                            {u.listPrice != null && (
-                              <div className="r"><span>מחירון ללילה<small>מחיר באתר</small></span><span>{nis(u.listPrice)}</span></div>
-                            )}
-                            <p className="fn">מחיר ללילה מהאתר. הסכום הסופי והזמינות יאושרו מול המועדון.</p>
-                          </>
-                        ) : (
-                          <>
-                            <div className="r ask"><span>מחיר</span><span>מחיר באישור מול המועדון</span></div>
-                            <p className="fn">אין מחיר ללילה שמוצג ליחידה הזו באתר. המועדון יאשר מחיר לפי התאריכים.</p>
-                          </>
-                        )}
-                      </div>
+                      <p className="lb-card-price">{priceLine}</p>
                       <button
                         type="button"
                         className="lb-choose"
-                        disabled={!cin || !cout}
-                        onClick={() => { setUnitId(u.id); showToast("היחידה נוספה לסיכום הבקשה"); }}
+                        onClick={() => { setUnitId(u.id); showToast("היחידה נבחרה. לחצו המשך."); }}
                       >
-                        {selected ? "נבחרה ✓ · בחירה לבקשה" : "בחירה לבקשה"}
+                        {selected ? "נבחרה" : "בחירה"}
                       </button>
                       {u.buyUrl && (
                         <a className="lb-buy" href={u.buyUrl} target="_blank" rel="noopener noreferrer">
                           {u.buyLabel}
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17L17 7M9 7h8v8" /></svg>
                         </a>
                       )}
                     </div>
@@ -565,7 +554,8 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                   {unit.kind === "private" && <p className="sn">אין מחיר ללילה שמוצג ליחידה הזו. המחיר והזמינות יאושרו מול המועדון.</p>}
                 </>
               ) : <div className="lb-empty">טרם נבחרה יחידה. בחרו יחידה מהרשימה כדי לראות סיכום.</div>}
-              <button type="button" className="lb-cta" disabled={!ready} onClick={() => scrollToId("lb-form")}>המשך לפרטי הזמנה</button>
+              <p className="lb-side-hint" role="status">{nextHint}</p>
+              <button type="button" className="lb-cta" onClick={goNext}>המשך</button>
             </div>
             <div className="lb-help">
               <b>צריכים עזרה בהזמנה?</b>
@@ -579,8 +569,8 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
       </div>
 
       <div className="lb-bbar">
-        <div className="lb-bb-info"><strong>{unit ? barPrice : "—"}</strong><span>{barSub}</span></div>
-        <button type="button" className="lb-bb-go" disabled={!ready} onClick={() => scrollToId("lb-form")}>המשך להזמנה</button>
+        <div className="lb-bb-info"><strong>{datesReady ? `${nights} לילות` : "—"}</strong><span>{nextHint}</span></div>
+        <button type="button" className="lb-bb-go" onClick={goNext}>המשך</button>
       </div>
       <button type="button" className={guestOpen ? "lb-gback on" : "lb-gback"} aria-label="סגירה" onClick={() => setGuestOpen(false)} />
       <a className="lb-fab ph" href={CLUB_TEL} aria-label="טלפון"><Phone className="h-6 w-6" aria-hidden /></a>
