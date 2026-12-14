@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import LodgingBooking from "../LodgingBooking";
+import { centralParkNightlyPrices } from "../centralParkPrices";
 import { lodgingUnits } from "../lodgingUnits";
 import { LODGING_BOOKING_ENABLED } from "../lodgingReference";
 
@@ -26,7 +27,14 @@ export const metadata: Metadata = {
   appleWebApp: { title: "דיפ סיאם", capable: true, statusBarStyle: "default" },
 };
 
-export default function LodgingBookingPage({ searchParams }: { searchParams?: { unit?: string } }) {
+export const revalidate = 900;
+
+export default async function LodgingBookingPage({ searchParams }: { searchParams?: { unit?: string } }) {
   if (!LODGING_BOOKING_ENABLED) redirect("/deepsiam/promotions");
-  return <LodgingBooking units={lodgingUnits()} initialUnitId={searchParams?.unit ?? null} />;
+  const prices = await centralParkNightlyPrices();
+  const units = lodgingUnits().map(unit => {
+    const shekels = prices[unit.id];
+    return shekels == null ? unit : { ...unit, listPrice: shekels };
+  });
+  return <LodgingBooking units={units} initialUnitId={searchParams?.unit ?? null} />;
 }

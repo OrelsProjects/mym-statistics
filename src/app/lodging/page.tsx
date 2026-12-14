@@ -10,6 +10,7 @@ import {
   lodgingJsonLd,
 } from "@/lib/lodgingSite";
 import { SITE_ORIGIN } from "@/lib/agentsSeo";
+import { centralParkNightlyPrices } from "@/app/(content)/deepsiam/centralParkPrices";
 import { LodgingHome } from "./LodgingHome";
 
 function abs(src: string): string {
@@ -47,11 +48,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LodgingPage() {
+export const revalidate = 900;
+
+export default async function LodgingPage() {
+  const prices = await centralParkNightlyPrices();
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(lodgingJsonLd()) }} />
-      <LodgingHome />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(lodgingJsonLd(prices)) }} />
+      <LodgingHome prices={prices} />
     </>
   );
 }

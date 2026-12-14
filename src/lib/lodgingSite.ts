@@ -152,8 +152,8 @@ export function suites(): StayCard[] {
   return cards;
 }
 
-/** Central Park suites. No nightly rate — the line is "מחיר באישור מול המועדון". */
-export function centralParkStays(): StayCard[] {
+/** Central Park suites. priceNote is the approval line unless a live nightly price was passed in. */
+export function centralParkStays(prices: Record<string, number> = {}): StayCard[] {
   return CENTRAL_PARK_UNITS.map(unit => ({
     id: unit.id,
     anchor: unit.slug,
@@ -165,7 +165,7 @@ export function centralParkStays(): StayCard[] {
     detailHref: unit.path,
     clubHref: centralParkBookingHref(unit.id),
     priceLines: [],
-    priceNote: CENTRAL_PARK_PRICE,
+    priceNote: prices[unit.id] != null ? `החל מ-₪${prices[unit.id].toLocaleString("he-IL")} ללילה` : CENTRAL_PARK_PRICE,
     buyHref: BOOKING_FRAME_URL,
     buyLabel: "לרכישה",
   }));
@@ -238,8 +238,8 @@ function placeNode(stay: StayCard, type: "Suite" | "Room"): Record<string, unkno
   return node;
 }
 
-/** LodgingBusiness + breadcrumbs + FAQ. No prices. */
-export function lodgingJsonLd(): JsonLd {
+/** LodgingBusiness + breadcrumbs + FAQ. A Central Park suite gets an Offer only when a live nightly price was passed in. */
+export function lodgingJsonLd(prices: Record<string, number> = {}): JsonLd {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -258,7 +258,19 @@ export function lodgingJsonLd(): JsonLd {
         },
         containsPlace: [
           ...suites().map(stay => placeNode(stay, "Suite")),
-          ...centralParkStays().map(stay => placeNode(stay, "Suite")),
+          ...centralParkStays().map(stay => {
+          const node = placeNode(stay, "Suite");
+          const shekels = prices[stay.id];
+          if (shekels != null) {
+            node.offers = {
+              "@type": "Offer",
+              price: shekels,
+              priceCurrency: "ILS",
+              url: `${SITE_ORIGIN}${stay.detailHref}`,
+            };
+          }
+          return node;
+        }),
           ...diverStays().map(stay => placeNode(stay, "Room")),
         ],
       },

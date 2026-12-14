@@ -190,7 +190,8 @@ function UnitDrawer({
               <p>{unit.packageLabel} ללילה: {nis(unit.packagePrice)}</p>
             )}
             {unit.kind === "dive" && unit.listPrice != null && <p>מחירון ללילה: {nis(unit.listPrice)}</p>}
-            {unit.kind === "private" && <p>מחיר באישור מול המועדון</p>}
+            {unit.kind === "private" && unit.listPrice != null && <p>החל מ-{nis(unit.listPrice)} ללילה</p>}
+            {unit.kind === "private" && unit.listPrice == null && <p>מחיר באישור מול המועדון</p>}
             <p className="lb-drawer-fine">הזמינות והסכום הסופי יאושרו מול המועדון.</p>
           </section>
           {unit.amenities.length > 0 && (
@@ -679,7 +680,9 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                   ? `${u.packageLabel ?? "חבילה"} ${nis(u.packagePrice)}`
                   : u.kind === "dive" && u.listPrice != null
                     ? `מחירון ${nis(u.listPrice)}`
-                    : "מחיר באישור";
+                    : u.kind === "private" && u.listPrice != null
+                      ? `החל מ-${nis(u.listPrice)} ללילה`
+                      : "מחיר באישור";
                 return (
                   <article key={u.id} className={selected ? "lb-unit sel" : "lb-unit"} id={`u-${u.id}`}>
                     <div className="lb-ph">
@@ -726,9 +729,9 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                 </dl>
                 <div className="t">
                   <span>{unit.kind === "dive" ? (unit.packageLabel ?? "מחירון") : "מחיר"}</span>
-                  <b>{unit.kind === "dive" && unit.packagePrice != null ? `${nis(unit.packagePrice)} ללילה` : unit.kind === "dive" && unit.listPrice != null ? `${nis(unit.listPrice)} ללילה` : "באישור מול המועדון"}</b>
+                  <b>{unit.kind === "dive" && unit.packagePrice != null ? `${nis(unit.packagePrice)} ללילה` : unit.kind === "dive" && unit.listPrice != null ? `${nis(unit.listPrice)} ללילה` : unit.kind === "private" && unit.listPrice != null ? `החל מ-${nis(unit.listPrice)} ללילה` : "באישור מול המועדון"}</b>
                 </div>
-                <p className="sn">{unit.kind === "private" ? "אין מחיר ללילה שמוצג ליחידה הזו. " : unit.listPrice != null ? `מחירון ${nis(unit.listPrice)} ללילה. ` : ""}ההזמנה כאן היא בקשה. המחיר הסופי חוזר מול המועדון, בלי תשלום באתר.</p>
+                <p className="sn">{unit.kind === "private" && unit.listPrice != null ? "החל מהמחיר ללילה באתר המקור. " : unit.kind === "private" ? "אין מחיר ללילה שמוצג ליחידה הזו. " : unit.listPrice != null ? `מחירון ${nis(unit.listPrice)} ללילה. ` : ""}ההזמנה כאן היא בקשה. המחיר הסופי חוזר מול המועדון, בלי תשלום באתר.</p>
                 <button type="button" className="lb-cta" onClick={goDetails}>המשך</button>
               </section>
             )}

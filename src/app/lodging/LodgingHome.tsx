@@ -11,7 +11,6 @@ import {
   suites,
   type StayCard,
 } from "@/lib/lodgingSite";
-import { CENTRAL_PARK_PRICE } from "@/app/(content)/deepsiam/centralPark";
 import { LodgeShare } from "./LodgeShare";
 import { LivoBookButton, LivoPaidNotice } from "./LivoBooking";
 import "./lodging.css";
@@ -96,8 +95,9 @@ function StayArticle({ stay, bookLabel }: { stay: StayCard; bookLabel: string })
   );
 }
 
-export function LodgingHome() {
+export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }) {
   const rooms = suites();
+  const park = centralParkStays(prices);
   const divers = diverStays();
   return (
     <div className={`lodge ${rubik.variable}`} dir="rtl">
@@ -151,9 +151,9 @@ export function LodgingHome() {
         <section className="band" id="central-park">
           <div className="wrap">
             <h2>סנטרל פארק רזידנס – 5 סוויטות חדשות</h2>
-            <p>גן בנימין 20, מול שבעת הכוכבים. {CENTRAL_PARK_PRICE}. פרטי כל סוויטה נמצאים בעמוד שלה באתר.</p>
+            <p>גן בנימין 20, מול שבעת הכוכבים. המחיר ללילה, כשהוא מפורסם, מופיע על כל סוויטה.</p>
             <div className="stays">
-              {centralParkStays().map(stay => (
+              {park.map(stay => (
                 <article className="stay" id={stay.anchor} key={stay.id} data-testid="central-park-unit">
                   <StayFigure stay={stay} />
                   <div className="stay-body">
@@ -165,7 +165,7 @@ export function LodgingHome() {
                         {stay.bullets.map(point => <li key={point}>{point}</li>)}
                       </ul>
                     )}
-                    <p className="stay-note" data-testid="central-park-price">{CENTRAL_PARK_PRICE}</p>
+                    <p className="stay-note" data-testid="central-park-price">{stay.priceNote}</p>
                     <div className="stay-acts">
                       <LivoBookButton className="btn solid livo-book" unitId={stay.id} />
                       <Link className="btn ghost" href={stay.detailHref}>לפרטי היחידה</Link>

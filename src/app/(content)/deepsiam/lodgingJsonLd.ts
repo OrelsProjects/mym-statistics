@@ -1,6 +1,7 @@
 import { deepsiamCanonical, SITE_ORIGIN } from "@/lib/agentsSeo";
 import type { JsonLd } from "@/lib/seoJsonLd";
 import { PRIVATE_LODGING_IDS, getCategory, getProductByPath, isIndexableDeepSiamPath, productsOf, type Category, type Product } from "./catalog";
+import { centralParkByPath } from "./centralPark";
 
 const BUSINESS = {
   "@type": "LodgingBusiness",
@@ -55,13 +56,24 @@ function unitsOf(c: Category): Product[] {
   return [...direct, ...nested];
 }
 
-/** Suite (private units) or Room (diver lodging) inside LodgingBusiness. No prices. */
-export function lodgingJsonLd(path: string): JsonLd | null {
+/** Suite (private units) or Room (diver lodging) inside LodgingBusiness. Offer only for a live Central Park nightly price. */
+export function lodgingJsonLd(path: string, prices: Record<string, number> = {}): JsonLd | null {
   if (!path.startsWith("/deepsiam/promotions") || !isIndexableDeepSiamPath(path)) return null;
   const product = getProductByPath(path);
   if (product) {
     if (PRIVATE_LODGING_IDS.has(product.id)) return null;
-    return { "@context": "https://schema.org", ...place(product, true) };
+    const node = place(product, true);
+    const unit = centralParkByPath(product.path);
+    const shekels = unit ? prices[unit.id] : undefined;
+    if (shekels != null) {
+      node.offers = {
+        "@type": "Offer",
+        price: shekels,
+        priceCurrency: "ILS",
+        url: deepsiamCanonical(product.path),
+      };
+    }
+    return { "@context": "https://schema.org", ...node };
   }
   const category = getCategory(path);
   if (!category || category.missing) return null;

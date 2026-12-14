@@ -10,12 +10,12 @@ import { CpGallery, CpShare } from "./CpInteractive";
 import {
   CENTRAL_PARK_ADDRESS,
   CENTRAL_PARK_CATEGORY,
-  CENTRAL_PARK_PRICE,
   CENTRAL_PARK_UNITS,
   centralParkBookingHref,
   centralParkByPath,
   isCentralParkId,
 } from "./centralPark";
+import { centralParkNightlyPrices, centralParkPriceText } from "./centralParkPrices";
 import "./centralPark.css";
 
 const L = (path: string, base?: string) => (base && path.startsWith("/deepsiam") ? base + path.slice("/deepsiam".length) : path);
@@ -75,7 +75,7 @@ function BookActions({ id }: { id: string }) {
 }
 
 /** Private lodging catalog: the five new suites, then the existing units unchanged. */
-export function PrivateLodgingCatalog({ base }: { base?: string }) {
+export async function PrivateLodgingCatalog({ base }: { base?: string }) {
   const category = getCategory(CENTRAL_PARK_CATEGORY);
   if (!category) return null;
   const existing = productsOf(category).filter(product => !PRIVATE_LODGING_IDS.has(product.id) && !isCentralParkId(product.id));
@@ -87,7 +87,7 @@ export function PrivateLodgingCatalog({ base }: { base?: string }) {
         <header className="cp-head">
           <div>
             <h1>{category.seo?.h1 || category.title}</h1>
-            <p>סוויטות סנטרל פארק רזידנס לצד יחידות הלינה הפרטית. {CENTRAL_PARK_PRICE}.</p>
+            <p>סוויטות סנטרל פארק רזידנס לצד יחידות הלינה הפרטית. המחיר ללילה, כשהוא מפורסם, מופיע על כל סוויטה.</p>
           </div>
           <CpShare path={L(category.path, base)} label="שיתוף לינה פרטית" className="inline" />
         </header>
@@ -105,9 +105,11 @@ export function PrivateLodgingCatalog({ base }: { base?: string }) {
 }
 
 /** Dedicated unit page: unique H1/H2, full description, amenities and FAQ. */
-export function CentralParkDetail({ path, base }: { path: string; base?: string }) {
+export async function CentralParkDetail({ path, base }: { path: string; base?: string }) {
   const unit = centralParkByPath(path);
   if (!unit) return null;
+  const prices = await centralParkNightlyPrices();
+  const priceText = centralParkPriceText(prices[unit.id]);
   return (
     <div className="cp" dir="rtl" data-testid="central-park-detail">
       <Chrome />
@@ -134,9 +136,9 @@ export function CentralParkDetail({ path, base }: { path: string; base?: string 
           </div>
           <aside className="cp-aside">
             <b>{unit.name}</b>
-            <span className="cp-price" data-testid="central-park-price">{CENTRAL_PARK_PRICE}</span>
+            <span className="cp-price" data-testid="central-park-price">{priceText}</span>
             <BookActions id={unit.id} />
-            <p className="cp-fine">הזמינות והמחיר נבדקים מול המועדון לפי התאריכים. אין כאן מחיר ללילה.</p>
+            <p className="cp-fine">{prices[unit.id] != null ? "החל מהמחיר ללילה באתר המקור. הסכום הסופי לפי התאריכים." : "הזמינות והמחיר נבדקים מול המועדון לפי התאריכים. אין כאן מחיר ללילה."}</p>
             <p className="cp-fine">{CENTRAL_PARK_ADDRESS}.</p>
           </aside>
           <div className="cp-story">

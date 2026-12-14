@@ -5,11 +5,12 @@ import { lodgingJsonLd } from "../lodgingJsonLd";
 import { deepsiamShare } from "@/lib/deepsiamOg";
 import { deepsiamCanonical } from "@/lib/agentsSeo";
 import { jsonLdHtml } from "@/lib/seoJsonLd";
+import { centralParkNightlyPrices } from "../centralParkPrices";
 import { PathView } from "../pages";
 
-// ~1,500 pages: rendered on first visit and then cached, instead of all at build time.
+// ~1,500 pages: rendered on first visit and then cached. Fifteen minutes matches the Central Park price read.
 export const dynamicParams = true;
-export const revalidate = false;
+export const revalidate = 900;
 export function generateStaticParams() {
   return [];
 }
@@ -33,11 +34,12 @@ export function generateMetadata({ params }: { params: { slug: string[] } }): Me
   };
 }
 
-export default function DeepSiamPath({ params }: { params: { slug: string[] } }) {
+export default async function DeepSiamPath({ params }: { params: { slug: string[] } }) {
   const path = "/deepsiam/" + params.slug.map(decodeURIComponent).join("/");
   const view = PathView({ path });
   if (!view) notFound();
-  const jsonLd = lodgingJsonLd(path);
+  const prices = path.startsWith("/deepsiam/promotions") ? await centralParkNightlyPrices() : {};
+  const jsonLd = lodgingJsonLd(path, prices);
   return (
     <>
       {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} /> : null}

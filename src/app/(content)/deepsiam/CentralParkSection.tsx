@@ -4,17 +4,18 @@ import { LODGING_BOOKING_ENABLED } from "./lodgingReference";
 import {
   CENTRAL_PARK_ADDRESS,
   CENTRAL_PARK_COMPLEX,
-  CENTRAL_PARK_PRICE,
   CENTRAL_PARK_UNITS,
   centralParkBookingHref,
 } from "./centralPark";
+import { centralParkNightlyPrices, centralParkPriceText } from "./centralParkPrices";
 import { CpShare } from "./CpInteractive";
 import "./centralPark.css";
 
 const L = (path: string, base?: string) => (base && path.startsWith("/deepsiam") ? base + path.slice("/deepsiam".length) : path);
 
 /** Card grid for the five Central Park suites. No numeric price. */
-export function CentralParkSection({ base, showHeading = true }: { base?: string; showHeading?: boolean }) {
+export async function CentralParkSection({ base, showHeading = true }: { base?: string; showHeading?: boolean }) {
+  const prices = await centralParkNightlyPrices();
   return (
     <section aria-label={CENTRAL_PARK_COMPLEX}>
       {showHeading && (
@@ -39,7 +40,7 @@ export function CentralParkSection({ base, showHeading = true }: { base?: string
             </ul>
             <p className="cp-sum">{unit.card}</p>
             <div className="cp-foot">
-              <span className="cp-price" data-testid="central-park-price">{CENTRAL_PARK_PRICE}</span>
+              <span className="cp-price" data-testid="central-park-price">{centralParkPriceText(prices[unit.id])}</span>
               <div className="cp-actions">
                 {LODGING_BOOKING_ENABLED && (
                   <Link className="cp-btn solid" href={centralParkBookingHref(unit.id)} data-testid="central-park-book">בקשת הזמנה באתר</Link>
