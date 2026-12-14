@@ -2,7 +2,7 @@
  * Shared lodging-booking constants. No catalog import, so client pages can use this without bundling the catalog.
  * Set to true to show /deepsiam/lodging-booking and its entry buttons again. The module code stays either way.
  */
-export const LODGING_BOOKING_ENABLED = false;
+export const LODGING_BOOKING_ENABLED = true;
 
 export type LodgingKind = "dive" | "private";
 
@@ -27,11 +27,22 @@ export interface LodgingUnit {
 export const CLUB_WA = "https://wa.me/972542444505";
 export const CLUB_TEL = "tel:0542444505";
 export const MIN_NIGHTS = 2;
-export const CERT_LEVELS = ["ללא הסמכה", "Open Water", "Advanced", "Rescue ומעלה"] as const;
+export const CERT_LEVELS = ["ללא הסמכה", "מים פתוחים", "מתקדם", "הצלה ומעלה"] as const;
 export type CertLevel = (typeof CERT_LEVELS)[number];
 
 export function nis(n: number) {
   return "₪" + Math.round(n).toLocaleString("he-IL");
+}
+
+const HE_MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+const HE_DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+
+/** Hebrew civil date. Weekday is Sunday-first, matching the booking calendar. */
+export function formatHebrewDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  const date = new Date(y, m - 1, d, 12);
+  return `יום ${HE_DAYS[date.getDay()]}, ${d} ב${HE_MONTHS[m - 1]} ${y}`;
 }
 
 export function lodgingReference(id: string) {

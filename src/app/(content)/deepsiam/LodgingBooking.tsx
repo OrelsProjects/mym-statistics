@@ -199,7 +199,7 @@ export default function LodgingBooking({ units, initialUnitId = null }: { units:
     if (Object.values(nextBad).some(Boolean)) {
       setFormError(nextBad.ok && !nextBad.name && !nextBad.phone && !nextBad.email
         ? "נא לאשר שצוות המועדון יחזור אליכם לאישור."
-        : "נא למלא שם וטלפון תקינים. אימייל אינו חובה, ואם מולא — צריך להיות תקין.");
+        : "נא למלא שם וטלפון תקינים. דוא״ל אינו חובה, ואם מולא — צריך להיות תקין.");
       return;
     }
     setFormError("");
@@ -293,11 +293,11 @@ export default function LodgingBooking({ units, initialUnitId = null }: { units:
       : `${unit.packageLabel ?? "מחירון"} ללילה · ${unit.name}`;
 
   return (
-    <div className={done ? "lb is-done" : "lb"} dir="rtl" data-testid="lodging-booking">
+    <div className={done ? "lb is-done" : "lb"} dir="rtl" lang="he" data-testid="lodging-booking">
       <div className="lb-top">
         <header className="lb-nav">
           <Link href="/deepsiam" className="lb-brand">
-            <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
+            <img src="/images/logo-deepsiam.svg" alt="דיפ סיאם" width={280} height={80} />
             <span className="lb-brand-name">מועדון צלילה דיפ סיאם</span>
           </Link>
           <div className="lb-nav-end">
@@ -521,8 +521,8 @@ export default function LodgingBooking({ units, initialUnitId = null }: { units:
                   <form onSubmit={submit} noValidate>
                     <div className="lb-fgrid">
                       <label>שם מלא<input name="name" autoComplete="name" required placeholder="שם ושם משפחה" className={bad.name ? "bad" : ""} /></label>
-                      <label>טלפון<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="05X-XXXXXXX" dir="ltr" className={bad.phone ? "bad" : ""} /></label>
-                      <label>אימייל <span className="lb-opt">(לא חובה)</span><input name="email" type="email" autoComplete="email" placeholder="name@example.com" dir="ltr" className={bad.email ? "bad" : ""} /></label>
+                      <label>טלפון<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="050-0000000" dir="ltr" className={bad.phone ? "bad" : ""} /></label>
+                      <label>דוא״ל <span className="lb-opt">(לא חובה)</span><input name="email" type="email" autoComplete="email" placeholder="השם@הדואר.co.il" dir="ltr" className={bad.email ? "bad" : ""} /></label>
                       <label>דרגת הסמכה
                         <select name="cert" defaultValue={CERT_LEVELS[0]}>
                           {CERT_LEVELS.map(c => <option key={c}>{c}</option>)}
@@ -532,7 +532,7 @@ export default function LodgingBooking({ units, initialUnitId = null }: { units:
                     </div>
                     <label className="lb-chk">
                       <input type="checkbox" name="ok" className={bad.ok ? "bad" : ""} />
-                      <span>מאשר/ת שצוות Deep Siam יחזור אליי לאישור זמינות ומחיר סופיים</span>
+                      <span>מאשר/ת שצוות דיפ סיאם יחזור אליי לאישור זמינות ומחיר סופיים</span>
                     </label>
                     {formError && <p className="lb-err" role="alert">{formError}</p>}
                     <button className="lb-submit" type="submit" disabled={!ready || sending}>{sending ? "שולחים…" : "שליחת בקשת הזמנה"}</button>

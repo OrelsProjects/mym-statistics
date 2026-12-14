@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "../_db/db";
 import Logger from "../../../loggerServer";
 import { lodgingUnitById } from "@/app/(content)/deepsiam/lodgingUnits";
-import { CERT_LEVELS, isCertLevel, LODGING_BOOKING_ENABLED, lodgingReference, MIN_NIGHTS, nis } from "@/app/(content)/deepsiam/lodgingReference";
+import { CERT_LEVELS, formatHebrewDate, isCertLevel, LODGING_BOOKING_ENABLED, lodgingReference, MIN_NIGHTS, nis } from "@/app/(content)/deepsiam/lodgingReference";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
     if (name.length < 2) return NextResponse.json({ message: "נא למלא שם מלא." }, { status: 400 });
     if (!phone || !PHONE.test(phone) || phone.replace(/\D/g, "").length < 9) return NextResponse.json({ message: "נא למלא טלפון תקין." }, { status: 400 });
-    if (email && !EMAIL.test(email)) return NextResponse.json({ message: "האימייל אינו תקין." }, { status: 400 });
+    if (email && !EMAIL.test(email)) return NextResponse.json({ message: "הדוא״ל אינו תקין." }, { status: 400 });
     if (!isCertLevel(cert)) return NextResponse.json({ message: "דרגת ההסמכה אינה מוכרת." }, { status: 400 });
     if (!unit) return NextResponse.json({ message: "היחידה לא נמצאה." }, { status: 400 });
     if (!ISO.test(checkIn) || !ISO.test(checkOut)) return NextResponse.json({ message: "התאריכים אינם תקינים." }, { status: 400 });
@@ -76,14 +76,14 @@ export async function POST(req: NextRequest) {
     const summary = [
       "בקשת לינה — מועדון צלילה דיפ סיאם",
       `יחידה: ${unit.name} (${kindLabel})`,
-      `כניסה: ${checkIn}`,
-      `יציאה: ${checkOut}`,
+      `כניסה: ${formatHebrewDate(checkIn)}`,
+      `יציאה: ${formatHebrewDate(checkOut)}`,
       `לילות: ${nights}`,
       `אורחים: ${adults} מבוגרים, ${divers} צוללים, ${kids} ילדים${unit.kind === "private" ? `, ${rooms} יחידות` : ""}`,
       ...priceLines,
       `שם: ${name}`,
       `טלפון: ${phone}`,
-      email ? `אימייל: ${email}` : "",
+      email ? `דוא״ל: ${email}` : "",
       `הסמכה: ${cert}`,
       notes ? `הערות: ${notes}` : "",
       "הזמינות תאושר סופית מול המועדון.",
