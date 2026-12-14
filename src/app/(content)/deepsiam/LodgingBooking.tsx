@@ -108,11 +108,36 @@ function UnitDrawer({
       }
     };
     document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const y = window.scrollY;
+    const narrow = window.matchMedia("(max-width: 767px)").matches;
+    const body = document.body;
+    const prev = {
+      overflow: body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+    };
+    if (narrow) {
+      body.style.position = "fixed";
+      body.style.top = `-${y}px`;
+      body.style.left = "0";
+      body.style.right = "0";
+      body.style.width = "100%";
+      body.style.overflow = "hidden";
+    } else {
+      body.style.overflow = "hidden";
+    }
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
+      body.style.overflow = prev.overflow;
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.left = prev.left;
+      body.style.right = prev.right;
+      body.style.width = prev.width;
+      if (narrow) window.scrollTo(0, y);
     };
   }, [unit.id]);
 
@@ -211,6 +236,11 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   const [calMsg, setCalMsg] = useState("");
   const [detailId, setDetailId] = useState<string | null>(null);
   const detailOpener = useRef<HTMLElement | null>(null);
+  const detailHistory = useRef(false);
+  const detailClosing = useRef(false);
+  const detailScroll = useRef(0);
+  const detailHref = useRef("");
+  const scrollMode = useRef<ScrollRestoration>("auto");
   const [toast, setToast] = useState("");
   const [done, setDone] = useState<{ reference: string; summary: string } | null>(null);
   const [sending, setSending] = useState(false);
@@ -329,18 +359,53 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
 
   const openDetail = (id: string, opener: HTMLElement) => {
     detailOpener.current = opener;
+    detailScroll.current = window.scrollY;
+    detailHref.current = location.href;
     setDetailId(id);
-    if (!history.state?.lodgingDetail) history.pushState({ lodgingDetail: id }, "");
+    const base = history.state && typeof history.state === "object" ? history.state : {};
+    if (detailHistory.current && history.state?.lodgingDetail) {
+      history.replaceState({ ...base, lodgingDetail: id }, "");
+      return;
+    }
+    history.pushState({ ...base, lodgingDetail: id }, "");
+    detailHistory.current = true;
+    scrollMode.current = history.scrollRestoration;
+    history.scrollRestoration = "manual";
   };
   const closeDetail = () => {
-    if (history.state?.lodgingDetail) history.back();
-    else setDetailId(null);
+    if (detailClosing.current) return;
+    if (detailHistory.current && history.state?.lodgingDetail) {
+      detailClosing.current = true;
+      history.back();
+      return;
+    }
+    detailHistory.current = false;
+    setDetailId(null);
   };
 
   useEffect(() => {
-    const onPop = () => setDetailId(null);
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    const state = history.state;
+    if (state && typeof state === "object" && "lodgingDetail" in state) {
+      const next = { ...state };
+      delete next.lodgingDetail;
+      history.replaceState(next, "");
+    }
+    const onPop = (e: PopStateEvent) => {
+      if (!detailHistory.current) return;
+      const samePage = location.href === detailHref.current;
+      detailHistory.current = false;
+      detailClosing.current = false;
+      if (samePage) e.stopImmediatePropagation();
+      setDetailId(null);
+      const y = detailScroll.current;
+      const mode = scrollMode.current;
+      requestAnimationFrame(() => {
+        if (samePage) window.scrollTo(0, y);
+        history.scrollRestoration = mode;
+      });
+    };
+    window.addEventListener("popstate", onPop, true);
+    return () => window.removeEventListener("popstate", onPop, true);
   }, []);
 
   useEffect(() => {
