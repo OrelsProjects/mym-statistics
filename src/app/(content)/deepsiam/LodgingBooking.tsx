@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Phone, Share2 } from "lucide-react";
 import { AccessControls } from "@/components/agent/AgentCircle";
@@ -61,6 +61,128 @@ function ShareIconButton({ label, onShare, small }: { label: string; onShare: ()
   );
 }
 
+function UnitDrawer({
+  unit,
+  onClose,
+  onSelect,
+}: {
+  unit: LodgingUnit;
+  onClose: () => void;
+  onSelect: () => void;
+}) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const touchY = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const [photo, setPhoto] = useState(0);
+  const titleId = "lb-drawer-title";
+  const images = unit.images.length ? unit.images : [];
+  const main = images[photo] || images[0];
+
+  useEffect(() => {
+    const root = dialogRef.current;
+    const closeBtn = root?.querySelector<HTMLElement>("[data-drawer-close]");
+    closeBtn?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab" || !root) return;
+      const items = Array.from(root.querySelectorAll<HTMLElement>("button, a[href]")).filter(el => !el.hasAttribute("disabled"));
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [unit.id]);
+
+  return (
+    <>
+      <button type="button" className="lb-drawer-back" aria-label="סגירה" onClick={onClose} />
+      <div
+        className="lb-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        ref={dialogRef}
+        onTouchStart={e => { touchY.current = e.touches[0]?.clientY ?? null; }}
+        onTouchEnd={e => {
+          const start = touchY.current;
+          const scroller = scrollerRef.current;
+          touchY.current = null;
+          if (start == null || (scroller && scroller.scrollTop > 0)) return;
+          const end = e.changedTouches[0]?.clientY ?? start;
+          if (end - start > 72) onClose();
+        }}
+      >
+        <header className="lb-drawer-head">
+          <button type="button" data-drawer-close aria-label="סגירה" onClick={onClose}>×</button>
+          <h2 id={titleId}>{unit.name}</h2>
+        </header>
+        <div className="lb-drawer-body" ref={scrollerRef}>
+          <div className="lb-drawer-photo">{main ? <img src={main} alt={unit.name} /> : null}</div>
+          {images.length > 1 && (
+            <div className="lb-drawer-thumbs">
+              {images.map((src, i) => (
+                <button key={src} type="button" className={i === photo ? "on" : ""} aria-label={`תמונה ${i + 1}`} onClick={() => setPhoto(i)}>
+                  <img src={src} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="lb-drawer-kind">{unit.kind === "dive" ? "לינת צוללים" : "לינה פרטית"}</p>
+          {unit.note && (
+            <section>
+              <h3>הערות</h3>
+              <p>{unit.note}</p>
+            </section>
+          )}
+          <section>
+            <h3>מחיר</h3>
+            {unit.kind === "dive" && unit.packagePrice != null && (
+              <p>{unit.packageLabel} ללילה: {nis(unit.packagePrice)}</p>
+            )}
+            {unit.kind === "dive" && unit.listPrice != null && <p>מחירון ללילה: {nis(unit.listPrice)}</p>}
+            {unit.kind === "private" && <p>מחיר באישור מול המועדון</p>}
+            <p className="lb-drawer-fine">הזמינות והסכום הסופי יאושרו מול המועדון.</p>
+          </section>
+          {unit.amenities.length > 0 && (
+            <section>
+              <h3>מה כלול</h3>
+              <ul>{unit.amenities.map(item => <li key={item}>{item}</li>)}</ul>
+            </section>
+          )}
+          {unit.description.length > 0 && (
+            <section>
+              <h3>תיאור</h3>
+              {unit.description.map(text => <p key={text}>{text}</p>)}
+            </section>
+          )}
+        </div>
+        <footer className="lb-drawer-foot">
+          <button type="button" className="lb-drawer-pick" onClick={onSelect}>בחירת יחידה זו</button>
+        </footer>
+      </div>
+    </>
+  );
+}
+
 function WhatsIcon() {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
@@ -81,6 +203,8 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   const [cat, setCat] = useState<Cat>(initialUnit?.kind ?? "all");
   const [unitId, setUnitId] = useState<string | null>(initialUnit?.id ?? null);
   const [calMsg, setCalMsg] = useState("");
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detailOpener = useRef<HTMLElement | null>(null);
   const [toast, setToast] = useState("");
   const [done, setDone] = useState<{ reference: string; summary: string } | null>(null);
   const [sending, setSending] = useState(false);
@@ -196,6 +320,27 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   const afterRange = (hasUnit: boolean) => {
     window.setTimeout(() => scrollToId(hasUnit ? "lb-form" : "lb-tabs"), 40);
   };
+
+  const openDetail = (id: string, opener: HTMLElement) => {
+    detailOpener.current = opener;
+    setDetailId(id);
+    if (!history.state?.lodgingDetail) history.pushState({ lodgingDetail: id }, "");
+  };
+  const closeDetail = () => {
+    if (history.state?.lodgingDetail) history.back();
+    else setDetailId(null);
+  };
+
+  useEffect(() => {
+    const onPop = () => setDetailId(null);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    if (detailId) return;
+    detailOpener.current?.focus();
+  }, [detailId]);
 
   const visible = units.filter(u => cat === "all" || u.kind === cat);
   const counts = {
@@ -454,7 +599,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                       <ShareIconButton small label={`שיתוף ${u.name}`} onShare={() => share(u.path)} />
                     </div>
                     <div className="lb-ubd">
-                      <h3><Link href={u.path}>{u.name}</Link></h3>
+                      <h3><button type="button" onClick={e => openDetail(u.id, e.currentTarget)}>{u.name}</button></h3>
                       <p className="lb-card-price">{priceLine}</p>
                       <button
                         type="button"
@@ -576,6 +721,17 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
       <a className="lb-fab ph" href={CLUB_TEL} aria-label="טלפון"><Phone className="h-6 w-6" aria-hidden /></a>
       <a className="lb-fab wa" href={CLUB_WA} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ"><WhatsIcon /></a>
       <div className={toast ? "lb-toast on" : "lb-toast"} role="status">{toast}</div>
+      {detailId && units.find(u => u.id === detailId) && (
+        <UnitDrawer
+          unit={units.find(u => u.id === detailId)!}
+          onClose={closeDetail}
+          onSelect={() => {
+            setUnitId(detailId);
+            showToast("היחידה נבחרה. לחצו המשך.");
+            closeDetail();
+          }}
+        />
+      )}
     </div>
   );
 }

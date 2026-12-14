@@ -12,6 +12,8 @@ export interface LodgingUnit {
   name: string;
   path: string;
   note: string;
+  /** Paragraphs from the catalog page. Shown only in the details panel. */
+  description: string[];
   images: string[];
   amenities: string[];
   /** Published list price, whole shekels. Diver lodging only. */

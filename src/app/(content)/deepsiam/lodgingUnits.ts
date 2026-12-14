@@ -23,9 +23,19 @@ function amenitiesOf(p: Product): string[] {
   for (const b of p.content ?? []) {
     if (b.t !== "li") continue;
     const text = b.text.replace(/\s+/g, " ").trim().replace(/[:：]\s*$/, "");
-    if (text.length < 3 || text.length > 46 || SKIP_LI.test(text)) continue;
+    if (text.length < 3 || SKIP_LI.test(text)) continue;
     out.push(text);
-    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+function descriptionOf(p: Product): string[] {
+  const out: string[] = [];
+  for (const b of p.content ?? []) {
+    if (b.t === "li") continue;
+    const text = b.text.replace(/\s+/g, " ").trim();
+    if (text.length < 12 || text === "למידע המלא") continue;
+    out.push(text);
   }
   return out;
 }
@@ -55,6 +65,7 @@ function toUnit(p: Product, kind: LodgingKind): LodgingUnit {
       name: p.name,
       path: p.path,
       note: p.note?.trim() || "יחידת לינה פרטית באילת",
+      description: descriptionOf(p),
       images,
       amenities: amenitiesOf(p),
       listPrice: null,
@@ -71,6 +82,7 @@ function toUnit(p: Product, kind: LodgingKind): LodgingUnit {
     name: p.name,
     path: p.path,
     note: p.note?.trim() || "לינת צוללים באילת",
+    description: descriptionOf(p),
     images,
     amenities: amenitiesOf(p),
     listPrice: wholeShekels(priceValue(p.price)),
