@@ -13,15 +13,17 @@ export const metadata: Metadata = {
   applicationName: "דיפ סיאם",
   robots: { index: false, follow: false },
   openGraph: {
-    title: TITLE,
+    // absolute skips the site-wide "%s | Deep Siam" share-title template.
+    title: { absolute: TITLE, default: TITLE, template: "%s" } as { default: string; template: string },
     description: DESCRIPTION,
     siteName: "דיפ סיאם",
     locale: "he_IL",
   },
   twitter: {
-    title: TITLE,
+    title: { absolute: TITLE, default: TITLE, template: "%s" } as { default: string; template: string },
     description: DESCRIPTION,
   },
+  appleWebApp: { title: "דיפ סיאם", capable: true, statusBarStyle: "default" },
 };
 
 export default function LodgingBookingPage({ searchParams }: { searchParams?: { unit?: string } }) {
