@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "../_db/db";
 import Logger from "../../../loggerServer";
 import { lodgingUnitById } from "@/app/(content)/deepsiam/lodgingUnits";
-import { CERT_LEVELS, formatHebrewDate, isCertLevel, LODGING_BOOKING_ENABLED, lodgingReference, MIN_NIGHTS, nis } from "@/app/(content)/deepsiam/lodgingReference";
+import { CERT_LEVELS, formatHebrewDate, isCertLevel, isIsraeliMobile, LODGING_BOOKING_ENABLED, lodgingReference, MIN_NIGHTS, nis } from "@/app/(content)/deepsiam/lodgingReference";
 
 export const dynamic = "force-dynamic";
 
-const PHONE = /^[+\d][\d\s()-]{8,20}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -42,7 +41,8 @@ export async function POST(req: NextRequest) {
     const name = str(b.name, 80);
     const phone = str(b.phone, 30);
     const email = str(b.email, 120);
-    const cert = str(b.cert, 40) || CERT_LEVELS[0];
+    const certSent = str(b.cert, 40);
+    const cert = certSent || CERT_LEVELS[0];
     const notes = str(b.notes, 800);
     const unit = lodgingUnitById(str(b.unitId, 40));
     const checkIn = str(b.checkIn, 10);
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     const rooms = num(b.rooms, 1, 4);
 
     if (name.length < 2) return NextResponse.json({ message: "נא למלא שם מלא." }, { status: 400 });
-    if (!phone || !PHONE.test(phone) || phone.replace(/\D/g, "").length < 9) return NextResponse.json({ message: "נא למלא טלפון תקין." }, { status: 400 });
+    if (!isIsraeliMobile(phone)) return NextResponse.json({ message: "נא למלא טלפון נייד ישראלי." }, { status: 400 });
     if (email && !EMAIL.test(email)) return NextResponse.json({ message: "הדוא״ל אינו תקין." }, { status: 400 });
     if (!isCertLevel(cert)) return NextResponse.json({ message: "דרגת ההסמכה אינה מוכרת." }, { status: 400 });
     if (!unit) return NextResponse.json({ message: "היחידה לא נמצאה." }, { status: 400 });
@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
       `שם: ${name}`,
       `טלפון: ${phone}`,
       email ? `דוא״ל: ${email}` : "",
-      `הסמכה: ${cert}`,
+      certSent ? `הסמכה: ${certSent}` : "",
       notes ? `הערות: ${notes}` : "",
       "הזמינות תאושר סופית מול המועדון.",
     ].filter(Boolean).join("\n");

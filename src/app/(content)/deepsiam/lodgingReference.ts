@@ -56,6 +56,37 @@ export function whatsappHref(text: string) {
   return `${CLUB_WA}?text=${encodeURIComponent(text)}`;
 }
 
+/** Israeli mobile: 05X-XXXXXXX, or the same number with a 972 prefix. Landlines are not accepted. */
+export function isIsraeliMobile(raw: string): boolean {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("972")) digits = `0${digits.slice(3)}`;
+  return /^05(?:0|1|2|3|4|5|8)\d{7}$/.test(digits);
+}
+
+/** Guest-facing WhatsApp text for Itzik. Bold labels are WhatsApp formatting. */
+export function lodgingOrderText(input: {
+  kind: LodgingKind;
+  unitName: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  name: string;
+  phone: string;
+}): string {
+  const property = input.kind === "dive" ? "לינה באילת — לינת צוללים" : "לינה באילת — לינה פרטית";
+  return [
+    "*בקשת לינה חדשה – דיפ סיאם*",
+    "",
+    `*נכס:* ${property}`,
+    `*יחידה:* ${input.unitName}`,
+    `*כניסה:* ${formatHebrewDate(input.checkIn)}`,
+    `*יציאה:* ${formatHebrewDate(input.checkOut)}`,
+    `*לילות:* ${input.nights}`,
+    `*שם:* ${input.name}`,
+    `*טלפון:* ${input.phone}`,
+  ].join("\n");
+}
+
 export function isCertLevel(v: string): v is CertLevel {
   return (CERT_LEVELS as readonly string[]).includes(v);
 }

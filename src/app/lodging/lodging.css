@@ -21,7 +21,8 @@ body:has(.lodge) {
   -webkit-font-smoothing: antialiased;
 }
 .lodge a { color: inherit; text-decoration: none; }
-.lodge button { font-family: inherit; cursor: pointer; border: 0; background: transparent; }
+.lodge button { font-family: inherit; cursor: pointer; border: 0; }
+.lodge .lb button { appearance: none; -webkit-appearance: none; }
 
 .lodge-nav {
   display: flex;

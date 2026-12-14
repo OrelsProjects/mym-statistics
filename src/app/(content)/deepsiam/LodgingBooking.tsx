@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Phone, Share2 } from "lucide-react";
 import { AccessControls } from "@/components/agent/AgentCircle";
-import { CERT_LEVELS, CLUB_TEL, CLUB_WA, MIN_NIGHTS, nis, whatsappHref, type LodgingUnit } from "./lodgingReference";
+import { CLUB_TEL, CLUB_WA, isIsraeliMobile, lodgingOrderText, MIN_NIGHTS, nis, whatsappHref, type LodgingUnit } from "./lodgingReference";
 import "./lodgingBooking.css";
 
 const MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
@@ -233,6 +233,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   const initialUnit = units.find(unit => unit.id === initialUnitId) ?? null;
   const [cat, setCat] = useState<Cat>(initialUnit?.kind ?? "all");
   const [unitId, setUnitId] = useState<string | null>(initialUnit?.id ?? null);
+  const [phase, setPhase] = useState<"choose" | "summary" | "details">("choose");
   const [calMsg, setCalMsg] = useState("");
   const [detailId, setDetailId] = useState<string | null>(null);
   const detailOpener = useRef<HTMLElement | null>(null);
@@ -242,7 +243,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   const detailHref = useRef("");
   const scrollMode = useRef<ScrollRestoration>("auto");
   const [toast, setToast] = useState("");
-  const [done, setDone] = useState<{ reference: string; summary: string } | null>(null);
+  const [done, setDone] = useState<{ reference: string; wa: string } | null>(null);
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState("");
   const [bad, setBad] = useState<Record<string, boolean>>({});
@@ -252,7 +253,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   const unit = units.find(u => u.id === unitId) ?? null;
   const datesReady = !!(cin && cout && nights >= MIN_NIGHTS);
   const ready = !!(unit && datesReady);
-  const step = done ? 4 : ready ? 3 : datesReady ? 2 : 1;
+  const step = done ? 4 : phase === "summary" || phase === "details" ? 3 : datesReady ? 2 : 1;
   const nextHint = !cin || !cout
     ? "בחרו תאריכי כניסה ויציאה"
     : nights < MIN_NIGHTS
@@ -350,7 +351,17 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
       scrollToId("lb-tabs");
       return;
     }
-    scrollToId("lb-form");
+    setPhase("summary");
+    window.setTimeout(() => scrollToId("lb-summary-screen"), 40);
+  };
+
+  const goDetails = () => {
+    if (!unit || !datesReady) {
+      setPhase("choose");
+      return;
+    }
+    setPhase("details");
+    window.setTimeout(() => scrollToId("lb-form"), 40);
   };
 
   const afterRange = (hasUnit: boolean) => {
@@ -426,43 +437,46 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
     const data = new FormData(e.currentTarget);
     const name = String(data.get("name") || "").trim();
     const phone = String(data.get("phone") || "").trim();
-    const email = String(data.get("email") || "").trim();
-    const cert = String(data.get("cert") || "");
-    const notes = String(data.get("notes") || "").trim();
-    const ok = data.get("ok") === "on";
     const nextBad: Record<string, boolean> = {
       name: name.length < 2,
-      phone: phone.replace(/\D/g, "").length < 9,
-      email: !!email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),
-      ok: !ok,
+      phone: !isIsraeliMobile(phone),
     };
     setBad(nextBad);
-    if (Object.values(nextBad).some(Boolean)) {
-      setFormError(nextBad.ok && !nextBad.name && !nextBad.phone && !nextBad.email
-        ? "נא לאשר שצוות המועדון יחזור אליכם לאישור."
-        : "נא למלא שם וטלפון תקינים. דוא״ל אינו חובה, ואם מולא — צריך להיות תקין.");
+    if (nextBad.name || nextBad.phone) {
+      setFormError(nextBad.name ? "נא למלא שם מלא." : "נא למלא טלפון נייד ישראלי, למשל 050-0000000.");
       return;
     }
     setFormError("");
     setSending(true);
+    const order = lodgingOrderText({
+      kind: unit.kind,
+      unitName: unit.name,
+      checkIn: cin,
+      checkOut: cout,
+      nights,
+      name,
+      phone,
+    });
+    const wa = whatsappHref(order);
     try {
       const r = await fetch("/api/lodging-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name, phone, email, cert, notes,
+          name, phone,
           unitId: unit.id, checkIn: cin, checkOut: cout,
           adults: guests.adults, divers: guests.divers, kids: guests.kids, rooms: guests.rooms,
         }),
       });
       const body = await r.json().catch(() => null);
-      if (!r.ok || !body?.reference || !body?.summary) {
+      if (!r.ok || !body?.reference) {
         setFormError(typeof body?.message === "string" ? body.message : "לא הצלחנו לשמור את הבקשה. נסו שוב, או שלחו אותה בוואטסאפ.");
         setSending(false);
         return;
       }
-      setDone({ reference: body.reference, summary: body.summary });
+      setDone({ reference: body.reference, wa });
       setSending(false);
+      window.open(wa, "_blank", "noopener,noreferrer");
       scrollToId("lb-form");
     } catch {
       setFormError("לא הצלחנו לשמור את הבקשה. בדקו את החיבור ונסו שוב.");
@@ -472,6 +486,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
 
   const reset = () => {
     setDone(null);
+    setPhase("choose");
     setUnitId(null);
     setCin(null);
     setCout(null);
@@ -526,7 +541,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
   const nextMonthDate = new Date(base.year, base.month + 1, 1, 12);
 
   return (
-    <div className={`${done ? "lb is-done" : "lb"}${embedded ? " lb-embed" : ""}`} dir="rtl" lang="he" data-testid="lodging-booking">
+    <div className={`${done ? "lb is-done" : "lb"}${embedded ? " lb-embed" : ""} lb-phase-${phase}`} dir="rtl" lang="he" data-testid="lodging-booking">
       {!embedded && <div className="lb-top">
         <header className="lb-nav">
           <Link href="/deepsiam" className="lb-brand">
@@ -570,7 +585,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
           {[
             ["1", "תאריכים ואורחים"],
             ["2", "בחירת יחידה"],
-            ["3", "פרטי הזמנה ואישור"],
+            ["3", "סיכום ושליחה"],
           ].map(([n, label], i) => {
             const k = i + 1;
             const cls = k < step ? "done" : k === step ? "cur" : "";
@@ -580,6 +595,7 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
 
         <div className="lb-layout">
           <main className="lb-main">
+            {phase === "choose" && <>
             <div className="lb-sbar">
               <div className="lb-sbar-in">
                 <button type="button" className={calOpen && !cout ? "lb-fld on" : "lb-fld"} onClick={() => setCalOpen(true)} aria-label="תאריך כניסה">
@@ -689,19 +705,43 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                 );
               })}
             </div>
+            </>}
 
+            {phase === "summary" && unit && cin && cout && (
+              <section className="lb-sum lb-summary-screen" id="lb-summary-screen" data-testid="lodging-summary">
+                <button type="button" className="lb-back-step" onClick={() => { setPhase("choose"); window.setTimeout(() => scrollToId("lb-tabs"), 40); }}>חזרה לבחירת יחידה</button>
+                <h2>סיכום הבקשה</h2>
+                <div className="lb-su">
+                  {unit.images[0] ? <img src={unit.images[0]} alt="" /> : null}
+                  <div><b>{unit.name}</b><small>{unit.kind === "dive" ? "לינת צוללים" : "לינה פרטית"}</small></div>
+                </div>
+                <dl>
+                  <div><dt>כניסה</dt><dd>{fmtLong(cin)}</dd></div>
+                  <div><dt>יציאה</dt><dd>{fmtLong(cout)}</dd></div>
+                  <div><dt>לילות</dt><dd>{nights}</dd></div>
+                  <div><dt>אורחים</dt><dd>{guestLabel()}{unit.kind === "private" ? ` · ${guests.rooms} יח׳` : ""}</dd></div>
+                </dl>
+                <div className="t">
+                  <span>{unit.kind === "dive" ? (unit.packageLabel ?? "מחירון") : "מחיר"}</span>
+                  <b>{unit.kind === "dive" && unit.packagePrice != null ? `${nis(unit.packagePrice)} ללילה` : unit.kind === "dive" && unit.listPrice != null ? `${nis(unit.listPrice)} ללילה` : "באישור מול המועדון"}</b>
+                </div>
+                <p className="sn">{unit.kind === "private" ? "אין מחיר ללילה שמוצג ליחידה הזו. " : unit.listPrice != null ? `מחירון ${nis(unit.listPrice)} ללילה. ` : ""}ההזמנה כאן היא בקשה. המחיר הסופי חוזר מול המועדון, בלי תשלום באתר.</p>
+                <button type="button" className="lb-cta" onClick={goDetails}>המשך</button>
+              </section>
+            )}
+
+            {(phase === "details" || done) && (
             <section className="lb-form" id="lb-form">
               {done ? (
                 <div className="lb-done" data-testid="lodging-confirmation">
                   <div className="lb-done-ic" aria-hidden>
                     <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                   </div>
-                  <h3>בקשת ההזמנה נשמרה</h3>
-                  <p>הצוות יחזור אליכם לאישור זמינות ומחיר סופיים. אפשר גם לשלוח את הסיכום עכשיו לוואטסאפ של המועדון.</p>
+                  <h3>הבקשה נשלחה</h3>
+                  <p>נחזור אליך עם הצעת מחיר.</p>
                   <div className="lb-ref" dir="ltr">{done.reference}</div>
-                  <pre className="lb-summary">{done.summary}</pre>
                   <div className="lb-done-acts">
-                    <a className="lb-wa-go" href={whatsappHref(done.summary)} target="_blank" rel="noopener noreferrer">שלחו את הבקשה בוואטסאפ למועדון</a>
+                    <a className="lb-wa-go" href={done.wa} target="_blank" rel="noopener noreferrer">פתיחת הוואטסאפ שוב</a>
                     <a className="lb-call-go" href={CLUB_TEL}><Phone className="h-5 w-5" aria-hidden /> שיחה למועדון · 054-2444505</a>
                     <div className="lb-done-links">
                       <Link className="lb-btn-s" href="/lodging">חזרה ללינה באילת</Link>
@@ -711,43 +751,26 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                 </div>
               ) : (
                 <>
-                  <h2>פרטי הזמנה ואישור</h2>
+                  <button type="button" className="lb-back-step" onClick={() => setPhase("summary")}>חזרה לסיכום</button>
+                  <h2>פרטי יצירת קשר</h2>
                   <div className="lb-chosen">
-                    {ready && unit && cin && cout ? (
-                      <>
-                        <b>{unit.name}</b>
-                        {` · ${fmtLong(cin)} ← ${fmtLong(cout)} · ${nights} לילות · ${guestLabel()}`}
-                        {unit.kind === "dive" && unit.packagePrice != null ? ` · ${unit.packageLabel} ${nis(unit.packagePrice)} ללילה` : ""}
-                        {unit.kind === "dive" && unit.listPrice != null ? ` · מחירון ${nis(unit.listPrice)} ללילה` : ""}
-                        {unit.kind === "private" ? " · מחיר באישור מול המועדון" : ""}
-                      </>
-                    ) : "בחרו תאריכים ויחידה כדי להמשיך."}
+                    {unit && cin && cout ? <><b>{unit.name}</b>{` · ${fmtLong(cin)} ← ${fmtLong(cout)} · ${nights} לילות`}</> : "בחרו תאריכים ויחידה כדי להמשיך."}
                   </div>
                   <form onSubmit={submit} noValidate>
-                    <div className="lb-fgrid">
+                    <div className="lb-fgrid lb-fgrid-short">
                       <label>שם מלא<input name="name" autoComplete="name" required placeholder="שם ושם משפחה" className={bad.name ? "bad" : ""} /></label>
-                      <label>טלפון<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="050-0000000" dir="ltr" className={bad.phone ? "bad" : ""} /></label>
-                      <label>דוא״ל <span className="lb-opt">(לא חובה)</span><input name="email" type="email" autoComplete="email" placeholder="השם@הדואר.co.il" dir="ltr" className={bad.email ? "bad" : ""} /></label>
-                      <label>דרגת הסמכה
-                        <select name="cert" defaultValue={CERT_LEVELS[0]}>
-                          {CERT_LEVELS.map(c => <option key={c}>{c}</option>)}
-                        </select>
-                      </label>
-                      <label className="full">הערות לצוות<textarea name="notes" rows={3} placeholder="לדוגמה: מגיעים לקורס צלילה, צריכים מקום לאחסון ציוד" /></label>
+                      <label>טלפון נייד<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="050-0000000" dir="ltr" className={bad.phone ? "bad" : ""} /></label>
                     </div>
-                    <label className="lb-chk">
-                      <input type="checkbox" name="ok" className={bad.ok ? "bad" : ""} />
-                      <span>מאשר/ת שצוות דיפ סיאם יחזור אליי לאישור זמינות ומחיר סופיים</span>
-                    </label>
                     {formError && <p className="lb-err" role="alert">{formError}</p>}
-                    <button className="lb-submit" type="submit" disabled={!ready || sending}>{sending ? "שולחים…" : "שליחת בקשת הזמנה"}</button>
+                    <button className="lb-submit" type="submit" disabled={sending}>{sending ? "שולחים…" : "שליחת בקשה"}</button>
                   </form>
                 </>
               )}
             </section>
+            )}
           </main>
 
-          <aside className="lb-side">
+          {phase === "choose" && <aside className="lb-side">
             <div className="lb-sum">
               <h2>סיכום הבקשה</h2>
               {unit ? (
@@ -780,14 +803,14 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                 <a className="pill lb-h-wa" href={CLUB_WA} target="_blank" rel="noopener noreferrer">וואטסאפ</a>
               </div>
             </div>
-          </aside>
+          </aside>}
         </div>
       </div>
 
-      <div className="lb-bbar">
-        <div className="lb-bb-info"><strong>{datesReady ? `${nights} לילות` : "—"}</strong><span>{nextHint}</span></div>
-        <button type="button" className="lb-bb-go" onClick={goNext}>המשך</button>
-      </div>
+      {phase !== "details" && <div className="lb-bbar">
+        <div className="lb-bb-info"><strong>{phase === "summary" ? "סיכום הבקשה" : datesReady ? `${nights} לילות` : "—"}</strong><span>{phase === "summary" ? "המשיכו למילוי שם וטלפון" : nextHint}</span></div>
+        <button type="button" className="lb-bb-go" onClick={phase === "summary" ? goDetails : goNext}>המשך</button>
+      </div>}
       <button type="button" className={guestOpen ? "lb-gback on" : "lb-gback"} aria-label="סגירה" onClick={() => setGuestOpen(false)} />
       <a className="lb-fab ph" href={CLUB_TEL} aria-label="טלפון"><Phone className="h-6 w-6" aria-hidden /></a>
       <a className="lb-fab wa" href={CLUB_WA} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ"><WhatsIcon /></a>
