@@ -74,7 +74,7 @@ function WhatsIcon() {
   );
 }
 
-export default function LodgingBooking({ units, initialUnitId = null }: { units: LodgingUnit[]; initialUnitId?: string | null }) {
+export default function LodgingBooking({ units, initialUnitId = null, embedded = false }: { units: LodgingUnit[]; initialUnitId?: string | null; embedded?: boolean }) {
   const today = useMemo(() => todayIso(), []);
   const [monthShift, setMonthShift] = useState(0);
   const [cin, setCin] = useState<string | null>(null);
@@ -293,8 +293,8 @@ export default function LodgingBooking({ units, initialUnitId = null }: { units:
       : `${unit.packageLabel ?? "מחירון"} ללילה · ${unit.name}`;
 
   return (
-    <div className={done ? "lb is-done" : "lb"} dir="rtl" lang="he" data-testid="lodging-booking">
-      <div className="lb-top">
+    <div className={`${done ? "lb is-done" : "lb"}${embedded ? " lb-embed" : ""}`} dir="rtl" lang="he" data-testid="lodging-booking">
+      {!embedded && <div className="lb-top">
         <header className="lb-nav">
           <Link href="/deepsiam" className="lb-brand">
             <img src="/images/logo-deepsiam.svg" alt="דיפ סיאם" width={280} height={80} />
@@ -307,10 +307,10 @@ export default function LodgingBooking({ units, initialUnitId = null }: { units:
           </div>
         </header>
         <div className="lb-auth-below"><AccessControls tone="pills" /></div>
-      </div>
+      </div>}
 
       <div className="lb-wrap">
-        <nav className="lb-crumbs" aria-label="פירורי לחם">
+        {!embedded && <nav className="lb-crumbs" aria-label="פירורי לחם">
           <div className="lb-trail">
             <Link href="/deepsiam">מועדון צלילה דיפ סיאם</Link>
             <span className="sep">‹</span>
@@ -322,16 +322,16 @@ export default function LodgingBooking({ units, initialUnitId = null }: { units:
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 6l6 6-6 6" /></svg>
             אטרקציות באילת 360
           </Link>
-        </nav>
+        </nav>}
 
-        <section className="lb-head">
+        {!embedded && <section className="lb-head">
           <div>
             <h1>הזמנת לינה באילת</h1>
             <p className="lb-lead">בוחרים תאריכים ואורחים, בוחרים יחידה ושולחים בקשת הזמנה — הכול כאן באתר. הצוות חוזר אליכם לאישור סופי.</p>
             <span className="lb-note">הזמינות תאושר סופית מול המועדון. מחירי לינת הצוללים הם מחירי האתר; ללינה פרטית אין מחיר שמוצג כאן.</span>
           </div>
           <ShareIconButton label="שיתוף" onShare={() => share("/deepsiam/lodging-booking")} />
-        </section>
+        </section>}
 
         <ol className="lb-steps" aria-label="שלבי הזמנה">
           {[

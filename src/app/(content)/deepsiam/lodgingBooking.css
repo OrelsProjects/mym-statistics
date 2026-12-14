@@ -1,4 +1,8 @@
 /* Internal Deep Siam lodging booking. Sea pastel ("טורקיז ים ואלמוג"), full-bleed like the home. */
+.lb.lb-embed { min-height: 0; background: transparent; }
+.lb.lb-embed .lb-wrap { max-width: none; margin: 0; padding: 0; }
+.lb.lb-embed .lb-layout { margin-top: 8px; }
+
 .lb {
   --teal-d: #2e5763;
   --ink: #24434c;

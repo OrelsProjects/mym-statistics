@@ -14,6 +14,8 @@ import {
 } from "@/lib/lodgingSite";
 import { CENTRAL_PARK_PRICE } from "@/app/(content)/deepsiam/centralPark";
 import { LODGING_BOOKING_ENABLED } from "@/app/(content)/deepsiam/lodgingReference";
+import { lodgingUnits } from "@/app/(content)/deepsiam/lodgingUnits";
+import LodgingBooking from "@/app/(content)/deepsiam/LodgingBooking";
 import { LodgeShare } from "./LodgeShare";
 import "./lodging.css";
 
@@ -89,7 +91,7 @@ function StayArticle({ stay, bookLabel }: { stay: StayCard; bookLabel: string })
           {stay.buyHref ? (
             <a className="btn solid" href={stay.buyHref} target="_blank" rel="noopener noreferrer">{stay.buyLabel || bookLabel}</a>
           ) : (
-            <a className="btn solid" href="#booking">{bookLabel}</a>
+            <Link className="btn solid" href="/deepsiam/lodging-booking">{bookLabel}</Link>
           )}
           <Link className="btn ghost" href={stay.detailHref}>לפרטי היחידה</Link>
           {stay.clubHref ? <Link className="btn ghost" href={stay.clubHref}>עמוד היחידה במועדון</Link> : null}
@@ -135,7 +137,7 @@ export function LodgingHome() {
           לתיאום אפשר גם להתקשר ל־<a href={PHONE_HREF}>054-2444505</a>.
         </p>
         <div className="hero-acts">
-          <a className="btn solid" href="#booking">הזמנת לינה אונליין</a>
+          <Link className="btn solid" href="/deepsiam/lodging-booking">הזמנת לינה אונליין</Link>
           <a className="btn ghost" href="#units">ליחידות האירוח</a>
         </div>
       </section>
@@ -145,21 +147,12 @@ export function LodgingHome() {
           <div className="wrap">
             <h2>הזמנת לינה באילת</h2>
             <p>
-              מודול ההזמנה כאן הוא מערכת ההזמנות של יחידות האירוח. בוחרים תאריכים, בודקים זמינות ומזמינים ישירות מהעמוד.
-              לינת הצוללים נרכשת בקישור של כל חבילה, כמו באתר המועדון.
+              בוחרים תאריכים ואורחים, בוחרים יחידה ושולחים בקשת הזמנה בעברית. הזמינות והמחיר הסופי יאושרו מול המועדון.
+              לינת הצוללים נרכשת בקישור לרכישה של כל חבילה, כמו באתר המועדון.
             </p>
-            <div className="frame-box" data-testid="lodging-booking-frame">
-              <iframe
-                title="מודול הזמנת לינה באילת"
-                src={BOOKING_FRAME_URL}
-                loading="lazy"
-              />
+            <div data-testid="lodging-booking-frame">
+              <LodgingBooking embedded units={lodgingUnits()} />
             </div>
-            <p className="frame-fallback">
-              <a href={BOOKING_FRAME_URL} target="_blank" rel="noopener noreferrer">פתיחת מודול ההזמנה בחלון נפרד</a>
-              <span> · </span>
-              <a href={PHONE_HREF}>054-2444505</a>
-            </p>
           </div>
         </section>
 
