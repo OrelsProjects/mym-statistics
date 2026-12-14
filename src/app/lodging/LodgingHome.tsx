@@ -11,9 +11,7 @@ import {
   suites,
   type StayCard,
 } from "@/lib/lodgingSite";
-import { CENTRAL_PARK_PRICE, CENTRAL_PARK_UNITS } from "@/app/(content)/deepsiam/centralPark";
-import { lodgingUnits } from "@/app/(content)/deepsiam/lodgingUnits";
-import LodgingBooking from "@/app/(content)/deepsiam/LodgingBooking";
+import { CENTRAL_PARK_PRICE } from "@/app/(content)/deepsiam/centralPark";
 import { LodgeShare } from "./LodgeShare";
 import { LivoBookButton, LivoPaidNotice } from "./LivoBooking";
 import "./lodging.css";
@@ -88,10 +86,8 @@ function StayArticle({ stay, bookLabel }: { stay: StayCard; bookLabel: string })
         <p className="stay-note">{stay.priceNote}</p>
         <div className="stay-acts">
           {stay.buyHref ? (
-            <a className="btn solid" href={stay.buyHref} target="_blank" rel="noopener noreferrer">{stay.buyLabel || bookLabel}</a>
-          ) : (
-            <Link className="btn solid" href="/deepsiam/lodging-booking">{bookLabel}</Link>
-          )}
+            <a className="btn solid" href={stay.buyHref} target="_blank" rel="noopener noreferrer" data-testid="stay-book">{stay.buyLabel || bookLabel}</a>
+          ) : null}
           <Link className="btn ghost" href={stay.detailHref}>לפרטי היחידה</Link>
           {stay.clubHref ? <Link className="btn ghost" href={stay.clubHref}>עמוד היחידה במועדון</Link> : null}
         </div>
@@ -137,31 +133,17 @@ export function LodgingHome() {
           לתיאום אפשר גם להתקשר ל־<a href={PHONE_HREF}>054-2444505</a>.
         </p>
         <div className="hero-acts">
-          <Link className="btn solid" href="/deepsiam/lodging-booking">הזמנת לינה אונליין</Link>
-          <a className="btn ghost" href="#units">ליחידות האירוח</a>
+          <a className="btn solid" href="#units">ליחידות האירוח</a>
         </div>
       </section>
 
       <main>
-        <section className="band" id="booking">
-          <div className="wrap">
-            <h2>הזמנת לינה באילת</h2>
-            <p>
-              בוחרים תאריכים ואורחים, בוחרים יחידה ושולחים בקשת הזמנה בעברית. הזמינות והמחיר הסופי יאושרו מול המועדון.
-              לינת הצוללים נרכשת בקישור לרכישה של כל חבילה, כמו באתר המועדון.
-            </p>
-            <div className="lodge-module" data-testid="lodging-booking-frame">
-              <LodgingBooking embedded units={lodgingUnits()} livoUnitIds={CENTRAL_PARK_UNITS.map(unit => unit.id)} />
-            </div>
-          </div>
-        </section>
-
         <section className="band alt" id="units">
           <div className="wrap">
             <h2>יחידות אירוח וסוויטות באילת</h2>
             <p>ארבע יחידות האירוח: סטודיו לזוגות, סוויטת גארדן, יחידת אגס וסוויטת משפחה. לכל יחידה התמונות והפרטים מהקטלוג, בלי מחיר ללילה קבוע.</p>
             <div className="stays">
-              {rooms.map(stay => <StayArticle key={stay.id} stay={stay} bookLabel="להזמנה במודול" />)}
+              {rooms.map(stay => <StayArticle key={stay.id} stay={stay} bookLabel="הזמינו עכשיו" />)}
             </div>
           </div>
         </section>

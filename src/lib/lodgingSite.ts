@@ -19,7 +19,7 @@ export const LODGING_TITLE = "לינה באילת | יחידות אירוח, ס�
 export const LODGING_DESCRIPTION =
   "לינה באילת: יחידות אירוח וסוויטות לזוגות, למשפחות ולצוללים. סטודיו רקפת, סוויטת גארדן, יחידת אגס וסוויטת משפחה, עם הזמנת לינה אונליין. 054-2444505.";
 export const LODGING_OG_DESCRIPTION =
-  "יחידות אירוח וסוויטות באילת, לינה לזוגות ולמשפחות, ולינה לצוללים. הזמינות נבדקת במודול ההזמנה בעמוד. חוף אלמוג, אילת.";
+  "יחידות אירוח וסוויטות באילת, לינה לזוגות ולמשפחות, ולינה לצוללים. ההזמנה נפתחת ממערכת ההזמנה של כל יחידה. חוף אלמוג, אילת.";
 
 const PHONE = "+972-54-244-4505";
 
@@ -34,6 +34,19 @@ const DIVER_ANCHORS: Record<string, string> = {
   "10ca02d1": "divers-gold",
   "493799e2": "divers-savings",
 };
+
+/** Mini Hotel room-type codes from the booking frame config, matched to the Rakefet catalog units. */
+const MINI_HOTEL_ROOM: Record<(typeof SUITES)[number]["id"], string> = {
+  "2719": "STUDIO",
+  "2720": "GARDEN",
+  "2721": "AGAS",
+  "2722": "SEA_SUITE",
+};
+
+/** Hebrew is the frame's main language (`language` query, iso code he-IL). `roomType` filters that unit. */
+function miniHotelHref(roomType: string): string {
+  return `${PRIVATE_BOOKING_URL}?language=he-IL&roomType=${roomType}`;
+}
 
 export type PriceLine = { label: string; value: string };
 
@@ -60,7 +73,7 @@ export const LODGING_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "איך בודקים זמינות ומזמינים לינה?",
-    a: "בעמוד הזה בוחרים תאריכים ואורחים, בוחרים יחידה ושולחים בקשת הזמנה בעברית. הזמינות והמחיר הסופי מאושרים מול המועדון. אפשר גם לפתוח את מודול ההזמנה בעמוד שלו, או להתקשר ל-054-2444505.",
+    a: "בכל יחידה יש כפתור הזמנה שפותח את מערכת ההזמנה של אותה יחידה. אפשר גם להתקשר ל-054-2444505.",
   },
   {
     q: "יש לינה למשפחות, לזוגות ולצוללים?",
@@ -68,7 +81,7 @@ export const LODGING_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "האם מוצג מחיר ללילה?",
-    a: "ליחידות הפרטיות — סטודיו רקפת, סוויטת גארדן, יחידת אגס וסוויטת משפחה — לא מוצג כאן מחיר ללילה. המחיר והזמינות מאושרים מול המועדון לפי התאריכים. ללינת הצוללים מופיעים מחירי האתר של חבילת זהב, חבילת חיסכון והמחירון. הסכום הסופי מאושר מול המועדון.",
+    a: "ליחידות הפרטיות — סטודיו רקפת, סוויטת גארדן, יחידת אגס וסוויטת משפחה — לא מוצג כאן מחיר ללילה. המחיר והזמינות מופיעים במערכת ההזמנות של היחידה. ללינת הצוללים מופיעים מחירי האתר של חבילת זהב, חבילת חיסכון והמחירון.",
   },
 ];
 
@@ -131,9 +144,9 @@ export function suites(): StayCard[] {
       detailHref: publicHref(found.path),
       clubHref: match?.path ?? null,
       priceLines: [],
-      priceNote: "אין מחיר ללילה שמוצג ליחידה הזו. הזמינות והמחיר נבדקים במודול ההזמנה.",
-      buyHref: null,
-      buyLabel: null,
+      priceNote: "אין מחיר ללילה שמוצג ליחידה הזו. ההזמנה נפתחת במערכת ההזמנות של היחידה.",
+      buyHref: miniHotelHref(MINI_HOTEL_ROOM[spec.id]),
+      buyLabel: "הזמינו עכשיו",
     });
   }
   return cards;
