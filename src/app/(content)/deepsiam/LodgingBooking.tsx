@@ -598,12 +598,11 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
             {phase === "choose" && <>
             <div className="lb-sbar">
               <div className="lb-sbar-in">
-                <button type="button" className={calOpen && !cout ? "lb-fld on" : "lb-fld"} onClick={() => setCalOpen(true)} aria-label="תאריך כניסה">
-                  <small>כניסה</small><strong>{cin ? fmtShort(cin) : "—"}</strong>
+                <button type="button" className={!cin ? "lb-fld on" : "lb-fld"} onClick={() => setCalOpen(true)} aria-label="תאריך כניסה">
+                  <small>כניסה</small>{cin ? <strong>{fmtShort(cin)}</strong> : null}
                 </button>
-                <span className="lb-nights">{nights ? `${nights} ${nights === 1 ? "לילה" : "לילות"}` : "בחרו יציאה"}</span>
-                <button type="button" className="lb-fld" onClick={() => setCalOpen(true)} aria-label="תאריך יציאה">
-                  <small>יציאה</small><strong>{cout ? fmtShort(cout) : "—"}</strong>
+                <button type="button" className={cin && !cout ? "lb-fld on" : "lb-fld"} onClick={() => setCalOpen(true)} aria-label="תאריך יציאה">
+                  <small>יציאה</small>{cout ? <strong>{fmtShort(cout)}</strong> : null}
                 </button>
                 <div className="lb-gwrap">
                   <button type="button" className={guestOpen ? "lb-fld on" : "lb-fld"} aria-haspopup="dialog" aria-expanded={guestOpen} onClick={() => setGuestOpen(o => !o)}>
@@ -734,9 +733,6 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
             <section className="lb-form" id="lb-form">
               {done ? (
                 <div className="lb-done" data-testid="lodging-confirmation">
-                  <div className="lb-done-ic" aria-hidden>
-                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                  </div>
                   <h3>תודה על הזמנתך, נחזור אליך בהקדם לביצוע</h3>
                   <div className="lb-done-acts">
                     <a className="lb-wa-again" href={done.wa} target="_blank" rel="noopener noreferrer">פתיחת הוואטסאפ שוב</a>
