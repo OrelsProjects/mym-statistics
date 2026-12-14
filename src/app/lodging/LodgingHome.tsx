@@ -3,7 +3,6 @@ import { Rubik } from "next/font/google";
 import { AccessControls } from "@/components/agent/AgentCircle";
 import { ATTRACTIONS_PATH, DIVING_PATH, PHONE_HREF, WHATSAPP_HREF } from "@/lib/homePage";
 import {
-  BOOKING_FRAME_URL,
   LODGING_CANONICAL,
   LODGING_FAQS,
   LODGING_NAME,
@@ -12,11 +11,11 @@ import {
   suites,
   type StayCard,
 } from "@/lib/lodgingSite";
-import { CENTRAL_PARK_PRICE } from "@/app/(content)/deepsiam/centralPark";
-import { LODGING_BOOKING_ENABLED } from "@/app/(content)/deepsiam/lodgingReference";
+import { CENTRAL_PARK_PRICE, CENTRAL_PARK_UNITS } from "@/app/(content)/deepsiam/centralPark";
 import { lodgingUnits } from "@/app/(content)/deepsiam/lodgingUnits";
 import LodgingBooking from "@/app/(content)/deepsiam/LodgingBooking";
 import { LodgeShare } from "./LodgeShare";
+import { LivoBookButton, LivoPaidNotice } from "./LivoBooking";
 import "./lodging.css";
 
 const rubik = Rubik({
@@ -106,6 +105,7 @@ export function LodgingHome() {
   const divers = diverStays();
   return (
     <div className={`lodge ${rubik.variable}`} dir="rtl">
+      <LivoPaidNotice />
       <header className="lodge-nav">
         <Link className="lodge-brand" href="/lodging">
           <span className="lodge-mark" aria-hidden="true"><HouseMark /></span>
@@ -151,7 +151,7 @@ export function LodgingHome() {
               לינת הצוללים נרכשת בקישור לרכישה של כל חבילה, כמו באתר המועדון.
             </p>
             <div className="lodge-module" data-testid="lodging-booking-frame">
-              <LodgingBooking embedded units={lodgingUnits()} />
+              <LodgingBooking embedded units={lodgingUnits()} livoUnitIds={CENTRAL_PARK_UNITS.map(unit => unit.id)} />
             </div>
           </div>
         </section>
@@ -185,10 +185,7 @@ export function LodgingHome() {
                     )}
                     <p className="stay-note" data-testid="central-park-price">{CENTRAL_PARK_PRICE}</p>
                     <div className="stay-acts">
-                      {LODGING_BOOKING_ENABLED && (
-                        <Link className="btn solid" href={stay.clubHref || "/deepsiam/lodging-booking"}>בקשת הזמנה באתר</Link>
-                      )}
-                      <a className="btn ghost" href={BOOKING_FRAME_URL} target="_blank" rel="noopener noreferrer">לרכישה</a>
+                      <LivoBookButton className="btn solid livo-book" unitId={stay.id} />
                       <Link className="btn ghost" href={stay.detailHref}>לפרטי היחידה</Link>
                     </div>
                   </div>

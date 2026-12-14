@@ -362,6 +362,25 @@ body:has(.lodge) {
   outline-offset: 2px;
 }
 
+.livo-thanks {
+  position: fixed;
+  z-index: 80;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(92vw, 440px);
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--sage-soft);
+  color: #243824;
+  border: 1px solid #c5d7b8;
+  box-shadow: 0 10px 24px rgba(70, 100, 60, 0.16);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.45;
+}
+
 @media (max-width: 900px) {
   .stays { grid-template-columns: 1fr; }
   .lodge-links { display: none; }

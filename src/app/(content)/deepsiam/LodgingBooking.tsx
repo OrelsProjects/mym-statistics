@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Phone, Share2 } from "lucide-react";
 import { AccessControls } from "@/components/agent/AgentCircle";
 import { CLUB_TEL, CLUB_WA, isIsraeliMobile, lodgingOrderText, MIN_NIGHTS, nis, whatsappHref, type LodgingUnit } from "./lodgingReference";
+import { LivoBookButton } from "@/app/lodging/LivoBooking";
 import "./lodgingBooking.css";
 
 const MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
@@ -222,7 +223,8 @@ function WhatsIcon() {
   );
 }
 
-export default function LodgingBooking({ units, initialUnitId = null, embedded = false }: { units: LodgingUnit[]; initialUnitId?: string | null; embedded?: boolean }) {
+export default function LodgingBooking({ units, initialUnitId = null, embedded = false, livoUnitIds }: { units: LodgingUnit[]; initialUnitId?: string | null; embedded?: boolean; livoUnitIds?: readonly string[] }) {
+  const livoIds = useMemo(() => new Set(livoUnitIds ?? []), [livoUnitIds]);
   const today = useMemo(() => todayIso(), []);
   const [monthShift, setMonthShift] = useState(0);
   const [cin, setCin] = useState<string | null>(null);
@@ -694,11 +696,13 @@ export default function LodgingBooking({ units, initialUnitId = null, embedded =
                       >
                         {selected ? "נבחרה" : "בחירה"}
                       </button>
-                      {u.buyUrl && (
+                      {livoIds.has(u.id) ? (
+                        <LivoBookButton className="lb-buy livo-book" unitId={u.id} />
+                      ) : u.buyUrl ? (
                         <a className="lb-buy" href={u.buyUrl} target="_blank" rel="noopener noreferrer">
                           {u.buyLabel}
                         </a>
-                      )}
+                      ) : null}
                     </div>
                   </article>
                 );

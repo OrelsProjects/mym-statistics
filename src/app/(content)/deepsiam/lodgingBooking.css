@@ -320,10 +320,11 @@ body:has(.lb) .app-shell > .overflow-auto {
 .lb-choose:hover { background: var(--aqua2); }
 .lb-unit.sel .lb-choose { background: var(--teal-d); color: #fff; }
 .lb-choose:disabled { background: #eef2f3; color: #8fa2a8; cursor: not-allowed; }
-.lb-buy {
+.lb a.lb-buy,
+.lb button.lb-buy {
   display: flex; align-items: center; justify-content: center; flex: none; gap: 5px; font-size: 12.5px; font-weight: 700;
   color: #5a3f31; background: var(--peach); border: 1px solid #f2d9cb; border-radius: 999px; height: 36px; padding: 0 14px;
-  white-space: nowrap; overflow: hidden;
+  white-space: nowrap; overflow: hidden; cursor: pointer; font-family: inherit;
 }
 
 .lb-sum { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: 0 12px 30px rgba(60, 90, 95, 0.09); }
