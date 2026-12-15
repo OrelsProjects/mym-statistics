@@ -58,6 +58,7 @@ export type StayCard = {
   summary: string;
   bullets: string[];
   images: string[];
+  /** Empty when the unit has no details page of its own on this site. */
   detailHref: string;
   clubHref: string | null;
   priceLines: PriceLine[];
@@ -171,6 +172,126 @@ export function centralParkStays(prices: Record<string, number> = {}): StayCard[
   }));
 }
 
+/**
+ * Private-lodging units listed in the Deep Siam "לינה פרטית" category that are not part of the
+ * Rakefet, Agas or Central Park groups. Text is rewritten from the unit pages; photos are
+ * resized copies in /lodging/img/private. Every one of these unit pages books through the same
+ * Mini Hotel frame (the "הזמן עכשיו" button on deepsiam.co.il).
+ */
+export const PRIVATE_LODGING_BOOKING_URL =
+  "https://frame1.hotelpms.io/BookingFrameClient/hotel/EB2418980DB88F00AB10AC38569A004D/3af284e6-cf5d-4356-b7d2-4250c0dc3b5a/book/rooms?currency=ILS&language=he-IL&rp=SUxT";
+
+const PRIVATE_IMG = "/lodging/img/private";
+
+function privateImages(slug: string, count = 5): string[] {
+  return Array.from({ length: count }, (_, i) => `${PRIVATE_IMG}/${slug}-${i + 1}.jpg`);
+}
+
+const EXTRA_PRIVATE: { slug: string; name: string; guests: string; summary: string; bullets: string[] }[] = [
+  {
+    slug: "paradise-1",
+    name: "סוויטת פרדייז 1",
+    guests: "עד 3 אורחים",
+    summary: "סוויטה זוגית על חוף אלמוג, צמודה לשמורת האלמוגים, עם מרפסת גדולה שפונה להרי אדום ונוחה במיוחד לזריחה ולשקיעה.",
+    bullets: ["מיטה זוגית מרווחת ומיטה בודדת", "חדר רחצה, טלוויזיה חכמה ומזגן", "Wi-Fi וכניסה פרטית", "גישה נוחה לחוף ולשמורת האלמוגים"],
+  },
+  {
+    slug: "paradise-2",
+    name: "סוויטת פרדייז 2",
+    guests: "עד 3 אורחים",
+    summary: "סוויטה זוגית על קו המים בחוף אלמוג, ליד שמורת האלמוגים. מהמרפסת הגדולה נשקפים הרי אדום, והים נמצא במרחק הליכה קצרה.",
+    bullets: ["מיטה זוגית מרווחת ומיטה בודדת", "חדר רחצה, טלוויזיה חכמה ומזגן", "Wi-Fi וכניסה פרטית", "קרובה לחוף, לשמורה ולאטרקציות"],
+  },
+  {
+    slug: "paradise-3",
+    name: "סוויטת פרדייז 3",
+    guests: "עד 5 אורחים",
+    summary: "סוויטה מרווחת ורגועה בחוף אלמוג, ליד שמורת האלמוגים, עם מרפסת שפונה להרי אדום ולים סוף – נעים לקפה של הבוקר ולשקיעה.",
+    bullets: ["מיטה זוגית נוחה", "מקרר ופינת קפה", "חדר רחצה, טלוויזיה, מזגן ו-Wi-Fi", "אווירה ביתית וגישה מהירה לחוף"],
+  },
+  {
+    slug: "paradise-4",
+    name: "סוויטת פרדייז 4",
+    guests: "עד 5 אורחים",
+    summary: "סוויטה פרטית בחוף אלמוג, ממש ליד הים ושמורת האלמוגים. המרפסת המרווחת פונה להרי אדום ולים סוף ומתאימה לבוקר רגוע או לשקיעה.",
+    bullets: ["מיטה זוגית נוחה", "מקרר ופינת קפה", "חדר רחצה, טלוויזיה, מזגן ו-Wi-Fi", "קרובה לחוף, לשמורה ולאטרקציות"],
+  },
+  {
+    slug: "paradise-5",
+    name: "סוויטת פרדייז 5",
+    guests: "עד 3 אורחים",
+    summary: "סוויטה זוגית על חוף אלמוג הקסום, צמודה לשמורת האלמוגים. המרפסת הגדולה משקיפה אל הרי אדום ומתאימה לצפייה בזריחה ובשקיעה.",
+    bullets: ["מיטה זוגית מרווחת ומיטה בודדת", "חדר רחצה, טלוויזיה חכמה ומזגן", "Wi-Fi וכניסה פרטית", "גישה נוחה לחוף ולשמורת האלמוגים"],
+  },
+  {
+    slug: "hatmarim-13",
+    name: "התמרים 13 (אדום) – נוף להרים",
+    guests: "עד 8 אורחים",
+    summary: "דירה של כ-100 מ״ר עם נוף להרים: שני חדרי שינה, סלון מרווח ומרפסת פרטית, עם מטבח מאובזר וחניה פרטית למי שמגיע ברכב.",
+    bullets: ["2 חדרי שינה וסלון, 2 מיטות זוגיות ו-2 ספות נפתחות", "מרפסת פרטית עם נוף להרים", "מטבח מאובזר עם מדיח ומכונת אספרסו", "חניה פרטית, מיזוג ומכונת כביסה"],
+  },
+  {
+    slug: "golf-residence-3",
+    name: "גולף רזידנס 3",
+    guests: "עד 6 אורחים",
+    summary: "דירת נופש של כ-100 מ״ר עם שני חדרי שינה, סלון ומרפסת פרטית. במתחם יש בריכה וחדר כושר, ובדירה מטבח מאובזר לשהייה עצמאית.",
+    bullets: ["2 חדרי שינה ושתי מיטות זוגיות, וספה נפתחת בסלון", "מרפסת פרטית, בריכה וחדר כושר במתחם", "מטבח מאובזר עם מדיח ומכונת אספרסו", "חניה פרטית מקורה, מיזוג ומכונת כביסה"],
+  },
+  {
+    slug: "golf-residence-5",
+    name: "גולף רזידנס 5",
+    guests: "עד 8 אורחים",
+    summary: "דירת נופש מרווחת של כ-120 מ״ר בגן בנימין 12, עם שלושה חדרי שינה וסלון. מרפסת פרטית בדירה, ובמתחם בריכה וחדר כושר.",
+    bullets: ["3 חדרי שינה עם 3 מיטות זוגיות, וספה נפתחת", "2 חדרי שירותים ומקלחת", "מרפסת פרטית, בריכה וחדר כושר במתחם", "מטבח מאובזר, מכונת כביסה ומייבש, חניה מקורה"],
+  },
+  {
+    slug: "golf-residence-8",
+    name: "גולף רזידנס 8",
+    guests: "עד 7 אורחים",
+    summary: "דירת נופש של כ-120 מ״ר עם שלושה חדרי שינה, סלון נעים ושני חדרי רחצה. יש מרפסת פרטית, ובמתחם בריכה וחדר כושר.",
+    bullets: ["3 חדרי שינה: 2 מיטות זוגיות ו-3 מיטות יחיד", "2 חדרי שירותים ומקלחות פרטיות", "מרפסת פרטית, בריכה וחדר כושר במתחם", "מטבח מאובזר, מכונת כביסה ומייבש, חניה מקורה"],
+  },
+  {
+    slug: "avnei-hahoshen-3",
+    name: "אבני החושן 3",
+    guests: "עד 9 אורחים",
+    summary: "דירת נופש מעוצבת של כ-90 מ״ר עם שני חדרי שינה, סלון מרווח ושני חדרי רחצה, ומרפסת פרטית לשבת בה בנחת.",
+    bullets: ["2 חדרי שינה, שתי מיטות זוגיות ומיטת יחיד", "2 ספות נפתחות למיטות זוגיות", "2 חדרי שירותים ומקלחת, מרפסת פרטית", "מטבח מאובזר עם מכונת אספרסו, מיזוג וחניה ציבורית בחינם"],
+  },
+  {
+    slug: "avnei-hahoshen-38-3",
+    name: "אבני החושן 38.3",
+    guests: "עד 8 אורחים",
+    summary: "דירת נופש עם שני חדרי שינה מרווחים וסלון מרכזי רחב, ושני חדרי רחצה פרטיים ששומרים על הנוחות גם כשהדירה מלאה.",
+    bullets: ["2 חדרי שינה עם מיטה זוגית בכל אחד", "2 ספות נפתחות למיטה זוגית בסלון", "2 חדרי שירותים ומקלחת פרטיים", "מיזוג בכל החדרים, מצעים ומגבות כותנה"],
+  },
+  {
+    slug: "avnei-hahoshen-38-4",
+    name: "אבני החושן 38.4",
+    guests: "עד 8 אורחים",
+    summary: "דירת נופש נעימה למשפחה או לחברים, עם שני חדרי שינה מרווחים, סלון מרכזי גדול ושני חדרי רחצה פרטיים, ומיזוג בכל החדרים.",
+    bullets: ["2 חדרי שינה עם מיטה זוגית בכל אחד", "2 ספות נפתחות למיטה זוגית בסלון", "2 חדרי שירותים ומקלחת פרטיים", "מיזוג בכל החדרים, מצעים ומגבות כותנה"],
+  },
+];
+
+export function extraPrivateStays(): StayCard[] {
+  return EXTRA_PRIVATE.map(unit => ({
+    id: unit.slug,
+    anchor: unit.slug,
+    name: unit.name,
+    guests: unit.guests,
+    summary: unit.summary,
+    bullets: unit.bullets,
+    images: privateImages(unit.slug),
+    detailHref: "",
+    clubHref: null,
+    priceLines: [],
+    priceNote: "אין מחיר ללילה שמוצג ליחידה הזו. המחיר והזמינות מופיעים במערכת ההזמנות.",
+    buyHref: PRIVATE_LODGING_BOOKING_URL,
+    buyLabel: "הזמן עכשיו",
+  }));
+}
+
 export function diverStays(): StayCard[] {
   return lodgingUnits()
     .filter(unit => unit.kind === "dive")
@@ -204,7 +325,7 @@ export function lodgingCoverImages(): string[] {
 
 export function lodgingSearchHits(): { id: string; name: string; short: string; cat: string; href: string }[] {
   const cat = LODGING_NAME;
-  const stays = [...suites(), ...centralParkStays(), ...diverStays()].map(stay => ({
+  const stays = [...suites(), ...centralParkStays(), ...diverStays(), ...extraPrivateStays()].map(stay => ({
     id: stay.id,
     name: stay.name,
     short: stay.summary,
@@ -223,7 +344,7 @@ export function lodgingSearchHits(): { id: string; name: string; short: string; 
   ];
 }
 
-function placeNode(stay: StayCard, type: "Suite" | "Room"): Record<string, unknown> {
+function placeNode(stay: StayCard, type: "Suite" | "Room" | "Apartment"): Record<string, unknown> {
   const node: Record<string, unknown> = {
     "@type": type,
     name: stay.name,
@@ -272,6 +393,7 @@ export function lodgingJsonLd(prices: Record<string, number> = {}): JsonLd {
           return node;
         }),
           ...diverStays().map(stay => placeNode(stay, "Room")),
+          ...extraPrivateStays().map(stay => placeNode(stay, "Apartment")),
         ],
       },
       {

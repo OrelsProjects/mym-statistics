@@ -8,6 +8,7 @@ import {
   LODGING_NAME,
   centralParkStays,
   diverStays,
+  extraPrivateStays,
   suites,
   type StayCard,
 } from "@/lib/lodgingSite";
@@ -87,7 +88,7 @@ function StayArticle({ stay, bookLabel }: { stay: StayCard; bookLabel: string })
           {stay.buyHref ? (
             <a className="btn solid" href={stay.buyHref} target="_blank" rel="noopener noreferrer" data-testid="stay-book">{stay.buyLabel || bookLabel}</a>
           ) : null}
-          <Link className="btn ghost" href={stay.detailHref}>לפרטי היחידה</Link>
+          {stay.detailHref ? <Link className="btn ghost" href={stay.detailHref}>לפרטי היחידה</Link> : null}
           {stay.clubHref ? <Link className="btn ghost" href={stay.clubHref}>עמוד היחידה במועדון</Link> : null}
         </div>
       </div>
@@ -99,6 +100,7 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
   const rooms = suites();
   const park = centralParkStays(prices);
   const divers = diverStays();
+  const extra = extraPrivateStays();
   return (
     <div className={`lodge ${rubik.variable}`} dir="rtl">
       <LivoPaidNotice />
@@ -173,6 +175,16 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
                   </div>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="band alt" id="private-apartments">
+          <div className="wrap">
+            <h2>סוויטות על החוף ודירות נופש באילת</h2>
+            <p>סוויטות פרדייז על חוף אלמוג, ודירות נופש בהתמרים, בגולף רזידנס ובאבני החושן. כפתור ההזמנה פותח את מערכת ההזמנות של היחידות האלה.</p>
+            <div className="stays">
+              {extra.map(stay => <StayArticle key={stay.id} stay={stay} bookLabel="הזמן עכשיו" />)}
             </div>
           </div>
         </section>

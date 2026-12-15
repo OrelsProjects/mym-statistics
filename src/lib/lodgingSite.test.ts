@@ -50,13 +50,27 @@ describe("eilat lodging site", () => {
     assert.equal(JSON.stringify(ld).includes("\"price\""), false);
     const business = graph[0] as unknown as { containsPlace: unknown[]; telephone: string };
     assert.equal(business.telephone, "+972-54-244-4505");
-    assert.equal(business.containsPlace.length, 11);
+    assert.equal(business.containsPlace.length, 23);
     const park = centralParkStays();
     assert.equal(park.length, 5);
     for (const stay of park) {
       assert.equal(stay.priceLines.length, 0);
       assert.equal(stay.priceNote, CENTRAL_PARK_PRICE);
       assert.match(stay.detailHref, /^\/deepsiam\/promotions\/lina-pratit\/central-park-/);
+    }
+  });
+});
+
+describe("extra private lodging from Deep Siam", () => {
+  it("lists the 12 units missing from the lodging page with the shared booking frame", async () => {
+    const { extraPrivateStays, PRIVATE_LODGING_BOOKING_URL } = await import("./lodgingSite");
+    const extra = extraPrivateStays();
+    assert.equal(extra.length, 12);
+    assert.equal(new Set(extra.map(s => s.anchor)).size, 12);
+    for (const stay of extra) {
+      assert.equal(stay.buyHref, PRIVATE_LODGING_BOOKING_URL);
+      assert.equal(stay.images.length, 5);
+      assert.equal(stay.detailHref, "");
     }
   });
 });
