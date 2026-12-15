@@ -6,6 +6,7 @@ import { SUPPLIERS_LIST_ID } from "@/lib/supplierPriceOverrides";
 import { priceListAccess } from "@/lib/staffGate.server";
 import { AccessControls } from "@/components/agent/AgentCircle";
 import { getPriceListsWithOverrides } from "@/lib/supplierPriceOverrides.server";
+import { homeOgImage } from "@/lib/defaultOg";
 
 /**
  * View of ONE price list by its unguessable share token. Access: supplier list = owner only; agent list = owner or a valid agent code; others get a locked card with no prices.
@@ -28,7 +29,7 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
     title: { absolute: title },
     description,
     robots: { index: false, follow: false },
-    openGraph: { title, description, locale: "he_IL" },
+    openGraph: { title, description, locale: "he_IL", images: [homeOgImage] },
   };
 }
 

@@ -11,6 +11,7 @@ import {
   homeJsonLd,
   homeSearch,
 } from "@/lib/homePage";
+import { homeOgImage } from "@/lib/defaultOg";
 
 export const metadata: Metadata = {
   applicationName: HOME_NAME,
@@ -36,10 +37,13 @@ export const metadata: Metadata = {
     locale: "he_IL",
     title: { absolute: HOME_TITLE },
     description: HOME_OG_DESCRIPTION,
+    images: [homeOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: { absolute: HOME_TITLE },
+    description: HOME_OG_DESCRIPTION,
+    images: [homeOgImage],
   },
 };
 

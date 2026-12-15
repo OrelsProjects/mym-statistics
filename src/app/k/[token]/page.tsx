@@ -12,6 +12,7 @@ import {
   quoteText,
   summaryText,
 } from "@/app/(content)/sochnim/packageData";
+import { homeOgImage } from "@/lib/defaultOg";
 
 /**
  * Public, login-free page for ONE package built with "הרכיבו חבילה", reached only by its unguessable link
@@ -32,6 +33,7 @@ export async function generateMetadata({
   const title = f
     ? `חבילה באילת: ${f.items.length} פריטים | הסוכנים`
     : "הסוכנים";
+  const thumb = f?.items.find(i => i.thumb)?.thumb;
   return {
     title: { absolute: title },
     description: f ? `חבילת פעילויות באילת: ${f.items.map(i => i.name).slice(0, 4).join(" · ")}` : undefined,
@@ -42,9 +44,7 @@ export async function generateMetadata({
         .map(i => i.name)
         .slice(0, 4)
         .join(" · "),
-      images: f?.items.find(i => i.thumb)?.thumb
-        ? [f.items.find(i => i.thumb)!.thumb!]
-        : undefined,
+      images: thumb ? [thumb] : [homeOgImage],
     },
   };
 }

@@ -4,6 +4,7 @@ import LodgingBooking from "../LodgingBooking";
 import { centralParkNightlyPrices } from "../centralParkPrices";
 import { lodgingUnits } from "../lodgingUnits";
 import { LODGING_BOOKING_ENABLED } from "../lodgingReference";
+import { homeOgImage } from "@/lib/defaultOg";
 
 const TITLE = "הזמנת לינה באילת | מועדון צלילה דיפ סיאם";
 const DESCRIPTION = "בקשת לינה באילת דרך דיפ סיאם: לינת צוללים ולינה פרטית. בוחרים תאריכים ויחידה באתר, והמועדון מאשר זמינות ומחיר.";
@@ -19,10 +20,13 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     siteName: "דיפ סיאם",
     locale: "he_IL",
+    images: [homeOgImage],
   },
   twitter: {
+    card: "summary_large_image",
     title: { absolute: TITLE, default: TITLE, template: "%s" } as { default: string; template: string },
     description: DESCRIPTION,
+    images: [homeOgImage],
   },
   appleWebApp: { title: "דיפ סיאם", capable: true, statusBarStyle: "default" },
 };

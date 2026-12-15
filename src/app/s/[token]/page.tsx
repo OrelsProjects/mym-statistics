@@ -10,6 +10,7 @@ import { ProductDetail as DsProductDetail } from "@/app/(content)/deepsiam/views
 import { CentralParkDetail } from "@/app/(content)/deepsiam/CentralParkPages";
 import { isCentralParkPath } from "@/app/(content)/deepsiam/centralPark";
 import { deepsiamCanonical } from "@/lib/agentsSeo";
+import { homeOgImage } from "@/lib/defaultOg";
 
 /**
  * Public, login-free page for ONE product, reached only by its unguessable share token.
@@ -48,7 +49,7 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
     description,
     robots: { index: false, follow: false },
     alternates: canonical ? { canonical } : undefined,
-    openGraph: { title, description, images: image ? [image] : undefined },
+    openGraph: { title, description, images: image ? [image] : [homeOgImage] },
   };
 }
 

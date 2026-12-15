@@ -4,13 +4,14 @@ import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import type { Metadata } from "next";
 import { CATALOG_SHARE_TOKEN, HOME_SEO } from "./catalog";
 import { requireStaffPage } from "@/lib/staffGate.server";
+import { homeOgImage } from "@/lib/defaultOg";
 
 export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
   const title = HOME_SEO.seoTitle;
   const description = HOME_SEO.metaDescription;
-  return { title: { absolute: title }, description, openGraph: { title, description, siteName: "הסוכנים", locale: "he_IL" } };
+  return { title: { absolute: title }, description, openGraph: { title, description, siteName: "הסוכנים", locale: "he_IL", images: [homeOgImage] } };
 }
 
 /** Agents' catalog home: copied from the public sochnim.net site. */

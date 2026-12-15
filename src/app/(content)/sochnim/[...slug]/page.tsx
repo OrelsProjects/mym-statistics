@@ -5,6 +5,7 @@ import { CATALOG_SHARE_TOKEN, allCatalogPaths, seoForPath } from "../catalog";
 import { requireStaffPage } from "@/lib/staffGate.server";
 import { PathView } from "../pages";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
+import { homeOgImage } from "@/lib/defaultOg";
 
 export const dynamicParams = false;
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string[] } }): Metadata {
   const seo = seoForPath("/sochnim/" + params.slug.map(decodeURIComponent).join("/"));
   if (!seo) return {};
-  return { title: { absolute: seo.title }, description: seo.description, openGraph: { title: seo.title, description: seo.description, siteName: "הסוכנים", locale: "he_IL" } };
+  return { title: { absolute: seo.title }, description: seo.description, openGraph: { title: seo.title, description: seo.description, siteName: "הסוכנים", locale: "he_IL", images: [homeOgImage] } };
 }
 
 export default async function SochnimPath({ params }: { params: { slug: string[] } }) {

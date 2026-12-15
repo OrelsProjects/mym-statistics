@@ -11,6 +11,8 @@ import { Analytics } from "@vercel/analytics/react";
 import TopLoaderProvider from "../providers/TopLoaderProvider";
 import { cn } from "../lib/utils";
 import { Poppins } from "../lib/utils/fontUtils";
+import { SITE_ORIGIN } from "../lib/agentsSeo";
+import { homeOgImage } from "../lib/defaultOg";
 
 /** Installed-app name and the site name in titles are English "Deep Siam". */
 const APP_NAME = "Deep Siam";
@@ -24,6 +26,7 @@ interface RootLayoutProps {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
   applicationName: APP_NAME,
   title: {
     default: APP_DEFAULT_TITLE,
@@ -59,9 +62,12 @@ export const metadata: Metadata = {
       template: APP_TITLE_TEMPLATE,
     },
     description: APP_DESCRIPTION,
+    images: [homeOgImage],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    // Images stay off this object. A page that sets its own og:image and no twitter
+    // image still receives that photo; a twitter image here would block the fill-in.
     title: {
       default: APP_DEFAULT_TITLE,
       template: APP_TITLE_TEMPLATE,

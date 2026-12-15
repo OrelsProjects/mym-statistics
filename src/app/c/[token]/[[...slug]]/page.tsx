@@ -13,6 +13,7 @@ import { agentsCanonical, agentsOgImage, deepsiamCanonical, isPackageSlug } from
 import { categoryJsonLd, homeJsonLd, jsonLdHtml, type JsonLd } from "@/lib/seoJsonLd";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { deepsiamShare } from "@/lib/deepsiamOg";
+import { homeOgImage } from "@/lib/defaultOg";
 
 /**
  * Public, login-free, read-only copy of a whole catalog, reached only by its unguessable token:
@@ -88,8 +89,8 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
     appleWebApp: { title: t },
     robots: { index: false, follow: false },
     alternates: insurance ? { canonical: deepsiamCanonical(path) } : undefined,
-    openGraph: dsShare?.openGraph ?? { title: { absolute: title }, description, siteName: brand, locale: "he_IL" },
-    twitter: dsShare?.twitter ?? { title: { absolute: title }, description },
+    openGraph: dsShare?.openGraph ?? { title: { absolute: title }, description, siteName: brand, locale: "he_IL", images: [homeOgImage] },
+    twitter: dsShare?.twitter ?? { card: "summary_large_image", title: { absolute: title }, description, images: [homeOgImage] },
   };
 }
 
