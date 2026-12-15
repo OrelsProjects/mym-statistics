@@ -4,6 +4,7 @@ import Logger from "../../../loggerServer";
 import { Message } from "@prisma/client";
 import { CreateMessage } from "../../../models/message";
 import { requireMessagesAccess } from "../_utils/requireMessagesAccess";
+import { isIconCode } from "../../../lib/messageIconCode";
 
 export async function GET(req: NextRequest): Promise<any> {
   const auth = await requireMessagesAccess();
@@ -52,11 +53,12 @@ export async function POST(req: NextRequest): Promise<any> {
     const newMessage = await prisma.message.create({
       data: {
         title: message.title,
+        // short_title is the Android app's emoji/text: never store an icon: code there.
         shortTitle:
-          typeof message.shortTitle === "string" &&
-          message.shortTitle.startsWith("icon:")
+          typeof message.shortTitle === "string" && !isIconCode(message.shortTitle)
             ? message.shortTitle
-            : "icon:unlinked-content:FileText",
+            : "",
+        iconCode: pickIconCode(message),
         body: message.body,
         position: message.position,
         createdAt: new Date(),
@@ -146,6 +148,7 @@ export async function PATCH(req: NextRequest): Promise<any> {
     const messageUpdate: {
       title?: string;
       shortTitle?: string;
+      iconCode?: string | null;
       body?: string;
       position?: number;
       isActive: boolean;
@@ -153,15 +156,23 @@ export async function PATCH(req: NextRequest): Promise<any> {
     if (typeof data.message?.title === "string") {
       messageUpdate.title = data.message.title;
     }
+    const incomingIconCode = (data.message as { iconCode?: unknown } | undefined)
+      ?.iconCode;
     if (typeof data.message?.shortTitle === "string") {
       const incoming = data.message.shortTitle;
-      const current = message.shortTitle ?? "";
-      const incomingIsIcon = incoming.startsWith("icon:");
-      const currentIsIcon = current.startsWith("icon:");
-      // Do not let a stale client overwrite a stored icon id with old emoji text.
-      if (incomingIsIcon || !currentIsIcon) {
+      if (isIconCode(incoming)) {
+        // Older web clients sent the icon id as shortTitle. Keep it in icon_code only.
+        if (typeof incomingIconCode !== "string") {
+          messageUpdate.iconCode = incoming.trim();
+        }
+      } else {
         messageUpdate.shortTitle = incoming;
       }
+    }
+    if (typeof incomingIconCode === "string") {
+      messageUpdate.iconCode = incomingIconCode.trim() || null;
+    } else if (incomingIconCode === null) {
+      messageUpdate.iconCode = null;
     }
     if (typeof data.message?.body === "string") {
       messageUpdate.body = data.message.body;
@@ -199,4 +210,14 @@ export async function PATCH(req: NextRequest): Promise<any> {
     Logger.error("Error updating message", auth.userId, { error });
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+}
+
+/** Icon id from a create payload: explicit iconCode, or a legacy icon: shortTitle. */
+function pickIconCode(message: {
+  shortTitle?: string;
+  iconCode?: string | null;
+}): string {
+  if (isIconCode(message.iconCode)) return message.iconCode.trim();
+  if (isIconCode(message.shortTitle)) return message.shortTitle.trim();
+  return "icon:unlinked-content:FileText";
 }

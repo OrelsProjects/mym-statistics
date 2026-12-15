@@ -73,6 +73,7 @@ model Message {
   userId     String   @map("user_id")
   title      String
   shortTitle String   @map("short_title")
+  iconCode   String?  @map("icon_code")
   body       String
   position   Int
   timesUsed  Int      @map("times_used")

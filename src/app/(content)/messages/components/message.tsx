@@ -4,6 +4,7 @@ import {
   getTilePastel,
   resolveIconSelectionOrDefault,
 } from "@/app/(content)/icons/iconBank";
+import { messageIconValue } from "@/lib/messageIconCode";
 import { cn } from "@/lib/utils";
 import { Message } from "@prisma/client";
 import { MoreHorizontal } from "lucide-react";
@@ -25,7 +26,7 @@ export const MessageComponent = ({
   onDoubleClick?: (message: Omit<Message, "createdAt">) => void;
   onOpenActions?: (message: Omit<Message, "createdAt">) => void;
 }) => {
-  const selected = resolveIconSelectionOrDefault(message.shortTitle);
+  const selected = resolveIconSelectionOrDefault(messageIconValue(message));
 
   return (
     <LongPressDiv

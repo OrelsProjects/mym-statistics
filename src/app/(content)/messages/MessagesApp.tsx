@@ -44,6 +44,7 @@ const MessagePage: React.FC<MessagePageProps> = () => {
       userId: "",
       title: "",
       shortTitle: "",
+      iconCode: null,
       body: "",
       position: 0,
       timesUsed: 0,

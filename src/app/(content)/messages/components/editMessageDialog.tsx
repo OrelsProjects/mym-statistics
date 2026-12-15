@@ -1,6 +1,7 @@
 import { FoldersDropdown } from "@/app/(content)/messages/components/foldersDropdown";
 import { IconPicker } from "@/app/(content)/messages/components/iconPicker";
 import { resolveIconSelection } from "@/app/(content)/icons/iconBank";
+import { isIconCode, messageIconValue } from "@/lib/messageIconCode";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -35,6 +36,7 @@ export const EditMessageComponent = ({
   }: {
     title: string;
     shortTitle: string;
+    iconCode: string;
     body: string;
     folderId: string;
     position: number;
@@ -50,6 +52,7 @@ export const EditMessageComponent = ({
   }: {
     title: string;
     shortTitle: string;
+    iconCode: string;
     body: string;
     position: number;
     folderId: string;
@@ -64,7 +67,9 @@ export const EditMessageComponent = ({
   const formik = useFormik({
     initialValues: {
       title: message?.title || "",
+      // The website icon lives in iconCode; shortTitle stays the app's emoji/text.
       shortTitle: message?.shortTitle || "",
+      iconCode: (message && messageIconValue(message)) || "",
       body: message?.body || "",
       folderId: folder?.id || "",
       position: message?.position || 0,
@@ -75,11 +80,15 @@ export const EditMessageComponent = ({
         toast.error("נא לבחור תיקיה");
         return;
       }
-      if (!values.shortTitle.trim()) {
+      if (!values.iconCode.trim()) {
         toast.error("נא לבחור אייקון");
         return;
       }
       const { oldFolderId, ...messageNoOldFolderId } = values;
+      // Never send an icon: code as shortTitle.
+      if (isIconCode(messageNoOldFolderId.shortTitle)) {
+        messageNoOldFolderId.shortTitle = "";
+      }
       if (isEdit && message) {
         onEdit({
           ...messageNoOldFolderId,
@@ -92,12 +101,13 @@ export const EditMessageComponent = ({
     },
   });
 
-  const selectedIcon = resolveIconSelection(formik.values.shortTitle);
+  const selectedIcon = resolveIconSelection(formik.values.iconCode);
 
   useEffect(() => {
     formik.setValues({
       title: message?.title || "",
       shortTitle: message?.shortTitle || "",
+      iconCode: (message && messageIconValue(message)) || "",
       body: message?.body || "",
       position: message?.position || 0,
       folderId: folder?.id || "",
@@ -112,7 +122,7 @@ export const EditMessageComponent = ({
 
   const shortTitlePreview = selectedIcon
     ? selectedIcon.topic.pickLabel
-    : formik.values.shortTitle || "בחרו אייקון";
+    : "בחרו אייקון";
 
   return (
     <Dialog
@@ -181,7 +191,7 @@ export const EditMessageComponent = ({
               )}
               <span
                 className={
-                  formik.values.shortTitle
+                  formik.values.iconCode
                     ? "text-sm"
                     : "text-sm italic text-muted-foreground"
                 }
@@ -214,7 +224,7 @@ export const EditMessageComponent = ({
         {pickerOpen ? (
           <IconPicker
             onSelect={iconId => {
-              formik.setFieldValue("shortTitle", iconId);
+              formik.setFieldValue("iconCode", iconId);
               setPickerOpen(false);
             }}
             onClose={() => setPickerOpen(false)}
