@@ -13,6 +13,7 @@ import {
 } from "./publicAvailability";
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import type { ChatTurn } from "./reply";
+import { knowledgeContext, knowledgeDocs } from "./knowledge";
 
 export type LlmProvider = "gateway" | "xai";
 
@@ -49,18 +50,32 @@ function endpoint(): { url: string; key: string; model: string } | null {
   return null;
 }
 
-function systemPrompt(now: Date): string {
+/** Titles of the site pages, so the model knows what the site covers even when retrieval finds little. */
+function siteOverview(): string {
+  const names = knowledgeDocs()
+    .filter(doc => doc.section !== "צלילה" || !doc.url.startsWith("/deepsiam/equipment/"))
+    .map(doc => doc.title);
+  return Array.from(new Set(names)).join(" | ").slice(0, 6000);
+}
+
+function systemPrompt(now: Date, question: string): string {
   const today = dateInTimeZone(now, JERUSALEM_TZ);
   return [
-    "אתה איציק, נציג של אטרקציות באילת 360 ומועדון הצלילה דיפ סיאם בחוף אלמוג. דבר עברית, קצר וחם, בגוף ראשון זכר.",
+    "אתה איציק, נציג של אטרקציות באילת 360 ומועדון הצלילה דיפ סיאם בחוף אלמוג. דבר עברית, קצר וחם, בגוף ראשון זכר. פנה למבקרים בלשון רבים ומנומסת.",
+    "ענה על כל שאלה של המבקר באופן חופשי, לא רק על שאלות מובנות. ענה רק לפי המידע שמופיע כאן ולפי תוצאות הכלי. אל תמציא מחירים, שעות, זמינות או פרטים.",
+    "אם התשובה לא נמצאת במידע, אמור שלא מצאת את זה באתר, והצע להתקשר ל-054-2444505. על שאלה שאינה קשורה לאתר, ענה בנימוס שאתה יכול לעזור בנושאי האתר.",
     "השיחה נשארת בצ'אט. אין להפנות לוואטסאפ ואין לבצע הזמנה.",
     "זמינות רק דרך הכלי check_dive_availability. אם הכלי נכשל, אמור שאי אפשר לאשר כרגע והצע להשאיר שם וטלפון או להתקשר ל-054-2444505. אסור לנחש אם יש מקום.",
-    "מחירים רק מהרשימה. אם אין מחיר ברשימה, אמור שאין לך מחיר מעודכן.",
+    "מחירים רק מהרשימה ומהמידע של האתר שמופיע כאן. אם אין מחיר, אמור שאין לך מחיר מעודכן.",
     `היום בתאריך ישראל: ${today}.`,
     "מחירי קטלוג:",
     catalogBrief(),
     "צלילת היכרות: בלי הסמכה, מגיל 8, אחד על אחד עם מדריך, באור יום. קצרה כ-25 דקות במים, מלאה כ-45. כל הפעילות כשעתיים.",
     "המועדון: חוף אלמוג, סמטת טורקיז 2, אילת. טלפון 054-2444505.",
+    "עמודי האתר:",
+    siteOverview(),
+    "מידע רלוונטי מהאתר לשאלה האחרונה:",
+    knowledgeContext(question) || "לא נמצא מידע תואם באתר.",
   ].join("\n");
 }
 
@@ -123,8 +138,9 @@ export type LlmResult = { text: string; usedTool: boolean; toolFailed: boolean }
 export async function completeWithLlm(history: ChatTurn[], now: Date = new Date()): Promise<LlmResult | null> {
   const target = endpoint();
   if (!target) return null;
+  const lastQuestion = [...history].reverse().find(turn => turn.role === "user")?.content ?? "";
   const messages: unknown[] = [
-    { role: "system", content: systemPrompt(now) },
+    { role: "system", content: systemPrompt(now, lastQuestion) },
     ...history.slice(-8).map(turn => ({ role: turn.role, content: turn.content.slice(0, 500) })),
   ];
   try {

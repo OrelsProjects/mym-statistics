@@ -1019,6 +1019,18 @@ body:has(.eilat360) {
   border: 1px solid #7ecfcb;
   cursor: pointer;
 }
+/* Keep the small, delicate X but give it a 44px tap area (invisible padding around it). */
+.eilat360 .wc-answer-x::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+.eilat360 .wc-answer-x:focus-visible,
+.eilat360 .wc-chip:focus-visible {
+  outline: 3px solid #1f4f4a;
+  outline-offset: 2px;
+}
 .eilat360 .wc-wait {
   opacity: 0.7;
 }

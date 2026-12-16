@@ -5,6 +5,7 @@
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import { CANNOT_CONFIRM, CLUB_PHONE } from "./copy";
 import { priceLines } from "./facts";
+import { siteAnswer, SITE_UNKNOWN } from "./siteAnswer";
 import {
   PUBLIC_ACTIVITIES,
   type ActivityKey,
@@ -260,11 +261,14 @@ export async function answerWelcome(
   if (intent.where) {
     return `המועדון נמצא בחוף אלמוג, סמטת טורקיז 2, אילת. לתיאום: ${CLUB_PHONE}.`;
   }
+  // Free-form questions: look the answer up in the 054 site content before the generic replies.
+  const fromSite = siteAnswer(intent.text);
+
   if (intent.lodging) {
-    return `לינה באילת מופיעה בעמוד הלינה באתר: סוויטות לזוגות ולמשפחות, ולינה לצוללים. לזמינות של יחידה מסוימת עדיף להתקשר ל-${CLUB_PHONE}, כדי שלא אנחש.`;
+    return fromSite ?? `לינה באילת מופיעה בעמוד הלינה באתר: סוויטות לזוגות ולמשפחות, ולינה לצוללים. לזמינות של יחידה מסוימת עדיף להתקשר ל-${CLUB_PHONE}, כדי שלא אנחש.`;
   }
   if (intent.attraction) {
-    return `אטרקציות כמו טיולי ג'יפים, שייט וספורט ימי נמצאות בקטלוג האטרקציות באתר. זמינות בזמן אמת אני בודק לצלילת היכרות, צלילה מודרכת וצלילת רענון.`;
+    return fromSite ?? `אטרקציות כמו טיולי ג'יפים, שייט וספורט ימי נמצאות בקטלוג האטרקציות באתר. זמינות בזמן אמת אני בודק לצלילת היכרות, צלילה מודרכת וצלילת רענון.`;
   }
   if (intent.phone) {
     return `תודה. הפרטים נשארים רק בשיחה הזו והיא לא נשמרת, אז כדאי גם להתקשר ל-${CLUB_PHONE} כדי שנתאם.`;
@@ -272,8 +276,9 @@ export async function answerWelcome(
   if (intent.greeting || /עזרה|מה אפשר|מי את/.test(intent.text)) {
     return `אני איציק. אפשר לשאול אותי אם יש מקום לצלילת היכרות, צלילה מודרכת או רענון, וגם על מחירים. הטלפון של המועדון: ${CLUB_PHONE}.`;
   }
+  if (fromSite) return fromSite;
   if (intent.activity) {
     return `ל${PUBLIC_ACTIVITIES[intent.activity].label} אני יכול לבדוק מקום לפי תאריך, או לספר את המחיר מהקטלוג. מה מתאים?`;
   }
-  return `אפשר לשאול למשל "יש צלילת היכרות היום?" ואבדוק במערכת ההזמנות. אם זו שאלה אחרת, התקשרו ל-${CLUB_PHONE}.`;
+  return SITE_UNKNOWN;
 }
