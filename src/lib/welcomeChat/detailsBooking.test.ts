@@ -36,7 +36,9 @@ test("booking links", () => {
   assert.equal(bookablesIn("מתי יש צלילות מודרכות?")[0]?.url, "https://deepsiam.club/he/Home/product/804/");
   assert.equal(bookablesIn("מתי יש צלילת רענון?")[0]?.url, "https://deepsiam.club/he/Home/product/801/");
   assert.match(bookablesIn("כמה צלילות יש בהתמחות ניווט?")[0]?.url ?? "", /uw-navigation-diving\.html\?execute=addToCart$/);
-  assert.deepEqual(bookablesIn("מה כולל קורס צלילה חופשית?"), []);
+  // Freediving options are bookable on sochnim.net with the product page's add-to-cart link.
+  assert.deepEqual(bookablesIn("מה כולל קורס צלילה חופשית?").map(b => b.label), ["קורס צלילה חופשית בסיסי", "סדנת צלילה חופשית", "ריטריט צלילה חופשית"]);
+  assert.ok(bookablesIn("מה כולל קורס צלילה חופשית?").every(b => /execute=addToCart$/.test(b.url)));
 });
 
 test("yes after offer returns the link; offer replaces call suggestion", () => {

@@ -71,9 +71,28 @@ function diveActivity(text: string): Bookable | null {
   return null;
 }
 
+/** Freediving courses/workshops (sochnim.net), booked with the product page's add-to-cart link. */
+const FREEDIVING_BOOKING: Array<{ label: string; url: string; only?: RegExp }> = [
+  { label: "קורס צלילה חופשית בסיסי", url: "https://sochnim.net/he/workshops/workshopfree-diving/PricelistItem13952030443481.html?execute=addToCart" },
+  { label: "סדנת צלילה חופשית", url: "https://sochnim.net/he/workshops/workshopfree-diving/PricelistItem2496838923483.html?execute=addToCart", only: /סדנ/ },
+  { label: "ריטריט צלילה חופשית", url: "https://sochnim.net/he/workshops/workshopfree-diving/PricelistItem11667372453482.html?execute=addToCart", only: /ריטריט/ },
+];
+
+function freedivingBookables(t: string): Bookable[] | null {
+  if (!/צלילה חופשית|פרידייב|freediv/i.test(t)) return null;
+  if (/גלמפינג|מדבר|חבילת חופשה|נופש|סנפיר|מסכ|מסיכ|חליפ|ציוד/.test(t)) return null;
+  const onlyWorkshop = /סדנ/.test(t) && !/קורס|ריטריט/.test(t);
+  const onlyRetreat = /ריטריט/.test(t) && !/קורס|סדנ/.test(t);
+  if (onlyWorkshop) return FREEDIVING_BOOKING.filter(b => b.label.startsWith("סדנת")).map(({ label, url }) => ({ label, url }));
+  if (onlyRetreat) return FREEDIVING_BOOKING.filter(b => b.label.startsWith("ריטריט")).map(({ label, url }) => ({ label, url }));
+  return FREEDIVING_BOOKING.map(({ label, url }) => ({ label, url }));
+}
+
 /** Bookable items a piece of text (a question or a reply) is about. */
 export function bookablesIn(text: string): Bookable[] {
   const t = norm(text);
+  const freediving = freedivingBookables(t);
+  if (freediving) return freediving;
   const found: Bookable[] = [];
   const add = (b: Bookable | null) => {
     if (b && !found.some(x => x.url === b.url)) found.push(b);
@@ -167,7 +186,9 @@ const PHONE_SENTENCE = /[^.!?\n]*(?:054-2444505|בוואטסאפ|וואטסאפ|
 
 /** Append "תרצו להזמין?" to replies about bookable items, dropping "call us" sentences. */
 export function withBookingOffer(reply: string, history: ChatTurn[]): string {
-  if (!reply || reply.includes(BOOK_QUESTION) || /https?:\/\//.test(reply)) return reply;
+  // Freediving answers list the option pages, and still end with the booking offer.
+  const freedivingReply = /חופשית/.test(reply) && /workshopfree-diving|אפשרויות של צלילה חופשית|סדנת צלילה חופשית|ריטריט צלילה חופשית/.test(reply);
+  if (!reply || reply.includes(BOOK_QUESTION) || (/https?:\/\//.test(reply) && !freedivingReply)) return reply;
   const lastUser = [...history].reverse().find(t => t.role === "user")?.content ?? "";
   if (NO.test(norm(lastUser)) && history.length >= 2) return reply;
   let items = bookablesIn(lastUser);

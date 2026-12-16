@@ -45,7 +45,8 @@ function turnsOf(body: unknown): ChatTurn[] | null {
     const role = (item as { role?: unknown }).role;
     const content = (item as { content?: unknown }).content;
     if ((role !== "user" && role !== "assistant") || typeof content !== "string") return null;
-    const text = content.replace(/\s+/g, " ").trim().slice(0, 500);
+    const flat = content.replace(/\s+/g, " ").trim();
+    const text = role === "assistant" && flat.length > 1500 ? flat.slice(0, 200) + " … " + flat.slice(-1300) : flat.slice(0, role === "assistant" ? 1500 : 500);
     if (!text) continue;
     turns.push({ role, content: text });
   }

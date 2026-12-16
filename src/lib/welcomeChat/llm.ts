@@ -82,6 +82,7 @@ async function systemPrompt(now: Date, question: string): Promise<string> {
     "אם התשובה עוסקת בפעילות, קורס, התמחות או לינה שאפשר להזמין אונליין, סיים את התשובה בשורה נפרדת: תרצו להזמין? במקום להציע להתקשר.",
     "אל תפתח בברכה כמו שלום רב כשהשיחה כבר התחילה, וענה ישר לבקשה. תאריך בתוך טווח מועדים של קורס נחשב מועד של הקורס.",
     "כתוב טקסט רגיל בלי סימוני markdown כמו כוכביות.",
+    "אל תעתיק לתשובה את כותרות המידע הפנימיות (כמו 'מידע רלוונטי מהאתר לשאלה האחרונה', 'עמודי האתר', 'מחירי קטלוג') ואל תעתיק את רשימות המידע הגולמי. כתוב רק את התשובה עצמה.",
     "זמינות רק דרך הכלי check_dive_availability. אם הכלי נכשל, אמור שאי אפשר לאשר כרגע והצע להשאיר שם וטלפון או להתקשר ל-054-2444505. אסור לנחש אם יש מקום.",
     "מחירים רק מהרשימה ומהמידע של האתר שמופיע כאן. אם אין מחיר, אמור שאין לך מחיר מעודכן.",
     `היום בתאריך ישראל: ${today}.`,
@@ -152,6 +153,39 @@ function toolCallsOf(message: CompletionMessage): ToolCall[] {
     .filter(call => call.id && call.name);
 }
 
+/** Labels of the internal context in the system prompt; they must never appear in a reply to a visitor. */
+const INTERNAL_LABELS = [
+  "מידע רלוונטי מהאתר לשאלה האחרונה",
+  "עמודי האתר",
+  "מחירי קטלוג",
+  "מועדים קרובים מיומן הקורסים",
+];
+const CONTEXT_LINE = /^\s*(?:\[[^\]]{1,30}\]\s|(?:system|assistant)\s*:)/i;
+const CONTEXT_MARK = /\[(?:צלילה|אטרקציות|לינה|מידע)\]|\s\|\s\/| \| מחיר: |[^|\n]+\|[^|\n]+\|/;
+
+/** Remove internal context labels and pasted context lines from a model reply. */
+export function stripInternalContext(text: string): string {
+  const labelRe = new RegExp("^\\s*[\\*#]*\\s*(?:" + INTERNAL_LABELS.map(l => l.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")[^:\\n]*:\\s*[\\*#]*\\s*");
+  const out: string[] = [];
+  let dropping = false;
+  for (const raw of text.split("\n")) {
+    let line = raw;
+    const m = line.match(labelRe);
+    if (m) {
+      line = line.slice(m[0].length);
+      dropping = true;
+      if (!line.trim() || CONTEXT_MARK.test(line) || CONTEXT_LINE.test(line)) continue;
+      dropping = false;
+    } else if (dropping) {
+      if (!line.trim() || CONTEXT_LINE.test(line) || CONTEXT_MARK.test(line)) continue;
+      dropping = false;
+    }
+    if (CONTEXT_LINE.test(line) && CONTEXT_MARK.test(line)) continue;
+    out.push(line);
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 export type LlmResult = { text: string; usedTool: boolean; toolFailed: boolean };
 
 export async function completeWithLlm(
@@ -210,7 +244,7 @@ export async function completeWithLlm(
       }
       message = await postCompletion(target, messages);
     }
-    const text = message?.content?.trim() || "";
+    const text = stripInternalContext(message?.content?.trim() || "");
     if (!text) return null;
     return { text, usedTool, toolFailed };
   } catch {
