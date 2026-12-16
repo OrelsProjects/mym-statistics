@@ -48,7 +48,8 @@ export function findDate(text: string, today: string): Found {
     if (!m[3] && pad(mo) + "-" + pad(d) < today.slice(5)) y += 1;
     return { iso: y + "-" + pad(mo) + "-" + pad(d), month: mo, year: y };
   }
-  m = t.match(/(?:^|\s)(?:ל|ב|ב-|ל-)?\s*(\d{1,2})(?!\d|\s*[./]\s*\d)/);
+  const bare = t.replace(/כוכב\s*(?:1\s*\+\s*2|1|2|ראשון|שני|אחד ושניים)/g, " ");
+  m = bare.match(/(?:^|\s)(?:ל|ב|ב-|ל-|בתאריך|תאריך)\s*(\d{1,2})(?!\d|\s*[+./]\s*\d|\s*\+)/) ?? bare.match(/^\s*(\d{1,2})\s*[?!.]?\s*$/);
   if (m && !/\d{3,}/.test(t)) {
     const d = Number(m[1]);
     if (d >= 1 && d <= 31) return { day: d };
@@ -126,5 +127,5 @@ export async function courseRequestAnswer(history: ChatTurn[], now: Date): Promi
     const when = hit.start === hit.end ? "בתאריך " + dmy(hit.start) : "בין " + dmy(hit.start) + " ל-" + dmy(hit.end);
     return "כן, " + label + " מתקיימת " + when + ", כך שהתאריך " + dmy(iso) + " נמצא בתוך המועד הזה." + (hit.full ? " המועד מסומן ביומן כמלא." : "") + offer;
   }
-  return "בתאריך " + dmy(iso) + " לא מתקיימת " + label + ". המועדים הקרובים של " + label + " לפי יומן הקורסים:\n" + dates + (link ? "\nאפשר להזמין לאחד המועדים האלה. תרצו להזמין?" : "");
+  return "בתאריך " + dmy(iso) + " אין " + label + ". המועדים הקרובים של " + label + " לפי יומן הקורסים:\n" + dates + (link ? "\nאפשר להזמין לאחד המועדים האלה. תרצו להזמין?" : "");
 }
