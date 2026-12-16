@@ -3,6 +3,7 @@ import { CANNOT_CONFIRM } from "@/lib/welcomeChat/copy";
 import { completeWithLlm, llmProvider } from "@/lib/welcomeChat/llm";
 import { lookupPublicAvailability } from "@/lib/welcomeChat/publicAvailability";
 import { answerWelcome, asksAvailability, threeDayActivity, type ChatTurn } from "@/lib/welcomeChat/reply";
+import { answerCourseDates, courseDateQuestion } from "@/lib/welcomeChat/courseCalendar";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -69,6 +70,12 @@ export async function POST(request: Request) {
   const now = new Date();
   if (threeDayActivity(turns)) {
     const reply = await answerWelcome(turns, lookupPublicAvailability, now);
+    return NextResponse.json({ reply, engine: "rules" }, { headers: NO_STORE });
+  }
+  // Course and specialty dates are answered straight from the club course calendar, with the real dates.
+  const courseQuestion = courseDateQuestion(turns);
+  if (courseQuestion) {
+    const reply = await answerCourseDates(courseQuestion, now);
     return NextResponse.json({ reply, engine: "rules" }, { headers: NO_STORE });
   }
   const needsLookup = asksAvailability(turns, now);

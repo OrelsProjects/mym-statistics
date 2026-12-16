@@ -14,6 +14,7 @@ import {
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import type { ChatTurn } from "./reply";
 import { knowledgeContext, knowledgeDocs } from "./knowledge";
+import { courseCalendarContext } from "./courseCalendar";
 
 export type LlmProvider = "gateway" | "xai";
 
@@ -69,13 +70,15 @@ function siteOverview(): string {
   return Array.from(new Set(names)).join(" | ").slice(0, 6000);
 }
 
-function systemPrompt(now: Date, question: string): string {
+async function systemPrompt(now: Date, question: string): Promise<string> {
   const today = dateInTimeZone(now, JERUSALEM_TZ);
   return [
     "אתה איציק, נציג של אטרקציות באילת 360 ומועדון הצלילה דיפ סיאם בחוף אלמוג. דבר עברית, קצר וחם, בגוף ראשון זכר. פנה למבקרים בלשון רבים ומנומסת.",
     "ענה על כל שאלה של המבקר באופן חופשי, לא רק על שאלות מובנות. ענה רק לפי המידע שמופיע כאן ולפי תוצאות הכלי. אל תמציא מחירים, שעות, זמינות או פרטים.",
     "אם התשובה לא נמצאת במידע, אמור שלא מצאת את זה באתר, והצע להתקשר ל-054-2444505. על שאלה שאינה קשורה לאתר, ענה בנימוס שאתה יכול לעזור בנושאי האתר.",
     "השיחה נשארת בצ'אט. אין להפנות לוואטסאפ ואין לבצע הזמנה.",
+    "מועדים של קורסים והתמחויות (למשל התמחות עומק, ניווט, איזון, ספינות טרופות, כוכב 1, דייבמאסטר) נמצאים ביומן הקורסים של המועדון באתר deepsiam.co.il, והמועדים הקרובים ממנו מופיעים כאן למטה. כשמבקר שואל מתי יש קורס או התמחות, ענה עם המועדים האלה. אל תגיד שאתה בודק מועדים רק לצלילות מסוימות, ואל תפנה לטלפון במקום למסור מועד שמופיע ביומן. אל תמסור מועד שלא מופיע ביומן.",
+    "כתוב טקסט רגיל בלי סימוני markdown כמו כוכביות.",
     "זמינות רק דרך הכלי check_dive_availability. אם הכלי נכשל, אמור שאי אפשר לאשר כרגע והצע להשאיר שם וטלפון או להתקשר ל-054-2444505. אסור לנחש אם יש מקום.",
     "מחירים רק מהרשימה ומהמידע של האתר שמופיע כאן. אם אין מחיר, אמור שאין לך מחיר מעודכן.",
     `היום בתאריך ישראל: ${today}.`,
@@ -87,6 +90,8 @@ function systemPrompt(now: Date, question: string): string {
     siteOverview(),
     "מידע רלוונטי מהאתר לשאלה האחרונה:",
     knowledgeContext(question) || "לא נמצא מידע תואם באתר.",
+    "מועדים קרובים מיומן הקורסים (deepsiam.co.il/he/calendar/):",
+    await courseCalendarContext(now),
   ].join("\n");
 }
 
@@ -155,7 +160,7 @@ export async function completeWithLlm(
   if (!target) return null;
   const lastQuestion = [...history].reverse().find(turn => turn.role === "user")?.content ?? "";
   const messages: unknown[] = [
-    { role: "system", content: systemPrompt(now, lastQuestion) },
+    { role: "system", content: await systemPrompt(now, lastQuestion) },
     ...history.slice(-8).map(turn => ({ role: turn.role, content: turn.content.slice(0, 500) })),
   ];
   try {

@@ -6,6 +6,7 @@ import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import { CANNOT_CONFIRM, CLUB_PHONE } from "./copy";
 import { priceLines } from "./facts";
 import { siteAnswer, SITE_UNKNOWN } from "./siteAnswer";
+import { answerCourseDates, courseDateQuestion } from "./courseCalendar";
 import {
   PUBLIC_ACTIVITIES,
   type ActivityKey,
@@ -235,6 +236,9 @@ export async function answerWelcome(
 ): Promise<string> {
   const threeDays = threeDayActivity(history);
   if (threeDays) return answerThreeDays(threeDays, lookup, now);
+  // Course and specialty dates come from the club course calendar on deepsiam.co.il.
+  const courseQuestion = courseDateQuestion(history);
+  if (courseQuestion) return answerCourseDates(courseQuestion, now);
   const intent = resolve(history, now);
   if (!intent.text) return "כתבו לי במה אוכל לעזור: צלילת היכרות, צלילה מודרכת או צלילת רענון.";
   if (intent.dateInPast && intent.activity) {
@@ -268,7 +272,7 @@ export async function answerWelcome(
     return fromSite ?? `לינה באילת מופיעה בעמוד הלינה באתר: סוויטות לזוגות ולמשפחות, ולינה לצוללים. לזמינות של יחידה מסוימת עדיף להתקשר ל-${CLUB_PHONE}, כדי שלא אנחש.`;
   }
   if (intent.attraction) {
-    return fromSite ?? `אטרקציות כמו טיולי ג'יפים, שייט וספורט ימי נמצאות בקטלוג האטרקציות באתר. זמינות בזמן אמת אני בודק לצלילת היכרות, צלילה מודרכת וצלילת רענון.`;
+    return fromSite ?? `אטרקציות כמו טיולי ג'יפים, שייט וספורט ימי נמצאות בקטלוג האטרקציות באתר. מועדים של קורסים והתמחויות אני בודק ביומן הקורסים באתר deepsiam.co.il, וזמינות בזמן אמת אני בודק לצלילת היכרות, צלילה מודרכת וצלילת רענון.`;
   }
   if (intent.phone) {
     return `תודה. הפרטים נשארים רק בשיחה הזו והיא לא נשמרת, אז כדאי גם להתקשר ל-${CLUB_PHONE} כדי שנתאם.`;
