@@ -11,7 +11,7 @@ test("navigation booking conversation: date in range and bare day", async () => 
   assert.ok(a1 && a1.includes("תרצו להזמין?") && !a1.includes("שלום"));
   h.push({ role: "assistant", content: a1! }, { role: "user", content: "רוצה ב 2/1/27" });
   const a2 = await courseRequestAnswer(h, now);
-  assert.ok(a2 && /לא מתקיימת/.test(a2) && a2.includes("תרצו להזמין?"));
+  assert.ok(a2 && /אין התמחות/.test(a2) && a2.includes("תרצו להזמין?"));
   h.push({ role: "assistant", content: a2! }, { role: "user", content: "אפשר להזמין ל 3" });
   const a3 = await courseRequestAnswer(h, now);
   assert.ok(a3 && a3.startsWith("כן,") && a3.includes("3.1.2027"));
