@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/app/api/_utils/requireUser";
 import loggerServer from "@/loggerServer";
 import { isCmsLoginConfigured } from "@/lib/scubacloud/cmsClient";
-import { fetchTodayCapacityActivities } from "@/lib/scubacloud/capacityActivities";
+import { fetchCapacityActivitiesForDate } from "@/lib/scubacloud/capacityActivities";
 import { type TodayActivitiesResponse } from "@/lib/scubacloud/deskActivities";
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import { withoutPastSlots } from "@/lib/scubacloud/upcomingSlots";
@@ -19,14 +19,20 @@ function json(body: TodayActivitiesResponse, status = 200) {
   return NextResponse.json(body, { status, headers: NO_STORE });
 }
 
-export async function GET() {
+/** Optional ?date=YYYY-MM-DD (Israel time) for another day; default is today. Read-only. */
+export async function GET(req: NextRequest) {
   const auth = await requireUser();
   if (!auth.ok) {
     return auth.response;
   }
 
   const fetchedAt = new Date().toISOString();
-  const date = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  const requested = req.nextUrl.searchParams.get("date") || null;
+  if (requested && !/^\d{4}-\d{2}-\d{2}$/.test(requested)) {
+    return NextResponse.json({ error: "Invalid date" }, { status: 400, headers: NO_STORE });
+  }
+  const date = requested || today;
 
   if (!isCmsLoginConfigured()) {
     return json({ configured: false, data: null, fetchedAt, date });
@@ -34,7 +40,9 @@ export async function GET() {
 
   try {
     // Only slots that haven't started yet (Israel time), on every load.
-    const data = withoutPastSlots(await fetchTodayCapacityActivities());
+    const fetched = await fetchCapacityActivitiesForDate(date);
+    // Past hours are hidden only for today; other days show all of their hours.
+    const data = date === today ? withoutPastSlots(fetched) : fetched;
     return json({ configured: true, data, fetchedAt });
   } catch (error) {
     loggerServer.error("Error in GET /api/statistics/scubacloud/activities", auth.userId, {

@@ -109,32 +109,52 @@ export function buildCapacityActivity(
   };
 }
 
-export async function fetchTodayCapacityActivities(
+/**
+ * Free places for one day (YYYY-MM-DD, Israel time).
+ *
+ * Today keeps the original behaviour: the EditCapacity modal as the desk shows it.
+ * Another day: the same read-only modal render, with TargetDate set to that day in the
+ * request only. The desk's own selected date is never changed. Rows are used only when
+ * the modal's own TargetDate equals the requested day, so a day the desk cannot show
+ * never displays another day's numbers.
+ */
+export async function fetchCapacityActivitiesForDate(
+  requestedDate?: string | null,
   now: Date = new Date(),
 ): Promise<TodayActivitiesData> {
   if (!isCmsLoginConfigured()) {
     throw new Error("SCUBACLOUD login is not configured");
   }
   const today = dateInTimeZone(now, JERUSALEM_TZ);
+  const target = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) ? requestedDate : today;
+  const isToday = target === today;
   await openCmsPage(DESK_PLAN_PATH);
   const results: Array<{ key: DeskActivityKey; date: string | null; rows: CapacityRow[] }> = [];
   for (const type of DESK_ACTIVITY_TYPES) {
+    const fields: Record<string, string> = { dataManagerId: DATA_MANAGER_ID, Type: CAPACITY_TYPES[type.key] };
+    if (!isToday) fields.TargetDate = target;
     const html = await fetchCmsModalHtml({
       view: DESK_PLAN_VIEW,
       display: "EditCapacity",
       modalId: EDIT_CAPACITY_MODAL,
-      fields: { dataManagerId: DATA_MANAGER_ID, Type: CAPACITY_TYPES[type.key] },
+      fields,
       referer: DESK_PLAN_REFERER,
     });
     results.push({ key: type.key, date: parseCapacityTargetDate(html), rows: parseCapacityRows(html) });
   }
   const sourceDate = results.find(r => r.date)?.date ?? null;
-  const matches = sourceDate === today;
+  const matches = sourceDate === target;
   return {
-    date: today,
+    date: target,
     deskDate: sourceDate,
     sourceDateMatchesToday: matches,
     source: "deskPlanEditCapacity",
-    activities: results.map(r => buildCapacityActivity(r.key, matches ? r.rows : [], today)),
+    activities: results.map(r => buildCapacityActivity(r.key, matches ? r.rows : [], target)),
   };
+}
+
+export async function fetchTodayCapacityActivities(
+  now: Date = new Date(),
+): Promise<TodayActivitiesData> {
+  return fetchCapacityActivitiesForDate(null, now);
 }
