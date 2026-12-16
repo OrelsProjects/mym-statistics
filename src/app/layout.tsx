@@ -13,6 +13,7 @@ import { cn } from "../lib/utils";
 import { Poppins } from "../lib/utils/fontUtils";
 import { SITE_ORIGIN } from "../lib/agentsSeo";
 import { homeOgImage } from "../lib/defaultOg";
+import HomeReturnLink from "../components/homeReturn/HomeReturnLink";
 
 /** Installed-app name and the site name in titles are English "Deep Siam". */
 const APP_NAME = "Deep Siam";
@@ -89,6 +90,7 @@ export default function Layout({ children }: RootLayoutProps) {
         <meta name="theme-color" content="#FFFFFF" />
       </head>
       <body className={cn("!overscroll-none", Poppins.className)}>
+        <HomeReturnLink />
         <StoreProvider>
           <SessionWrapper>
             <ThemeProvider>

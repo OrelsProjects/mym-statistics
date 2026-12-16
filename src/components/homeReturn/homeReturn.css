@@ -1,0 +1,84 @@
+/* "חזרה לעמוד הראשי" bar: in normal flow at the very top, so it never covers page content. */
+.home-return {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  justify-content: flex-start; /* RTL: right side */
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 6px;
+  background: #fbfaf7;
+  border-bottom: 1px solid rgba(15, 76, 92, 0.07);
+  font-family: "Heebo", Arial, sans-serif;
+  direction: rtl;
+}
+
+.home-return-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 14px 5px 16px;
+  border-radius: 999px;
+  background: #e3f5f4;
+  border: 1px solid #cbeae8;
+  color: #0b4f5e;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-return-link:hover {
+  background: #d6efee;
+  border-color: #b9e1df;
+}
+
+.home-return-link:focus-visible {
+  outline: 2px solid #0b7d99;
+  outline-offset: 2px;
+}
+
+.home-return-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+@media (min-width: 768px) {
+  .home-return {
+    padding-inline: 24px;
+  }
+}
+
+/* Full-screen wrappers share the viewport with the bar instead of pushing the page into a scroll. */
+body:has(> .home-return) .h-screen,
+body:has(> .home-return) .h-\[100dvh\] {
+  height: calc(100dvh - var(--home-return-h, 49px)) !important;
+}
+body:has(> .home-return) .min-h-screen,
+body:has(> .home-return) .min-h-\[100dvh\] {
+  min-height: calc(100dvh - var(--home-return-h, 49px)) !important;
+}
+@media (min-width: 768px) {
+  body:has(> .home-return) .md\:h-screen,
+  body:has(> .home-return) .md\:\!h-screen,
+  body:has(> .home-return) .md\:h-\[100vh\] {
+    height: calc(100dvh - var(--home-return-h, 49px)) !important;
+  }
+  body:has(> .home-return) .md\:\!max-h-screen {
+    max-height: calc(100dvh - var(--home-return-h, 49px)) !important;
+  }
+}
+/* The staff shell gets its height inline from HeightProvider (window height), so override it too. */
+body:has(> .home-return) .app-shell {
+  height: calc(100dvh - var(--home-return-h, 49px)) !important;
+  max-height: calc(100dvh - var(--home-return-h, 49px)) !important;
+}
+body:has(> .home-return) main:has(.app-shell),
+body:has(> .home-return) main:has(.app-shell) > .h-full {
+  height: calc(100dvh - var(--home-return-h, 49px)) !important;
+}

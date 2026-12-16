@@ -1,0 +1,31 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Home } from "lucide-react";
+import "./homeReturn.css";
+
+/**
+ * "חזרה לעמוד הראשי": a small link back to the main page (/), at the top of every page.
+ * Not shown on the main page itself, and never on the iPad version (/ipad and below).
+ */
+export function showsHomeReturn(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (path === "/" || path === "/home") return false;
+  if (path === "/ipad" || path.startsWith("/ipad/")) return false;
+  return true;
+}
+
+export default function HomeReturnLink() {
+  const pathname = usePathname();
+  if (!showsHomeReturn(pathname)) return null;
+  return (
+    <div className="home-return" data-testid="home-return">
+      <Link href="/" className="home-return-link" aria-label="חזרה לעמוד הראשי">
+        <Home className="home-return-ico" aria-hidden strokeWidth={1.9} />
+        <span>חזרה לעמוד הראשי</span>
+      </Link>
+    </div>
+  );
+}
