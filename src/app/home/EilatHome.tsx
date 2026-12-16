@@ -237,10 +237,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
           </div>
           <div className="card-body">
             <span className="logo-plate">
-              <span className="emblem">
-                <HouseIcon />
-                <span>לינה באילת</span>
-              </span>
+              <img className="logo" src="/sochnim/deep-tours-logo.svg" alt="דיפ תיירות מדבר וים" width={209} height={116} />
             </span>
             <h3>לינה באילת</h3>
             <ul className="kw">
