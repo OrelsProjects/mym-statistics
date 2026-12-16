@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { addDays, addMonths, addWeeks, isSameMonth } from "date-fns";
-import { ChevronRight, ChevronLeft, Plus, Users, Clock, Cloud, RefreshCw, UserRound } from "lucide-react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { addDays, addMonths, addWeeks, isSameMonth, startOfMonth, startOfWeek } from "date-fns";
+import { ChevronRight, ChevronLeft, Plus, Users, Clock, Cloud, RefreshCw, UserRound, CalendarDays } from "lucide-react";
 import { toast } from "react-toastify";
 import { cn } from "@/lib/utils";
 import { CALENDAR_CATEGORIES } from "@/lib/utils/calendarEvent";
@@ -220,6 +221,13 @@ export default function CalendarPage() {
     setAnchor(t);
     setSelectedKey(toKey(t));
   };
+  const jumpTo = (key: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+    const d = fromKey(key);
+    if (Number.isNaN(d.getTime())) return;
+    setAnchor(d);
+    setSelectedKey(key);
+  };
   const openDay = (key: string) => {
     setSelectedKey(key);
     setAnchor(fromKey(key));
@@ -314,8 +322,8 @@ export default function CalendarPage() {
             </div>
           </div>
 
-          <div className="relative mt-4 flex items-center justify-between gap-3">
-            <div className="flex rounded-full bg-white/10 p-1 ring-1 ring-white/15">
+          <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex shrink-0 rounded-full bg-white/10 p-1 ring-1 ring-white/15">
               {VIEWS.map(v => (
                 <button
                   key={v.key}
@@ -332,7 +340,8 @@ export default function CalendarPage() {
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5 ms-auto">
+              <DateJump value={toKey(anchor)} todayKey={todayKey} onPick={jumpTo} />
               <button onClick={() => move(-1)} aria-label="הקודם" className="rounded-full bg-white/10 p-2 ring-1 ring-white/15 hover:bg-white/20">
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -369,51 +378,73 @@ export default function CalendarPage() {
       </header>
 
       {view === "month" ? (
-        <MonthView
-          anchor={anchor}
-          days={range.days}
-          byDay={byDay}
-          todayKey={todayKey}
-          selectedKey={selectedKey}
-          onSelect={setSelectedKey}
-          onOpenDay={openDay}
-          onOpenEvent={openEvent}
-          onAdd={k => addNew(k)}
-        />
+        <SwipeDays stretch={false} dayKey={`m:${toKey(anchor)}`} onSwipe={move}>
+          <p className="mb-2 px-1 text-center text-xs font-bold text-[#94A3B8] md:hidden">החלק ימינה לחודש הבא · שמאלה לחודש הקודם</p>
+          <MonthView
+            anchor={anchor}
+            days={range.days}
+            byDay={byDay}
+            todayKey={todayKey}
+            selectedKey={selectedKey}
+            onSelect={setSelectedKey}
+            onOpenDay={openDay}
+            onOpenEvent={openEvent}
+            onAdd={k => addNew(k)}
+          />
+        </SwipeDays>
+      ) : view === "week" ? (
+        <>
+          {/* Phone: the same horizontal swipe as day view, one week at a time. */}
+          <SwipeDays className="md:hidden" stretch={false} dayKey={`w:${toKey(anchor)}`} onSwipe={move}>
+            <p className="px-1 text-center text-xs font-bold text-[#94A3B8]">החלק ימינה לשבוע הבא · שמאלה לשבוע הקודם</p>
+            <div className="mt-2 flex flex-col gap-5">
+              {range.days.map(d => (
+                <DayList
+                  key={toKey(d)}
+                  day={d}
+                  events={byDay.get(toKey(d)) ?? []}
+                  now={now}
+                  todayKey={todayKey}
+                  showHeader
+                  onOpenDay={openDay}
+                  onOpenEvent={openEvent}
+                  onAdd={k => addNew(k)}
+                />
+              ))}
+            </div>
+          </SwipeDays>
+          <div className="hidden md:block">
+            <SwipeDays stretch={false} dayKey={`w:${toKey(anchor)}`} onSwipe={move}>
+              <TimeGrid
+                days={range.days}
+                byDay={byDay}
+                now={now}
+                todayKey={todayKey}
+                wide={false}
+                onOpenDay={openDay}
+                onOpenEvent={openEvent}
+                onSlot={(k, t) => addNew(k, t)}
+              />
+            </SwipeDays>
+          </div>
+        </>
       ) : (
         <>
           {/* Phone: full readable lists, nothing clipped. Day view swipes day by day. */}
-          {view === "day" && (
-            <SwipeDays className="md:hidden" dayKey={toKey(anchor)} onSwipe={dir => move(dir)}>
-              <DayList
-                key={toKey(anchor)}
-                day={anchor}
-                events={byDay.get(toKey(anchor)) ?? []}
-                now={now}
-                todayKey={todayKey}
-                showHeader
-                big
-                onOpenDay={openDay}
-                onOpenEvent={openEvent}
-                onAdd={k => addNew(k)}
-              />
-            </SwipeDays>
-          )}
-          <div className={cn("flex flex-col gap-5 md:hidden", view === "day" && "hidden")}>
-            {range.days.map(d => (
-              <DayList
-                key={toKey(d)}
-                day={d}
-                events={byDay.get(toKey(d)) ?? []}
-                now={now}
-                todayKey={todayKey}
-                showHeader={view === "week"}
-                onOpenDay={openDay}
-                onOpenEvent={openEvent}
-                onAdd={k => addNew(k)}
-              />
-            ))}
-          </div>
+          <SwipeDays className="md:hidden" dayKey={toKey(anchor)} onSwipe={move}>
+            <DayList
+              key={toKey(anchor)}
+              day={anchor}
+              events={byDay.get(toKey(anchor)) ?? []}
+              now={now}
+              todayKey={todayKey}
+              showHeader
+              big
+              onOpenDay={openDay}
+              onOpenEvent={openEvent}
+              onAdd={k => addNew(k)}
+            />
+          </SwipeDays>
           {/* Tablet / desktop: time grid */}
           <div className="hidden md:block">
             <TimeGrid
@@ -421,7 +452,7 @@ export default function CalendarPage() {
               byDay={byDay}
               now={now}
               todayKey={todayKey}
-              wide={view === "day"}
+              wide
               onOpenDay={openDay}
               onOpenEvent={openEvent}
               onSlot={(k, t) => addNew(k, t)}
@@ -655,36 +686,47 @@ function AgendaCard({ e, onClick }: { e: CalendarEventDto; onClick: () => void }
 }
 
 /**
- * Horizontal swipe between days on phones. Finger moving right = next day,
- * left = previous day. Mostly-vertical gestures are ignored so the page still
- * scrolls (touch-action: pan-y). The content follows the finger, slides out,
- * and the new day slides in from the other side.
+ * Horizontal swipe between periods. Same direction as day view, on every
+ * screen: finger moving right = next period, left = previous period.
+ * Mostly-vertical gestures are ignored so the page still scrolls
+ * (touch-action: pan-y). The content follows the finger, slides out, and the
+ * new period slides in from the other side.
  */
 function SwipeDays({
-  children, dayKey, onSwipe, className,
+  children, dayKey, onSwipe, className, stretch = true,
 }: {
   children: React.ReactNode;
   dayKey: string;
   onSwipe: (dir: 1 | -1) => void;
   className?: string;
+  /** Day view fills the phone screen. Week and month are already as tall as their content. */
+  stretch?: boolean;
 }) {
   const [dx, setDx] = useState(0);
   const [anim, setAnim] = useState(false);
+  const dxRef = useRef(0);
   const g = useRef<{ x: number; y: number; t: number; lock: "h" | "v" | null } | null>(null);
   const pending = useRef<number | null>(null);
   const busy = useRef(false);
+  const suppressClick = useRef(false);
+  const fill = stretch ? "min-h-[calc(100dvh-22rem)]" : "";
+
+  const setOff = (v: number) => {
+    dxRef.current = v;
+    setDx(v);
+  };
 
   useEffect(() => {
-    // After the day changed: enter from the opposite side, then settle at 0.
+    // After the period changed: enter from the opposite side, then settle at 0.
     if (pending.current === null) return;
     const from = pending.current;
     pending.current = null;
     setAnim(false);
-    setDx(from);
+    setOff(from);
     const id = requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         setAnim(true);
-        setDx(0);
+        setOff(0);
         setTimeout(() => (busy.current = false), 200);
       }),
     );
@@ -706,38 +748,49 @@ function SwipeDays({
     const mx = t.clientX - s.x;
     const my = t.clientY - s.y;
     if (!s.lock && (Math.abs(mx) > 10 || Math.abs(my) > 10)) s.lock = Math.abs(mx) > Math.abs(my) * 1.3 ? "h" : "v";
-    if (s.lock === "h") setDx(mx);
+    if (s.lock === "h") setOff(mx);
   };
   const onEnd = () => {
     const s = g.current;
     g.current = null;
+    const mx = dxRef.current;
     if (!s || s.lock !== "h") return;
-    const v = Math.abs(dx) / Math.max(1, Date.now() - s.t);
-    if (Math.abs(dx) > 70 || (Math.abs(dx) > 30 && v > 0.45)) {
-      const right = dx > 0;
+    const v = Math.abs(mx) / Math.max(1, Date.now() - s.t);
+    if (Math.abs(mx) > 70 || (Math.abs(mx) > 30 && v > 0.45)) {
+      const right = mx > 0;
       const w = width();
       busy.current = true;
+      // A swipe that ends on a day cell must not also select or open it.
+      suppressClick.current = true;
+      window.setTimeout(() => (suppressClick.current = false), 450);
       setAnim(true);
-      setDx(right ? w : -w);
+      setOff(right ? w : -w);
       setTimeout(() => {
         pending.current = right ? -w * 0.6 : w * 0.6;
         onSwipe(right ? 1 : -1);
       }, 170);
     } else {
       setAnim(true);
-      setDx(0);
+      setOff(0);
     }
+  };
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (!suppressClick.current) return;
+    suppressClick.current = false;
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   return (
-    <div className={cn("min-h-[calc(100dvh-22rem)] overflow-x-clip", className)}>
+    <div className={cn(fill, "overflow-x-clip", className)}>
       <div
         data-testid="swipe-days"
         onTouchStart={onStart}
         onTouchMove={onMove}
         onTouchEnd={onEnd}
         onTouchCancel={onEnd}
-        className="min-h-[calc(100dvh-22rem)]"
+        onClickCapture={onClickCapture}
+        className={fill}
         style={{
           transform: `translate3d(${dx}px,0,0)`,
           opacity: 1 - Math.min(0.5, Math.abs(dx) / (width() * 1.6)),
@@ -749,6 +802,159 @@ function SwipeDays({
         {children}
       </div>
     </div>
+  );
+}
+
+/** Header control: pick any date and jump the current day, week, or month to it. */
+function DateJump({ value, todayKey, onPick }: { value: string; todayKey: string; onPick: (key: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [cursor, setCursor] = useState(() => startOfMonth(fromKey(value)));
+  const [box, setBox] = useState<{ top: number; left: number; width: number } | null>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open) setCursor(startOfMonth(fromKey(value)));
+  }, [open, value]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const btn = btnRef.current;
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      const pad = 8;
+      // Phones keep a fixed rail on the physical right. Stay in the content column.
+      const rail = window.innerWidth < 1024 ? 88 : 0;
+      const width = Math.min(320, window.innerWidth - rail - pad * 2);
+      let left = r.right - width;
+      left = Math.max(pad, Math.min(left, window.innerWidth - rail - pad - width));
+      const est = 420;
+      let top = r.bottom + 8;
+      if (top + est > window.innerHeight - pad) top = Math.max(pad, r.top - est - 8);
+      setBox({ top, left, width });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const pick = (key: string) => {
+    onPick(key);
+    setOpen(false);
+  };
+  const y0 = new Date().getFullYear();
+  const years = Array.from(new Set([cursor.getFullYear(), ...Array.from({ length: 21 }, (_, i) => y0 - 10 + i)])).sort((a, b) => a - b);
+  const gridStart = startOfWeek(startOfMonth(cursor), { weekStartsOn: 0 });
+  const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+  const selectCls = "h-9 min-w-0 flex-1 rounded-full bg-[#F1F5F9] px-2 text-sm font-extrabold text-[#0F172A] outline-none ring-1 ring-[#E2E8F0]";
+
+  return (
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-label="בחירת תאריך"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        data-testid="calendar-date-picker"
+        className={cn(
+          "flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-white/15 hover:bg-white/20",
+          open ? "bg-white text-[#070B1A]" : "bg-white/10",
+        )}
+      >
+        <CalendarDays className="h-5 w-5" />
+      </button>
+      {open && box && typeof document !== "undefined" && createPortal(
+        <>
+          <div className="fixed inset-0 z-[80] bg-[#070B1A]/35" onMouseDown={() => setOpen(false)} onTouchStart={() => setOpen(false)} />
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-label="בחירת תאריך"
+            data-testid="calendar-date-panel"
+            dir="rtl"
+            className="fixed z-[81] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-2xl bg-white p-3 font-heebo text-[#0F172A] shadow-[0_16px_50px_rgba(15,23,42,0.28)] ring-1 ring-[#E2E8F0]"
+            style={{ top: box.top, left: box.left, width: box.width }}
+            onMouseDown={e => e.stopPropagation()}
+            onTouchStart={e => e.stopPropagation()}
+          >
+            <div className="mb-2 text-center text-sm font-black">בחירת תאריך</div>
+            <div className="flex items-center gap-1.5">
+              <button type="button" aria-label="חודש קודם" onClick={() => setCursor(c => addMonths(c, -1))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[#0F172A]">
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <select aria-label="חודש" value={cursor.getMonth()} onChange={e => setCursor(new Date(cursor.getFullYear(), Number(e.target.value), 1))} className={selectCls}>
+                {HE_MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}
+              </select>
+              <select aria-label="שנה" value={cursor.getFullYear()} onChange={e => setCursor(new Date(Number(e.target.value), cursor.getMonth(), 1))} className={cn(selectCls, "max-w-[5.5rem] flex-none")}>
+                {years.map(y => <option key={y} value={y}>{y}</option>)}
+              </select>
+              <button type="button" aria-label="חודש הבא" onClick={() => setCursor(c => addMonths(c, 1))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[#0F172A]">
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-2 grid grid-cols-7 text-center text-[11px] font-extrabold text-[#64748B]">
+              {HE_WEEKDAYS_SHORT.map(w => <span key={w} className="py-1">{w}</span>)}
+            </div>
+            <div className="grid grid-cols-7">
+              {cells.map(d => {
+                const k = toKey(d);
+                const inMonth = isSameMonth(d, cursor);
+                const isSel = k === value;
+                const isToday = k === todayKey;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => pick(k)}
+                    aria-label={`${d.getDate()} ב${HE_MONTHS[d.getMonth()]} ${d.getFullYear()}`}
+                    aria-pressed={isSel}
+                    data-testid={`calendar-pick-${k}`}
+                    className="flex items-center justify-center py-0.5"
+                  >
+                    <span
+                      className={cn(
+                        "flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold tabular-nums",
+                        isSel && "rgb-bg text-white shadow-[0_0_12px_rgba(255,23,68,0.4)]",
+                        !isSel && isToday && "text-[#0F172A] ring-2 ring-[#2979FF]",
+                        !isSel && !isToday && inMonth && "text-[#0F172A] hover:bg-[#F1F5F9]",
+                        !isSel && !inMonth && "text-[#CBD5E1]",
+                      )}
+                    >
+                      {d.getDate()}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => pick(todayKey)}
+              data-testid="calendar-date-today"
+              className="mt-2 h-10 w-full rounded-full bg-[#070B1A] text-sm font-extrabold text-white"
+            >
+              היום
+            </button>
+          </div>
+        </>,
+        document.body,
+      )}
+    </>
   );
 }
 
