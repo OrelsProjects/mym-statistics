@@ -102,32 +102,35 @@ function agentText(id: string, prices: Record<string, AgentPriceEntry>) {
 }
 
 /** Sum of agent prices only. A missing agent price is not filled in from the consumer price. */
-export function agentOnlyTotal(items: { id: string }[], prices: Record<string, AgentPriceEntry>) {
+const unitsOf = (i: { qty?: number }) => Math.max(1, i.qty ?? 1);
+
+export function agentOnlyTotal(items: { id: string; qty?: number }[], prices: Record<string, AgentPriceEntry>) {
   let sum = 0;
   let known = 0;
   items.forEach(i => {
     const n = prices[i.id]?.agent;
     if (n == null) return;
-    sum += n;
+    sum += n * unitsOf(i);
     known += 1;
   });
   return { sum, known, unpriced: items.length - known };
 }
 
-export function agentTotalOf(items: { id: string; amount: number | null }[], prices: Record<string, AgentPriceEntry>) {
+export function agentTotalOf(items: { id: string; amount: number | null; qty?: number }[], prices: Record<string, AgentPriceEntry>) {
   let consumerSum = 0, agentSum = 0, consumerPriced = 0, agentKnown = 0;
   items.forEach(i => {
+    const q = unitsOf(i);
     const e = prices[i.id];
     const consumer = e?.consumer ?? i.amount;
     if (consumer != null) {
-      consumerSum += consumer;
+      consumerSum += consumer * q;
       consumerPriced += 1;
     }
     if (e?.agent != null) {
-      agentSum += e.agent;
+      agentSum += e.agent * q;
       agentKnown += 1;
     } else if (consumer != null) {
-      agentSum += consumer;
+      agentSum += consumer * q;
       agentKnown += 1;
     }
   });
@@ -144,6 +147,7 @@ export function AgentProductPrice({
   fallback,
   variant,
   onlyAgent,
+  qty = 1,
 }: {
   itemId: string;
   catalogPrice?: string | null;
@@ -152,13 +156,16 @@ export function AgentProductPrice({
   variant: Variant;
   /** Quote builder: the agent price alone. No consumer price and no strikethrough. */
   onlyAgent?: boolean;
+  /** Units of this line. The shown shekel amount is the unit price times qty. */
+  qty?: number;
 }) {
+  const q = Math.max(1, qty);
   const ap = useAgentPrices();
   if (onlyAgent) {
     if (ap.status === "loading") return <span className="text-[11px] font-semibold text-[#94A3B8]">…</span>;
     if (ap.status === "agent" || ap.status === "staff") {
       const n = ap.prices[itemId]?.agent;
-      const text = n != null ? fmtAgentShekel(n) : "בהצעה";
+      const text = n != null ? fmtAgentShekel(n * q) : "בהצעה";
       return (
         <span className="text-[11px] font-black tabular-nums text-[#C2410C]" dir="ltr" data-testid="agent-price">
           {text}
@@ -166,10 +173,10 @@ export function AgentProductPrice({
       );
     }
   }
-  if (ap.status === "staff") return <StaffPair itemId={itemId} prices={ap.prices} catalogPrice={catalogPrice} level={level} fallback={fallback} variant={variant} />;
-  if (ap.status !== "agent") return <PublicPrice catalogPrice={catalogPrice} level={level} fallback={fallback} variant={variant} />;
-  const consumer = consumerText(itemId, ap.prices, catalogPrice, level, fallback);
-  const agent = agentText(itemId, ap.prices);
+  if (ap.status === "staff" && q <= 1) return <StaffPair itemId={itemId} prices={ap.prices} catalogPrice={catalogPrice} level={level} fallback={fallback} variant={variant} />;
+  if (ap.status !== "agent" && ap.status !== "staff") return <PublicPrice catalogPrice={scalePriceText(catalogPrice, q)} level={level} fallback={fallback} variant={variant} />;
+  const consumer = scalePriceText(consumerText(itemId, ap.prices, catalogPrice, level, fallback), q) ?? null;
+  const agent = scalePriceText(agentText(itemId, ap.prices), q) ?? null;
   return <Pair consumer={consumer} agent={agent} variant={variant} />;
 }
 
@@ -178,6 +185,13 @@ export function shekelsOf(text?: string | null): number | null {
   if (!text) return null;
   const m = text.replace(/\.00$/, "").replace(/[₪,\s]/g, "");
   return /^\d+$/.test(m) ? Number(m) : null;
+}
+
+/** Line total. qty 1 leaves the unit price text untouched. */
+function scalePriceText(text: string | null | undefined, qty: number): string | null | undefined {
+  if (!text || qty <= 1) return text;
+  const n = shekelsOf(text);
+  return n == null ? text : fmtAgentShekel(n * qty);
 }
 
 /** Staff only: the consumer + agent pair, each a tap-to-edit price. Same chips/layout as an agent sees. */
@@ -354,7 +368,7 @@ export function AgentPackageTotal({
   note,
   onlyAgent,
 }: {
-  items: { id: string; amount: number | null }[];
+  items: { id: string; amount: number | null; qty?: number }[];
   note?: string;
   onlyAgent?: boolean;
 }) {
@@ -373,7 +387,7 @@ export function AgentPackageTotal({
     );
   }
   const consumerPriced = items.filter(i => i.amount != null);
-  const consumerSum = consumerPriced.reduce((s, i) => s + (i.amount ?? 0), 0);
+  const consumerSum = consumerPriced.reduce((s, i) => s + (i.amount ?? 0) * unitsOf(i), 0);
   const unpriced = items.length - consumerPriced.length;
   if (!seesAgentPrices(ap)) {
     return (
@@ -409,7 +423,7 @@ export function AgentPackageTotal({
   );
 }
 
-export function AgentTierSum({ items, highlight, onlyAgent }: { items: { id: string; amount: number | null }[]; highlight?: boolean; onlyAgent?: boolean }) {
+export function AgentTierSum({ items, highlight, onlyAgent }: { items: { id: string; amount: number | null; qty?: number }[]; highlight?: boolean; onlyAgent?: boolean }) {
   const ap = useAgentPrices();
   if (onlyAgent && (ap.status === "agent" || ap.status === "staff")) {
     const t = agentOnlyTotal(items, ap.prices);
@@ -423,7 +437,7 @@ export function AgentTierSum({ items, highlight, onlyAgent }: { items: { id: str
     );
   }
   const priced = items.filter(i => i.amount != null);
-  const sum = priced.reduce((s, i) => s + (i.amount ?? 0), 0);
+  const sum = priced.reduce((s, i) => s + (i.amount ?? 0) * unitsOf(i), 0);
   const unpriced = items.length - priced.length;
   if (!seesAgentPrices(ap)) {
     return (

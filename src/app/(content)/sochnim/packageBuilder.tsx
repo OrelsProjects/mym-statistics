@@ -7,7 +7,7 @@ import { ArrowLeftRight, CalendarDays, Check, Copy, ExternalLink, List, Map as M
 import {
   DAYS_CHIPS, HOURS_CHIPS, INTERESTS, KIND_LABEL, PEOPLE_CHIPS, SLOT_ICON, SLOT_LABEL, STARTERS, TIERS, WEATHER_URL, WHO_CHIPS,
   alternativesFor, buildItinerary, buildPackage, decodePackageToken, encodePackageToken, kindOf, monthOf, newNonce, packageQuery,
-  quoteText, seasonNote, seasonOfMonth, suggestFor, summaryText, tiersFrom,
+  quoteText, seasonNote, seasonOfMonth, suggestFor, summaryText, tiersFrom, withQty,
   type PackageItem, type Season, type Starter, type TierKey,
 } from "./packageData";
 import { WISH_ERRORS, WISH_PLACEHOLDER, packageFromWish, parsePackageWish } from "./packageWish";
@@ -557,7 +557,8 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     }
     applyTier(k, false);
   };
-  const plan = useMemo(() => buildItinerary(pkg, { days, hours, season: season?.s }), [pkg, days, hours, season]);
+  const lines = useMemo(() => withQty(pkg, people), [pkg, people]);
+  const plan = useMemo(() => buildItinerary(lines, { days, hours, season: season?.s }), [lines, days, hours, season]);
   const suggestions = useMemo(() => (pkg.length ? suggestFor(pkg, items, focus && pkg.some(p => p.id === focus.id) ? focus : null, 3, who) : []), [pkg, items, focus, who]);
   const noPlace = pkg.filter(i => !i.place);
 
@@ -568,7 +569,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   }, [pkg, nonce, people, dates, days, hours, group, tierLabel]);
 
   const meta = { people, dates, days, hours };
-  const waUrl = link ? `https://wa.me/?text=${encodeURIComponent(summaryText(pkg, { ...meta, url: link }))}` : "";
+  const waUrl = link ? `https://wa.me/?text=${encodeURIComponent(summaryText(lines, { ...meta, url: link }))}` : "";
 
   const copyLink = async () => {
     try {
@@ -581,7 +582,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   };
   const nativeShare = async () => {
     try {
-      await navigator.share({ title: "החבילה שלי באילת", text: summaryText(pkg, meta), url: link });
+      await navigator.share({ title: "החבילה שלי באילת", text: summaryText(lines, meta), url: link });
     } catch {
       /* cancelled */
     }
@@ -721,8 +722,8 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       <div className="flex items-center gap-2 rounded-xl bg-[#F8FAFC] p-1.5 ring-1 ring-[#EEF2F6]">
         {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-lg bg-[#F1F5F9]" />}
         <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col">
-          <span className="break-words text-[13px] font-extrabold leading-snug text-[#0F172A]">{i.name}</span>
-          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="inline" onlyAgent={onlyAgent} />
+          <span className="break-words text-[13px] font-extrabold leading-snug text-[#0F172A]">{i.name}{(i.qty ?? 1) > 1 && <span data-testid="item-qty" className="ms-1 text-[#C2410C]">×{i.qty}</span>}</span>
+          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="inline" onlyAgent={onlyAgent} qty={i.qty} />
         </a>
         {actions(i)}
       </div>
@@ -735,9 +736,9 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
       <article className="flex items-stretch gap-2.5 overflow-hidden rounded-2xl bg-white p-2 shadow-sm ring-1 ring-[#E2E8F0]">
         {i.thumb ? <img src={i.thumb} alt="" loading="lazy" className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-xl object-cover" /> : <span className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-xl bg-[#F1F5F9]" />}
         <a href={`/s/${i.token}`} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
-          <span className="break-words text-sm font-extrabold leading-snug text-[#0F172A]">{i.name}</span>
+          <span className="break-words text-sm font-extrabold leading-snug text-[#0F172A]">{i.name}{(i.qty ?? 1) > 1 && <span data-testid="item-qty" className="ms-1 text-[#C2410C]">×{i.qty}</span>}</span>
           <span className="text-xs font-semibold text-[#94A3B8]">{i.cat}</span>
-          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="stack" onlyAgent={onlyAgent} />
+          <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="stack" onlyAgent={onlyAgent} qty={i.qty} />
         </a>
         {actions(i)}
       </article>
@@ -960,7 +961,7 @@ function ItemNote({ value, onChange }: { value: string; onChange: (v: string) =>
                         style={on ? { background: "#c2410c" } : undefined}
                       >
                         <span className="text-sm font-black">{t.icon} {t.label}</span>
-                        <AgentTierSum items={tiers[t.key]} highlight={on} onlyAgent={onlyAgent} />
+                        <AgentTierSum items={withQty(tiers[t.key], people)} highlight={on} onlyAgent={onlyAgent} />
                       </button>
                     );
                   })}
@@ -1034,7 +1035,7 @@ function ItemNote({ value, onChange }: { value: string; onChange: (v: string) =>
               </div>
             )}
 
-            {view === "list" && <div className="flex flex-col gap-2.5" data-testid="list">{pkg.map(i => card(i))}</div>}
+            {view === "list" && <div className="flex flex-col gap-2.5" data-testid="list">{lines.map(i => card(i))}</div>}
 
             {view === "map" && (
               <div className="flex flex-col gap-2" data-testid="map-view">
@@ -1072,11 +1073,11 @@ function ItemNote({ value, onChange }: { value: string; onChange: (v: string) =>
               </div>
             )}
 
-            <AgentPackageTotal items={pkg} note={onlyAgent ? "הסכום הוא סכום מחירי הסוכן בלבד. פריט בלי מחיר סוכן לא נכנס לסכום." : PRICE_NOTE} onlyAgent={onlyAgent} />
+            <AgentPackageTotal items={lines} note={onlyAgent ? "הסכום הוא סכום מחירי הסוכן בלבד. פריט בלי מחיר סוכן לא נכנס לסכום." : PRICE_NOTE} onlyAgent={onlyAgent} />
 
             {pkg.length > 0 && (
               <WhatsAppQuoteButton
-                text={quoteText(pkg, {
+                text={quoteText(lines, {
                   group,
                   tier: tierLabel,
                   people,

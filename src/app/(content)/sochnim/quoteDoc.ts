@@ -3,7 +3,7 @@
  * Prices = the public (consumer) prices shown on the site, or - for a valid agent code, resolved on the server - that code's price list. Unpriced items = "בהצעה".
  */
 import { splitBidi } from "@/lib/quoteBidi";
-import { SLOT_LABEL, buildItinerary, fmtShekel, totalOf, type PackageItem, type Season } from "./packageData";
+import { SLOT_LABEL, buildItinerary, fmtShekel, totalOf, withQty, type PackageItem, type Season } from "./packageData";
 
 export interface QuoteInput {
   items: PackageItem[];
@@ -34,13 +34,16 @@ export interface QuoteData {
 }
 
 export function quoteData(q: QuoteInput): QuoteData {
+  const items = withQty(q.items, q.meta.people);
   const amountOf = (i: PackageItem): number | null => {
     if (q.prices && Object.prototype.hasOwnProperty.call(q.prices, i.id)) return q.prices[i.id] ?? null;
     return q.strictPrices ? null : i.amount;
   };
   const priceOf = (i: PackageItem) => {
-    const a = amountOf(i);
-    return a != null ? fmtShekel(a) : "בהצעה";
+    const unit = amountOf(i);
+    const qty = Math.max(1, i.qty ?? 1);
+    if (unit == null) return qty > 1 ? `בהצעה × ${qty}` : "בהצעה";
+    return qty > 1 ? `${fmtShekel(unit)} × ${qty} = ${fmtShekel(unit * qty)}` : fmtShekel(unit);
   };
   const rowFor = (i: PackageItem, label?: string): QuoteRow => ({
     label,
@@ -62,7 +65,7 @@ export function quoteData(q: QuoteInput): QuoteData {
   if (q.agent.phone) agent.push(["טלפון", q.agent.phone]);
   if (q.agent.email) agent.push(["אימייל", q.agent.email]);
 
-  const plan = buildItinerary(q.items, { days: m.days, hours: m.hours, season: m.season ?? null });
+  const plan = buildItinerary(items, { days: m.days, hours: m.hours, season: m.season ?? null });
   const sections: QuoteData["sections"] = [];
   if (plan.stay.length) sections.push({ title: "לינה", rows: plan.stay.map(i => rowFor(i)) });
   plan.days.forEach(d => {
@@ -72,7 +75,7 @@ export function quoteData(q: QuoteInput): QuoteData {
   });
   if (plan.extra.length) sections.push({ title: "תוספות ופריטים לבחירה", rows: plan.extra.map(i => rowFor(i)) });
 
-  const t = totalOf(q.items.map(i => ({ ...i, amount: amountOf(i) })));
+  const t = totalOf(items.map(i => ({ ...i, amount: amountOf(i) })));
   return {
     title: "הצעת מחיר לחבילת חופשה באילת",
     brand: "Deep Siam · אתר הסוכנים · www.0542444505.com",
@@ -81,7 +84,7 @@ export function quoteData(q: QuoteInput): QuoteData {
     meta,
     sections,
     total: fmtShekel(t.sum),
-    totalNote: `סה״כ מחירים קבועים${q.priceNote ? "" : " מהאתר"} (${t.priced} מתוך ${q.items.length} פריטים)${t.unpriced ? `, ועוד ${t.unpriced} פריטים שמחירם בהצעה` : ""}`,
+    totalNote: `סה״כ מחירים קבועים${q.priceNote ? "" : " מהאתר"} (${t.priced} מתוך ${items.length} פריטים)${t.unpriced ? `, ועוד ${t.unpriced} פריטים שמחירם בהצעה` : ""}`,
     link: q.link,
     notes: [
       q.priceNote ?? "המחירים כפי שמופיעים כיום בעמודי המוצרים באתר (לאדם, ליחידה או לקבוצה, לפי הפירוט בכל מוצר).",

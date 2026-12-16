@@ -4,7 +4,7 @@ import Logger from "../../../loggerServer";
 import { requireOwner } from "../_utils/requireOwner";
 import { LIST_NAMES, applyConsumerPrices, listPrices, normCode, type ListNo } from "@/lib/catalogPrices/server";
 import { visiblePackageItems } from "@/lib/removedCatalogItems.server";
-import { decodePackageToken, monthOf, seasonOfMonth, totalOf } from "@/app/(content)/sochnim/packageData";
+import { decodePackageToken, monthOf, seasonOfMonth, totalOf, withQty } from "@/app/(content)/sochnim/packageData";
 import { fileName, makeDocx, makePdf, quoteData } from "@/app/(content)/sochnim/quoteDoc";
 
 export const dynamic = "force-dynamic";
@@ -73,9 +73,14 @@ export async function POST(req: NextRequest) {
       const v = notesIn[id];
       return typeof v === "string" ? v.trim().slice(0, 500) : "";
     };
-    const prices = await listPrices(list, pkg.items.map(i => i.id));
-    const amountOf = (i: (typeof pkg.items)[number]) => (pc && typedCode ? (prices[i.id] ?? null) : (prices[i.id] ?? i.amount));
-    const t = totalOf(pkg.items.map(i => ({ ...i, amount: amountOf(i) })));
+    const items = withQty(pkg.items, pkg.people);
+    const prices = await listPrices(list, items.map(i => i.id));
+    const amountOf = (i: (typeof items)[number]) => (pc && typedCode ? (prices[i.id] ?? null) : (prices[i.id] ?? i.amount));
+    const linePrice = (i: (typeof items)[number]) => {
+      const unit = amountOf(i);
+      return unit == null ? null : unit * Math.max(1, i.qty ?? 1);
+    };
+    const t = totalOf(items.map(i => ({ ...i, amount: amountOf(i) })));
     const row = await prisma.packageQuote.create({
       data: {
         agentName,
@@ -89,9 +94,9 @@ export async function POST(req: NextRequest) {
         dates: q("d"),
         days: q("y"),
         hours: q("h"),
-        itemCount: pkg.items.length,
+        itemCount: items.length,
         totalFixed: t.sum,
-        items: pkg.items.map(i => ({ id: i.id, name: i.name, price: amountOf(i), token: i.token, note: noteOf(i.id) })),
+        items: items.map(i => ({ id: i.id, name: i.name, price: linePrice(i), qty: i.qty ?? 1, token: i.token, note: noteOf(i.id) })),
         agentCode,
         requesterType,
         priceList: list,
@@ -100,7 +105,7 @@ export async function POST(req: NextRequest) {
     });
     const meta = { group: q("g"), tier: q("t"), people: pkg.people, dates: q("d"), days: q("y"), hours: q("h") };
     const data = quoteData({
-      items: pkg.items,
+      items,
       agent: { name: agentName, phone: agentPhone ?? undefined, email: agentEmail ?? undefined },
       meta: { ...meta, season: seasonOfMonth(monthOf(meta.dates).month) },
       link: `https://www.0542444505.com${url.pathname}${url.search}`,

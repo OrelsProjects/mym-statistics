@@ -52,4 +52,10 @@ test("agentTotalOf falls back to consumer when agent price is missing", () => {
   assert.equal(t.consumerSum, 150);
   assert.equal(t.agentSum, 120); // 70 + fallback 50
   assert.equal(t.unpriced, 1);
+  const scaled = agentTotalOf(
+    [{ id: "a", amount: 100, qty: 6 }, { id: "b", amount: 400, qty: 1 }],
+    { a: { consumer: 100, agent: 70 }, b: { consumer: 400, agent: 300 } },
+  );
+  assert.equal(scaled.consumerSum, 100 * 6 + 400);
+  assert.equal(scaled.agentSum, 70 * 6 + 300);
 });

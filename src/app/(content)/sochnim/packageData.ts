@@ -28,6 +28,8 @@ export interface PackageItem {
   place?: string | null;
   /** preferred time of day: m morning, n noon, e evening, stay = lodging */
   slot?: Slot;
+  /** units in this package. 1 when the headcount is unknown. Lodging stays 1; a jeep is one per 7 people; everything else is one per person. */
+  qty?: number;
 }
 export type Slot = "m" | "n" | "e" | "stay";
 
@@ -69,7 +71,41 @@ export const fmtShekel = (n: number) => "₪" + Math.round(n).toLocaleString("en
 
 export function totalOf(items: PackageItem[]) {
   const priced = items.filter(i => i.amount != null);
-  return { sum: priced.reduce((s, i) => s + (i.amount ?? 0), 0), priced: priced.length, unpriced: items.length - priced.length };
+  const units = (i: PackageItem) => Math.max(1, i.qty ?? 1);
+  return { sum: priced.reduce((s, i) => s + (i.amount ?? 0) * units(i), 0), priced: priced.length, unpriced: items.length - priced.length };
+}
+
+/** An exact headcount ("6", "8"). Ranges ("6–10", "20 ומעלה") and an empty answer are not a known number. */
+export function headcount(people: string | null | undefined): number | null {
+  const t = (people ?? "").trim();
+  if (!/^\d{1,4}$/.test(t)) return null;
+  const n = Number(t);
+  return n >= 1 && n <= 9999 ? n : null;
+}
+
+const flatName = (s: string) => s.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
+
+/** A jeep is priced per vehicle: one jeep seats up to 7 people. */
+export function isJeepItem(item: { name: string }): boolean {
+  return /גיפ|jeep/.test(flatName(item.name));
+}
+
+/** A lodging line is one unit for the whole group, not one per person. */
+export function isLodgingItem(item: { interests?: string[]; slot?: string | null }): boolean {
+  return item.slot === "stay" || !!item.interests?.includes("lodging");
+}
+
+/** Units of one catalog line for a known headcount. Unknown headcount stays 1, so a package with no number is unchanged. */
+export function itemQty(item: { name: string; interests?: string[]; slot?: string | null }, people: string | null | undefined): number {
+  const n = headcount(people);
+  if (n == null) return 1;
+  if (isJeepItem(item)) return Math.ceil(n / 7);
+  if (isLodgingItem(item)) return 1;
+  return n;
+}
+
+export function withQty<T extends { name: string; interests?: string[]; slot?: string | null }>(items: T[], people: string | null | undefined): T[] {
+  return items.map(i => ({ ...i, qty: itemQty(i, people) }));
 }
 
 export const DAYS_CHIPS = [
@@ -224,7 +260,12 @@ export function summaryText(items: PackageItem[], opts: { people?: string | null
   if (opts.days) lines.push(`📆 משך החבילה: ${opts.days}`);
   if (opts.hours) lines.push(`⏰ שעות ביום: ${opts.hours}`);
   if (opts.people || opts.dates || opts.days || opts.hours) lines.push("");
-  items.forEach(i => lines.push(`• ${i.name}${i.price ? ` – ${i.price.replace(/\.00$/, "")}` : i.level ? ` – ${i.level}` : ""}`));
+  items.forEach(i => {
+    const q = Math.max(1, i.qty ?? 1);
+    if (i.amount != null && q > 1) lines.push(`• ${i.name} – ${fmtShekel(i.amount)} × ${q} = ${fmtShekel(i.amount * q)}`);
+    else if (q > 1) lines.push(`• ${i.name}${i.price ? ` – ${i.price.replace(/\.00$/, "")} × ${q}` : i.level ? ` – ${i.level} × ${q}` : ` × ${q}`}`);
+    else lines.push(`• ${i.name}${i.price ? ` – ${i.price.replace(/\.00$/, "")}` : i.level ? ` – ${i.level}` : ""}`);
+  });
   lines.push("");
   if (t.priced) lines.push(`סה״כ (מחירים כפי שמופיעים באתר): ${fmtShekel(t.sum)}${t.unpriced ? ` + ${t.unpriced} פריטים ללא מחיר קבוע` : ""}`);
   if (opts.url) lines.push("", opts.url);
@@ -423,6 +464,15 @@ export const STARTERS: Starter[] = [
 import { isolateLtr } from "@/lib/quoteBidi";
 
 export const QUOTE_PHONE = "972542444505";
+
+/** "₪100 × 6 = ₪600" when the line has a unit price and more than one unit. Other text stays, with "× N" appended. */
+function pricedByQty(raw: string, qty: number, unit?: number | null): string {
+  if (!raw || qty <= 1) return raw;
+  const n = unit != null ? unit : (/^[₪\d,\s.]+$/.test(raw.trim()) ? parseAmount(raw) : null);
+  if (n == null) return `${raw} × ${qty}`;
+  return `${fmtShekel(n)} × ${qty} = ${fmtShekel(n * qty)}`;
+}
+
 export function quoteText(items: PackageItem[], o: { group?: string | null; tier?: string | null; people?: string | null; dates?: string | null; days?: string | null; hours?: string | null; url?: string; notes?: Record<string, string>; priceText?: (i: PackageItem) => string }): string {
   const lines = ["שלום איציק, אשמח לקבל הצעת מחיר לחבילה שהרכבתי באתר 🌴", ""];
   if (o.group) lines.push(`🧭 סוג הקבוצה: ${o.group}`);
@@ -433,7 +483,9 @@ export function quoteText(items: PackageItem[], o: { group?: string | null; tier
   if (o.hours) lines.push(`⏰ שעות ביום: ${o.hours}`);
   lines.push("", "הפריטים:");
   items.forEach((i, n) => {
-    const price = o.priceText ? o.priceText(i) : i.price ? i.price.replace(/\.00$/, "") : i.level || "";
+    const q = Math.max(1, i.qty ?? 1);
+    const raw = o.priceText ? o.priceText(i) : i.price ? i.price.replace(/\.00$/, "") : i.level || "";
+    const price = pricedByQty(raw, q, o.priceText ? null : i.amount);
     lines.push(`${n + 1}. ${i.name}${price ? ` – ${price}` : ""}`);
     const note = o.notes?.[i.id]?.trim();
     if (note) lines.push(`   הערות פריט: ${note}`);

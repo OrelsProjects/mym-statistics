@@ -11,6 +11,7 @@ import {
   decodePackageToken,
   quoteText,
   summaryText,
+  withQty,
 } from "@/app/(content)/sochnim/packageData";
 import { homeOgImage } from "@/lib/defaultOg";
 
@@ -65,7 +66,8 @@ export default async function SharedPackagePage({
   const hours = clip(searchParams.h);
   const group = clip(searchParams.g);
   const tier = clip(searchParams.t);
-  const text = summaryText(f.items, { people: f.people, dates, days, hours });
+  const lines = withQty(f.items, f.people);
+  const text = summaryText(lines, { people: f.people, dates, days, hours });
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">
@@ -109,7 +111,7 @@ export default async function SharedPackagePage({
             )}
           </div>
         )}
-        {f.items.map(i => (
+        {lines.map(i => (
           <a
             key={i.id}
             href={`/s/${i.token}`}
@@ -126,20 +128,20 @@ export default async function SharedPackagePage({
             )}
             <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
               <span className="break-words text-base font-extrabold leading-snug text-[#0F172A]">
-                {i.name}
+                {i.name}{(i.qty ?? 1) > 1 && <span className="ms-1 text-[#C2410C]">×{i.qty}</span>}
               </span>
               <span className="text-xs font-semibold text-[#94A3B8]">
                 {i.cat}
               </span>
-              <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="stack" />
+              <AgentProductPrice itemId={i.id} catalogPrice={i.price} level={i.level} fallback="מחיר לפי פנייה" variant="stack" qty={i.qty} />
             </span>
           </a>
         ))}
         <AgentPackageTotal
-          items={f.items}
+          items={lines}
           note={"המחירים כפי שמופיעים בעמוד כל מוצר (לאדם, ליחידה או לקבוצה, לפי הפירוט שבו). מוצרים ללא מחיר קבוע לא נכללים בסכום."}
         />
-        <WhatsAppQuoteButton text={quoteText(f.items, { group, tier, people: f.people, dates, days, hours })} />
+        <WhatsAppQuoteButton text={quoteText(lines, { group, tier, people: f.people, dates, days, hours })} />
         <a
           href={`https://wa.me/?text=${encodeURIComponent(text)}`}
           className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-base font-extrabold text-white"
