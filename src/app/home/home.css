@@ -1066,6 +1066,11 @@ body:has(.eilat360) {
     width: auto;
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
+  /* Tall phones (e.g. 430x932, 460x1000): the open panel's lower edge reached the
+     diving card's "כניסה לאתר הצלילה" link (top ~842px). Keep the panel bottom above it. */
+  .eilat360 .wc.is-open {
+    bottom: max(calc(76px + env(safe-area-inset-bottom, 0px)), calc(100dvh - 826px));
+  }
   .eilat360 .wc.is-open {
     max-height: calc(50dvh - 84px);
   }
