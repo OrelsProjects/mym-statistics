@@ -129,7 +129,12 @@ async function postCompletion(
     }),
     signal: AbortSignal.timeout(20_000),
   });
-  if (!response.ok) return null;
+  if (!response.ok) {
+    const detail = (await response.text().catch(() => "")).slice(0, 300).replace(/eyJ[A-Za-z0-9_.-]+/g, "[token]");
+    llmDebug.status = response.status;
+    llmDebug.detail = detail;
+    return null;
+  }
   const payload = (await response.json()) as { choices?: Array<{ message?: CompletionMessage }> };
   return payload.choices?.[0]?.message ?? null;
 }
@@ -145,6 +150,7 @@ function toolCallsOf(message: CompletionMessage): ToolCall[] {
 }
 
 export type LlmResult = { text: string; usedTool: boolean; toolFailed: boolean };
+export const llmDebug: { status?: number; detail?: string; note?: string } = {};
 
 export async function completeWithLlm(
   history: ChatTurn[],

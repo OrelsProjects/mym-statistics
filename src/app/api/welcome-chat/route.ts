@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { CANNOT_CONFIRM } from "@/lib/welcomeChat/copy";
-import { completeWithLlm, llmProvider } from "@/lib/welcomeChat/llm";
+import { completeWithLlm, llmDebug, llmProvider } from "@/lib/welcomeChat/llm";
 import { lookupPublicAvailability } from "@/lib/welcomeChat/publicAvailability";
 import { answerWelcome, asksAvailability, threeDayActivity, type ChatTurn } from "@/lib/welcomeChat/reply";
 
@@ -80,5 +80,6 @@ export async function POST(request: Request) {
     }
   }
   const reply = await answerWelcome(turns, lookupPublicAvailability, now);
-  return NextResponse.json({ reply, engine: "rules" }, { headers: NO_STORE });
+  const debug = request.headers.get("x-wc-debug") === "1" ? { oidc: Boolean(oidcToken), provider: llmProvider(oidcToken), ...llmDebug } : {};
+  return NextResponse.json({ reply, engine: "rules", ...debug }, { headers: NO_STORE });
 }
