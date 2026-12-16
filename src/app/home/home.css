@@ -1254,3 +1254,32 @@ body:has(.eilat360) {
 @media (min-width: 821px) and (max-width: 1000px) {
   .eilat360 .links { display: none; }
 }
+
+/* Chat position with four category cards (t1777u): the open chat must not cover a card's entry button,
+   on load or after scrolling. Position only; size and design unchanged. */
+@media (min-width: 768px) {
+  /* iPad landscape / desktop: keep the open panel's lower edge above the card entry buttons
+     at the bottom of the page (~858px on 1024 tall, ~780px on 900 tall). */
+  .eilat360 .wc.is-open {
+    bottom: max(24px, calc(100dvh - 720px));
+  }
+}
+@media (min-width: 900px) and (max-width: 1180px) and (orientation: portrait) {
+  /* iPad Pro 12.9 portrait: the entry buttons of the lower row sit at ~1181-1227px. */
+  .eilat360 .wc.is-open {
+    bottom: max(24px, calc(100dvh - 1170px));
+  }
+}
+@media (max-width: 767px) {
+  /* Scrolled to the bottom, the last card's entry button ("לציוד הצלילה") ended behind the open panel.
+     Extra space below the content lets it scroll up above the panel. */
+  body:has(.eilat360 .wc.is-open) .eilat360 .contact {
+    padding-bottom: 260px;
+  }
+}
+@media (min-width: 768px) {
+  /* Let the page scroll far enough that the last row's entry buttons end above the open panel. */
+  body:has(.eilat360 .wc.is-open) .eilat360 .contact {
+    padding-bottom: 640px;
+  }
+}

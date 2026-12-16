@@ -73,6 +73,8 @@ export function courseOfTitle(raw: string): { course: Course; full: boolean; eng
 
 /* ---------------- iCalendar parsing ---------------- */
 
+export const COURSES_FOR_BOOKING: Course[] = COURSES;
+
 type Prop = { name: string; params: Record<string, string>; value: string };
 type Event = { props: Prop[] };
 

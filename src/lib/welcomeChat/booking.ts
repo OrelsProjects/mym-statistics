@@ -119,12 +119,21 @@ export function bookablesIn(text: string): Bookable[] {
   return found;
 }
 
+export function bookingLinkForCourse(key: string): Bookable | null {
+  const map: Record<string, string> = {
+    deep: "6b9763fd", nav: "95f00133", buoyancy: "43a3c0bc", wreck: "d6a57f8a", night: "43f14763", rescue: "87fe368e",
+    scooter: "d82a7f15", search: "165ab601", sidemount: "538163f9", ow12: "d0cfa687", ow1: "17f709fc", ow2: "0d5d7e13", ccr: "17af3ab2",
+    drysuit: "c973f598", nitrox: "5c620fbf", dm: "71349145", ai: "1ab21a8e", idc: "5840c4fd",
+  };
+  return map[key] ? dsBookable(map[key]) : null;
+}
+
 const YES = /^(?:כן|בטח|בוודאי|ודאי|אשמח|רוצה|רוצים|מעניין|יאללה|סבבה|אוקיי|אוקי|ok|okay|yes|בשמחה|כמובן|נשמח|אני רוצה|אפשר להזמין|להזמין)(?![א-ת])/i;
 const NO = /^(?:לא|no)(?![א-ת])/i;
 
 export function isYes(text: string): boolean {
   const t = norm(text);
-  return t.length <= 60 && YES.test(t) && !NO.test(t);
+  return t.length <= 60 && YES.test(t) && !NO.test(t) && !/\d/.test(t);
 }
 
 function offeredBooking(reply: string): boolean {

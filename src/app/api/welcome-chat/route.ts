@@ -5,6 +5,8 @@ import { lookupPublicAvailability } from "@/lib/welcomeChat/publicAvailability";
 import { answerWelcome, asksAvailability, threeDayActivity, type ChatTurn } from "@/lib/welcomeChat/reply";
 import { answerCourseDates, courseDateQuestion } from "@/lib/welcomeChat/courseCalendar";
 import { bookingFollowUp, withBookingOffer } from "@/lib/welcomeChat/booking";
+import { detailAnswer } from "@/lib/welcomeChat/details";
+import { courseRequestAnswer } from "@/lib/welcomeChat/courseRequest";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -54,6 +56,10 @@ function claimsSpace(text: string): boolean {
   return /יש מקום|נותר/.test(text);
 }
 
+function needsAvailabilityWords(text: string): boolean {
+  return /יש מקום|פנוי|זמינ/.test(text);
+}
+
 export async function POST(request: Request) {
   const oidcToken = request.headers.get("x-vercel-oidc-token");
   if (!allowed(clientKey(request))) {
@@ -75,11 +81,20 @@ export async function POST(request: Request) {
     const reply = await answerWelcome(turns, lookupPublicAvailability, now);
     return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "rules" }, { headers: NO_STORE });
   }
+  // Course requests with a date or booking intent, checked against the course calendar.
+  const courseRequest = await courseRequestAnswer(turns, now);
+  if (courseRequest) return NextResponse.json({ reply: withBookingOffer(courseRequest, turns), engine: "rules" }, { headers: NO_STORE });
   // Course and specialty dates are answered straight from the club course calendar, with the real dates.
   const courseQuestion = courseDateQuestion(turns);
   if (courseQuestion) {
     const reply = await answerCourseDates(courseQuestion, now);
     return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "rules" }, { headers: NO_STORE });
+  }
+  // Detail questions (dives, duration, prerequisites, what's included, age) are quoted straight from the site page.
+  const lastUser = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
+  const detail = detailAnswer(lastUser);
+  if (detail && !needsAvailabilityWords(lastUser)) {
+    return NextResponse.json({ reply: withBookingOffer(detail.text, turns), engine: "rules" }, { headers: NO_STORE });
   }
   const needsLookup = asksAvailability(turns, now);
   if (llmProvider(oidcToken)) {
