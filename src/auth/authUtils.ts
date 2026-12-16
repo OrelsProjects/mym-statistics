@@ -7,6 +7,7 @@ import { hash } from "bcrypt";
 import { cookies } from "next/headers";
 import { isOwnerEmail } from "@/app/api/_utils/requireOwner";
 import { decideSignIn, staffUserIdForSession, SIGN_IN_DENIED_PATH } from "./signInAccess";
+import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
 import { InvalidCredentialsError } from "../models/errors/InvalidCredentialsError";
 import { UnknownUserError } from "../models/errors/UnknownUserError";
 import UserAlreadyExistsError from "../models/errors/UserAlreadyExistsError";
@@ -43,12 +44,21 @@ export const getSession = async ({
     select: { id: true, email: true },
   });
 
+  const messagesAdmin =
+    (await isMessagesEmail(session.user?.email, { fresh: true })) ||
+    (await isMessagesEmail(appUser?.email, { fresh: true }));
+
   return {
     ...session,
     user: {
       ...session.user,
-      // only the owner receives a staff userId; existing non-owner app_users rows stay in the DB unused
-      userId: staffUserIdForSession({ email: session.user?.email, appUserEmail: appUser?.email, appUserId: appUser?.id }),
+      // owner, and emails Itzik put on the messages allowlist. Other app_users rows stay unused.
+      userId: staffUserIdForSession({
+        email: session.user?.email,
+        appUserEmail: appUser?.email,
+        appUserId: appUser?.id,
+        messagesAdmin,
+      }),
     },
   };
 };
@@ -80,19 +90,20 @@ async function hasAgentRecord(email: string) {
 
 /**
  * NextAuth signIn callback. Returns true to allow, or a URL to deny and show "אין הרשאה".
- * Only the owner (isOwnerEmail) may be created/linked as staff. Agents keep a non-staff session.
- * Everyone else is rejected. No app_users rows are deleted.
+ * The owner and any email on the messages allowlist are linked as staff. Agents keep a non-staff session.
+ * Everyone else is rejected. No app_users rows are deleted, and this never edits another user's row.
  */
 export const signIn = async (session: any) => {
   const email = session?.user?.email as string | undefined;
   try {
     const agentLogin = isAgentLogin();
-    const agentRecord = !isOwnerEmail(email) && !!email && (await hasAgentRecord(email));
-    const decision = decideSignIn({ email, agentLogin, agentRecord });
+    const messagesAdmin = !!email && (await isMessagesEmail(email, { fresh: true }));
+    const agentRecord = !isOwnerEmail(email) && !messagesAdmin && !!email && (await hasAgentRecord(email));
+    const decision = decideSignIn({ email, agentLogin, agentRecord, messagesAdmin });
     if (decision === "deny") return SIGN_IN_DENIED_PATH;
     if (decision === "agent") return true;
 
-    // owner: link or create the app_users row so the session can carry a staff userId
+    // owner or messages-allowlisted admin: link or create this email's app_users row so the session can carry a staff userId
     let userInDB = await prisma.appUser.findFirst({
       where: { webUserId: session.user.id },
     });

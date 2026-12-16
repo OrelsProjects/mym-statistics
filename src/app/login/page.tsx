@@ -13,7 +13,7 @@ function DeniedBanner() {
   return (
     <div className="mb-4 rounded-xl bg-[#FEF2F2] p-4 text-right ring-1 ring-[#FECACA]" dir="rtl" role="alert" data-testid="login-denied">
       <p className="text-lg font-black text-[#991B1B]">אין הרשאה</p>
-      <p className="mt-1 text-sm font-semibold text-[#7F1D1D]">התחברות למסכי הניהול פתוחה למנהל האתר בלבד.</p>
+      <p className="mt-1 text-sm font-semibold text-[#7F1D1D]">התחברות למסכי הניהול פתוחה למנהל האתר ולמיילים שהוא אישר להודעות.</p>
     </div>
   );
 }

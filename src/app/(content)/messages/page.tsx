@@ -15,7 +15,9 @@ export default async function MessagesGate() {
   const appUser = session.user.userId
     ? await prisma.appUser.findUnique({ where: { id: session.user.userId }, select: { email: true } })
     : null;
-  const allowed = (await isMessagesEmail(fromSession)) || (await isMessagesEmail(appUser?.email));
+  const allowed =
+    (await isMessagesEmail(fromSession, { fresh: true })) ||
+    (await isMessagesEmail(appUser?.email, { fresh: true }));
   if (!allowed) return <MessagesNoAccess />;
   return <MessagePage />;
 }

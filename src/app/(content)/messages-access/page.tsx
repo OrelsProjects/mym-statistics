@@ -68,7 +68,7 @@ export default function MessagesAccessPage() {
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-16 pt-4" dir="rtl">
       <h1 className="text-2xl font-black text-[#0F172A]">הרשאות הודעות</h1>
       <p className="text-sm font-semibold leading-relaxed text-[#64748B]">
-        רק המיילים ברשימה הזאת יכולים להיכנס לעמוד ההודעות ולראות את תוכן ההודעות. הסרה חוסמת כניסה, בלי למחוק את המשתמש.
+        רק המיילים ברשימה הזאת יכולים להתחבר עם Google ולהיכנס לעמוד ההודעות. רק בעל האתר יכול להוסיף או להסיר. הסרה חוסמת כניסה, בלי למחוק את המשתמש.
       </p>
       {error === "forbidden" && <p className="rounded-xl bg-[#FEF2F2] p-3 text-sm font-bold text-[#B91C1C]">המסך הזה זמין רק לבעל האתר.</p>}
       {error === "load" && <p className="rounded-xl bg-[#FEF2F2] p-3 text-sm font-bold text-[#B91C1C]">לא הצלחתי לטעון את הרשימה.</p>}

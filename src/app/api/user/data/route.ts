@@ -15,7 +15,10 @@ export async function GET(req: NextRequest): Promise<any> {
   const appUser = session.user?.userId
     ? await prisma.appUser.findUnique({ where: { id: session.user.userId }, select: { email: true } })
     : null;
-  if (!(await isMessagesEmail(fromSession)) && !(await isMessagesEmail(appUser?.email))) {
+  if (
+    !(await isMessagesEmail(fromSession, { fresh: true })) &&
+    !(await isMessagesEmail(appUser?.email, { fresh: true }))
+  ) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

@@ -26,9 +26,9 @@ export function invalidateMessagesAllowlistCache() {
   cache = null;
 }
 
-/** OWNER_EMAILS ∪ messages_allowlist. */
-export async function messagesEmails(): Promise<Set<string>> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.emails;
+/** OWNER_EMAILS ∪ messages_allowlist. Pass fresh on sign-in so a grant applies on the next Google login. */
+export async function messagesEmails(opts?: { fresh?: boolean }): Promise<Set<string>> {
+  if (!opts?.fresh && cache && Date.now() - cache.at < TTL_MS) return cache.emails;
   const emails = new Set<string>(ownerEmails());
   try {
     const rows = await prisma.messagesAllowlist.findMany({ select: { email: true } });
@@ -43,8 +43,8 @@ export async function messagesEmails(): Promise<Set<string>> {
   }
 }
 
-export async function isMessagesEmail(email?: string | null): Promise<boolean> {
+export async function isMessagesEmail(email?: string | null, opts?: { fresh?: boolean }): Promise<boolean> {
   const n = normalizeEmail(email);
   if (!n) return false;
-  return (await messagesEmails()).has(n);
+  return (await messagesEmails(opts)).has(n);
 }
