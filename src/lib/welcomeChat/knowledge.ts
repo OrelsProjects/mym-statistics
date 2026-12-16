@@ -12,10 +12,20 @@
 import {
   PRODUCTS as DS_PRODUCTS,
   CATALOG as DS_CATALOG,
+  HOME_SEO as DS_HOME_SEO,
   discountPriceOf,
   fmtDiscountPrice,
 } from "@/app/(content)/deepsiam/catalog";
-import { PRODUCTS as ATTRACTION_PRODUCTS, INFO, CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
+// Original published product texts (copied from the catalog before the SEO rewrite replaces them in memory).
+import dsRaw from "./data/deepsiamOriginalText.json";
+import { courseFactsOf } from "@/app/(content)/deepsiam/CourseFacts";
+import {
+  PRODUCTS as ATTRACTION_PRODUCTS,
+  INFO,
+  CATALOG as AT_CATALOG,
+  HOME_SEO as AT_HOME_SEO,
+  CATALOG_SHARE_TOKEN,
+} from "@/app/(content)/sochnim/catalog";
 import { suites, centralParkStays, extraPrivateStays, diverStays, LODGING_FAQS } from "@/lib/lodgingSite";
 
 export type KnowledgeDoc = {
@@ -28,14 +38,20 @@ export type KnowledgeDoc = {
   /** Lower-cased searchable fields, prepared once. */
   titleTokens: string[];
   textTokens: string[];
+  /** Deep Siam catalog product id, for booking links. */
+  productId?: string;
+  /** Key facts shown on the product page (duration, number of training dives...). */
+  facts?: string;
 };
 
 const REFRESH_MS = 30 * 60 * 1000;
-const MAX_TEXT = 1400;
+const MAX_TEXT = 6000;
 
 type Block = { t: string; text: string };
 
 const clean = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
+
+const CATALOG_PRODUCT_NAME = (id: string) => clean(DS_CATALOG.products[id]?.name);
 
 function blocksText(blocks: Block[] | undefined): string {
   const seen = new Set<string>();
@@ -46,7 +62,7 @@ function blocksText(blocks: Block[] | undefined): string {
     seen.add(t);
     out.push(t);
   }
-  return out.join(" ");
+  return out.join("\n");
 }
 
 function clip(text: string, max = MAX_TEXT): string {
@@ -73,9 +89,22 @@ export function tokenize(text: string): string[] {
 /** Hebrew prefixes (ו ה ב ל כ מ ש) make exact token matches miss; compare stems loosely. */
 function stem(token: string): string {
   let t = token;
-  for (let i = 0; i < 2 && t.length > 3 && /^[והבלכמש]/.test(t); i += 1) t = t.slice(1);
+  // "ש" is also the first letter of words like שייט, so it is not stripped.
+  for (let i = 0; i < 2 && t.length > 3 && /^[והבלכמ]/.test(t); i += 1) t = t.slice(1);
   return t;
 }
+
+/**
+ * Loose match for Hebrew plurals/construct forms (צלילה/צלילות): the shorter token must be a prefix of
+ * the longer one. A suffix match ("ייט" inside "שייט") is not a match.
+ */
+function loosePrefix(a: string, b: string): boolean {
+  if (a.length < 3 || b.length < 3) return false;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  return long.startsWith(short) && long.length - short.length <= 3;
+}
+
+const CLUB_WORDS = /מגה|לאן|עורכי|עורך דין|משטר|שוטר|שוברים|קרנות|צה\W?ל|מילואים|גדנ|מאוחדת|בהצדעה|הסתדרות|ארגון המורים|חיילים/;
 
 function money(price: string | null | undefined): string | null {
   const p = clean(price);
@@ -97,17 +126,35 @@ function makeDoc(doc: Omit<KnowledgeDoc, "titleTokens" | "textTokens">): Knowled
 function buildDocs(): KnowledgeDoc[] {
   const docs: KnowledgeDoc[] = [];
 
+  const rawProducts = dsRaw as unknown as Record<string, { content?: Block[]; short?: string }>;
   for (const p of DS_PRODUCTS) {
     if (/מיטל|איזנברג/.test(p.name)) continue;
+    if ((p.categories ?? []).some(c => c.includes("meytaleizenberg"))) continue;
     const discount = discountPriceOf(p.price, p.id);
     const base = money(p.price);
     const price = base ? `${base}${discount != null ? ` (זכאי הנחה ${fmtDiscountPrice(discount)})` : ""}` : null;
-    const text = clip([clean(p.short), blocksText(p.content as Block[])].filter(Boolean).join(" "));
-    docs.push(makeDoc({ id: `ds-${p.id}`, section: "צלילה", title: clean(p.name), price, text, url: p.path }));
+    const facts = courseFactsOf(p.id).map(f => `${clean(f.title)} (${clean(f.subtitle)})`).join("; ");
+    const raw = rawProducts[p.id];
+    // The page shows the note, the key-facts tiles and the description. The SEO rewrite shortened many
+    // descriptions, so the original published text from the catalog is indexed too.
+    const text = clip(
+      [
+        p.note ? clean(p.note) : "",
+        facts ? `פרטי הקורס: ${facts}` : "",
+        clean(p.short),
+        blocksText(p.content as Block[]),
+        raw ? clean(raw.short) : "",
+        raw ? blocksText(raw.content) : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+    docs.push(makeDoc({ id: `ds-${p.id}`, section: "צלילה", title: clean(p.name), price, text, url: p.path, productId: p.id, facts: facts || undefined }));
   }
   for (const c of Object.values(DS_CATALOG.categories ?? {})) {
     if (c.missing || !c.title) continue;
-    const text = blocksText(c.intro as Block[] | undefined);
+    const names = (c.products ?? []).map(id => CATALOG_PRODUCT_NAME(id)).filter(Boolean).slice(0, 60).join(", ");
+    const text = [blocksText(c.intro as Block[] | undefined), names ? `בעמוד: ${names}` : ""].filter(Boolean).join(" ");
     if (!text) continue;
     docs.push(makeDoc({ id: `dsc-${c.path}`, section: "צלילה", title: clean(c.title), price: null, text: clip(text), url: c.path }));
   }
@@ -116,7 +163,7 @@ function buildDocs(): KnowledgeDoc[] {
     if (/מיטל|איזנברג/.test(p.name)) continue;
     const qa = (p.qa ?? []).map(item => `${clean(item.q)} ${blocksText(item.a as Block[])}`).join(" ");
     const specs = (p.specs ?? []).map(s => `${clean(s.label)}: ${clean(s.value)}`).join("; ");
-    const text = clip([clean(p.short), specs, blocksText(p.content as Block[]), qa].filter(Boolean).join(" "));
+    const text = clip([clean(p.short), specs, blocksText(p.content as Block[]), qa].filter(Boolean).join("\n"));
     docs.push(
       makeDoc({
         id: `at-${p.id}`,
@@ -143,6 +190,53 @@ function buildDocs(): KnowledgeDoc[] {
   LODGING_FAQS.forEach((f, i) => {
     docs.push(makeDoc({ id: `lodging-faq-${i}`, section: "לינה", title: f.q, price: null, text: f.a, url: "/lodging" }));
   });
+  // Deep Siam home (/deepsiam) and attraction category pages (/c/<token>/<category>).
+  {
+    const text = clip([DS_HOME_SEO.metaDescription, blocksText(DS_HOME_SEO.intro as Block[] | undefined)].filter(Boolean).join(" "));
+    docs.push(makeDoc({ id: "ds-home", section: "צלילה", title: clean(DS_HOME_SEO.h1 || "מועדון צלילה דיפ סיאם"), price: null, text, url: "/deepsiam" }));
+  }
+  for (const c of Object.values(AT_CATALOG.categories ?? {})) {
+    if (!c.title || /for-agents/.test(c.path)) continue;
+    const names = (c.products ?? []).map(id => AT_CATALOG.products[id]?.name).filter(Boolean).slice(0, 40).join(", ");
+    const text = clip([c.seo?.metaDescription, blocksText(c.intro as Block[] | undefined), c.seo?.intro ? blocksText(c.seo.intro as Block[]) : "", names ? `בעמוד: ${names}` : ""].filter(Boolean).join(" "));
+    if (!text) continue;
+    docs.push(makeDoc({ id: `atc-${c.path}`, section: "אטרקציות", title: clean(c.title), price: null, text, url: attractionUrl(c.path) }));
+  }
+  {
+    const text = clip([AT_HOME_SEO.metaDescription, AT_HOME_SEO.intro ? blocksText(AT_HOME_SEO.intro as Block[]) : ""].filter(Boolean).join(" "));
+    docs.push(makeDoc({ id: "at-home", section: "אטרקציות", title: clean(AT_HOME_SEO.h1 || "אטרקציות באילת"), price: null, text, url: `/c/${CATALOG_SHARE_TOKEN}` }));
+  }
+  docs.push(
+    makeDoc({
+      id: "at-consumer-prices",
+      section: "אטרקציות",
+      title: "מחירון אטרקציות באילת לצרכן",
+      price: null,
+      text: "מחירון אטרקציות באילת, ים, מדבר ולינה, מחירים לצרכן. כאן מרוכזים המחירים לצרכן של האטרקציות בקטלוג, לפי מדורים: אטרקציות ימיות, אטרקציות מדבר ועוד. הפירוט אם המחיר הוא לאדם, לקבוצה או לחבילה נמצא בעמוד הפעילות.",
+      url: `/c/${CATALOG_SHARE_TOKEN}/more/consumer-prices`,
+    }),
+  );
+  // The 054 home page (/) and the lodging booking page.
+  docs.push(
+    makeDoc({
+      id: "home",
+      section: "מידע",
+      title: "אטרקציות באילת 360 ומועדון צלילה דיפ סיאם",
+      price: null,
+      text: "עמוד הבית של אתר 054. אתר הצלילה: מועדון צלילה דיפ סיאם, צלילת היכרות באילת, קורס צלילה באילת, צלילה מודרכת, צלילת רענון, השכרת ציוד צלילה, שנורקלינג באילת. אתר האטרקציות: אטרקציות באילת, טיול ג'יפים באילת, ספורט ימי באילת, שייט ביאכטה, אופנוע ים, אטרקציות למשפחה, יום גיבוש באילת. אתר הלינה: לינה באילת, יחידות אירוח באילת, סוויטות למשפחות, לינה לזוגות באילת, לינה לצוללים, הזמנת לינה אונליין. טלפון 054-2444505.",
+      url: "/",
+    }),
+  );
+  docs.push(
+    makeDoc({
+      id: "lodging-booking",
+      section: "לינה",
+      title: "הזמנת לינה באילת",
+      price: null,
+      text: "בוחרים תאריכים ואורחים, בוחרים יחידה ושולחים בקשת הזמנה, הכול כאן באתר. הצוות חוזר אליכם לאישור סופי. הזמינות תאושר סופית מול המועדון. מחירי לינת הצוללים הם מחירי האתר; ללינה פרטית אין מחיר שמוצג כאן.",
+      url: "/deepsiam/lodging-booking",
+    }),
+  );
   return docs;
 }
 
@@ -170,7 +264,7 @@ export function searchKnowledge(question: string, limit = 6): KnowledgeHit[] {
       if (titleSet.has(term)) {
         score += 6;
         titleHits += 1;
-      } else if (Array.from(titleSet).some(t => t.length >= 3 && term.length >= 3 && (t.startsWith(term) || term.startsWith(t)))) {
+      } else if (Array.from(titleSet).some(t => loosePrefix(t, term))) {
         score += 3;
         titleHits += 1;
       }
@@ -179,6 +273,8 @@ export function searchKnowledge(question: string, limit = 6): KnowledgeHit[] {
     }
     // Prefer pages whose title matches most of the question.
     if (titleHits) score += (titleHits / q.length) * 4;
+    // Consumer-club prices (Mega Lean, lawyers, police...) only when the visitor mentions that club.
+    if (/\/cosumer-clubs\//.test(doc.url) && !CLUB_WORDS.test(question)) score *= 0.6;
     if (score > 0) hits.push({ doc, score, titleHits });
   }
   return hits.sort((a, b) => b.score - a.score).slice(0, limit);

@@ -3,6 +3,23 @@
 import { useEffect, useRef, useState } from "react";
 import { PRIVACY_NOTE, READY_QUESTIONS, WELCOME_TEXT } from "@/lib/welcomeChat/copy";
 
+/** Turns URLs in a chat message into clickable links that open the booking page in a new tab. */
+function linkify(text: string) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  return parts.map((part, i) => {
+    if (!/^https?:\/\//.test(part)) return part;
+    const url = part.replace(/[.,;:!?)]+$/, "");
+    return (
+      <span key={i}>
+        <a href={url} target="_blank" rel="noopener noreferrer" className="wc-link" dir="ltr">
+          {url}
+        </a>
+        {part.slice(url.length)}
+      </span>
+    );
+  });
+}
+
 type Turn = {
   id: number;
   role: "user" | "assistant";
@@ -97,7 +114,7 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
         {turns.map(turn =>
           turn.dismissible ? (
             <div key={turn.id} className="wc-answer" data-testid="welcome-chat-banner-answer">
-              <p className="wc-msg">{turn.content}</p>
+              <p className="wc-msg">{linkify(turn.content)}</p>
               <button
                 type="button"
                 className="wc-answer-x"
@@ -113,7 +130,7 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
             </div>
           ) : (
             <p key={turn.id} className={turn.role === "user" ? "wc-msg me" : "wc-msg"}>
-              {turn.content}
+              {linkify(turn.content)}
             </p>
           ),
         )}

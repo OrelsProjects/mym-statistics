@@ -1140,3 +1140,14 @@ body:has(.eilat360) {
     padding-bottom: 168px;
   }
 }
+
+/* Booking links in chat messages. */
+.eilat360 .wc-msg .wc-link {
+  color: #0b6bcb;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.eilat360 .wc-msg.me .wc-link {
+  color: #fff;
+}

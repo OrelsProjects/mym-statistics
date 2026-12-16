@@ -6,6 +6,8 @@ import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import { CANNOT_CONFIRM, CLUB_PHONE } from "./copy";
 import { priceLines } from "./facts";
 import { siteAnswer, SITE_UNKNOWN } from "./siteAnswer";
+import { detailAnswer } from "./details";
+import { suites, centralParkStays, extraPrivateStays, diverStays } from "@/lib/lodgingSite";
 import { answerCourseDates, courseDateQuestion } from "./courseCalendar";
 import {
   PUBLIC_ACTIVITIES,
@@ -229,6 +231,12 @@ export async function answerThreeDays(
   return `${label}, שלושת הימים הקרובים:\n${lines.join("\n")}`;
 }
 
+function lodgingOverview(): string {
+  const stays = [...suites(), ...centralParkStays(), ...extraPrivateStays(), ...diverStays()];
+  const lines = stays.map(s => "• " + s.name.replace(/\s+/g, " ").trim() + (s.guests ? " (" + s.guests + ")" : "") + (s.priceLines.length ? ": " + s.priceLines.map((p: { label: string; value: string }) => p.label + " ⁦" + p.value + "⁩").join(", ") : ""));
+  return "בעמוד הלינה באתר יש את אפשרויות הלינה האלה:\n" + lines.join("\n") + "\nפרטים והזמנה: https://www.0542444505.com/lodging";
+}
+
 export async function answerWelcome(
   history: ChatTurn[],
   lookup: AvailabilityLookup,
@@ -240,7 +248,12 @@ export async function answerWelcome(
   const courseQuestion = courseDateQuestion(history);
   if (courseQuestion) return answerCourseDates(courseQuestion, now);
   const intent = resolve(history, now);
+  if (/^(?:כן|לא)(?:\s|$)/.test(intent.text) && intent.text.length <= 30) {
+    return "במה אוכל לעזור? אפשר לשאול אותי על צלילות, קורסים, ציוד, אטרקציות ולינה באילת.";
+  }
   if (!intent.text) return "כתבו לי במה אוכל לעזור: צלילת היכרות, צלילה מודרכת או צלילת רענון.";
+  const earlyDetail = detailAnswer(intent.text);
+  if (earlyDetail && !intent.date && !(intent.wantsAvailability && /יש מקום|פנוי|זמינ/.test(intent.text))) return earlyDetail.text;
   if (intent.dateInPast && intent.activity) {
     return "התאריך הזה כבר עבר. לאיזה יום לבדוק מקום?";
   }
@@ -262,12 +275,19 @@ export async function answerWelcome(
     if (!lines.length) return `אין לי מחיר מעודכן ל${PUBLIC_ACTIVITIES[intent.activity].label}. אפשר להתקשר ל-${CLUB_PHONE}.`;
     return `${lines.join(". ")}. המחירים הם המחירים הרגילים מהקטלוג באתר. רוצים שאבדוק אם יש מקום?`;
   }
+  // Detail questions are answered from the site content,
+  // even when they contain a word like "אפשר".
   if (intent.where) {
     return `המועדון נמצא בחוף אלמוג, סמטת טורקיז 2, אילת. לתיאום: ${CLUB_PHONE}.`;
   }
   // Free-form questions: look the answer up in the 054 site content before the generic replies.
-  const fromSite = siteAnswer(intent.text);
+  // Detail questions (number of dives, duration, prerequisites, what's included) quote the matching site page.
+  const detail = detailAnswer(intent.text);
+  const fromSite = detail?.text ?? siteAnswer(intent.text);
 
+  if (intent.lodging && (!fromSite || /^זה מה שמצאתי באתר/.test(fromSite) || /054-2444505/.test(fromSite))) {
+    return lodgingOverview();
+  }
   if (intent.lodging) {
     return fromSite ?? `לינה באילת מופיעה בעמוד הלינה באתר: סוויטות לזוגות ולמשפחות, ולינה לצוללים. לזמינות של יחידה מסוימת עדיף להתקשר ל-${CLUB_PHONE}, כדי שלא אנחש.`;
   }

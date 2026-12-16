@@ -4,6 +4,7 @@ import { completeWithLlm, llmProvider } from "@/lib/welcomeChat/llm";
 import { lookupPublicAvailability } from "@/lib/welcomeChat/publicAvailability";
 import { answerWelcome, asksAvailability, threeDayActivity, type ChatTurn } from "@/lib/welcomeChat/reply";
 import { answerCourseDates, courseDateQuestion } from "@/lib/welcomeChat/courseCalendar";
+import { bookingFollowUp, withBookingOffer } from "@/lib/welcomeChat/booking";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -68,24 +69,26 @@ export async function POST(request: Request) {
   if (!turns) return NextResponse.json({ error: "bad" }, { status: 400, headers: NO_STORE });
 
   const now = new Date();
+  const follow = bookingFollowUp(turns);
+  if (follow) return NextResponse.json({ reply: follow, engine: "rules" }, { headers: NO_STORE });
   if (threeDayActivity(turns)) {
     const reply = await answerWelcome(turns, lookupPublicAvailability, now);
-    return NextResponse.json({ reply, engine: "rules" }, { headers: NO_STORE });
+    return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "rules" }, { headers: NO_STORE });
   }
   // Course and specialty dates are answered straight from the club course calendar, with the real dates.
   const courseQuestion = courseDateQuestion(turns);
   if (courseQuestion) {
     const reply = await answerCourseDates(courseQuestion, now);
-    return NextResponse.json({ reply, engine: "rules" }, { headers: NO_STORE });
+    return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "rules" }, { headers: NO_STORE });
   }
   const needsLookup = asksAvailability(turns, now);
   if (llmProvider(oidcToken)) {
     const llm = await completeWithLlm(turns, now, oidcToken);
     if (llm && !(needsLookup && !llm.usedTool)) {
       const reply = llm.toolFailed && claimsSpace(llm.text) ? CANNOT_CONFIRM : llm.text;
-      return NextResponse.json({ reply, engine: "llm" }, { headers: NO_STORE });
+      return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "llm" }, { headers: NO_STORE });
     }
   }
   const reply = await answerWelcome(turns, lookupPublicAvailability, now);
-  return NextResponse.json({ reply, engine: "rules" }, { headers: NO_STORE });
+  return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "rules" }, { headers: NO_STORE });
 }
