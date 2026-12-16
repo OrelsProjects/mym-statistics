@@ -7,15 +7,6 @@ type Turn = { role: "user" | "assistant"; content: string };
 
 const SUGGESTIONS = ["יש צלילת היכרות היום?", "כמה עולה צלילת היכרות?", "צלילה מודרכת מחר"];
 
-function ChatIcon() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 16.5V7.8A2.8 2.8 0 0 1 7.8 5h8.4A2.8 2.8 0 0 1 19 7.8v5.2a2.8 2.8 0 0 1-2.8 2.8H9.2L5 19.2v-2.7Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-      <path d="M8.5 10h7M8.5 12.6h4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = {}) {
   const [open, setOpen] = useState(defaultOpen);
   const [turns, setTurns] = useState<Turn[]>([{ role: "assistant", content: WELCOME_TEXT }]);
@@ -59,7 +50,7 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
     return (
       <div className="wc is-min">
         <button type="button" className="wc-launch" onClick={() => setOpen(true)} aria-label="פתיחת שיחה עם איציק" data-testid="welcome-chat-open">
-          <ChatIcon />
+          <img className="wc-ava wc-ava-launch" src="/images/itzik-avatar.jpg" alt="" width={34} height={34} />
           <span>איציק</span>
         </button>
       </div>
@@ -69,7 +60,7 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
   return (
     <section className="wc is-open" role="dialog" aria-label="שיחה עם איציק" data-testid="welcome-chat">
       <header className="wc-head">
-        <span className="wc-ava" aria-hidden="true">א</span>
+        <img className="wc-ava" src="/images/itzik-avatar.jpg" alt="" width={36} height={36} />
         <span className="wc-who">
           <strong>איציק</strong>
           <small>אטרקציות באילת 360</small>

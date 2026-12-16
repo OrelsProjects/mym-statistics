@@ -917,6 +917,17 @@ body:has(.eilat360) {
   border-bottom: 2px solid #c9a36a;
   flex: none;
 }
+/* Itzik's photo, cropped to head and shoulders, in the header and on the closed button. */
+.eilat360 img.wc-ava {
+  object-fit: cover;
+  border: 1.5px solid #c9a36a;
+  background: #f1e2c6;
+}
+.eilat360 img.wc-ava-launch {
+  width: 34px;
+  height: 34px;
+  margin-inline-start: -8px;
+}
 .eilat360 .wc-ava {
   width: 36px;
   height: 36px;
