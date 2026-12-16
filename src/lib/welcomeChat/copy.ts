@@ -9,3 +9,10 @@ export const CANNOT_CONFIRM =
   "לא הצלחתי לאשר זמינות כרגע. אפשר להשאיר כאן שם וטלפון, או להתקשר ל-054-2444505. אני לא מנחש אם יש מקום.";
 
 export const CLUB_PHONE = "054-2444505";
+
+/** Ready-question banners. Each asks for availability in the next three days. */
+export const READY_QUESTIONS = [
+  "מתי יש צלילת היכרות?",
+  "מתי יש צלילות מודרכות?",
+  "מתי יש צלילת רענון?",
+] as const;

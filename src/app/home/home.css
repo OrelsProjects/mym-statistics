@@ -992,6 +992,33 @@ body:has(.eilat360) {
   background: #1f4f4a;
   color: #fff;
 }
+.eilat360 .wc-msg {
+  white-space: pre-line;
+}
+/* Answer to a ready-question banner, with its own small X to close that answer. */
+.eilat360 .wc-answer {
+  position: relative;
+  margin: 0 0 8px;
+}
+.eilat360 .wc-answer .wc-msg {
+  max-width: 100%;
+  margin: 0;
+  padding-inline-end: 40px;
+}
+.eilat360 .wc-answer-x {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #9ee0df;
+  color: #16424b;
+  border: 1px solid #7ecfcb;
+  cursor: pointer;
+}
 .eilat360 .wc-wait {
   opacity: 0.7;
 }
@@ -1004,9 +1031,9 @@ body:has(.eilat360) {
 .eilat360 .wc-chip {
   padding: 6px 10px;
   border-radius: 999px;
-  background: #fff;
-  color: #1f3a34;
-  border: 1px solid #d9c39c;
+  background: #9ee0df;
+  color: #16424b;
+  border: 1px solid #7ecfcb;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;

@@ -1,19 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PRIVACY_NOTE, WELCOME_TEXT } from "@/lib/welcomeChat/copy";
+import { PRIVACY_NOTE, READY_QUESTIONS, WELCOME_TEXT } from "@/lib/welcomeChat/copy";
 
-type Turn = { role: "user" | "assistant"; content: string };
+type Turn = {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  /** Set on the answer to a ready-question banner; that answer gets an X to dismiss it. */
+  dismissible?: boolean;
+};
 
-const SUGGESTIONS = ["יש צלילת היכרות היום?", "כמה עולה צלילת היכרות?", "צלילה מודרכת מחר"];
+const isReadyQuestion = (text: string) => (READY_QUESTIONS as readonly string[]).includes(text.trim());
 
 export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = {}) {
   const [open, setOpen] = useState(defaultOpen);
-  const [turns, setTurns] = useState<Turn[]>([{ role: "assistant", content: WELCOME_TEXT }]);
+  const [turns, setTurns] = useState<Turn[]>([{ id: 0, role: "assistant", content: WELCOME_TEXT }]);
+  const nextId = useRef(1);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  const asked = turns.some(turn => turn.role === "user");
+  // Banners hide while a banner question and its answer are on screen, and come back once that answer is closed.
+  const bannerAnswerShown = turns.some(turn => turn.dismissible);
+  const bannerPending = busy && turns.at(-1)?.role === "user" && isReadyQuestion(turns.at(-1)?.content ?? "");
+  const showBanners = !bannerAnswerShown && !bannerPending;
 
   useEffect(() => {
     const list = listRef.current;
@@ -23,7 +33,8 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
   async function send(text: string) {
     const content = text.trim();
     if (!content || busy) return;
-    const next = [...turns, { role: "user" as const, content }];
+    const fromBanner = isReadyQuestion(content);
+    const next = [...turns, { id: nextId.current++, role: "user" as const, content }];
     setTurns(next);
     setDraft("");
     setBusy(true);
@@ -35,15 +46,26 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
       });
       const payload = (await response.json()) as { reply?: string };
       const reply = payload.reply?.trim() || "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.";
-      setTurns(current => [...current, { role: "assistant", content: reply }]);
+      setTurns(current => [...current, { id: nextId.current++, role: "assistant", content: reply, dismissible: fromBanner }]);
     } catch {
       setTurns(current => [
         ...current,
-        { role: "assistant", content: "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505." },
+        { id: nextId.current++, role: "assistant", content: "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.", dismissible: fromBanner },
       ]);
     } finally {
       setBusy(false);
     }
+  }
+
+  function dismissAnswer(id: number) {
+    setTurns(current => {
+      const index = current.findIndex(turn => turn.id === id);
+      if (index < 0) return current;
+      const before = current[index - 1];
+      // Remove the banner question together with its answer.
+      const dropQuestion = before?.role === "user" && isReadyQuestion(before.content);
+      return current.filter((_, i) => i !== index && !(dropQuestion && i === index - 1));
+    });
   }
 
   if (!open) {
@@ -72,15 +94,33 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
         </button>
       </header>
       <div className="wc-log" ref={listRef} data-testid="welcome-chat-log">
-        {turns.map((turn, index) => (
-          <p key={`${turn.role}-${index}`} className={turn.role === "user" ? "wc-msg me" : "wc-msg"}>
-            {turn.content}
-          </p>
-        ))}
+        {turns.map(turn =>
+          turn.dismissible ? (
+            <div key={turn.id} className="wc-answer" data-testid="welcome-chat-banner-answer">
+              <p className="wc-msg">{turn.content}</p>
+              <button
+                type="button"
+                className="wc-answer-x"
+                onClick={() => dismissAnswer(turn.id)}
+                aria-label="סגירת התשובה"
+                title="סגירת התשובה"
+                data-testid="welcome-chat-answer-close"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          ) : (
+            <p key={turn.id} className={turn.role === "user" ? "wc-msg me" : "wc-msg"}>
+              {turn.content}
+            </p>
+          ),
+        )}
         {busy ? <p className="wc-msg wc-wait">איציק כותב…</p> : null}
-        {!asked && !busy ? (
+        {showBanners ? (
           <div className="wc-chips">
-            {SUGGESTIONS.map(suggestion => (
+            {READY_QUESTIONS.map(suggestion => (
               <button key={suggestion} type="button" className="wc-chip" onClick={() => send(suggestion)}>
                 {suggestion}
               </button>

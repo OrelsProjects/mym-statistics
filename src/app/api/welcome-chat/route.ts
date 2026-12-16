@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { CANNOT_CONFIRM } from "@/lib/welcomeChat/copy";
 import { completeWithLlm, llmProvider } from "@/lib/welcomeChat/llm";
 import { lookupPublicAvailability } from "@/lib/welcomeChat/publicAvailability";
-import { answerWelcome, asksAvailability, type ChatTurn } from "@/lib/welcomeChat/reply";
+import { answerWelcome, asksAvailability, threeDayActivity, type ChatTurn } from "@/lib/welcomeChat/reply";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -66,6 +66,10 @@ export async function POST(request: Request) {
   if (!turns) return NextResponse.json({ error: "bad" }, { status: 400, headers: NO_STORE });
 
   const now = new Date();
+  if (threeDayActivity(turns)) {
+    const reply = await answerWelcome(turns, lookupPublicAvailability, now);
+    return NextResponse.json({ reply, engine: "rules" }, { headers: NO_STORE });
+  }
   const needsLookup = asksAvailability(turns, now);
   if (llmProvider()) {
     const llm = await completeWithLlm(turns, now);

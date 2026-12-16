@@ -84,3 +84,27 @@ test("a price question uses the catalog and does not invent a slot", async () =>
   assert.match(reply, /544/);
   assert.doesNotMatch(reply, /\d{2}:\d{2}/);
 });
+
+test("a ready-question banner answers availability for the next three days", async () => {
+  for (const [question, activity] of [
+    ["מתי יש צלילת היכרות?", "intro"],
+    ["מתי יש צלילות מודרכות?", "guided"],
+    ["מתי יש צלילת רענון?", "refresher"],
+  ] as const) {
+    const seen: string[] = [];
+    const lookup = async (act: "intro" | "guided" | "refresher", date: string): Promise<AvailabilityResult> => {
+      seen.push(act + "|" + date);
+      return { ok: true, activity: act, date, times: [{ time: "09:00", free: 2 }], soldOut: false, allPassed: false, sourceUrl: "" };
+    };
+    const reply = await answerWelcome(user(question), lookup, NOW);
+    assert.deepEqual(seen.sort(), [activity + "|2026-12-16", activity + "|2026-12-17", activity + "|2026-12-18"]);
+    assert.match(reply, /היום/);
+    assert.match(reply, /מחר/);
+    assert.match(reply, /מחרתיים/);
+  }
+});
+
+test("a ready-question banner never guesses when every lookup fails", async () => {
+  const reply = await answerWelcome(user("מתי יש צלילת היכרות?"), async () => ({ ok: false }), NOW);
+  assert.equal(reply, CANNOT_CONFIRM);
+});

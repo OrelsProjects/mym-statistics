@@ -85,7 +85,7 @@ function parseDate(text: string, now: Date): { date: string | null; dateInPast: 
 function parseActivity(text: string): ActivityKey | null {
   if (hasWord(text, "היכרות") || hasWord(text, "הכרות")) return "intro";
   if (hasWord(text, "רענון")) return "refresher";
-  if (hasWord(text, "מודרכת") || hasWord(text, "מודרך") || hasWord(text, "מודרכים")) return "guided";
+  if (hasWord(text, "מודרכת") || hasWord(text, "מודרכות") || hasWord(text, "מודרך") || hasWord(text, "מודרכים")) return "guided";
   return null;
 }
 
@@ -108,6 +108,20 @@ export function parseIntent(raw: string, now: Date): Intent {
     lodging: /לינה|ללון|מלון|צימר|סוויטה/.test(text),
     attraction: /ג['׳]?יפ|אטרקצי|טיול|שייט|אופנוע/.test(text),
   };
+}
+
+/**
+ * Ready-question banners: "מתי יש צלילת היכרות / צלילות מודרכות / צלילת רענון?".
+ * Answered with the public availability for today, tomorrow and the day after.
+ */
+export function threeDayActivity(history: ChatTurn[]): ActivityKey | null {
+  const last = [...history].reverse().find(turn => turn.role === "user");
+  if (!last) return null;
+  const text = norm(last.content);
+  if (!/^מתי\s/.test(text)) return null;
+  const intent = parseIntent(text, new Date());
+  if (!intent.activity || intent.date || intent.wantsPrice) return null;
+  return intent.activity;
 }
 
 function prettyDate(iso: string, now: Date): string {
@@ -180,11 +194,46 @@ function resolve(history: ChatTurn[], now: Date): Intent & { text: string } {
   return { ...current, text, activity, date, dateInPast, wantsAvailability };
 }
 
+function threeDayLine(result: AvailabilityResult): string {
+  if (!result.ok) return "לא הצלחתי לאשר זמינות כרגע";
+  if (result.allPassed) return "השעות הפנויות כבר התחילו";
+  if (!result.times.length || result.soldOut) return "אין כרגע מקום פנוי";
+  return formatTimes(result.times);
+}
+
+export async function answerThreeDays(
+  activity: ActivityKey,
+  lookup: AvailabilityLookup,
+  now: Date = new Date(),
+): Promise<string> {
+  const today = dateInTimeZone(now, JERUSALEM_TZ);
+  const dates = [today, addDays(today, 1), addDays(today, 2)];
+  const names = ["היום", "מחר", "מחרתיים"];
+  const results = await Promise.all(
+    dates.map(async date => {
+      try {
+        return await lookup(activity, date, now);
+      } catch {
+        return { ok: false } as AvailabilityResult;
+      }
+    }),
+  );
+  if (results.every(result => !result.ok)) return CANNOT_CONFIRM;
+  const label = PUBLIC_ACTIVITIES[activity].label;
+  const lines = results.map((result, i) => {
+    const [, month, day] = dates[i].split("-");
+    return `${names[i]} (${ltr(`${Number(day)}.${Number(month)}`)}): ${threeDayLine(result)}`;
+  });
+  return `${label}, שלושת הימים הקרובים:\n${lines.join("\n")}`;
+}
+
 export async function answerWelcome(
   history: ChatTurn[],
   lookup: AvailabilityLookup,
   now: Date = new Date(),
 ): Promise<string> {
+  const threeDays = threeDayActivity(history);
+  if (threeDays) return answerThreeDays(threeDays, lookup, now);
   const intent = resolve(history, now);
   if (!intent.text) return "כתבו לי במה אוכל לעזור: צלילת היכרות, צלילה מודרכת או צלילת רענון.";
   if (intent.dateInPast && intent.activity) {
