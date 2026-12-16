@@ -58,20 +58,20 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
   if (!open) {
     return (
       <div className="wc is-min">
-        <button type="button" className="wc-launch" onClick={() => setOpen(true)} aria-label="פתיחת שיחה עם מורן" data-testid="welcome-chat-open">
+        <button type="button" className="wc-launch" onClick={() => setOpen(true)} aria-label="פתיחת שיחה עם איציק" data-testid="welcome-chat-open">
           <ChatIcon />
-          <span>מורן</span>
+          <span>איציק</span>
         </button>
       </div>
     );
   }
 
   return (
-    <section className="wc is-open" role="dialog" aria-label="שיחה עם מורן" data-testid="welcome-chat">
+    <section className="wc is-open" role="dialog" aria-label="שיחה עם איציק" data-testid="welcome-chat">
       <header className="wc-head">
-        <span className="wc-ava" aria-hidden="true">מ</span>
+        <span className="wc-ava" aria-hidden="true">א</span>
         <span className="wc-who">
-          <strong>מורן</strong>
+          <strong>איציק</strong>
           <small>אטרקציות באילת 360</small>
         </span>
         <button type="button" className="wc-x" onClick={() => setOpen(false)} aria-label="סגירת השיחה" data-testid="welcome-chat-close">
@@ -86,7 +86,7 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
             {turn.content}
           </p>
         ))}
-        {busy ? <p className="wc-msg wc-wait">מורן כותבת…</p> : null}
+        {busy ? <p className="wc-msg wc-wait">איציק כותבת…</p> : null}
         {!asked && !busy ? (
           <div className="wc-chips">
             {SUGGESTIONS.map(suggestion => (
@@ -108,8 +108,8 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
           className="wc-input"
           value={draft}
           onChange={event => setDraft(event.target.value)}
-          placeholder="כתבו למורן…"
-          aria-label="הודעה למורן"
+          placeholder="כתבו לאיציק…"
+          aria-label="הודעה לאיציק"
           maxLength={500}
           data-testid="welcome-chat-input"
           enterKeyHint="send"
