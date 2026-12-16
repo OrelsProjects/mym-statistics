@@ -15,6 +15,7 @@ import {
 } from "@/lib/homePage";
 import { ShareButton } from "./ShareButton";
 import { ScrollToResults } from "./ScrollToResults";
+import { WelcomeChat } from "./WelcomeChat";
 import "./home.css";
 
 const rubik = Rubik({
@@ -253,6 +254,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
         <i>·</i>
         <span>מעל 50 שנות ניסיון</span>
       </div>
+      <WelcomeChat />
     </div>
   );
 }

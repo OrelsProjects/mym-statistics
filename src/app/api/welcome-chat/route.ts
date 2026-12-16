@@ -1,0 +1,79 @@
+import { NextResponse } from "next/server";
+import { CANNOT_CONFIRM } from "@/lib/welcomeChat/copy";
+import { completeWithLlm, llmProvider } from "@/lib/welcomeChat/llm";
+import { lookupPublicAvailability } from "@/lib/welcomeChat/publicAvailability";
+import { answerWelcome, asksAvailability, type ChatTurn } from "@/lib/welcomeChat/reply";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const NO_STORE = { "Cache-Control": "no-store" };
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_IN_WINDOW = 30;
+
+const hits = new Map<string, number[]>();
+
+function clientKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || "local";
+}
+
+function allowed(key: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(key) ?? []).filter(at => now - at < WINDOW_MS);
+  if (recent.length >= MAX_IN_WINDOW) {
+    hits.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  hits.set(key, recent);
+  return true;
+}
+
+function turnsOf(body: unknown): ChatTurn[] | null {
+  if (!body || typeof body !== "object") return null;
+  const messages = (body as { messages?: unknown }).messages;
+  if (!Array.isArray(messages) || messages.length === 0 || messages.length > 12) return null;
+  const turns: ChatTurn[] = [];
+  for (const item of messages) {
+    if (!item || typeof item !== "object") return null;
+    const role = (item as { role?: unknown }).role;
+    const content = (item as { content?: unknown }).content;
+    if ((role !== "user" && role !== "assistant") || typeof content !== "string") return null;
+    const text = content.replace(/\s+/g, " ").trim().slice(0, 500);
+    if (!text) continue;
+    turns.push({ role, content: text });
+  }
+  if (!turns.some(turn => turn.role === "user")) return null;
+  return turns;
+}
+
+function claimsSpace(text: string): boolean {
+  return /יש מקום|נותר/.test(text);
+}
+
+export async function POST(request: Request) {
+  if (!allowed(clientKey(request))) {
+    return NextResponse.json({ error: "slow" }, { status: 429, headers: NO_STORE });
+  }
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "bad" }, { status: 400, headers: NO_STORE });
+  }
+  const turns = turnsOf(body);
+  if (!turns) return NextResponse.json({ error: "bad" }, { status: 400, headers: NO_STORE });
+
+  const now = new Date();
+  const needsLookup = asksAvailability(turns, now);
+  if (llmProvider()) {
+    const llm = await completeWithLlm(turns, now);
+    if (llm && !(needsLookup && !llm.usedTool)) {
+      const reply = llm.toolFailed && claimsSpace(llm.text) ? CANNOT_CONFIRM : llm.text;
+      return NextResponse.json({ reply, engine: "llm" }, { headers: NO_STORE });
+    }
+  }
+  const reply = await answerWelcome(turns, lookupPublicAvailability, now);
+  return NextResponse.json({ reply, engine: "rules" }, { headers: NO_STORE });
+}

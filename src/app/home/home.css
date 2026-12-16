@@ -885,3 +885,200 @@ body:has(.eilat360) {
     font-size: 15px;
   }
 }
+
+/* Home-only welcome chat. Anchored to the bottom so the hero purchase pills stay clear.
+   On a phone the phone/WhatsApp row already owns the bottom corners, so the panel sits above it. */
+.eilat360 .wc {
+  position: fixed;
+  z-index: 45;
+  bottom: 24px;
+  inset-inline-start: 24px;
+  width: min(360px, calc(100vw - 48px));
+  font-family: var(--font-rubik), Heebo, Assistant, sans-serif;
+}
+.eilat360 .wc.is-open {
+  display: flex;
+  flex-direction: column;
+  max-height: min(440px, calc(100dvh - 360px));
+  background: #fff;
+  color: #1f4a54;
+  border: 1px solid #d5ebe8;
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(20, 60, 70, 0.22);
+  overflow: hidden;
+}
+.eilat360 .wc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #2e5763;
+  color: #fff;
+  flex: none;
+}
+.eilat360 .wc-ava {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #9ee0df;
+  color: #16424b;
+  font-weight: 700;
+  flex: none;
+}
+.eilat360 .wc-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.2;
+}
+.eilat360 .wc-who strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+.eilat360 .wc-who small {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.eilat360 .wc-x {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+.eilat360 .wc-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}
+.eilat360 .wc-msg {
+  direction: rtl;
+  unicode-bidi: plaintext;
+  max-width: 92%;
+  margin: 0 0 8px;
+  margin-inline-end: auto;
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: #e7f6f5;
+  color: #1f4a54;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.eilat360 .wc-msg.me {
+  margin-inline-end: 0;
+  margin-inline-start: auto;
+  border-radius: 14px 14px 4px 14px;
+  background: #2e5763;
+  color: #fff;
+}
+.eilat360 .wc-wait {
+  opacity: 0.7;
+}
+.eilat360 .wc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.eilat360 .wc-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f4a54;
+  border: 1px solid #b7e0dc;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.eilat360 .wc-form {
+  display: flex;
+  gap: 8px;
+  padding: 4px 12px 0;
+  flex: none;
+}
+.eilat360 .wc-input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #d5ebe8;
+  background: #f7fbfb;
+  color: #1f4a54;
+  font: inherit;
+  font-size: 16px;
+}
+.eilat360 .wc-send {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #2e5763;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  flex: none;
+}
+.eilat360 .wc-send:disabled {
+  opacity: 0.45;
+}
+.eilat360 .wc-note {
+  margin: 0;
+  padding: 6px 12px 10px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #6d858c;
+  flex: none;
+}
+.eilat360 .wc-launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #2e5763;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 10px 24px rgba(20, 60, 70, 0.28);
+}
+/* Single-column cards leave a side gutter. Keep the panel there so it does not
+   cover the card entry link. iPad Pro 12.9 portrait is 1024px wide. */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .eilat360 .wc {
+    width: calc((100vw - 496px) / 2 - 24px);
+    inset-inline-start: 12px;
+  }
+}
+@media (max-width: 767px) {
+  .eilat360 .wc {
+    inset-inline-start: 12px;
+    inset-inline-end: 12px;
+    width: auto;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  .eilat360 .wc.is-open {
+    max-height: calc(50dvh - 84px);
+  }
+  .eilat360 .wc.is-min {
+    inset-inline-start: auto;
+    inset-inline-end: auto;
+    left: 50%;
+    right: auto;
+    width: auto;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+  }
+  .eilat360 .contact {
+    padding-bottom: 168px;
+  }
+}
