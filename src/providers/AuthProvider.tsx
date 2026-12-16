@@ -82,7 +82,9 @@ export default function AuthProvider({
   // /test is the public design preview of the homepage.
   const isDeepSiam = pathname === "/deepsiam" || pathname.startsWith("/deepsiam/");
   const isLodging = pathname === "/lodging" || pathname.startsWith("/lodging/");
-  const isPublicShare = isDeepSiam || isLodging || pathname === "/" || pathname === "/test" || pathname === "/prices" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/") || pathname === "/quotes" || pathname.startsWith("/quotes/");
+  // ציוד צלילה (/diving-equipment and its group pages) is a public category of the homepage.
+  const isGear = pathname === "/diving-equipment" || pathname.startsWith("/diving-equipment/");
+  const isPublicShare = isDeepSiam || isLodging || isGear || pathname === "/" || pathname === "/test" || pathname === "/prices" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/") || pathname === "/quotes" || pathname.startsWith("/quotes/");
   // /messages is gated in its server page (login redirect or "אין הרשאה"). Render it so that gate runs.
   const isMessagesGate = pathname === "/messages";
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;

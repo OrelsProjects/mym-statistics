@@ -18,6 +18,8 @@ import { ScrollToResults } from "./ScrollToResults";
 import { WelcomeChat } from "./WelcomeChat";
 import "./home.css";
 
+const GEAR_PATH = "/diving-equipment";
+
 const rubik = Rubik({
   subsets: ["hebrew", "latin"],
   weight: ["500", "600", "700"],
@@ -69,6 +71,15 @@ function HouseIcon() {
   );
 }
 
+function MaskIcon() {
+  return (
+    <svg className="mast-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 9.5c0-1.4 1-2.5 2.4-2.5h13.2C20 7 21 8.1 21 9.5v2.2c0 2.9-2.2 4.8-4.8 4.8h-1.4c-1.2 0-1.9-.6-2.8-1.6-.9 1-1.6 1.6-2.8 1.6H7.8C5.2 16.5 3 14.6 3 11.7V9.5Z" />
+      <path d="M18.5 7V4.5a1.5 1.5 0 0 1 3 0V14" />
+    </svg>
+  );
+}
+
 function ArrowIcon() {
   return (
     <svg className="more-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -78,7 +89,7 @@ function ArrowIcon() {
   );
 }
 
-function CatalogCard({ href, shareTitle, tone, children }: { href: string; shareTitle: string; tone: "sea" | "sand" | "olive"; children: React.ReactNode }) {
+function CatalogCard({ href, shareTitle, tone, children }: { href: string; shareTitle: string; tone: "sea" | "sand" | "olive" | "gear"; children: React.ReactNode }) {
   return (
     <article className={`card card-${tone}`}>
       <Link className="card-link" href={href}>
@@ -136,6 +147,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
           <Link href={DIVING_PATH}>צלילה</Link>
           <Link href={ATTRACTIONS_PATH}>אטרקציות</Link>
           <Link href={LODGING_PATH}>לינה</Link>
+          <Link href={GEAR_PATH}>ציוד צלילה</Link>
           <a href={PHONE_HREF}>צור קשר</a>
         </nav>
         <div className="nav-end">
@@ -158,6 +170,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
           <Link className="pill cta tq" href={DIVING_PATH}>צלילה באילת</Link>
           <Link className="pill cta dk" href={ATTRACTIONS_PATH}>אטרקציות באילת</Link>
           <Link className="pill cta ol" href={LODGING_PATH}>לינה באילת</Link>
+          <Link className="pill cta gr" href={GEAR_PATH}>ציוד צלילה</Link>
         </div>
         <form className="hero-search" role="search" action="/" method="get">
           <svg className="hs-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B626E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -239,6 +252,29 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
               <li>חופשה באילת</li>
             </ul>
             <span className="more">כניסה לאתר הלינה<ArrowIcon /></span>
+          </div>
+        </CatalogCard>
+        <CatalogCard href={GEAR_PATH} shareTitle="ציוד צלילה" tone="gear">
+          <div className="card-mast">
+            <span className="card-kicker"><MaskIcon />חנות ציוד צלילה</span>
+            <svg className="card-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 12c40 12 80 12 120 0s80-12 120 0 80 12 120 0 30-4 40-4v16H0Z" fill="currentColor" />
+            </svg>
+          </div>
+          <div className="card-body">
+            <span className="logo-plate">
+              <img className="logo" src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
+            </span>
+            <h3>ציוד צלילה</h3>
+            <ul className="kw">
+              <li>מסכות צלילה ושנורקלים</li>
+              <li>סנפירים</li>
+              <li>חליפות צלילה</li>
+              <li>מאזני ציפה</li>
+              <li>ווסתים ומחשבי צלילה</li>
+              <li>השכרת ציוד צלילה</li>
+            </ul>
+            <span className="more">לציוד הצלילה<ArrowIcon /></span>
           </div>
         </CatalogCard>
       </main>

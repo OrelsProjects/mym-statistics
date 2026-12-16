@@ -31,6 +31,7 @@ export default function robots(): MetadataRoute.Robots {
           "/deepsiam/insurance",
           "/deepsiam/promotions",
           "/lodging",
+          "/diving-equipment",
         ],
         disallow: [
           "/api/",

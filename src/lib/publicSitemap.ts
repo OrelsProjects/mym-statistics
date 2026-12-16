@@ -6,6 +6,7 @@ import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { getCategory as dsCategory, getProductByPath as dsProduct, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
 import { SITE_ORIGIN, agentsCanonical, deepsiamCanonical } from "@/lib/agentsSeo";
 import { LODGING_PATH, lodgingCoverImages } from "@/lib/lodgingSite";
+import { GEAR_GROUPS, GEAR_PATH, gearCoverImages, groupImage, groupPath } from "@/lib/gearSite";
 import { LODGING_BOOKING_ENABLED } from "@/app/(content)/deepsiam/lodgingReference";
 
 /**
@@ -24,6 +25,8 @@ export type SitemapEntry = {
 const CRAWL = new Date("2026-12-01T12:00:00.000Z");
 /** Phase 2 copy: section texts, for-agents, consumer prices, lodging, and renamed PricelistItem URLs. */
 const PHASE2 = new Date("2026-12-13T12:00:00.000Z");
+/** ציוד צלילה category added. */
+const GEAR_ADDED = new Date("2026-12-16T12:00:00.000Z");
 
 const PHASE2_PATHS = new Set<string>([
   "/sochnim",
@@ -117,6 +120,11 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
     "/deepsiam/promotions/jacobeilat",
   ]);
   pages.push(entry(`${SITE_ORIGIN}${LODGING_PATH}`, PHASE2, 0.9, imagesOf(lodgingCoverImages())));
+  // ציוד צלילה: the category page and one page per equipment group.
+  pages.push(entry(`${SITE_ORIGIN}${GEAR_PATH}`, GEAR_ADDED, 0.9, imagesOf(gearCoverImages())));
+  for (const group of GEAR_GROUPS) {
+    pages.push(entry(`${SITE_ORIGIN}${groupPath(group)}`, GEAR_ADDED, 0.7, imagesOf([groupImage(group)])));
+  }
 
   for (const lodgingPath of indexableLodgingPaths()) {
     if (redirectedLodging.has(lodgingPath)) continue;

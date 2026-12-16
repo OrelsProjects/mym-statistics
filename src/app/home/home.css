@@ -1151,3 +1151,102 @@ body:has(.eilat360) {
 .eilat360 .wc-msg.me .wc-link {
   color: #fff;
 }
+
+/* Fourth main category: ציוד צלילה. Same card language, in a light sea-glass tone between the diving teal and the lodging olive. */
+.eilat360 .cta.gr {
+  background: #d3efee;
+  color: #16424b;
+  border: 1px solid #a9dcda;
+  box-shadow: 0 6px 16px rgba(80, 170, 170, 0.22);
+}
+.eilat360 .card-gear {
+  background: linear-gradient(180deg, #e8f7f6 0%, #f6fcfc 140px, #ffffff 240px);
+  border-color: #5fb8b6;
+  box-shadow: 0 18px 40px rgba(40, 130, 130, 0.16);
+}
+@media (hover: hover) {
+  .eilat360 .card-gear:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 48px rgba(40, 130, 130, 0.22);
+  }
+}
+.eilat360 .card-gear .card-mast {
+  background:
+    radial-gradient(ellipse at 82% 0%, rgba(200, 245, 240, 0.45), transparent 52%),
+    linear-gradient(110deg, #1d5a60 0%, #2f7f84 55%, #4aa3a4 100%);
+}
+.eilat360 .card-gear .card-mast::before {
+  background: linear-gradient(90deg, #c9f1ee, #7fd3d0 45%, #e3f8f6);
+}
+.eilat360 .card-gear .card-wave { color: #e8f7f6; }
+.eilat360 .card-gear:has(.card-link:focus-visible) { outline-color: #2f7f84; }
+.eilat360 .card-gear .share { color: #2f7f84; }
+.eilat360 .card-gear .logo-plate {
+  border: 1px solid #c9e9e7;
+  box-shadow: 0 8px 18px rgba(40, 130, 130, 0.08);
+}
+.eilat360 .card-gear h3 { color: #1d5a60; }
+.eilat360 .card-gear .kw li {
+  background: #e6f6f5;
+  border-color: #bfe4e2;
+  color: #1d5a60;
+}
+.eilat360 .card-gear .more {
+  background: #9ee0df;
+  color: #16424b;
+  border: 1px solid #7ecfcb;
+  box-shadow: 0 6px 16px rgba(80, 170, 170, 0.28);
+}
+
+/* Four categories: desktop one row of four; iPad / tablet 2x2; phone stays one column like before. */
+@media (min-width: 1181px) {
+  .eilat360 .cards {
+    max-width: 1400px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .eilat360 .card-mast { padding-left: 84px; padding-right: 16px; }
+  .eilat360 .card .more { font-size: 15px; }
+}
+@media (min-width: 768px) and (max-width: 1180px) {
+  .eilat360 .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 860px;
+    gap: 22px;
+  }
+}
+@media (min-width: 821px) and (max-width: 1100px) and (orientation: portrait) {
+  .eilat360 .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 900px;
+  }
+}
+
+/* iPad / tablet hero: four category pills as a balanced 2x2 block instead of 3 + 1 stretched. */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .eilat360 .ctas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 230px));
+    justify-content: center;
+    gap: 12px 16px;
+    max-width: none;
+  }
+  .eilat360 .ctas .cta {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Five nav links now: keep each label on one line on iPad / tablet widths. */
+@media (min-width: 821px) and (max-width: 1180px) {
+  .eilat360 .links { gap: 16px; }
+  .eilat360 .links a { white-space: nowrap; }
+  .eilat360 .nav { padding: 0 20px; }
+}
+
+/* With the fifth link the text nav no longer fits beside the brand and the login buttons below ~1000px.
+   Hide it there, as phones already do, instead of letting it run over the brand name. */
+@media (min-width: 821px) and (max-width: 1000px) {
+  .eilat360 .links { display: none; }
+}
