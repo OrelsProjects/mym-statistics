@@ -77,7 +77,7 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
             {turn.content}
           </p>
         ))}
-        {busy ? <p className="wc-msg wc-wait">איציק כותבת…</p> : null}
+        {busy ? <p className="wc-msg wc-wait">איציק כותב…</p> : null}
         {!asked && !busy ? (
           <div className="wc-chips">
             {SUGGESTIONS.map(suggestion => (
