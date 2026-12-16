@@ -10,6 +10,7 @@ import {
   quoteText, seasonNote, seasonOfMonth, suggestFor, summaryText, tiersFrom,
   type PackageItem, type Season, type Starter, type TierKey,
 } from "./packageData";
+import { WISH_ERRORS, WISH_PLACEHOLDER, packageFromWish, parsePackageWish } from "./packageWish";
 import { PLACE_BY_ID } from "./places";
 import { celebrate } from "./celebrate";
 import { AgentPackageTotal, AgentProductPrice, AgentTierSum, fmtAgentShekel, seesAgentPrices, useAgentPrices } from "@/components/agent/AgentProductPrice";
@@ -93,7 +94,6 @@ const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, ""
 const chip = "inline-flex min-h-11 items-center rounded-full bg-white px-3.5 text-sm font-extrabold text-[#0F172A] ring-1 ring-[#CBD5E1] transition active:scale-95";
 const cta = "flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-extrabold text-white transition active:scale-95";
 
-const GREETING = "היי, אני מורן ורוצה לעזור לכם לבנות חבילת חופשה, בואו נתחיל עם נושא.";
 const PRICE_NOTE = "המחירים כפי שמופיעים בעמוד כל מוצר (לאדם, ליחידה או לקבוצה, לפי הפירוט שבו). מוצרים ללא מחיר קבוע לא נכללים בסכום.";
 
 function Bubble({ m, avatar }: { m: Msg; avatar?: boolean }) {
@@ -158,6 +158,66 @@ function ResetPackageButton({ onReset }: { onReset: () => void }) {
   );
 }
 
+/** The greeting bubble, replaced by Moran's free-text request. The chips underneath are unchanged. */
+function WishBanner({
+  value, onChange, onSubmit, busy, error,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSubmit: (e: React.FormEvent) => void;
+  busy: boolean;
+  error: string | null;
+}) {
+  return (
+    <form
+      onSubmit={onSubmit}
+      dir="rtl"
+      data-testid="package-wish"
+      aria-busy={busy}
+      className="flex w-full flex-col gap-2.5 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-[#F4C7A8] sm:max-w-2xl sm:p-4"
+    >
+      <div className="flex items-center gap-2.5">
+        <img
+          src="/moran-avatar.jpg"
+          alt="מורן"
+          width={72}
+          height={72}
+          data-testid="moran-avatar"
+          className="h-12 w-12 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white sm:h-[4.5rem] sm:w-[4.5rem]"
+        />
+        <p className="min-w-0 text-base font-black leading-tight text-[#9A3412] sm:text-lg">היי, אני מורן</p>
+      </div>
+      <textarea
+        value={value}
+        onChange={e => onChange(e.target.value.slice(0, 500))}
+        rows={3}
+        maxLength={500}
+        dir="rtl"
+        placeholder={WISH_PLACEHOLDER}
+        aria-label={WISH_PLACEHOLDER}
+        aria-invalid={error ? true : undefined}
+        disabled={busy}
+        data-testid="package-wish-input"
+        className="min-h-[6.75rem] w-full resize-y rounded-xl bg-[#FFF7ED] px-3 py-2.5 text-base font-semibold leading-relaxed text-[#0F172A] outline-none ring-1 ring-[#FED7AA] placeholder:font-semibold placeholder:text-[#9A3412]/65 focus:ring-2 focus:ring-[#F95C19] disabled:opacity-60 sm:min-h-[7.5rem] sm:text-lg"
+      />
+      {error && (
+        <p role="alert" data-testid="package-wish-error" className="text-sm font-bold leading-snug text-[#B91C1C] sm:text-base">
+          {error}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={busy}
+        data-testid="package-wish-send"
+        aria-label="שליחה למורן"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#c2410c] px-5 text-base font-extrabold text-white shadow-[0_6px_14px_rgba(194,65,12,0.28)] transition active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:self-start sm:px-8 sm:text-lg"
+      >
+        {busy ? "מורן מרכיבה את החבילה…" : (<><Send className="h-5 w-5 -scale-x-100" /> שליחה למורן</>)}
+      </button>
+    </form>
+  );
+}
+
 export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const ipad = (usePathname() || "").startsWith("/ipad");
   const agentPrices = useAgentPrices();
@@ -178,6 +238,9 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
   const [datesInput, setDatesInput] = useState("");
   const [daysInput, setDaysInput] = useState("");
   const [hoursInput, setHoursInput] = useState("");
+  const [wish, setWish] = useState("");
+  const [wishBusy, setWishBusy] = useState(false);
+  const [wishErr, setWishErr] = useState<string | null>(null);
   const [shared, setShared] = useState(false);
   const [copied, setCopied] = useState(false);
   const [nonce, setNonce] = useState("");
@@ -232,7 +295,7 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     if (fromUrl && applySaved(fromUrl)) return;
     if (fromStore && applySaved(fromStore)) return;
     setNonce(newNonce());
-    setMsgs([{ from: "bot", text: GREETING }]);
+    setMsgs([]);
   }, [items]);
 
   useEffect(() => {
@@ -301,11 +364,26 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setStep("days");
   };
 
-  const finish = (nextDays: string | null, nextHours: string | null, nextDates: string = dates) => {
+  const finish = (
+    nextDays: string | null,
+    nextHours: string | null,
+    nextDates: string = dates,
+    fromWish?: { interests: string[]; who: string | null; people: string | null; season: Season | null; text: string; items: PackageItem[] },
+  ) => {
+    const interests = fromWish?.interests ?? picked;
+    const nextWho = fromWish ? fromWish.who : who;
     const mo = monthOf(nextDates);
-    const se = seasonOfMonth(mo.month);
-    setSeason({ s: se, fromDates: mo.fromDates });
-    const built = buildPackage(items, { interests: picked, who, days: nextDays, hours: nextHours, season: se });
+    const se = fromWish?.season ?? seasonOfMonth(mo.month);
+    setSeason({ s: se, fromDates: fromWish?.season ? true : mo.fromDates });
+    const built = fromWish?.items ?? buildPackage(items, { interests, who: nextWho, days: nextDays, hours: nextHours, season: se });
+    if (fromWish) {
+      setPicked(interests);
+      setWho(nextWho);
+      setPeople(fromWish.people);
+      setDates(nextDates);
+      setDays(nextDays);
+      setHours(nextHours);
+    }
     setPkg(built);
     setBase(built);
     setTier("rec");
@@ -314,13 +392,60 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
     setQMsgs([{ from: "bot", text: "רוצים לקבל הצעת מחיר לחבילה שבחרתם?" }]);
     setQErr(null);
     if (built.length) celebrate();
-    say({
-      from: "bot",
-      text: built.length
-        ? `הרכבתי לכם חבילה של ${built.length} פריטים מהקטלוג, מסודרת כלו״ז יומי. אפשר להחליף או להסיר פריטים, לבחור רמת חבילה, ובסוף לבקש הצעת מחיר.`
-        : "לא מצאתי מוצרים מתאימים בקטלוג. אפשר להוסיף פריטים ידנית.",
-    });
+    const reply = built.length
+      ? fromWish
+        ? `הרכבתי לכם חבילה של ${built.length} פריטים מהקטלוג, לפי מה שכתבתם. אפשר להחליף או להסיר פריטים, לבחור רמת חבילה, ובסוף לבקש הצעת מחיר.`
+        : `הרכבתי לכם חבילה של ${built.length} פריטים מהקטלוג, מסודרת כלו״ז יומי. אפשר להחליף או להסיר פריטים, לבחור רמת חבילה, ובסוף לבקש הצעת מחיר.`
+      : "לא מצאתי מוצרים מתאימים בקטלוג. אפשר להוסיף פריטים ידנית.";
+    if (fromWish) say({ from: "user", text: fromWish.text }, { from: "bot", text: reply });
+    else say({ from: "bot", text: reply });
     setStep("built");
+  };
+
+  const sendWish = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const text = wish.trim().slice(0, 500);
+    if (!text) {
+      setWishErr(WISH_ERRORS.empty);
+      return;
+    }
+    if (wishBusy) return;
+    setWishBusy(true);
+    setWishErr(null);
+    try {
+      // let the loading label paint before the catalog pick runs
+      await new Promise(r => setTimeout(r, 30));
+      const parsed = parsePackageWish(text);
+      if (!parsed.ok) {
+        setWishErr(parsed.error);
+        return;
+      }
+      const built = packageFromWish(items, parsed.wish);
+      if (!built.length) {
+        setWishErr(WISH_ERRORS.none);
+        return;
+      }
+      if (parsed.wish.weather) {
+        say({
+          from: "bot",
+          weather: true,
+          text: "לגבי מזג האוויר: אין לנו באתר נתוני מזג אוויר מעודכנים, ובשביל לא לנחש מספרים הנה קישור לתחזית אילת הנוכחית.",
+        });
+      }
+      setWish("");
+      finish(parsed.wish.days, parsed.wish.hours, parsed.wish.dates ?? "", {
+        interests: parsed.wish.interests,
+        who: parsed.wish.who,
+        people: parsed.wish.people,
+        season: parsed.wish.season,
+        text,
+        items: built,
+      });
+    } catch {
+      setWishErr(WISH_ERRORS.fail);
+    } finally {
+      setWishBusy(false);
+    }
   };
 
   const answerDays = (label: string | null) => {
@@ -351,7 +476,10 @@ export default function PackageBuilder({ items }: { items: PackageItem[] }) {
         window.history.replaceState(null, "", u.pathname + (u.search ? u.search : "") + u.hash);
       }
     }
-    setMsgs([{ from: "bot", text: GREETING }]);
+    setMsgs([]);
+    setWish("");
+    setWishErr(null);
+    setWishBusy(false);
     setStarter(null);
     setQStep("ask");
     setQMsgs([]);
@@ -648,6 +776,9 @@ function ItemNote({ value, onChange }: { value: string; onChange: (v: string) =>
       </div>
 
       <div className="flex flex-col gap-2 p-3">
+        {step === "interests" && (
+          <WishBanner value={wish} onChange={v => { setWish(v); if (wishErr) setWishErr(null); }} onSubmit={sendWish} busy={wishBusy} error={wishErr} />
+        )}
         {msgs.map((m, i) => <Bubble key={i} m={m} avatar={m.from === "bot" && msgs[i - 1]?.from !== "bot"} />)}
 
         {step === "interests" && (
