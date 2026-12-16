@@ -12,7 +12,8 @@ import "./homeReturn.css";
 export function showsHomeReturn(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (path === "/" || path === "/home") return false;
+  // /test is a design preview of the main page, so it counts as the main page here.
+  if (path === "/" || path === "/home" || path === "/test") return false;
   if (path === "/ipad" || path.startsWith("/ipad/")) return false;
   return true;
 }

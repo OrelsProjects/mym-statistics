@@ -79,9 +79,10 @@ export default function AuthProvider({
   // /quotes ("הצעות מחיר") is gated in its own server page (signed-in agent or the owner).
   // /prices is gated in its own server page (owner, or an agent code for the agents list), so the client redirect must not interfere.
   // The Deep Siam catalog (/deepsiam and everything under it) and לינה באילת (/lodging) are public sites: guests must not be sent to sign-in.
+  // /test is the public design preview of the homepage.
   const isDeepSiam = pathname === "/deepsiam" || pathname.startsWith("/deepsiam/");
   const isLodging = pathname === "/lodging" || pathname.startsWith("/lodging/");
-  const isPublicShare = isDeepSiam || isLodging || pathname === "/" || pathname === "/prices" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/") || pathname === "/quotes" || pathname.startsWith("/quotes/");
+  const isPublicShare = isDeepSiam || isLodging || pathname === "/" || pathname === "/test" || pathname === "/prices" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/") || pathname === "/quotes" || pathname.startsWith("/quotes/");
   // /messages is gated in its server page (login redirect or "אין הרשאה"). Render it so that gate runs.
   const isMessagesGate = pathname === "/messages";
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;

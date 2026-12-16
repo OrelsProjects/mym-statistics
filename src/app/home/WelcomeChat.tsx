@@ -16,8 +16,8 @@ function ChatIcon() {
   );
 }
 
-export function WelcomeChat() {
-  const [open, setOpen] = useState(true);
+export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = {}) {
+  const [open, setOpen] = useState(defaultOpen);
   const [turns, setTurns] = useState<Turn[]>([{ role: "assistant", content: WELCOME_TEXT }]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
