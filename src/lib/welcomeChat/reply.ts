@@ -1,0 +1,230 @@
+/**
+ * Rule-based Moran, in the same spirit as packageWish: Hebrew keywords in,
+ * a short answer out. Availability numbers come only from the public lookup.
+ */
+import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
+import { CANNOT_CONFIRM, CLUB_PHONE } from "./copy";
+import { priceLines } from "./facts";
+import {
+  PUBLIC_ACTIVITIES,
+  type ActivityKey,
+  type AvailabilityResult,
+  type OpenTime,
+} from "./publicAvailability";
+
+export type ChatTurn = { role: "user" | "assistant"; content: string };
+
+export type AvailabilityLookup = (activity: ActivityKey, date: string, now: Date) => Promise<AvailabilityResult>;
+
+const L = "א-ת";
+
+/** Keep a time, date or price in left-to-right order inside the Hebrew sentence. */
+const ltr = (value: string) => `\u2066${value}\u2069`;
+const WEEKDAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"] as const;
+
+const norm = (text: string) =>
+  text.toLowerCase().replace(/['"`׳״’‘”“]/g, "").replace(/[־–—]/g, "-").replace(/\s+/g, " ").trim();
+
+function hasWord(text: string, body: string): boolean {
+  return new RegExp(`(?<![${L}])[והבלכמש]{0,3}(?:${body})(?![${L}])`).test(text);
+}
+
+export type Intent = {
+  activity: ActivityKey | null;
+  date: string | null;
+  dateInPast: boolean;
+  wantsAvailability: boolean;
+  wantsPrice: boolean;
+  greeting: boolean;
+  phone: boolean;
+  where: boolean;
+  lodging: boolean;
+  attraction: boolean;
+};
+
+function addDays(iso: string, days: number): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  const utc = new Date(Date.UTC(year, month - 1, day + days));
+  return utc.toISOString().slice(0, 10);
+}
+
+function weekdayIndex(now: Date): number {
+  const name = new Intl.DateTimeFormat("en-US", { timeZone: JERUSALEM_TZ, weekday: "short" }).format(now);
+  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(name);
+}
+
+function parseDate(text: string, now: Date): { date: string | null; dateInPast: boolean } {
+  const today = dateInTimeZone(now, JERUSALEM_TZ);
+  if (/היום/.test(text)) return { date: today, dateInPast: false };
+  if (/מחרתיים/.test(text)) return { date: addDays(today, 2), dateInPast: false };
+  if (/מחר/.test(text)) return { date: addDays(today, 1), dateInPast: false };
+  const weekday = WEEKDAYS.findIndex(name => hasWord(text, name) && /יום/.test(text));
+  if (weekday >= 0) {
+    const current = weekdayIndex(now);
+    const ahead = (weekday - current + 7) % 7;
+    return { date: addDays(today, ahead), dateInPast: false };
+  }
+  const numeric = text.match(/(?<!\d)(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?(?!\d)/);
+  if (!numeric) return { date: null, dateInPast: false };
+  const day = Number(numeric[1]);
+  const month = Number(numeric[2]);
+  let year = numeric[3] ? Number(numeric[3]) : Number(today.slice(0, 4));
+  if (year < 100) year += 2000;
+  if (month < 1 || month > 12 || day < 1 || day > 31) return { date: null, dateInPast: false };
+  const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const check = new Date(`${iso}T00:00:00Z`);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() + 1 !== month || check.getUTCDate() !== day) {
+    return { date: null, dateInPast: false };
+  }
+  if (!numeric[3] && iso < today) {
+    return { date: `${year + 1}-${iso.slice(5)}`, dateInPast: false };
+  }
+  return { date: iso, dateInPast: iso < today };
+}
+
+function parseActivity(text: string): ActivityKey | null {
+  if (hasWord(text, "היכרות") || hasWord(text, "הכרות")) return "intro";
+  if (hasWord(text, "רענון")) return "refresher";
+  if (hasWord(text, "מודרכת") || hasWord(text, "מודרך") || hasWord(text, "מודרכים")) return "guided";
+  return null;
+}
+
+export function parseIntent(raw: string, now: Date): Intent {
+  const text = norm(raw);
+  const activity = parseActivity(text);
+  const { date, dateInPast } = parseDate(text, now);
+  const wantsPrice = /כמה|מחיר|עולה|עלות/.test(text);
+  const availWords = /יש|פנוי|מקום|זמינ|אפשר|נשאר|פתוח/.test(text);
+  const wantsAvailability = Boolean(activity) && !dateInPast && (Boolean(date) || availWords) && !(wantsPrice && !availWords);
+  return {
+    activity,
+    date,
+    dateInPast,
+    wantsAvailability: wantsAvailability || (Boolean(activity) && Boolean(date) && !wantsPrice && !dateInPast),
+    wantsPrice,
+    greeting: /^(היי|הי|שלום|אהלן|בוקר טוב|ערב טוב|מה נשמע)\b/.test(text),
+    phone: /(?:\+972|0)[\d\-\s]{8,}/.test(text),
+    where: /איפה|כתובת|מיקום|מגיעים/.test(text),
+    lodging: /לינה|ללון|מלון|צימר|סוויטה/.test(text),
+    attraction: /ג['׳]?יפ|אטרקצי|טיול|שייט|אופנוע/.test(text),
+  };
+}
+
+function prettyDate(iso: string, now: Date): string {
+  const today = dateInTimeZone(now, JERUSALEM_TZ);
+  const [, month, day] = iso.split("-");
+  const short = ltr(`${Number(day)}.${Number(month)}`);
+  if (iso === today) return `היום (${short})`;
+  if (iso === addDays(today, 1)) return `מחר (${short})`;
+  return short;
+}
+
+function formatTimes(times: OpenTime[]): string {
+  return times
+    .map(slot => {
+      const time = ltr(slot.time);
+      if (slot.free == null) return time;
+      if (slot.free === 1) return `${time} (נותר מקום אחד)`;
+      return `${time} (נותרו ${slot.free} מקומות)`;
+    })
+    .join(", ");
+}
+
+function priceSentence(activity: ActivityKey): string {
+  const lines = priceLines(activity);
+  if (!lines.length) return "";
+  return ` ${lines.join(". ")}.`;
+}
+
+export function formatAvailability(result: AvailabilityResult, now: Date): string {
+  if (!result.ok) return CANNOT_CONFIRM;
+  const label = PUBLIC_ACTIVITIES[result.activity].label;
+  const when = prettyDate(result.date, now);
+  const prices = priceSentence(result.activity);
+  if (result.allPassed) {
+    return `השעות הפנויות ל${label} ${when} כבר התחילו, ואין שעה מאוחרת יותר במערכת. אפשר לבדוק יום אחר, או להתקשר ל-${CLUB_PHONE}.${prices}`;
+  }
+  if (!result.times.length || result.soldOut) {
+    return `ל${label} ${when} אין כרגע מקום פנוי במערכת ההזמנות. אפשר לבדוק תאריך אחר, או להתקשר ל-${CLUB_PHONE}.${prices}`;
+  }
+  const places = result.times.length === 1 ? "יש מקום" : "יש מקומות";
+  return `${places} ל${label} ${when}, בשעה ${formatTimes(result.times)}.${prices} רוצים שאבדוק שעה או תאריך אחר?`;
+}
+
+export function asksAvailability(history: ChatTurn[], now: Date = new Date()): boolean {
+  const intent = resolve(history, now);
+  return intent.wantsAvailability && Boolean(intent.activity && intent.date && !intent.dateInPast);
+}
+
+function resolve(history: ChatTurn[], now: Date): Intent & { text: string } {
+  const users = history.filter(turn => turn.role === "user").slice(-4);
+  const text = norm(users.at(-1)?.content ?? "");
+  const current = parseIntent(text, now);
+  let activity = current.activity;
+  let date = current.date;
+  let dateInPast = current.dateInPast;
+  const shortFollowUp = text.length > 0 && text.length <= 40 && !current.wantsPrice && !current.where && !current.lodging && !current.attraction;
+  if (shortFollowUp) {
+    for (let i = users.length - 2; i >= 0; i -= 1) {
+      const prev = parseIntent(users[i].content, now);
+      if (!activity && prev.activity) activity = prev.activity;
+      if (!date && prev.date) {
+        date = prev.date;
+        dateInPast = prev.dateInPast;
+      }
+    }
+  }
+  const wantsAvailability =
+    current.wantsAvailability ||
+    (shortFollowUp && Boolean(activity) && Boolean(date) && !dateInPast);
+  return { ...current, text, activity, date, dateInPast, wantsAvailability };
+}
+
+export async function answerWelcome(
+  history: ChatTurn[],
+  lookup: AvailabilityLookup,
+  now: Date = new Date(),
+): Promise<string> {
+  const intent = resolve(history, now);
+  if (!intent.text) return "כתבו לי במה אוכל לעזור: צלילת היכרות, צלילה מודרכת או צלילת רענון.";
+  if (intent.dateInPast && intent.activity) {
+    return "התאריך הזה כבר עבר. לאיזה יום לבדוק מקום?";
+  }
+  if (!intent.activity && intent.date && /יש|פנוי|מקום|זמינ/.test(intent.text)) {
+    return "לאיזו פעילות לבדוק מקום: צלילת היכרות, צלילה מודרכת או צלילת רענון?";
+  }
+  if (intent.wantsAvailability && intent.activity && !intent.date) {
+    return `אשמח לבדוק מקום ל${PUBLIC_ACTIVITIES[intent.activity].label}. לאיזה תאריך?`;
+  }
+  if (intent.wantsAvailability && intent.activity && intent.date) {
+    try {
+      return formatAvailability(await lookup(intent.activity, intent.date, now), now);
+    } catch {
+      return CANNOT_CONFIRM;
+    }
+  }
+  if (intent.wantsPrice && intent.activity) {
+    const lines = priceLines(intent.activity);
+    if (!lines.length) return `אין לי מחיר מעודכן ל${PUBLIC_ACTIVITIES[intent.activity].label}. אפשר להתקשר ל-${CLUB_PHONE}.`;
+    return `${lines.join(". ")}. המחירים הם המחירים הרגילים מהקטלוג באתר. רוצים שאבדוק אם יש מקום?`;
+  }
+  if (intent.where) {
+    return `המועדון נמצא בחוף אלמוג, סמטת טורקיז 2, אילת. לתיאום: ${CLUB_PHONE}.`;
+  }
+  if (intent.lodging) {
+    return `לינה באילת מופיעה בעמוד הלינה באתר: סוויטות לזוגות ולמשפחות, ולינה לצוללים. לזמינות של יחידה מסוימת עדיף להתקשר ל-${CLUB_PHONE}, כדי שלא אנחש.`;
+  }
+  if (intent.attraction) {
+    return `אטרקציות כמו טיולי ג'יפים, שייט וספורט ימי נמצאות בקטלוג האטרקציות באתר. זמינות בזמן אמת אני בודקת לצלילת היכרות, צלילה מודרכת וצלילת רענון.`;
+  }
+  if (intent.phone) {
+    return `תודה. הפרטים נשארים רק בשיחה הזו והיא לא נשמרת, אז כדאי גם להתקשר ל-${CLUB_PHONE} כדי שנתאם.`;
+  }
+  if (intent.greeting || /עזרה|מה אפשר|מי את/.test(intent.text)) {
+    return `אני מורן. אפשר לשאול אותי אם יש מקום לצלילת היכרות, צלילה מודרכת או רענון, וגם על מחירים. הטלפון של המועדון: ${CLUB_PHONE}.`;
+  }
+  if (intent.activity) {
+    return `ל${PUBLIC_ACTIVITIES[intent.activity].label} אני יכולה לבדוק מקום לפי תאריך, או לספר את המחיר מהקטלוג. מה מתאים?`;
+  }
+  return `אפשר לשאול למשל "יש צלילת היכרות היום?" ואבדוק במערכת ההזמנות. אם זו שאלה אחרת, התקשרו ל-${CLUB_PHONE}.`;
+}

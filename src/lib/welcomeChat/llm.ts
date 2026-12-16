@@ -1,0 +1,180 @@
+/**
+ * Optional LLM. Used only when AI_GATEWAY_API_KEY or XAI_API_KEY is set.
+ * Availability still goes through the read-only public lookup tool.
+ * If the call fails, the route falls back to the rule-based reply.
+ */
+import { catalogBrief } from "./facts";
+import { CANNOT_CONFIRM } from "./copy";
+import {
+  lookupPublicAvailability,
+  PUBLIC_ACTIVITIES,
+  type ActivityKey,
+  type AvailabilityResult,
+} from "./publicAvailability";
+import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
+import type { ChatTurn } from "./reply";
+
+export type LlmProvider = "gateway" | "xai";
+
+export function llmProvider(): LlmProvider | null {
+  if ((process.env.AI_GATEWAY_API_KEY || "").trim()) return "gateway";
+  if ((process.env.XAI_API_KEY || "").trim()) return "xai";
+  return null;
+}
+
+type ToolCall = { id: string; name: string; arguments: string };
+
+type CompletionMessage = {
+  content?: string | null;
+  tool_calls?: Array<{ id?: string; function?: { name?: string; arguments?: string } }>;
+};
+
+function endpoint(): { url: string; key: string; model: string } | null {
+  const gateway = (process.env.AI_GATEWAY_API_KEY || "").trim();
+  if (gateway) {
+    return {
+      url: "https://ai-gateway.vercel.sh/v1/chat/completions",
+      key: gateway,
+      model: (process.env.AI_GATEWAY_MODEL || "").trim() || "xai/grok-4-fast-non-reasoning",
+    };
+  }
+  const xai = (process.env.XAI_API_KEY || "").trim();
+  if (xai) {
+    return {
+      url: "https://api.x.ai/v1/chat/completions",
+      key: xai,
+      model: (process.env.XAI_MODEL || "").trim() || "grok-4-fast-non-reasoning",
+    };
+  }
+  return null;
+}
+
+function systemPrompt(now: Date): string {
+  const today = dateInTimeZone(now, JERUSALEM_TZ);
+  return [
+    "את מורן, נציגה של אטרקציות באילת 360 ומועדון הצלילה דיפ סיאם בחוף אלמוג. דברי עברית, קצר וחם, בגוף ראשון נקבה.",
+    "השיחה נשארת בצ'אט. אין להפנות לוואטסאפ ואין לבצע הזמנה.",
+    "זמינות רק דרך הכלי check_dive_availability. אם הכלי נכשל, אמרי שאי אפשר לאשר כרגע והציעי להשאיר שם וטלפון או להתקשר ל-054-2444505. אסור לנחש אם יש מקום.",
+    "מחירים רק מהרשימה. אם אין מחיר ברשימה, אמרי שאין לך מחיר מעודכן.",
+    `היום בתאריך ישראל: ${today}.`,
+    "מחירי קטלוג:",
+    catalogBrief(),
+    "צלילת היכרות: בלי הסמכה, מגיל 8, אחד על אחד עם מדריך, באור יום. קצרה כ-25 דקות במים, מלאה כ-45. כל הפעילות כשעתיים.",
+    "המועדון: חוף אלמוג, סמטת טורקיז 2, אילת. טלפון 054-2444505.",
+  ].join("\n");
+}
+
+const TOOL = {
+  type: "function",
+  function: {
+    name: "check_dive_availability",
+    description: "Read-only open slots for a Deep Siam dive on a date. Does not book or change anything.",
+    parameters: {
+      type: "object",
+      properties: {
+        activity: { type: "string", enum: ["intro", "guided", "refresher"] },
+        date: { type: "string", description: "YYYY-MM-DD in Asia/Jerusalem" },
+      },
+      required: ["activity", "date"],
+    },
+  },
+};
+
+function isActivity(value: string): value is ActivityKey {
+  return value === "intro" || value === "guided" || value === "refresher";
+}
+
+async function postCompletion(
+  target: { url: string; key: string; model: string },
+  messages: unknown[],
+): Promise<CompletionMessage | null> {
+  const response = await fetch(target.url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${target.key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: target.model,
+      temperature: 0.3,
+      max_tokens: 400,
+      messages,
+      tools: [TOOL],
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) return null;
+  const payload = (await response.json()) as { choices?: Array<{ message?: CompletionMessage }> };
+  return payload.choices?.[0]?.message ?? null;
+}
+
+function toolCallsOf(message: CompletionMessage): ToolCall[] {
+  return (message.tool_calls ?? [])
+    .map(call => ({
+      id: call.id || "",
+      name: call.function?.name || "",
+      arguments: call.function?.arguments || "{}",
+    }))
+    .filter(call => call.id && call.name);
+}
+
+export type LlmResult = { text: string; usedTool: boolean; toolFailed: boolean };
+
+export async function completeWithLlm(history: ChatTurn[], now: Date = new Date()): Promise<LlmResult | null> {
+  const target = endpoint();
+  if (!target) return null;
+  const messages: unknown[] = [
+    { role: "system", content: systemPrompt(now) },
+    ...history.slice(-8).map(turn => ({ role: turn.role, content: turn.content.slice(0, 500) })),
+  ];
+  try {
+    let usedTool = false;
+    let toolFailed = false;
+    let message = await postCompletion(target, messages);
+    for (let step = 0; step < 2 && message; step += 1) {
+      const calls = toolCallsOf(message);
+      if (!calls.length) break;
+      usedTool = true;
+      messages.push({
+        role: "assistant",
+        content: message.content ?? "",
+        tool_calls: calls.map(call => ({
+          id: call.id,
+          type: "function",
+          function: { name: call.name, arguments: call.arguments },
+        })),
+      });
+      for (const call of calls) {
+        let result: AvailabilityResult = { ok: false };
+        if (call.name === "check_dive_availability") {
+          try {
+            const args = JSON.parse(call.arguments) as { activity?: string; date?: string };
+            if (args.activity && isActivity(args.activity) && args.date && /^\d{4}-\d{2}-\d{2}$/.test(args.date)) {
+              result = await lookupPublicAvailability(args.activity, args.date, now);
+            }
+          } catch {
+            result = { ok: false };
+          }
+        }
+        if (!result.ok) toolFailed = true;
+        const summary = result.ok
+          ? {
+              ok: true,
+              activity: PUBLIC_ACTIVITIES[result.activity].label,
+              date: result.date,
+              times: result.times,
+              soldOut: result.soldOut,
+              allPassed: result.allPassed,
+            }
+          : { ok: false, say: CANNOT_CONFIRM };
+        messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(summary) });
+      }
+      message = await postCompletion(target, messages);
+    }
+    const text = message?.content?.trim() || "";
+    if (!text) return null;
+    return { text, usedTool, toolFailed };
+  } catch {
+    return null;
+  }
+}
