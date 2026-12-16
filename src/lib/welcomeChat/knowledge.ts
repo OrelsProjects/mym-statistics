@@ -18,6 +18,7 @@ import {
 } from "@/app/(content)/deepsiam/catalog";
 // Original published product texts (copied from the catalog before the SEO rewrite replaces them in memory).
 import dsRaw from "./data/deepsiamOriginalText.json";
+import { GEAR_PATH, GEAR_DESCRIPTION, GEAR_GROUPS, GEAR_FAQS, gearCards, groupPath, groupTitle, groupDescription } from "@/lib/gearSite";
 import { courseFactsOf } from "@/app/(content)/deepsiam/CourseFacts";
 import {
   PRODUCTS as ATTRACTION_PRODUCTS,
@@ -237,6 +238,31 @@ function buildDocs(): KnowledgeDoc[] {
       url: "/deepsiam/lodging-booking",
     }),
   );
+  // The diving-equipment category (/diving-equipment) and its group pages.
+  docs.push(
+    makeDoc({
+      id: "gear-home",
+      section: "צלילה",
+      title: "ציוד צלילה",
+      price: null,
+      text: clip([GEAR_DESCRIPTION, "קבוצות: " + GEAR_GROUPS.map(g => g.title).join(", "), ...GEAR_FAQS.map(f => f.q + " " + f.a)].join("\n")),
+      url: GEAR_PATH,
+    }),
+  );
+  for (const g of GEAR_GROUPS) {
+    const cards = gearCards(g);
+    const items = cards.map(c => c.name.trim() + (c.price ? " " + c.price : "") + (c.discount ? " (זכאי הנחה " + c.discount + ")" : "")).join("; ");
+    docs.push(
+      makeDoc({
+        id: "gear-" + g.slug,
+        section: "צלילה",
+        title: clean(g.rental ? "השכרת ציוד צלילה" : groupTitle(g).split("|")[0]),
+        price: null,
+        text: clip([g.title, g.blurb, groupDescription(g), items ? "מוצרים ומחירים: " + items : ""].filter(Boolean).join("\n"), 14000),
+        url: groupPath(g),
+      }),
+    );
+  }
   return docs;
 }
 

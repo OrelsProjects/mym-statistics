@@ -7,6 +7,7 @@ import { answerCourseDates, courseDateQuestion } from "@/lib/welcomeChat/courseC
 import { bookingFollowUp, withBookingOffer } from "@/lib/welcomeChat/booking";
 import { detailAnswer } from "@/lib/welcomeChat/details";
 import { courseRequestAnswer } from "@/lib/welcomeChat/courseRequest";
+import { focusedSiteAnswer } from "@/lib/welcomeChat/siteAnswer";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -89,6 +90,13 @@ export async function POST(request: Request) {
   if (courseQuestion) {
     const reply = await answerCourseDates(courseQuestion, now);
     return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "rules" }, { headers: NO_STORE });
+  }
+  const lastUserEarly = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
+  // Freediving and diving-equipment questions are answered straight from their site pages
+  // (never from the desert-sea glamping package titled "קורס צלילה חופשית").
+  const focused = focusedSiteAnswer(lastUserEarly);
+  if (focused && !needsAvailabilityWords(lastUserEarly)) {
+    return NextResponse.json({ reply: withBookingOffer(focused, turns), engine: "rules" }, { headers: NO_STORE });
   }
   // Detail questions (dives, duration, prerequisites, what's included, age) are quoted straight from the site page.
   const lastUser = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
