@@ -151,7 +151,7 @@ body:has(.eilat360) {
 .eilat360 .hero {
   position: relative;
   height: 520px;
-  background: url("/images/hero-eilat.jpg") center 12% / cover no-repeat;
+  background: url("/images/hero-eilat.webp") center 12% / cover no-repeat;
   display: flex;
   flex-direction: column;
   align-items: center;

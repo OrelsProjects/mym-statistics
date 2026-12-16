@@ -232,7 +232,7 @@ body:has(.ds-concept) .app-shell > .overflow-auto {
   margin: 24px auto 0;
   border-radius: 26px;
   overflow: hidden;
-  background: url("/images/hero-eilat.jpg") center 62% / cover no-repeat;
+  background: url("/images/hero-eilat.webp") center 62% / cover no-repeat;
 }
 .ds-share {
   position: absolute;

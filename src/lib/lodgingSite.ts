@@ -184,7 +184,7 @@ export const PRIVATE_LODGING_BOOKING_URL =
 const PRIVATE_IMG = "/lodging/img/private";
 
 function privateImages(slug: string, count = 5): string[] {
-  return Array.from({ length: count }, (_, i) => `${PRIVATE_IMG}/${slug}-${i + 1}.jpg`);
+  return Array.from({ length: count }, (_, i) => `${PRIVATE_IMG}/${slug}-${i + 1}.webp`);
 }
 
 const EXTRA_PRIVATE: { slug: string; name: string; guests: string; summary: string; bullets: string[] }[] = [

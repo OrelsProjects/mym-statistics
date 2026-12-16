@@ -3,14 +3,14 @@ import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CATALOG_SHARE_TOKEN, allCatalogPaths, crumbs, getCategory, getProductByPath, productsOf, seoForPath as sochSeo, titleOf } from "@/app/(content)/sochnim/catalog";
+import { CATALOG_SHARE_TOKEN, allCatalogPaths, crumbs, getCategory, getInfoByPath, getProductByPath, productsOf, seoForPath as sochSeo, titleOf } from "@/app/(content)/sochnim/catalog";
 import { HomeView, PathView, titleForPath } from "@/app/(content)/sochnim/pages";
 import { DEEPSIAM_CATALOG_TOKEN, seoForPath as dsSeo } from "@/app/(content)/deepsiam/catalog";
 import { getCategoryByShareToken, pathInCategoryScope } from "@/app/(content)/deepsiam/categoryShare";
 import * as ds from "@/app/(content)/deepsiam/pages";
 import IpadAutoRedirect from "@/app/ipad/IpadAutoRedirect";
 import { agentsCanonical, agentsOgImage, deepsiamCanonical, isPackageSlug } from "@/lib/agentsSeo";
-import { categoryJsonLd, homeJsonLd, jsonLdHtml, type JsonLd } from "@/lib/seoJsonLd";
+import { categoryJsonLd, homeJsonLd, infoJsonLd, jsonLdHtml, productJsonLd, type JsonLd } from "@/lib/seoJsonLd";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { deepsiamShare } from "@/lib/deepsiamOg";
 import { homeOgImage } from "@/lib/defaultOg";
@@ -31,10 +31,37 @@ export function generateStaticParams() {
 const pathOf = (root: string, slug?: string[]) => (slug && slug.length ? `${root}/` + slug.map(decodeURIComponent).join("/") : root);
 const catalogUrl = (path: string) => agentsCanonical(path.split("/").filter(Boolean).slice(1));
 
+/** Numeric value of a displayed price such as "₪3,500"; null when the page shows no usable price. */
+function priceNumber(price: string | null | undefined): number | null {
+  if (!price) return null;
+  const n = Number(String(price).replace(/[^\d.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 /** JSON-LD for the public agents catalog only: TravelAgency + WebSite on the home, BreadcrumbList + ItemList on a section. */
 async function catalogJsonLd(path: string): Promise<JsonLd | null> {
   if (path === "/sochnim") return homeJsonLd();
-  if (getProductByPath(path)) return null;
+  const removedForLeaf = await removedItemIds();
+  const product = getProductByPath(path);
+  if (product) {
+    if (removedForLeaf.has(product.id)) return null;
+    const name = product.seo?.h1 || product.name;
+    const trail = crumbs(path).map(c => ({ name: c.path === "/sochnim" ? "אטרקציות באילת" : c.title, url: catalogUrl(c.path) }));
+    return productJsonLd({
+      name,
+      url: catalogUrl(path),
+      description: product.seo?.metaDescription || product.short || product.about || undefined,
+      image: product.thumb ?? product.images?.[0] ?? null,
+      price: priceNumber(product.price),
+      crumbs: [...trail, { name, url: catalogUrl(path) }],
+    });
+  }
+  const info = getInfoByPath(path);
+  if (info) {
+    const name = info.seo?.h1 || info.title;
+    const trail = crumbs(path).map(c => ({ name: c.path === "/sochnim" ? "אטרקציות באילת" : c.title, url: catalogUrl(c.path) }));
+    return infoJsonLd({ name, url: catalogUrl(path), description: info.seo?.metaDescription, crumbs: [...trail, { name, url: catalogUrl(path) }] });
+  }
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const removed = await removedItemIds();

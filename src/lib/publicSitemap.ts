@@ -1,13 +1,10 @@
-import { existsSync } from "fs";
-import path from "path";
 import { CONSUMER_PRICES_PATH, FOR_AGENTS_PATH, PRODUCTS, getCategory, getInfoByPath, getProductByPath, allCatalogPaths } from "@/app/(content)/sochnim/catalog";
 import pricelistSlugs from "@/app/(content)/sochnim/data/pricelist-slugs.json";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
-import { getCategory as dsCategory, getProductByPath as dsProduct, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
+import { getCategory as dsCategory, getProductByPath as dsProduct, indexableDivingPaths, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
 import { SITE_ORIGIN, agentsCanonical, deepsiamCanonical } from "@/lib/agentsSeo";
 import { LODGING_PATH, lodgingCoverImages } from "@/lib/lodgingSite";
 import { GEAR_GROUPS, GEAR_PATH, gearCoverImages, groupImage, groupPath } from "@/lib/gearSite";
-import { LODGING_BOOKING_ENABLED } from "@/app/(content)/deepsiam/lodgingReference";
 
 /**
  * Public sitemap rows. Next 14.2 MetadataRoute.Sitemap has no `images` field, so this is rendered
@@ -27,6 +24,8 @@ const CRAWL = new Date("2026-12-01T12:00:00.000Z");
 const PHASE2 = new Date("2026-12-13T12:00:00.000Z");
 /** ציוד צלילה category added. */
 const GEAR_ADDED = new Date("2026-12-16T12:00:00.000Z");
+/** Public diving pages under /deepsiam opened to Google. */
+const DIVING_OPENED = new Date("2026-12-16T12:00:00.000Z");
 
 const PHASE2_PATHS = new Set<string>([
   "/sochnim",
@@ -65,15 +64,6 @@ function entry(url: string, lastModified: Date, priority: number, images?: strin
   };
   if (images?.length) row.images = images;
   return row;
-}
-
-function lodgingBookingUrl(): string | null {
-  if (!LODGING_BOOKING_ENABLED) return null;
-  const candidates = [
-    "src/app/(content)/deepsiam/lodging-booking/page.tsx",
-    "src/app/deepsiam/lodging-booking/page.tsx",
-  ];
-  return candidates.some(file => existsSync(path.join(process.cwd(), file))) ? `${SITE_ORIGIN}/deepsiam/lodging-booking` : null;
 }
 
 export async function buildSitemap(): Promise<SitemapEntry[]> {
@@ -137,8 +127,20 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
     pages.push(entry(deepsiamCanonical(lodgingPath), PHASE2, priority, images));
   }
 
-  const booking = lodgingBookingUrl();
-  if (booking) pages.push(entry(booking, PHASE2, 0.6));
+  // /deepsiam/lodging-booking is noindex, so it is not listed in the sitemap.
+
+  // Public diving pages opened to Google (Itzik, 16.12.2026).
+  for (const divingPath of indexableDivingPaths()) {
+    const product = dsProduct(divingPath);
+    const category = dsCategory(divingPath);
+    const images = product
+      ? imagesOf([product.thumb, ...product.images])
+      : category
+        ? imagesOf([category.subs?.find(sub => sub.banner)?.banner ?? null])
+        : undefined;
+    const depth = divingPath.split("/").filter(Boolean).length;
+    pages.push(entry(deepsiamCanonical(divingPath), DIVING_OPENED, divingPath === "/deepsiam" ? 0.9 : product ? 0.6 : depth <= 3 ? 0.8 : 0.7, images));
+  }
 
   return pages.filter(e => e.url.startsWith(SITE_ORIGIN));
 }

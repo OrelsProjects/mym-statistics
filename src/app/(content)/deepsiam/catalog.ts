@@ -279,11 +279,46 @@ export const searchIndex = () =>
 export const allCatalogPaths = () => [...Object.values(CATALOG.categories).filter(c => !c.missing).map(c => c.path), ...PRODUCTS.map(p => p.path)];
 
 /**
- * Routes that may be indexed: diving insurance, and Deep Siam lodging
- * (the promotions section, its two categories, and the unit pages).
- * Club lodging, removed categories, consumer-club prices and every other /deepsiam path stay noindex.
+ * Diving sections opened to Google (Itzik, 16.12.2026): the Deep Siam home, the diving school (courses,
+ * specialisations, technical, instructors, Gadna), dives with an instructor, equipment rental and the equipment store.
+ */
+export const DIVING_INDEX_PREFIXES = [
+  "/deepsiam/diving-school",
+  "/deepsiam/scuba-diving",
+  "/deepsiam/equipment",
+];
+
+/** Store sections kept out of Google: "old shop items", mostly source-site text with no SEO rewrite. */
+const DIVING_CLOSED_PREFIXES = ["/deepsiam/equipment/old_shop_stuff"];
+
+/** Products whose name marks them as cancelled on the source site. */
+export const isCancelledProduct = (p: Product) => /^(לבטל|בוטל|בטל)$/.test((p.name ?? "").trim());
+
+const underPrefix = (path: string, prefix: string) => path === prefix || path.startsWith(prefix + "/");
+
+export function isDivingIndexPath(path: string): boolean {
+  if (path === ROOT) return true;
+  if (!DIVING_INDEX_PREFIXES.some(prefix => underPrefix(path, prefix))) return false;
+  if (DIVING_CLOSED_PREFIXES.some(prefix => underPrefix(path, prefix))) return false;
+  const product = getProductByPath(path);
+  if (product && isCancelledProduct(product)) return false;
+  return !!product || !!getCategory(path);
+}
+
+/** Every opened diving URL for the sitemap: the home, the diving categories and their public products. */
+export function indexableDivingPaths(): string[] {
+  const paths = allCatalogPaths().filter(isDivingIndexPath);
+  return [ROOT, ...paths.filter(p => p !== ROOT)];
+}
+
+/**
+ * Routes that may be indexed: diving insurance, Deep Siam lodging
+ * (the promotions section, its two categories, and the unit pages), and the public diving pages.
+ * Club lodging, removed categories, consumer-club offers, old shop items, cancelled products,
+ * the lodging booking form and the /c/<token> copies stay noindex.
  */
 export function isIndexableDeepSiamPath(path: string): boolean {
+  if (isDivingIndexPath(path)) return true;
   if (path === "/deepsiam/insurance" || path.startsWith("/deepsiam/insurance/")) return true;
   if (path.startsWith("/deepsiam/promotions/Accommodation-in-Eilat")) return false;
   const product = getProductByPath(path);

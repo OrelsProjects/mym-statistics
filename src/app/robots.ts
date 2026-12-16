@@ -4,7 +4,7 @@ import { SITE_ORIGIN } from "@/lib/agentsSeo";
 
 /**
  * The public homepage (/) and the agents catalog are open to Google: /c/<agents token> (categories, products, info pages) and its iPad twin.
- * Deep Siam lodging (/deepsiam/promotions) and diving insurance are open. Google uses the longest matching rule,
+ * Deep Siam lodging (/deepsiam/promotions), diving insurance and the public diving pages are open. Google uses the longest matching rule,
  * so those Allow lines win over Disallow: /deepsiam, and the club-lodging Disallow wins over the promotions Allow.
  * Everything else stays disallowed: price lists, quotes, agent area, login, staff screens, /api, other /deepsiam pages,
  * and every other /c/<token>. Catalog images under /sochnim/img etc. stay allowed even though "/sochnim" is disallowed.
@@ -32,6 +32,12 @@ export default function robots(): MetadataRoute.Robots {
           "/deepsiam/promotions",
           "/lodging",
           "/diving-equipment",
+          // Public diving pages (Itzik, 16.12.2026). Consumer-club offers stay closed under Disallow: /deepsiam.
+          "/deepsiam$",
+          "/deepsiam/diving-school",
+          "/deepsiam/scuba-diving",
+          "/deepsiam/equipment",
+          "/deepsiam/img/",
         ],
         disallow: [
           "/api/",
@@ -40,6 +46,8 @@ export default function robots(): MetadataRoute.Robots {
           // Club lodging (מיטל איזנברג). Longer than Allow: /deepsiam/promotions, so it stays closed.
           "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839",
           "/deepsiam/promotions/Accommodation-in-Eilat",
+          // Old shop items: duplicate source text, kept out of Google.
+          "/deepsiam/equipment/old_shop_stuff",
           "/sochnim",
           "/prices",
           "/quotes",

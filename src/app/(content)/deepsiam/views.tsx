@@ -15,7 +15,13 @@ import { CourseFacts, courseFactsOf } from "./CourseFacts";
 import { PackageComparison } from "./ComparisonTable";
 
 /** In the public catalog copy (/c/<token>) every internal /deepsiam link is rewritten to stay inside it. */
-export const L = (path: string, base?: string) => (base && path.startsWith(ROOT) ? base + path.slice(ROOT.length) : path);
+/**
+ * The diver-lodging category /deepsiam/promotions/jacobeilat redirects (301) to /lodging,
+ * so links on the public /deepsiam pages point straight at /lodging. Copies under /c/<token> keep their own links.
+ */
+const REDIRECTED_CATEGORY = "/deepsiam/promotions/jacobeilat";
+export const L = (path: string, base?: string) =>
+  base && path.startsWith(ROOT) ? base + path.slice(ROOT.length) : path === REDIRECTED_CATEGORY ? "/lodging" : path;
 
 /** Keep Latin brand names together (and LTR) so mixed Hebrew/English headings wrap cleanly. Visible text is unchanged. */
 function HeadingText({ text }: { text: string }) {

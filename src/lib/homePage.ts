@@ -32,7 +32,7 @@ export const PHONE_HREF = "tel:0542444505";
 export const WHATSAPP_HREF = "https://wa.me/972542444505";
 
 export const HOME_LOGO_PATH = "/images/logo-360.svg";
-export const HOME_HERO_PATH = "/images/hero-eilat.jpg";
+export const HOME_HERO_PATH = "/images/hero-eilat.webp";
 
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
 

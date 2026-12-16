@@ -89,3 +89,30 @@ export function categoryJsonLd(input: { name: string; url: string; crumbs: JsonL
 export function jsonLdHtml(data: JsonLd): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
+
+const absUrl = (src: string) => (src.startsWith("http") ? src : `${ORIGIN}${src.startsWith("/") ? src : `/${src}`}`);
+
+function breadcrumbNode(crumbs: JsonLdCrumb[]): JsonLd {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })),
+  };
+}
+
+/** BreadcrumbList + Product for a public attractions-catalog product. Offer only with the consumer price shown on the page. */
+export function productJsonLd(input: { name: string; url: string; description?: string; image?: string | null; price: number | null; crumbs: JsonLdCrumb[] }): JsonLd {
+  const product: Record<string, unknown> = { "@type": "Product", name: input.name, url: input.url };
+  if (input.description) product.description = input.description;
+  if (input.image) product.image = absUrl(input.image);
+  if (input.price) {
+    product.offers = { "@type": "Offer", price: input.price, priceCurrency: "ILS", url: input.url };
+  }
+  return { "@context": "https://schema.org", "@graph": [breadcrumbNode(input.crumbs), product] };
+}
+
+/** BreadcrumbList + WebPage for a public attractions-catalog info page (dive sites, hiking routes, about pages). */
+export function infoJsonLd(input: { name: string; url: string; description?: string; crumbs: JsonLdCrumb[] }): JsonLd {
+  const page: Record<string, unknown> = { "@type": "WebPage", name: input.name, url: input.url, inLanguage: "he-IL" };
+  if (input.description) page.description = input.description;
+  return { "@context": "https://schema.org", "@graph": [breadcrumbNode(input.crumbs), page] };
+}
