@@ -53,6 +53,7 @@ function claimsSpace(text: string): boolean {
 }
 
 export async function POST(request: Request) {
+  const oidcToken = request.headers.get("x-vercel-oidc-token");
   if (!allowed(clientKey(request))) {
     return NextResponse.json({ error: "slow" }, { status: 429, headers: NO_STORE });
   }
@@ -71,8 +72,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ reply, engine: "rules" }, { headers: NO_STORE });
   }
   const needsLookup = asksAvailability(turns, now);
-  if (llmProvider()) {
-    const llm = await completeWithLlm(turns, now);
+  if (llmProvider(oidcToken)) {
+    const llm = await completeWithLlm(turns, now, oidcToken);
     if (llm && !(needsLookup && !llm.usedTool)) {
       const reply = llm.toolFailed && claimsSpace(llm.text) ? CANNOT_CONFIRM : llm.text;
       return NextResponse.json({ reply, engine: "llm" }, { headers: NO_STORE });

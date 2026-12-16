@@ -17,8 +17,19 @@ import { knowledgeContext, knowledgeDocs } from "./knowledge";
 
 export type LlmProvider = "gateway" | "xai";
 
-export function llmProvider(): LlmProvider | null {
-  if ((process.env.AI_GATEWAY_API_KEY || "").trim()) return "gateway";
+/** Default AI Gateway model: low cost and eligible for the Gateway free monthly credit. */
+const DEFAULT_GATEWAY_MODEL = "google/gemini-2.5-flash-lite";
+
+/**
+ * Vercel passes the project's OIDC token to every function call in the x-vercel-oidc-token header.
+ * AI Gateway accepts it in place of an API key, so no key has to be stored. Passed per request, never kept between requests.
+ */
+function gatewayCredential(oidcToken?: string | null): string {
+  return (process.env.AI_GATEWAY_API_KEY || "").trim() || (oidcToken || "").trim() || (process.env.VERCEL_OIDC_TOKEN || "").trim();
+}
+
+export function llmProvider(oidcToken?: string | null): LlmProvider | null {
+  if (gatewayCredential(oidcToken)) return "gateway";
   if ((process.env.XAI_API_KEY || "").trim()) return "xai";
   return null;
 }
@@ -30,13 +41,13 @@ type CompletionMessage = {
   tool_calls?: Array<{ id?: string; function?: { name?: string; arguments?: string } }>;
 };
 
-function endpoint(): { url: string; key: string; model: string } | null {
-  const gateway = (process.env.AI_GATEWAY_API_KEY || "").trim();
+function endpoint(oidcToken?: string | null): { url: string; key: string; model: string } | null {
+  const gateway = gatewayCredential(oidcToken);
   if (gateway) {
     return {
       url: "https://ai-gateway.vercel.sh/v1/chat/completions",
       key: gateway,
-      model: (process.env.AI_GATEWAY_MODEL || "").trim() || "xai/grok-4-fast-non-reasoning",
+      model: (process.env.AI_GATEWAY_MODEL || "").trim() || DEFAULT_GATEWAY_MODEL,
     };
   }
   const xai = (process.env.XAI_API_KEY || "").trim();
@@ -135,8 +146,12 @@ function toolCallsOf(message: CompletionMessage): ToolCall[] {
 
 export type LlmResult = { text: string; usedTool: boolean; toolFailed: boolean };
 
-export async function completeWithLlm(history: ChatTurn[], now: Date = new Date()): Promise<LlmResult | null> {
-  const target = endpoint();
+export async function completeWithLlm(
+  history: ChatTurn[],
+  now: Date = new Date(),
+  oidcToken?: string | null,
+): Promise<LlmResult | null> {
+  const target = endpoint(oidcToken);
   if (!target) return null;
   const lastQuestion = [...history].reverse().find(turn => turn.role === "user")?.content ?? "";
   const messages: unknown[] = [
