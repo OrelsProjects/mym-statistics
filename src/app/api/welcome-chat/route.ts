@@ -8,6 +8,7 @@ import { bookingFollowUp, withBookingOffer } from "@/lib/welcomeChat/booking";
 import { detailAnswer } from "@/lib/welcomeChat/details";
 import { courseRequestAnswer } from "@/lib/welcomeChat/courseRequest";
 import { focusedSiteAnswer } from "@/lib/welcomeChat/siteAnswer";
+import { centralParkAnswer } from "@/lib/welcomeChat/livoCentralPark";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -77,6 +78,9 @@ export async function POST(request: Request) {
   if (!turns) return NextResponse.json({ error: "bad" }, { status: 400, headers: NO_STORE });
 
   const now = new Date();
+  // Central Park (Livo) live availability and prices, only for the Central Park units.
+  const centralPark = await centralParkAnswer(turns, now);
+  if (centralPark) return NextResponse.json({ reply: centralPark, engine: "rules" }, { headers: NO_STORE });
   const follow = bookingFollowUp(turns);
   if (follow) return NextResponse.json({ reply: follow, engine: "rules" }, { headers: NO_STORE });
   if (threeDayActivity(turns)) {
