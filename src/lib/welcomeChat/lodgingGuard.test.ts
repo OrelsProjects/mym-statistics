@@ -153,9 +153,9 @@ test("lodging calendar week: bars map to beds and nights (right-to-left days)", 
   const week = parseLodgingWeek({ NewTimelineModeClass: "mode_WEEK", TimelineDates: WEEK_DATES, TimelineBody: body }, "2026-12-20")!;
   assert.deepEqual(week.beds, ["1:1", "1:2", "2:1"]);
   // room 1 bed 1: days 20..25 taken (bar from the right edge to the start of 26); room 2 bed 1: only the 20th (one full day)
-  assert.deepEqual([...takenBeds(week, 1)].sort(), ["1:1"]);
-  assert.deepEqual([...takenBeds(week, 0)].sort(), ["1:1", "2:1"]);
-  assert.deepEqual([...takenBeds(week, 6)], []);
+  assert.deepEqual(Array.from(takenBeds(week, 1)).sort(), ["1:1"]);
+  assert.deepEqual(Array.from(takenBeds(week, 0)).sort(), ["1:1", "2:1"]);
+  assert.deepEqual(Array.from(takenBeds(week, 6)), []);
   assert.equal(parseLodgingWeek({ NewTimelineModeClass: "mode_WEEK", TimelineDates: WEEK_DATES, TimelineBody: body }, "2026-12-13"), null);
   assert.equal(parseLodgingWeek({ NewTimelineModeClass: "mode_DAY", TimelineDates: WEEK_DATES, TimelineBody: body }, "2026-12-20"), null);
 });
