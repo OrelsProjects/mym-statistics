@@ -9,6 +9,7 @@ import { detailAnswer } from "@/lib/welcomeChat/details";
 import { courseRequestAnswer } from "@/lib/welcomeChat/courseRequest";
 import { focusedSiteAnswer } from "@/lib/welcomeChat/siteAnswer";
 import { centralParkAnswer } from "@/lib/welcomeChat/livoCentralPark";
+import { otherLodgingAnswer, aiLodgingClaimUnsafe, safeLodgingFallback } from "@/lib/welcomeChat/lodgingGuard";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -81,6 +82,9 @@ export async function POST(request: Request) {
   // Central Park (Livo) live availability and prices, only for the Central Park units.
   const centralPark = await centralParkAnswer(turns, now);
   if (centralPark) return NextResponse.json({ reply: centralPark, engine: "rules" }, { headers: NO_STORE });
+  // Rakefet / diver lodging / generic lodging availability: never invent availability or stay prices.
+  const otherLodging = await otherLodgingAnswer(turns, now);
+  if (otherLodging) return NextResponse.json({ reply: otherLodging, engine: "rules" }, { headers: NO_STORE });
   const follow = bookingFollowUp(turns);
   if (follow) return NextResponse.json({ reply: follow, engine: "rules" }, { headers: NO_STORE });
   if (threeDayActivity(turns)) {
@@ -113,7 +117,12 @@ export async function POST(request: Request) {
   if (llmProvider(oidcToken)) {
     const llm = await completeWithLlm(turns, now, oidcToken);
     if (llm && !(needsLookup && !llm.usedTool)) {
-      const reply = llm.toolFailed && claimsSpace(llm.text) ? CANNOT_CONFIRM : llm.text;
+      let reply = llm.toolFailed && claimsSpace(llm.text) ? CANNOT_CONFIRM : llm.text;
+      // Guard: an AI reply that claims availability or stay prices for lodging outside Central Park is dropped.
+      if (aiLodgingClaimUnsafe(reply, turns)) {
+        const safe = await safeLodgingFallback(turns, now);
+        return NextResponse.json({ reply: safe, engine: "rules" }, { headers: NO_STORE });
+      }
       return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "llm" }, { headers: NO_STORE });
     }
   }
