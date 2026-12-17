@@ -10,12 +10,14 @@ import { cn } from "../../lib/utils";
 export interface NavigationBarItem {
   icon: ElementType;
   iconActive: ElementType;
-  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "משימות" | "מחירונים" | "ספקים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "הצעות מחיר" | "קוד סוכן" | "הרשאות הודעות";
+  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "משימות" | "מחירונים" | "ספקים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "הצעות מחיר" | "קוד סוכן" | "הרשאות הודעות" | "WWW";
   href: string;
   shortLabel?: string;
   ownerOnly?: boolean;
   /** when the owner is signed in, the tab goes here instead of href */
   ownerHref?: string;
+  /** light-aqua pill with dark-teal text (the WWW button on /messages) */
+  aqua?: boolean;
 }
 
 const classNameInActive =
@@ -172,3 +174,35 @@ export const BottomBarItems: NavigationBarItem[] = [
     href: "/deepsiam",
   },
 ];
+
+/** Messages page only: replaces the sochnim and deepsiam entries with one WWW button to the main landing page (/). */
+export const WwwItem: NavigationBarItem = {
+  icon: ({ className }: { className?: string }) => (
+    <IoGlobeOutline className={cn("w-8 h-8 4k:w-16 4k:h-16 text-[#0b4f5e]", className)} />
+  ),
+  iconActive: ({ className }: { className?: string }) => (
+    <IoGlobe className={cn("w-8 h-8 4k:w-16 4k:h-16 text-[#0b4f5e]", className)} />
+  ),
+  label: "WWW",
+  href: "/",
+  aqua: true,
+};
+
+export function withWwwOnMessages(items: NavigationBarItem[], pathname: string | null | undefined): NavigationBarItem[] {
+  const path = (pathname || "").replace(/\/+$/, "") || "/";
+  if (path !== "/messages") return items;
+  const out: NavigationBarItem[] = [];
+  let placed = false;
+  for (const i of items) {
+    if (i.href === "/sochnim" || i.href === "/deepsiam") {
+      if (!placed) {
+        out.push(WwwItem);
+        placed = true;
+      }
+      continue;
+    }
+    out.push(i);
+  }
+  if (!placed) out.push(WwwItem);
+  return out;
+}

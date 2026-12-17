@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
-import { NavigationBarItem, BottomBarItems } from "./_consts";
+import { NavigationBarItem, BottomBarItems, withWwwOnMessages } from "./_consts";
 import { cn } from "../../lib/utils";
 import Link from "next/link";
 import { useAppSelector } from "../../lib/hooks/redux";
@@ -72,18 +72,22 @@ function useUnreadQuotes(enabled: boolean) {
 const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
   const { user } = useAppSelector(state => state.auth);
   const { unread, owner } = useUnreadQuotes(!!user);
+  const pathname = usePathname();
+  // On the messages page, the sochnim (סוכנים) and deepsiam (דיפ סיאם) entries become one WWW button to /.
   const items = useMemo(
     () =>
-      BottomBarItems.filter(i => !i.ownerOnly || owner).map(i =>
-        owner && i.ownerHref ? { ...i, href: i.ownerHref } : i,
+      withWwwOnMessages(
+        BottomBarItems.filter(i => !i.ownerOnly || owner).map(i =>
+          owner && i.ownerHref ? { ...i, href: i.ownerHref } : i,
+        ),
+        pathname,
       ),
-    [owner],
+    [owner, pathname],
   );
   const [activeItem, setActiveItem] = useState<NavigationBarItem | undefined>(
     items[0],
   );
 
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const tab = searchParams?.get("tab");
 
@@ -120,8 +124,10 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
         {
           "lg:bg-muted-foreground/20": isItemActive(item) && !quotesAlert(item),
           "lg:bg-[#7C3AED]/15 lg:hover:bg-[#7C3AED]/20": quotesAlert(item),
+          "lg:mx-4 lg:rounded-full lg:border lg:border-[#cbeae8] lg:!bg-[#e3f5f4] lg:hover:!bg-[#d6efee] lg:py-3": !!item.aqua,
         },
       )}
+      data-www={item.aqua ? "1" : undefined}
       key={item.href}
       data-onboarding-id={id}
       data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined}
@@ -142,6 +148,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
           className={cn(
             "hidden lg:inline text-lg tracking-tight uppercase font-semibold text-muted-foreground 4k:text-3xl",
             quotesAlert(item) && "text-[#7C3AED]",
+            item.aqua && "!text-[#0b4f5e] !font-extrabold tracking-wide",
           )}
         >
           {item.label}
@@ -181,7 +188,9 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
           "flex min-h-[5.5rem] shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl px-0.5 transition-colors",
           active && !alert && "bg-muted-foreground/15",
           alert && "bg-[#7C3AED]/15",
+          item.aqua && "mx-1 border border-[#cbeae8] !bg-[#e3f5f4]",
         )}
+        data-www={item.aqua ? "1" : undefined}
         data-onboarding-id={`navigation-bar-item-${item.label}-mobile`}
         data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined}
         aria-label={
@@ -204,6 +213,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
           className={cn(
             "w-full text-center text-xs font-semibold leading-4 tracking-tight text-base-content/75 [overflow-wrap:anywhere]",
             alert && "font-extrabold text-[#7C3AED]",
+            item.aqua && "!font-extrabold !text-[#0b4f5e] tracking-wide",
           )}
         >
           {item.shortLabel ?? item.label}
@@ -236,7 +246,9 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
           "flex h-14 min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 px-2",
           active && !alert && "bg-muted-foreground/15",
           alert && "bg-[#7C3AED]/15",
+          item.aqua && "mx-1 my-1.5 !h-11 rounded-full border border-[#cbeae8] !bg-[#e3f5f4] px-3",
         )}
+        data-www={item.aqua ? "1" : undefined}
         data-onboarding-id={`navigation-bar-item-${item.label}-mobile-footer`}
         data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined}
         aria-label={
@@ -260,6 +272,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
           className={cn(
             "whitespace-nowrap text-center text-[0.625rem] font-semibold leading-none text-base-content/75",
             alert && "font-extrabold text-[#7C3AED]",
+            item.aqua && "!text-xs !font-extrabold !text-[#0b4f5e] tracking-wide",
           )}
         >
           {item.shortLabel ?? item.label}
