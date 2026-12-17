@@ -32,9 +32,9 @@ test("sailing does not match לייט", async () => {
 });
 
 test("booking links", () => {
-  assert.equal(bookablesIn("מתי יש צלילת היכרות?")[0]?.url, "https://deepsiam.club/he/Home/product/1186/");
-  assert.equal(bookablesIn("מתי יש צלילות מודרכות?")[0]?.url, "https://deepsiam.club/he/Home/product/804/");
-  assert.equal(bookablesIn("מתי יש צלילת רענון?")[0]?.url, "https://deepsiam.club/he/Home/product/801/");
+  assert.equal(bookablesIn("מתי יש צלילת היכרות?")[0]?.url, "https://deepsiam.co.il/he/scuba-diving/diving-with-instructor/Introductory/short-intro.html?execute=addToCart");
+  assert.equal(bookablesIn("מתי יש צלילות מודרכות?")[0]?.url, "https://deepsiam.co.il/he/scuba-diving/diving-with-instructor/guided/guided-dive.html?execute=addToCart");
+  assert.equal(bookablesIn("מתי יש צלילת רענון?")[0]?.url, "https://deepsiam.co.il/he/scuba-diving/diving-with-instructor/refresh-dives/refresh-dive.html?execute=addToCart");
   assert.match(bookablesIn("כמה צלילות יש בהתמחות ניווט?")[0]?.url ?? "", /uw-navigation-diving\.html\?execute=addToCart$/);
   // Freediving options are bookable on sochnim.net with the product page's add-to-cart link.
   assert.deepEqual(bookablesIn("מה כולל קורס צלילה חופשית?").map(b => b.label), ["קורס צלילה חופשית בסיסי", "סדנת צלילה חופשית", "ריטריט צלילה חופשית"]);
@@ -50,7 +50,7 @@ test("yes after offer returns the link; offer replaces call suggestion", () => {
     { role: "assistant", content: offer },
     { role: "user", content: "כן בבקשה" },
   ]);
-  assert.match(link ?? "", /deepsiam\.club\/he\/Home\/product\/804\//);
+  assert.match(link ?? "", /deepsiam\.co\.il\/he\/scuba-diving\/diving-with-instructor\/guided\/guided-dive\.html\?execute=addToCart/);
   assert.equal(bookingFollowUp([
     { role: "user", content: "מתי יש צלילות מודרכות?" },
     { role: "assistant", content: offer },

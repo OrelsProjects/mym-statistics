@@ -29,13 +29,11 @@ export const BOOK_QUESTION = "תרצו להזמין?";
 
 export type Bookable = { label: string; url: string };
 
-const CLUB_PRODUCT = (id: string) => "https://deepsiam.club/he/Home/product/" + id + "/";
-
-
-const DIVE_BOOKING: Record<string, Bookable> = {
-  intro: { label: "צלילת היכרות", url: CLUB_PRODUCT("1186") },
-  guided: { label: "צלילה מודרכת", url: CLUB_PRODUCT("804") },
-  refresher: { label: "צלילת רענון", url: CLUB_PRODUCT("801") },
+/** Catalog products behind the dive activities (the "לרכישה" button on each product page). */
+const DIVE_PRODUCT: Record<string, { id: string; label: string }> = {
+  intro: { id: "1186", label: "צלילת היכרות" },
+  guided: { id: "804", label: "צלילה מודרכת" },
+  refresher: { id: "801", label: "צלילת רענון" },
 };
 
 function dsProduct(id: string): Product | undefined {
@@ -62,12 +60,23 @@ function lodgingBookables(): Bookable[] {
   return out;
 }
 
+/** deepsiam.club is the club's internal ScubaCloud system, not a public purchase page. */
+export function isVisitorBookingUrl(url: string): boolean {
+  return !/(?:^|\/\/|\.)deepsiam\.club(?:[\/:?#]|$)/i.test(url);
+}
+
 const norm = (t: string) => t.replace(/[\u2066\u2069]/g, "").replace(/\s+/g, " ").trim();
 
+/** The dive's booking link is the same "לרכישה" link as on the 054 product page (deepsiam.co.il). */
+function diveBookable(key: keyof typeof DIVE_PRODUCT): Bookable | null {
+  const d = DIVE_PRODUCT[key];
+  return dsBookable(d.id, d.label);
+}
+
 function diveActivity(text: string): Bookable | null {
-  if (/היכרות|הכרות/.test(text) && !/מערכת סגורה|קורס/.test(text)) return DIVE_BOOKING.intro;
-  if (/צליל\S*\s+רענון|רענון צלילה/.test(text) && !/יום רענון|מורחב|טכני|השכר/.test(text)) return DIVE_BOOKING.refresher;
-  if (/צליל\S*\s+(?:עם מדריך\s+)?מודרכ|מודרכות/.test(text) && !/השכר|להשכיר|שנירקול|טכנית|פרטית/.test(text)) return DIVE_BOOKING.guided;
+  if (/היכרות|הכרות/.test(text) && !/מערכת סגורה|קורס/.test(text)) return diveBookable("intro");
+  if (/צליל\S*\s+רענון|רענון צלילה/.test(text) && !/יום רענון|מורחב|טכני|השכר/.test(text)) return diveBookable("refresher");
+  if (/צליל\S*\s+(?:עם מדריך\s+)?מודרכ|מודרכות/.test(text) && !/השכר|להשכיר|שנירקול|טכנית|פרטית/.test(text)) return diveBookable("guided");
   return null;
 }
 
@@ -95,7 +104,8 @@ export function bookablesIn(text: string): Bookable[] {
   if (freediving) return freediving;
   const found: Bookable[] = [];
   const add = (b: Bookable | null) => {
-    if (b && !found.some(x => x.url === b.url)) found.push(b);
+    // Booking links shown to visitors never point at the internal deepsiam.club system.
+    if (b && isVisitorBookingUrl(b.url) && !found.some(x => x.url === b.url)) found.push(b);
   };
   const dive = diveActivity(t);
   if (dive) add(dive);
@@ -176,6 +186,9 @@ export function bookingFollowUp(history: ChatTurn[]): string | null {
   const chosen = items.filter(b => norm(last.content).includes(b.label));
   if (chosen.length === 1) items = chosen;
   if (!items.length) return "בשמחה. לאיזו פעילות או לינה תרצו להזמין?";
+  // A dive whose catalog link is missing is not sent anywhere else; give the phone instead of guessing a link.
+  items = items.filter(b => b.url);
+  if (!items.length) return "בשמחה. אפשר להתקשר ל-" + "054-2444505" + " כדי להזמין.";
   if (items.length === 1) {
     return "בשמחה! כאן אפשר להזמין " + items[0].label + ":\n" + items[0].url;
   }
@@ -198,4 +211,20 @@ export function withBookingOffer(reply: string, history: ChatTurn[]): string {
   let text = reply.replace(PHONE_SENTENCE, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   if (!text) text = reply.trim();
   return text + "\n" + BOOK_QUESTION;
+}
+
+/** Club product ids -> catalog product ids, for links the AI might still write from memory. */
+const CLUB_LINK = /https?:\/\/(?:www\.)?deepsiam\.club[^\s)»"']*/gi;
+
+/**
+ * Last safety net for any chat reply: a deepsiam.club link is swapped for the same product's public
+ * deepsiam.co.il "לרכישה" link when the product id is known, otherwise removed (the phone stays).
+ */
+export function withoutClubLinks(reply: string): string {
+  if (!/deepsiam\.club/i.test(reply)) return reply;
+  return reply.replace(CLUB_LINK, match => {
+    const id = match.match(/\/Home\/product\/(\d+)/i)?.[1];
+    const b = id ? dsBookable(id) : null;
+    return b && isVisitorBookingUrl(b.url) ? b.url : "";
+  }).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }

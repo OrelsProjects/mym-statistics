@@ -4,7 +4,7 @@ import { completeWithLlm, llmProvider } from "@/lib/welcomeChat/llm";
 import { lookupPublicAvailability } from "@/lib/welcomeChat/publicAvailability";
 import { answerWelcome, asksAvailability, threeDayActivity, type ChatTurn } from "@/lib/welcomeChat/reply";
 import { answerCourseDates, courseDateQuestion } from "@/lib/welcomeChat/courseCalendar";
-import { bookingFollowUp, withBookingOffer } from "@/lib/welcomeChat/booking";
+import { bookingFollowUp, withBookingOffer, withoutClubLinks } from "@/lib/welcomeChat/booking";
 import { detailAnswer } from "@/lib/welcomeChat/details";
 import { courseRequestAnswer } from "@/lib/welcomeChat/courseRequest";
 import { focusedSiteAnswer } from "@/lib/welcomeChat/siteAnswer";
@@ -81,37 +81,37 @@ export async function POST(request: Request) {
   const now = new Date();
   // Central Park (Livo) live availability and prices, only for the Central Park units.
   const centralPark = await centralParkAnswer(turns, now);
-  if (centralPark) return NextResponse.json({ reply: centralPark, engine: "rules" }, { headers: NO_STORE });
+  if (centralPark) return NextResponse.json({ reply: withoutClubLinks(centralPark), engine: "rules" }, { headers: NO_STORE });
   // Rakefet / diver lodging / generic lodging availability: never invent availability or stay prices.
   const otherLodging = await otherLodgingAnswer(turns, now);
-  if (otherLodging) return NextResponse.json({ reply: otherLodging, engine: "rules" }, { headers: NO_STORE });
+  if (otherLodging) return NextResponse.json({ reply: withoutClubLinks(otherLodging), engine: "rules" }, { headers: NO_STORE });
   const follow = bookingFollowUp(turns);
-  if (follow) return NextResponse.json({ reply: follow, engine: "rules" }, { headers: NO_STORE });
+  if (follow) return NextResponse.json({ reply: withoutClubLinks(follow), engine: "rules" }, { headers: NO_STORE });
   if (threeDayActivity(turns)) {
     const reply = await answerWelcome(turns, lookupPublicAvailability, now);
-    return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "rules" }, { headers: NO_STORE });
+    return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(reply, turns)), engine: "rules" }, { headers: NO_STORE });
   }
   // Course requests with a date or booking intent, checked against the course calendar.
   const courseRequest = await courseRequestAnswer(turns, now);
-  if (courseRequest) return NextResponse.json({ reply: withBookingOffer(courseRequest, turns), engine: "rules" }, { headers: NO_STORE });
+  if (courseRequest) return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(courseRequest, turns)), engine: "rules" }, { headers: NO_STORE });
   // Course and specialty dates are answered straight from the club course calendar, with the real dates.
   const courseQuestion = courseDateQuestion(turns);
   if (courseQuestion) {
     const reply = await answerCourseDates(courseQuestion, now);
-    return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "rules" }, { headers: NO_STORE });
+    return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(reply, turns)), engine: "rules" }, { headers: NO_STORE });
   }
   const lastUserEarly = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
   // Freediving and diving-equipment questions are answered straight from their site pages
   // (never from the desert-sea glamping package titled "קורס צלילה חופשית").
   const focused = focusedSiteAnswer(lastUserEarly);
   if (focused && !needsAvailabilityWords(lastUserEarly)) {
-    return NextResponse.json({ reply: withBookingOffer(focused, turns), engine: "rules" }, { headers: NO_STORE });
+    return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(focused, turns)), engine: "rules" }, { headers: NO_STORE });
   }
   // Detail questions (dives, duration, prerequisites, what's included, age) are quoted straight from the site page.
   const lastUser = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
   const detail = detailAnswer(lastUser);
   if (detail && !needsAvailabilityWords(lastUser)) {
-    return NextResponse.json({ reply: withBookingOffer(detail.text, turns), engine: "rules" }, { headers: NO_STORE });
+    return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(detail.text, turns)), engine: "rules" }, { headers: NO_STORE });
   }
   const needsLookup = asksAvailability(turns, now);
   if (llmProvider(oidcToken)) {
@@ -121,11 +121,11 @@ export async function POST(request: Request) {
       // Guard: an AI reply that claims availability or stay prices for lodging outside Central Park is dropped.
       if (aiLodgingClaimUnsafe(reply, turns)) {
         const safe = await safeLodgingFallback(turns, now);
-        return NextResponse.json({ reply: safe, engine: "rules" }, { headers: NO_STORE });
+        return NextResponse.json({ reply: withoutClubLinks(safe), engine: "rules" }, { headers: NO_STORE });
       }
-      return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "llm" }, { headers: NO_STORE });
+      return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(reply, turns)), engine: "llm" }, { headers: NO_STORE });
     }
   }
   const reply = await answerWelcome(turns, lookupPublicAvailability, now);
-  return NextResponse.json({ reply: withBookingOffer(reply, turns), engine: "rules" }, { headers: NO_STORE });
+  return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(reply, turns)), engine: "rules" }, { headers: NO_STORE });
 }
