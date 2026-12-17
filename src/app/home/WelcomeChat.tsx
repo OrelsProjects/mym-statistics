@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PRIVACY_NOTE, READY_QUESTIONS, WELCOME_TEXT } from "@/lib/welcomeChat/copy";
+import {
+  loadSharedChat,
+  loadSharedChatOpen,
+  onSharedChat,
+  onSharedChatOpen,
+  publishSharedChat,
+  publishSharedChatOpen,
+  type ChatTurn,
+} from "@/lib/welcomeChat/sharedState";
 
 /** Turns URLs in a chat message into clickable links that open the booking page in a new tab. */
 function linkify(text: string) {
@@ -20,27 +29,70 @@ function linkify(text: string) {
   });
 }
 
-type Turn = {
-  id: number;
-  role: "user" | "assistant";
-  content: string;
-  /** Set on the answer to a ready-question banner; that answer gets an X to dismiss it. */
-  dismissible?: boolean;
-};
+type Turn = ChatTurn;
 
 const isReadyQuestion = (text: string) => (READY_QUESTIONS as readonly string[]).includes(text.trim());
 
-export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = {}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const [turns, setTurns] = useState<Turn[]>([{ id: 0, role: "assistant", content: WELCOME_TEXT }]);
+const initialTurns = (): Turn[] => [{ id: 0, role: "assistant", content: WELCOME_TEXT }];
+
+/**
+ * `launcher`: closed state drawn by the site-wide floating button (SiteChatLauncher) instead of the home "איציק" pill.
+ * `shared`: keep the conversation and draft in the tab's session storage, shared with the
+ * other welcome-chat instance, so the conversation carries on when the visitor moves between pages.
+ */
+export function WelcomeChat({
+  defaultOpen = true,
+  launcher,
+  shared = false,
+  rememberOpen = false,
+}: { defaultOpen?: boolean; launcher?: (open: () => void) => ReactNode; shared?: boolean; rememberOpen?: boolean } = {}) {
+  const [open, setOpenState] = useState(defaultOpen);
+  const [turns, setTurns] = useState<Turn[]>(initialTurns);
   const nextId = useRef(1);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  // Banners hide while a banner question and its answer are on screen, and come back once that answer is closed.
-  const bannerAnswerShown = turns.some(turn => turn.dismissible);
-  const bannerPending = busy && turns.at(-1)?.role === "user" && isReadyQuestion(turns.at(-1)?.content ?? "");
-  const showBanners = !bannerAnswerShown && !bannerPending;
+  const hydrated = useRef(!shared);
+  // Latest values, for updates that come from another instance.
+  const turnsRef = useRef(turns);
+  turnsRef.current = turns;
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+
+  const setOpen = (value: boolean) => {
+    setOpenState(value);
+    if (rememberOpen) publishSharedChatOpen(value);
+  };
+
+  // Shared conversation: restore it after mount (session storage is not available on the server).
+  useEffect(() => {
+    if (!shared) return;
+    const saved = loadSharedChat();
+    if (saved) {
+      setTurns(saved.turns);
+      nextId.current = saved.nextId;
+      setDraft(saved.draft);
+    }
+    if (rememberOpen) {
+      const savedOpen = loadSharedChatOpen();
+      if (savedOpen !== null) setOpenState(savedOpen);
+    }
+    hydrated.current = true;
+    const offChat = onSharedChat(state => {
+      setTurns(state.turns);
+      nextId.current = Math.max(nextId.current, state.nextId);
+      setDraft(state.draft);
+    });
+    const offOpen = rememberOpen ? onSharedChatOpen(value => setOpenState(value)) : () => {};
+    return () => {
+      offChat();
+      offOpen();
+    };
+  }, [shared, rememberOpen]);
+
+  const save = (nextTurns: Turn[], nextDraft: string) => {
+    if (shared && hydrated.current) publishSharedChat({ turns: nextTurns, nextId: nextId.current, draft: nextDraft });
+  };
 
   useEffect(() => {
     const list = listRef.current;
@@ -54,7 +106,9 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
     const next = [...turns, { id: nextId.current++, role: "user" as const, content }];
     setTurns(next);
     setDraft("");
+    save(next, "");
     setBusy(true);
+    let reply: string;
     try {
       const response = await fetch("/api/welcome-chat", {
         method: "POST",
@@ -62,16 +116,18 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
         body: JSON.stringify({ messages: next }),
       });
       const payload = (await response.json()) as { reply?: string };
-      const reply = payload.reply?.trim() || "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.";
-      setTurns(current => [...current, { id: nextId.current++, role: "assistant", content: reply, dismissible: fromBanner }]);
+      reply = payload.reply?.trim() || "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.";
     } catch {
-      setTurns(current => [
-        ...current,
-        { id: nextId.current++, role: "assistant", content: "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.", dismissible: fromBanner },
-      ]);
-    } finally {
-      setBusy(false);
+      reply = "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.";
     }
+    // Continue from the conversation as it is now (it may have been restored or changed meanwhile).
+    const current = shared ? turnsRef.current : next;
+    const asked = next[next.length - 1];
+    const base = current.some(t => t.id === asked.id) ? current : [...current, asked];
+    const result = [...base, { id: nextId.current++, role: "assistant" as const, content: reply, dismissible: fromBanner }];
+    setTurns(result);
+    save(result, draftRef.current);
+    setBusy(false);
   }
 
   function dismissAnswer(id: number) {
@@ -81,11 +137,19 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
       const before = current[index - 1];
       // Remove the banner question together with its answer.
       const dropQuestion = before?.role === "user" && isReadyQuestion(before.content);
-      return current.filter((_, i) => i !== index && !(dropQuestion && i === index - 1));
+      const result = current.filter((_, i) => i !== index && !(dropQuestion && i === index - 1));
+      save(result, draftRef.current);
+      return result;
     });
   }
 
+  function changeDraft(value: string) {
+    setDraft(value);
+    save(turnsRef.current, value);
+  }
+
   if (!open) {
+    if (launcher) return <>{launcher(() => setOpen(true))}</>;
     return (
       <div className="wc is-min">
         <button type="button" className="wc-launch" onClick={() => setOpen(true)} aria-label="פתיחת שיחה עם איציק" data-testid="welcome-chat-open">
@@ -135,7 +199,7 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
           ),
         )}
         {busy ? <p className="wc-msg wc-wait">איציק כותב…</p> : null}
-        {showBanners ? (
+        {showBannersOf(turns, busy) ? (
           <div className="wc-chips">
             {READY_QUESTIONS.map(suggestion => (
               <button key={suggestion} type="button" className="wc-chip" onClick={() => send(suggestion)}>
@@ -155,7 +219,7 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
         <input
           className="wc-input"
           value={draft}
-          onChange={event => setDraft(event.target.value)}
+          onChange={event => changeDraft(event.target.value)}
           placeholder="כתבו לאיציק…"
           aria-label="הודעה לאיציק"
           maxLength={500}
@@ -169,4 +233,11 @@ export function WelcomeChat({ defaultOpen = true }: { defaultOpen?: boolean } = 
       <p className="wc-note" data-testid="welcome-chat-privacy">{PRIVACY_NOTE}</p>
     </section>
   );
+}
+
+/** Banners hide while a banner question and its answer are on screen, and come back once that answer is closed. */
+function showBannersOf(turns: Turn[], busy: boolean) {
+  const bannerAnswerShown = turns.some(turn => turn.dismissible);
+  const bannerPending = busy && turns.at(-1)?.role === "user" && isReadyQuestion(turns.at(-1)?.content ?? "");
+  return !bannerAnswerShown && !bannerPending;
 }

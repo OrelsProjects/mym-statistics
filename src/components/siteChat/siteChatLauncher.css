@@ -1,0 +1,290 @@
+/* Site-wide floating welcome chat (every public page except the main page, owner/admin screens and /ipad).
+   Closed: a small light-aqua "צ'אט" button in the bottom-left corner, lifted above bottom bars and the
+   phone / WhatsApp buttons by SiteChatLauncher. Open: near-full-height sheet on phones, corner panel on iPad / desktop. */
+.site-chat-launcher {
+  --scl-left: 20px;
+  --scl-bottom: 20px;
+  --scl-bar: 0px;
+  position: fixed;
+  z-index: 70;
+  left: var(--scl-left);
+  bottom: var(--scl-bottom);
+  direction: rtl;
+  font-family: Heebo, Assistant, Rubik, sans-serif;
+  line-height: 1.4;
+}
+.site-chat-launcher *,
+.site-chat-launcher *::before,
+.site-chat-launcher *::after {
+  box-sizing: border-box;
+}
+.site-chat-launcher button {
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+}
+.site-chat-launcher .scl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 48px;
+  min-width: 48px;
+  padding: 0 16px 0 18px;
+  border-radius: 999px;
+  background: #e3f5f4;
+  color: #0b4f5e;
+  border: 1px solid #cbeae8;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(11, 79, 94, 0.14), 0 1px 3px rgba(11, 79, 94, 0.08);
+  transition: background-color 0.15s ease;
+}
+.site-chat-launcher .scl-btn:hover {
+  background: #d8f0ef;
+}
+.site-chat-launcher .scl-btn:focus-visible {
+  outline: 3px solid #0b4f5e;
+  outline-offset: 2px;
+}
+.site-chat-launcher .scl-btn svg {
+  flex: none;
+}
+
+/* The open panel uses the home chat markup, in the light, airy look of the inner pages. */
+.site-chat-launcher .wc {
+  width: min(380px, calc(100vw - 40px));
+}
+.site-chat-launcher .wc.is-open {
+  display: flex;
+  flex-direction: column;
+  max-height: min(440px, calc(100dvh - 360px));
+  background: #fbfefe;
+  color: #1f3a34;
+  border: 1px solid #cbeae8;
+  border-radius: 22px;
+  box-shadow: 0 18px 44px rgba(11, 79, 94, 0.16), 0 2px 6px rgba(11, 79, 94, 0.08);
+  overflow: hidden;
+}
+.site-chat-launcher .wc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #e3f5f4;
+  color: #0b4f5e;
+  border-bottom: 1px solid #cbeae8;
+  flex: none;
+}
+.site-chat-launcher .wc-ava {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f1e2c6;
+  color: #1f4f4a;
+  font-weight: 700;
+  flex: none;
+}
+.site-chat-launcher .wc-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.2;
+}
+.site-chat-launcher .wc-who strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+.site-chat-launcher .wc-who small {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.site-chat-launcher .wc-x {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  background: rgba(11, 79, 94, 0.08);
+}
+.site-chat-launcher .wc-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}
+.site-chat-launcher .wc-msg {
+  direction: rtl;
+  unicode-bidi: plaintext;
+  max-width: 92%;
+  margin: 0 0 8px;
+  margin-inline-end: auto;
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: #ffffff;
+  color: #1f3a34;
+  border: 1px solid #dceeed;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.site-chat-launcher .wc-msg.me {
+  margin-inline-end: 0;
+  margin-inline-start: auto;
+  border-radius: 14px 14px 4px 14px;
+  background: #1f4f4a;
+  color: #fff;
+}
+.site-chat-launcher .wc-msg {
+  white-space: pre-line;
+}
+/* Answer to a ready-question banner, with its own small X to close that answer. */
+.site-chat-launcher .wc-answer {
+  position: relative;
+  margin: 0 0 8px;
+}
+.site-chat-launcher .wc-answer .wc-msg {
+  max-width: 100%;
+  margin: 0;
+  padding-inline-end: 40px;
+}
+.site-chat-launcher .wc-answer-x {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #9ee0df;
+  color: #16424b;
+  border: 1px solid #7ecfcb;
+  cursor: pointer;
+}
+/* Keep the small, delicate X but give it a 44px tap area (invisible padding around it). */
+.site-chat-launcher .wc-answer-x::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+.site-chat-launcher .wc-answer-x:focus-visible,
+.site-chat-launcher .wc-chip:focus-visible {
+  outline: 3px solid #1f4f4a;
+  outline-offset: 2px;
+}
+.site-chat-launcher .wc-wait {
+  opacity: 0.7;
+}
+.site-chat-launcher .wc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.site-chat-launcher .wc-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #9ee0df;
+  color: #16424b;
+  border: 1px solid #7ecfcb;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.site-chat-launcher .wc-form {
+  display: flex;
+  gap: 8px;
+  padding: 4px 12px 0;
+  flex: none;
+}
+.site-chat-launcher .wc-input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #cbeae8;
+  background: #ffffff;
+  color: #1f3a34;
+  font: inherit;
+  font-size: 16px;
+}
+.site-chat-launcher .wc-send {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #1f4f4a;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  flex: none;
+}
+.site-chat-launcher .wc-send:disabled {
+  opacity: 0.45;
+}
+.site-chat-launcher .wc-note {
+  margin: 0;
+  padding: 6px 12px 10px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #6b6252;
+  flex: none;
+}
+
+.site-chat-launcher img.wc-ava {
+  object-fit: cover;
+  border: 1.5px solid #cbeae8;
+}
+.site-chat-launcher .wc-x { color: #0b4f5e; border: 0; }
+.site-chat-launcher .wc-who small { opacity: 0.8; }
+.site-chat-launcher .wc-msg.me { background: #1f6f78; }
+.site-chat-launcher .wc-send { background: #cdeeed; color: #0b4f5e; border: 1px solid #b9e3e1; }
+.site-chat-launcher .wc-note { color: #5d7378; }
+.site-chat-launcher .wc-input:focus-visible { outline: 2px solid #7ecfcb; outline-offset: 1px; }
+
+/* Booking links in chat messages. */
+.site-chat-launcher .wc-msg .wc-link {
+  color: #0b6bcb;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.site-chat-launcher .wc-msg.me .wc-link {
+  color: #fff;
+}
+
+/* iPad / desktop: corner panel. */
+@media (min-width: 768px) {
+  .site-chat-launcher .wc.is-open {
+    height: min(600px, calc(100dvh - 48px));
+    max-height: min(600px, calc(100dvh - 48px));
+  }
+}
+
+/* Phone: near-full-height sheet from the bottom, stopping above a bottom navigation bar if the page has one. */
+@media (max-width: 767px) {
+  .site-chat-launcher .scl-btn {
+    height: 46px;
+  }
+  .site-chat-launcher:has(.wc.is-open) {
+    left: 8px;
+    right: 8px;
+    bottom: var(--scl-sheet-bottom, 8px);
+  }
+  .site-chat-launcher .wc.is-open {
+    width: auto;
+    height: calc(100dvh - var(--scl-bar) - 72px - env(safe-area-inset-top, 0px));
+    max-height: none;
+    border-radius: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-chat-launcher .scl-btn { transition: none; }
+}

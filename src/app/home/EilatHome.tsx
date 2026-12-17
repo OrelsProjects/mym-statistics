@@ -287,7 +287,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
         <i>·</i>
         <span>מעל 50 שנות ניסיון</span>
       </div>
-      <WelcomeChat />
+      <WelcomeChat shared />
     </div>
   );
 }

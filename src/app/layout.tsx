@@ -14,6 +14,7 @@ import { Poppins } from "../lib/utils/fontUtils";
 import { SITE_ORIGIN } from "../lib/agentsSeo";
 import { homeOgImage } from "../lib/defaultOg";
 import HomeReturnLink from "../components/homeReturn/HomeReturnLink";
+import SiteChatLauncher from "../components/siteChat/SiteChatLauncher";
 
 /** Installed-app name and the site name in titles are English "Deep Siam". */
 const APP_NAME = "Deep Siam";
@@ -91,6 +92,7 @@ export default function Layout({ children }: RootLayoutProps) {
       </head>
       <body className={cn("!overscroll-none", Poppins.className)}>
         <HomeReturnLink />
+        <SiteChatLauncher />
         <StoreProvider>
           <SessionWrapper>
             <ThemeProvider>
