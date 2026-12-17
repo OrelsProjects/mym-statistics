@@ -12,6 +12,7 @@ import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import { suites, extraPrivateStays, diverStays } from "@/lib/lodgingSite";
 import type { ChatTurn } from "./reply";
 import { findDates, findGuests, livoQuote, mentionsCentralPark } from "./livoCentralPark";
+import { diverLodgingBeds, diverPrices } from "./diverLodging";
 import { MINI_HOTEL_UNITS, miniHotelAvailability, miniHotelLink, miniHotelUnitIn, type MiniHotelUnit } from "./miniHotel";
 
 const ltr = (value: string | number) => `\u2066${value}\u2069`;
@@ -69,6 +70,9 @@ export const SAFE_MARKS = [
   "בדקתי זמינות ומחיר בזמן אמת בסנטרל פארק וביחידות רקפת ואגס",
   RAKEFET_ASK_MARK,
   RAKEFET_LIST_MARK,
+  "כדי לבדוק מקום בלינת הצוללים",
+  "בזמן אמת ממערכת ההזמנות של המועדון",
+  "בדקתי זמינות בזמן אמת בסנטרל פארק, ביחידות רקפת ואגס ובלינת הצוללים",
   "בדקתי זמינות ומחיר בזמן אמת רק לסנטרל פארק",
   "בשביל סנטרל פארק אשמח לדעת",
 ];
@@ -279,6 +283,58 @@ export async function rakefetAnswer(d: Dates, today: string, named: MiniHotelUni
   return lines.join("\n");
 }
 
+// ---------- Diver lodging live (SCUBACLOUD CMS lodging calendar, read-only) ----------
+
+export const DIVER_ASK_MARK = "כדי לבדוק מקום בלינת הצוללים";
+export const DIVER_LIST_MARK = "בזמן אמת ממערכת ההזמנות של המועדון";
+
+function diverMissing(d: Dates): string[] | null {
+  const missing: string[] = [];
+  if (!d.checkIn) missing.push("תאריך כניסה");
+  if (!d.checkOut) missing.push("תאריך יציאה");
+  if (d.adults == null) missing.push("מספר אורחים");
+  return missing.length ? missing : null;
+}
+
+/** Live diver-lodging lines, or null when the calendar could not be read. */
+async function diverLiveLines(d: Dates, today: string): Promise<string[] | null> {
+  const checkIn = d.checkIn!;
+  const checkOut = d.checkOut!;
+  const guests = d.adults! + (d.children ?? 0);
+  const nights = nightsOf(checkIn, checkOut);
+  if (checkIn < today) return [`בלינת הצוללים: תאריך הכניסה ${shortDate(checkIn)} כבר עבר. אפשר לכתוב לי תאריכים אחרים.`];
+  if (nights < 1 || nights > 30) return null;
+  const beds = await diverLodgingBeds(checkIn, checkOut);
+  if (!beds.ok) return null;
+  const prices = beds.freeBeds >= guests ? await diverPrices() : [];
+  const who = guests === 1 ? "אורח אחד" : `${ltr(guests)} אורחים`;
+  const lines = [`לינת צוללים (וילת הצוללים), ${DIVER_LIST_MARK}, כניסה ${shortDate(checkIn)}, יציאה ${shortDate(checkOut)} (${nights === 1 ? "לילה אחד" : ltr(nights) + " לילות"}), ${who}:`];
+  if (beds.freeBeds >= guests) {
+    lines.push(`יש מקום בוילת הצוללים ל${guests === 1 ? "אורח אחד" : "-" + ltr(guests) + " אורחים"} בכל הלילות של השהייה.`);
+    if (prices.length) {
+      lines.push("מחיר ללילה למיטה, כמו שמופיע בעמוד ההזמנה (הסכום הסופי לשהייה מחושב בהזמנה):");
+      for (const p of prices) lines.push(`• ${p.label}: ${money(p.price)} ללילה${p.listPrice && p.listPrice !== p.price ? ` (מחירון ${money(p.listPrice)})` : ""}, להזמנה: ${p.url}`);
+    } else {
+      lines.push("להזמנה דרך עמוד הלינה: " + LODGING_PAGE);
+    }
+  } else if (beds.freeBeds === 0) {
+    lines.push("וילת הצוללים מלאה בתאריכים האלה.");
+  } else {
+    lines.push(`אין בוילת הצוללים מספיק מיטות פנויות ל-${ltr(guests)} אורחים בכל הלילות של השהייה.`);
+  }
+  return lines;
+}
+
+/** Diver lodging answer: live from the CMS lodging calendar, or the safe answer on any error. */
+export async function diverAnswer(d: Dates, today: string): Promise<string> {
+  const missing = diverMissing(d);
+  if (missing) return `${DIVER_ASK_MARK} אשמח לדעת ${missing.join(", ")}.`;
+  const lines = await diverLiveLines(d, today);
+  if (!lines) return safeOtherLodgingAnswer("divers", d);
+  lines.push("אפשר גם להתקשר ל-054-2444505.");
+  return lines.join("\n");
+}
+
 type RoomType = { label: string; available: boolean; total?: number; payNow?: number };
 
 async function centralParkPart(d: Dates): Promise<string> {
@@ -305,21 +361,31 @@ async function centralParkPart(d: Dates): Promise<string> {
   return [`הסוויטות הפנויות בסנטרל פארק, ${when}:`, ...lines, "איזו סוויטה תרצו? אשלח קישור להזמנה."].join("\n");
 }
 
-/** Generic lodging availability with dates: live Livo check for Central Park and the booking frame for Rakefet/Agas. */
+/** Generic lodging availability with dates: Central Park (Livo), Rakefet/Agas (Mini Hotel frame) and diver lodging (CMS), all live. */
 export async function genericLodgingAnswer(d: Dates, today: string = d.checkIn ?? "0000-00-00"): Promise<string> {
   const needs = rakefetMissing(d);
-  const [cp, rakefet] = await Promise.all([centralParkPart(d), needs ? Promise.resolve(null) : rakefetLiveLines(d, today, null, false)]);
+  const [cp, rakefet, divers] = await Promise.all([
+    centralParkPart(d),
+    needs ? Promise.resolve(null) : rakefetLiveLines(d, today, null, false),
+    needs ? Promise.resolve(null) : diverLiveLines(d, today),
+  ]);
   const rakefetPart = needs
     ? null
     : rakefet
       ? rakefet.join("\n")
       : "ברקפת ובאגס לא הצלחתי לבדוק כרגע. הזמינות והמחיר מופיעים במערכת ההזמנות, דרך כפתור ההזמנה בעמוד הלינה.";
+  const diverPart = needs
+    ? null
+    : divers
+      ? divers.join("\n")
+      : "בלינת הצוללים לא הצלחתי לבדוק כרגע. אפשר להזמין דרך עמוד הלינה או להתקשר ל-054-2444505.";
   return [
-    "בדקתי זמינות ומחיר בזמן אמת בסנטרל פארק וביחידות רקפת ואגס.",
+    "בדקתי זמינות בזמן אמת בסנטרל פארק, ביחידות רקפת ואגס ובלינת הצוללים.",
     cp,
     ...(rakefetPart ? ["", rakefetPart] : []),
+    ...(diverPart ? ["", diverPart] : []),
     "",
-    "ללינת הצוללים ולשאר יחידות הלינה אין לי בצ'אט חיבור לזמינות. הזמינות והמחיר שלהן מופיעים במערכת ההזמנות, דרך כפתור ההזמנה של כל יחידה בעמוד הלינה:",
+    "לשאר יחידות הלינה אין לי בצ'אט חיבור לזמינות. הזמינות והמחיר שלהן מופיעים במערכת ההזמנות, דרך כפתור ההזמנה של כל יחידה בעמוד הלינה:",
     LODGING_PAGE,
   ].join("\n");
 }
@@ -345,7 +411,8 @@ export async function otherLodgingAnswer(history: ChatTurn[], now: Date = new Da
     const named = miniHotelUnitIn(last.content) ?? lastNamedUnit(ctx.texts);
     return rakefetAnswer(d, today, named);
   }
-  if (ctx.scope === "divers" || ctx.scope === "other") {
+  if (ctx.scope === "divers") return diverAnswer(d, today);
+  if (ctx.scope === "other") {
     // "רקפת" inside a retreat description is not a lodging question.
     return safeOtherLodgingAnswer(ctx.scope, d);
   }
@@ -397,10 +464,11 @@ export async function safeLodgingFallback(history: ChatTurn[], now: Date = new D
   const users = history.filter(t => t.role === "user").slice(-4).map(t => t.content);
   const d = datesOf(ctx.texts.length ? ctx.texts : users, today);
   if (ctx.scope === "rakefet") return rakefetAnswer(d, today, lastNamedUnit(ctx.texts.length ? ctx.texts : users));
-  if (ctx.scope === "divers" || ctx.scope === "other") return safeOtherLodgingAnswer(ctx.scope, d);
+  if (ctx.scope === "divers") return diverAnswer(d, today);
+  if (ctx.scope === "other") return safeOtherLodgingAnswer(ctx.scope, d);
   const all = norm(users.join(" "));
   if (RAKEFET.test(all) || GARDEN_NOT_CP.test(all)) return rakefetAnswer(d, today, lastNamedUnit(users));
-  if (DIVERS.test(all)) return safeOtherLodgingAnswer("divers", d);
+  if (DIVERS.test(all)) return diverAnswer(d, today);
   if (mentionsCentralPark(all) && !GENERIC_LODGING.test(all.replace(/סנטרל\s*פארק/g, ""))) {
     return "בשביל סנטרל פארק אשמח לדעת תאריך כניסה, תאריך יציאה, מספר מבוגרים ומספר ילדים.";
   }

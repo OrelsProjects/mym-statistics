@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { aiLodgingClaimUnsafe, lodgingScope, safeOtherLodgingAnswer, otherLodgingAnswer } from "./lodgingGuard";
 import type { ChatTurn } from "./reply";
+import { parseLodgingWeek, takenBeds, parseStorePrice } from "./diverLodging";
 import { setMiniHotelFetch, parseMiniHotel, miniHotelLink, MINI_HOTEL_UNITS } from "./miniHotel";
 
 const u = (content: string): ChatTurn => ({ role: "user", content });
@@ -121,13 +122,14 @@ test("Rakefet without guests asks for the missing details, then answers from the
 test("generic dated lodging question includes the Rakefet/Agas live part", async () => {
   stub(FRAME_21_24);
   const reply = (await otherLodgingAnswer([u("איזה לינה פנויה 21/12 עד 24/12 לשני מבוגרים?")], NOW))!;
-  assert.match(reply, /בדקתי זמינות ומחיר בזמן אמת בסנטרל פארק וביחידות רקפת ואגס/);
+  assert.match(reply, /בדקתי זמינות בזמן אמת בסנטרל פארק, ביחידות רקפת ואגס ובלינת הצוללים/);
   assert.match(reply, /סוויטת גארדן רקפת: פנויה, מחיר לכל השהייה \u2066₪1,500\u2069/);
-  assert.match(reply, /ללינת הצוללים ולשאר יחידות הלינה אין לי בצ'אט חיבור לזמינות/);
+  assert.match(reply, /בלינת הצוללים לא הצלחתי לבדוק כרגע/);
+  assert.match(reply, /לשאר יחידות הלינה אין לי בצ'אט חיבור לזמינות/);
   setMiniHotelFetch(null);
 });
 
-test("diver lodging stays on the safe answer", async () => {
+test("diver lodging falls back to the safe answer when the CMS calendar is not available", async () => {
   const reply = (await otherLodgingAnswer([u("יש מקום בלינת צוללים 21/12 עד 24/12 לשני מבוגרים?")], NOW))!;
   assert.match(reply, /אין לי בצ'אט חיבור לזמינות/);
 });
@@ -137,4 +139,33 @@ test("booking link opens the frame on the dates and the unit", () => {
     miniHotelLink("2026-12-21", "2026-12-24", MINI_HOTEL_UNITS[3]),
     "https://frame1.hotelpms.io/BookingFrameClient/hotel/20C6E5743A6C0F557D420F76738BAF43/6373bb8a-5622-4976-87ff-a3717a322943/book/rooms?language=he-IL&roomType=SEA_SUITE&checkin=2026-12-21&checkout=2026-12-24",
   );
+});
+
+// ---------- diver lodging (CMS lodging calendar), parser only ----------
+
+const bedRow = (room: number, bed: number, top: number) => '<div style="position:absolute; height:30px; top:' + top + 'px;" class="TimelineInnerSeparator bedPlaceholder" data-bed="' + bed + '" data-room="' + room + '" data-asset="Category_15"></div>';
+const bar = (left: number, width: number, top: number) => '<div class="TimelineEventElement TEEGenderMALE  " data-event="x" style="position:absolute; width:' + width + '%; left:' + left + '%; top:' + top + 'px;"><div class="TimelineEventElementInner"></div></div>';
+const WEEK_DATES = '<div class="catDatesTimelineHeader">' + ["20/12", "21/12", "22/12", "23/12", "24/12", "25/12", "26/12"].map(d => '<span class="TLHDay ">יום ' + d + '</span>').join("") + "</div>";
+
+test("lodging calendar week: bars map to beds and nights (right-to-left days)", () => {
+  const body = '<div>' + bedRow(1, 1, 0) + bedRow(1, 2, 30) + bar(14.2858, 85.7142, 0) + '</div><div>' + bedRow(2, 1, 0) + bar(85.7143, 14.2857, 0) + "</div>" +
+    '<div><div class="bedPlaceholder" data-bed="1" data-room="1" data-asset="Category_19"></div>' + bar(0, 100, 0) + "</div>";
+  const week = parseLodgingWeek({ NewTimelineModeClass: "mode_WEEK", TimelineDates: WEEK_DATES, TimelineBody: body }, "2026-12-20")!;
+  assert.deepEqual(week.beds, ["1:1", "1:2", "2:1"]);
+  // room 1 bed 1: days 20..25 taken (bar from the right edge to the start of 26); room 2 bed 1: only the 20th (one full day)
+  assert.deepEqual([...takenBeds(week, 1)].sort(), ["1:1"]);
+  assert.deepEqual([...takenBeds(week, 0)].sort(), ["1:1", "2:1"]);
+  assert.deepEqual([...takenBeds(week, 6)], []);
+  assert.equal(parseLodgingWeek({ NewTimelineModeClass: "mode_WEEK", TimelineDates: WEEK_DATES, TimelineBody: body }, "2026-12-13"), null);
+  assert.equal(parseLodgingWeek({ NewTimelineModeClass: "mode_DAY", TimelineDates: WEEK_DATES, TimelineBody: body }, "2026-12-20"), null);
+});
+
+test("storefront price block parsing", () => {
+  const html = '<div class="aPPricing"><span class="aP-new-price">*<span class="_price_wrapper">₪149.00</span></span> <span class="aP-old-price"><span class="_price_wrapper">₪196.00</span></span><div class="clear_both"></div></div>';
+  assert.deepEqual(parseStorePrice(html), { price: 149, listPrice: 196 });
+});
+
+test("diver lodging without dates asks for them", async () => {
+  const reply = (await otherLodgingAnswer([u("יש מקום בלינת צוללים?")], NOW))!;
+  assert.match(reply, /כדי לבדוק מקום בלינת הצוללים אשמח לדעת תאריך כניסה, תאריך יציאה, מספר אורחים/);
 });
