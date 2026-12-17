@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, FileText } from "lucide-react";
+import { ChevronDown, FileText, Trash2 } from "lucide-react";
 import { lodgingReference } from "@/app/(content)/deepsiam/lodgingReference";
 
 interface Quote {
@@ -40,6 +40,9 @@ export default function PackageQuotesPage() {
   const [quotes, setQuotes] = useState<Quote[] | null>(null);
   const [error, setError] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/package-quotes", { cache: "no-store" })
@@ -67,6 +70,30 @@ export default function PackageQuotesPage() {
     }
   };
 
+  const deleteQuote = async (q: Quote) => {
+    setDeletingId(q.id);
+    setDeleteError(null);
+    try {
+      const r = await fetch("/api/package-quotes", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: q.id }),
+      });
+      const d = await r.json().catch(() => null);
+      // 404 = already gone (e.g. deleted elsewhere): drop it from the list too.
+      if (!r.ok && r.status !== 404) throw new Error(String(r.status));
+      setQuotes(list => (list ?? []).filter(x => x.id !== q.id));
+      setConfirmId(null);
+      if (openId === q.id) setOpenId(null);
+      if (typeof d?.unread === "number") announceUnread(d.unread);
+      else window.dispatchEvent(new Event("package-quotes-unread"));
+    } catch {
+      setDeleteError(q.id);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-10" dir="rtl">
       <h1 className="text-2xl font-extrabold text-[#0F172A]">בקשות הצעת מחיר מסוכנים</h1>
@@ -84,10 +111,11 @@ export default function PackageQuotesPage() {
             data-viewed={fresh ? "new" : "opened"}
             className={`flex flex-col gap-1 rounded-2xl bg-white p-3 shadow-sm ring-1 ${fresh ? "ring-[#7C3AED]/60" : "ring-[#E2E8F0]"}`}
           >
+            <div className="flex w-full items-center gap-1">
             <button
               type="button"
               onClick={() => openQuote(q)}
-              className="flex w-full items-center justify-between gap-2 text-right"
+              className="flex min-w-0 flex-1 items-center justify-between gap-2 text-right"
               aria-expanded={open}
             >
               <span className="flex min-w-0 items-center gap-2">
@@ -103,6 +131,54 @@ export default function PackageQuotesPage() {
                 <ChevronDown className={`h-4 w-4 text-[#94A3B8] transition-transform ${open ? "rotate-180" : ""}`} />
               </span>
             </button>
+            <button
+              type="button"
+              data-testid="quote-delete"
+              aria-label={`מחיקת ההצעה של ${q.agentName}`}
+              title="מחיקה"
+              onClick={() => {
+                setDeleteError(null);
+                setConfirmId(confirmId === q.id ? null : q.id);
+              }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#94A3B8] transition-colors hover:bg-[#E3F5F4] hover:text-[#1F4A54] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CBEAE8]"
+            >
+              <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+            </div>
+            {confirmId === q.id && (
+              <div
+                role="alertdialog"
+                aria-label="למחוק את ההצעה?"
+                data-testid="quote-delete-confirm"
+                className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F8FAFC] px-3 py-2 ring-1 ring-[#E2E8F0]"
+              >
+                <span className="text-sm font-bold text-[#334155]">
+                  למחוק את ההצעה?
+                  {deleteError === q.id && <span className="block text-xs font-semibold text-[#B4544F]">המחיקה לא הצליחה. נסו שוב.</span>}
+                </span>
+                <span className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="quote-delete-yes"
+                    disabled={deletingId === q.id}
+                    onClick={() => deleteQuote(q)}
+                    className="rounded-full bg-[#F6E4E2] px-3.5 py-1.5 text-xs font-extrabold text-[#9B3A36] transition-colors hover:bg-[#F0D6D3] disabled:opacity-60"
+                  >
+                    {deletingId === q.id ? "מוחק…" : "מחיקה"}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="quote-delete-cancel"
+                    autoFocus
+                    disabled={deletingId === q.id}
+                    onClick={() => setConfirmId(null)}
+                    className="rounded-full bg-[#E3F5F4] px-3.5 py-1.5 text-xs font-extrabold text-[#1F4A54] ring-1 ring-[#CBEAE8] transition-colors hover:bg-[#D5EFEE] disabled:opacity-60"
+                  >
+                    ביטול
+                  </button>
+                </span>
+              </div>
+            )}
             <p className="text-xs font-bold text-[#475569]" data-testid="quote-agent-line">
               {lodging ? <b className="text-[#2E5763]">בקשת לינה</b> : q.requesterType === "visitor" ? <b className="text-[#7C3AED]">מבקר (ללא קוד סוכן)</b> : q.agentCode ? <>סוכן · קוד <span dir="ltr">{q.agentCode}</span></> : "ללא קוד סוכן (בקשה ישנה)"}
               {q.agentPhone && <> · <span dir="ltr">{q.agentPhone}</span></>}

@@ -160,3 +160,23 @@ export async function PATCH(req: NextRequest) {
   const unread = await prisma.packageQuote.count({ where: { viewedAt: null } });
   return NextResponse.json({ ok: true, unread }, { headers: { "Cache-Control": "no-store" } });
 }
+
+/** Owner only: delete one quote request (agent quote, visitor quote or lodging request) by id. Deletes only that row. */
+export async function DELETE(req: NextRequest) {
+  const auth = await requireOwner();
+  if (!auth.ok) return auth.response;
+  const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const fromQuery = req.nextUrl.searchParams.get("id");
+  const raw = typeof b?.id === "string" ? b.id : fromQuery;
+  const id = typeof raw === "string" ? raw.trim().slice(0, 80) : "";
+  if (!id) return NextResponse.json({ error: "bad request" }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  try {
+    const res = await prisma.packageQuote.deleteMany({ where: { id } });
+    const unread = await prisma.packageQuote.count({ where: { viewedAt: null } });
+    if (res.count === 0) return NextResponse.json({ error: "not found", unread }, { status: 404, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, deleted: res.count, unread }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error: any) {
+    Logger.error("Error deleting package quote", auth.userId, { error });
+    return NextResponse.json({ error: "Server error" }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  }
+}
