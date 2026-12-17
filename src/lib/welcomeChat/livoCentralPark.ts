@@ -181,7 +181,7 @@ export function findGuests(raw: string): Guests {
   let children = countBefore(text, "ילד(?:ים|ה|ות)?");
   if (children == null && /(?:בלי|ללא|אין|0)\s*ילדים|לא\s+ילדים/.test(text)) children = 0;
   if (children == null && /(?<![א-ת])(?:ו)?(?:ילד|ילדה)\s+אח(?:ד|ת)(?![א-ת])|(?<![א-ת])וילד(?![א-ת])/.test(text)) children = 1;
-  if (adults == null && /(?<![א-ת])(?:זוג|שנינו|אנחנו שניים)(?![א-ת])/.test(text)) adults = 2;
+  if (adults == null && /(?<![א-ת])[לו]?(?:זוג|שנינו|אנחנו שניים)(?![א-ת])/.test(text)) adults = 2;
   if (adults == null && /מבוגר\s+אחד|מבוגרת\s+אחת/.test(text)) adults = 1;
   if (children == null && /ילד\s+אחד|ילדה\s+אחת/.test(text)) children = 1;
   if (adults == null && /(?<![א-ת])לבד(?![א-ת])/.test(text)) adults = 1;
