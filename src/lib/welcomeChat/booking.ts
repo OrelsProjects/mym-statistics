@@ -32,6 +32,7 @@ export type Bookable = { label: string; url: string };
 /** Catalog products behind the dive activities (the "לרכישה" button on each product page). */
 const DIVE_PRODUCT: Record<string, { id: string; label: string }> = {
   intro: { id: "1186", label: "צלילת היכרות" },
+  introFull: { id: "1187", label: "צלילת היכרות מלאה" },
   guided: { id: "804", label: "צלילה מודרכת" },
   refresher: { id: "801", label: "צלילת רענון" },
 };
@@ -73,8 +74,13 @@ function diveBookable(key: keyof typeof DIVE_PRODUCT): Bookable | null {
   return dsBookable(d.id, d.label);
 }
 
+/** The visitor asked specifically about the full intro dive (and not about the short one too). */
+function fullIntroOnly(text: string): boolean {
+  return /(?:היכרות|הכרות)\S*\s+(?:באילת\s+)?מלאה|מלאה\s+(?:של\s+)?(?:צלילת\s+)?(?:היכרות|הכרות)/.test(text) && !/קצרה/.test(text);
+}
+
 function diveActivity(text: string): Bookable | null {
-  if (/היכרות|הכרות/.test(text) && !/מערכת סגורה|קורס/.test(text)) return diveBookable("intro");
+  if (/היכרות|הכרות/.test(text) && !/מערכת סגורה|קורס/.test(text)) return diveBookable(fullIntroOnly(text) ? "introFull" : "intro");
   if (/צליל\S*\s+רענון|רענון צלילה/.test(text) && !/יום רענון|מורחב|טכני|השכר/.test(text)) return diveBookable("refresher");
   if (/צליל\S*\s+(?:עם מדריך\s+)?מודרכ|מודרכות/.test(text) && !/השכר|להשכיר|שנירקול|טכנית|פרטית/.test(text)) return diveBookable("guided");
   return null;

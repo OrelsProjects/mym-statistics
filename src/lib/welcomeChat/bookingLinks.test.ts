@@ -87,3 +87,22 @@ test("safety net swaps club product links for the public purchase link and drops
   const fine = "להזמנה: " + GUIDED;
   assert.equal(withoutClubLinks(fine), fine);
 });
+
+const FULL_INTRO = "https://deepsiam.co.il/he/scuba-diving/diving-with-instructor/Introductory/full-intro.html?execute=addToCart";
+
+test("the full intro dive gets its own purchase link; a plain intro question keeps the short intro", () => {
+  for (const q of ["צלילת היכרות מלאה", "כמה עולה צלילת היכרות מלאה?", "היכרות מלאה", "מה כוללת צלילת היכרות מלאה?"]) {
+    const reply = yesAfter(q);
+    assert.match(reply, /צלילת היכרות מלאה/, q);
+    assert.ok(reply.includes(FULL_INTRO), q + " -> " + reply);
+    assert.ok(!reply.includes(INTRO), q + " -> " + reply);
+  }
+  for (const q of ["צלילת היכרות", "כמה עולה צלילת היכרות?", "מתי יש צלילת היכרות?", "צלילת היכרות קצרה", "מה ההבדל בין צלילת היכרות קצרה למלאה?"]) {
+    const reply = yesAfter(q);
+    assert.ok(reply.includes(INTRO), q + " -> " + reply);
+    assert.ok(!reply.includes(FULL_INTRO), q + " -> " + reply);
+  }
+  // The assistant listing both options does not turn a plain intro question into the full one.
+  const both = yesAfter("צלילת היכרות", "צלילת היכרות קצרה 363 ש\"ח או צלילת היכרות מלאה 544 ש\"ח.\n" + BOOK_QUESTION);
+  assert.ok(both.includes(INTRO) && !both.includes(FULL_INTRO), both);
+});
