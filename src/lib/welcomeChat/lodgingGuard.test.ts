@@ -4,6 +4,7 @@ import { aiLodgingClaimUnsafe, lodgingScope, safeOtherLodgingAnswer, otherLodgin
 import type { ChatTurn } from "./reply";
 import { parseLodgingWeek, takenBeds, parseStorePrice } from "./diverLodging";
 import { setMiniHotelFetch, parseMiniHotel, miniHotelLink, MINI_HOTEL_UNITS } from "./miniHotel";
+import { findDates } from "./livoCentralPark";
 
 const u = (content: string): ChatTurn => ({ role: "user", content });
 const a = (content: string): ChatTurn => ({ role: "assistant", content });
@@ -168,4 +169,20 @@ test("storefront price block parsing", () => {
 test("diver lodging without dates asks for them", async () => {
   const reply = (await otherLodgingAnswer([u("יש מקום בלינת צוללים?")], NOW))!;
   assert.match(reply, /כדי לבדוק מקום בלינת הצוללים אשמח לדעת תאריך כניסה, תאריך יציאה, מספר אורחים/);
+});
+
+test("dates written as ranges with a leading מ- and full d.m-d.m forms", () => {
+  const iso = (q: string) => findDates(q, "2026-12-17").map(d => d.iso);
+  assert.deepEqual(iso("יש מקום בלינת הצוללים מ-21.12.2026 עד 24.12.2026 ל-2 אורחים?"), ["2026-12-21", "2026-12-24"]);
+  assert.deepEqual(iso("מה-21/12 עד ה-24/12"), ["2026-12-21", "2026-12-24"]);
+  assert.deepEqual(iso("21.12-24.12"), ["2026-12-21", "2026-12-24"]);
+  assert.deepEqual(iso("28/12 עד 2/1"), ["2026-12-28", "2027-01-02"]);
+  assert.deepEqual(iso("28.12.26-2.1.27"), ["2026-12-28", "2027-01-02"]);
+  assert.deepEqual(iso("20-23/12"), ["2026-12-20", "2026-12-23"]);
+});
+
+test("diver lodging counts 'אורחים' as the head count and only asks what is missing", async () => {
+  const reply = await otherLodgingAnswer([u("יש מקום בלינת הצוללים ל-2 אורחים?")], new Date("2026-12-17T10:00:00Z"));
+  assert.ok(reply && reply.includes("כדי לבדוק מקום בלינת הצוללים"));
+  assert.ok(!reply!.includes("מספר אורחים"));
 });

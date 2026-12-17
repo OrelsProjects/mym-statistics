@@ -94,8 +94,28 @@ export function findDates(raw: string, today: string): FoundDate[] {
   for (const m of Array.from(text.matchAll(/(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/g))) {
     push(makeIso(Number(m[3]), Number(m[2]), Number(m[1])), m.index!, m.index! + m[0].length, true);
   }
+  // Full range: 21.12-24.12, 28/12 עד 2/1/27 (the year, when given once at the end, covers both)
+  for (const m of Array.from(text.matchAll(/(?<![\d./])(\d{1,2})[./](\d{1,2})\s*(?:-|עד)\s*(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?(?![\d/]|\.\d)/g))) {
+    if (overlaps(m.index!, m.index! + m[0].length)) continue;
+    const { year, hasYear } = yearOf(m[5]);
+    const m1 = Number(m[2]);
+    const m2 = Number(m[4]);
+    const a = makeIso(Number(m[1]), m1, m2 < m1 ? year - (hasYear ? 1 : 0) : year);
+    const b = makeIso(Number(m[3]), m2, m2 < m1 && !hasYear ? year + 1 : year);
+    if (a && b) {
+      let aFixed = a;
+      let bFixed = b;
+      if (!hasYear && aFixed < today) {
+        aFixed = (Number(aFixed.slice(0, 4)) + 1) + aFixed.slice(4);
+        bFixed = (Number(bFixed.slice(0, 4)) + 1) + bFixed.slice(4);
+      }
+      found.push({ iso: aFixed, index: m.index!, end: m.index! + m[0].length, hasYear });
+      found.push({ iso: bFixed, index: m.index!, end: m.index! + m[0].length, hasYear });
+      taken.push([m.index!, m.index! + m[0].length]);
+    }
+  }
   // Range sharing a month: 20-23/12, 20 עד 23.12, 20-23/12/26
-  for (const m of Array.from(text.matchAll(/(?<![\d./-])(\d{1,2})\s*(?:-|עד)\s*(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?(?![\d/])/g))) {
+  for (const m of Array.from(text.matchAll(/(?<![\d./])(\d{1,2})\s*(?:-|עד)\s*(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?(?![\d/]|\.\d)/g))) {
     if (overlaps(m.index!, m.index! + m[0].length)) continue;
     const { year, hasYear } = yearOf(m[4]);
     const month = Number(m[3]);
@@ -115,7 +135,7 @@ export function findDates(raw: string, today: string): FoundDate[] {
     }
   }
   // Numeric d/m(/y)
-  for (const m of Array.from(text.matchAll(/(?<![\d./-])(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?(?![\d/])/g))) {
+  for (const m of Array.from(text.matchAll(/(?<![\d./])(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?(?![\d/]|\.\d)/g))) {
     if (overlaps(m.index!, m.index! + m[0].length)) continue;
     const { year, hasYear } = yearOf(m[3]);
     push(makeIso(Number(m[1]), Number(m[2]), year), m.index!, m.index! + m[0].length, hasYear);

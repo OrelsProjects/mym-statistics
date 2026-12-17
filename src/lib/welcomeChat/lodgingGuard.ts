@@ -135,7 +135,23 @@ function addDays(iso: string, days: number): string {
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
 
-type Dates = { checkIn: string | null; checkOut: string | null; adults: number | null; children: number | null };
+type Dates = { checkIn: string | null; checkOut: string | null; adults: number | null; children: number | null; guests?: number | null };
+
+const PEOPLE_WORDS: Record<string, number> = {
+  אחד: 1, אחת: 1, שניים: 2, שתיים: 2, שתי: 2, שני: 2, שלושה: 3, שלוש: 3, ארבעה: 4, ארבע: 4, חמישה: 5, חמש: 5,
+  שישה: 6, שש: 6, שבעה: 7, שבע: 7, שמונה: 8, תשעה: 9, תשע: 9, עשרה: 10, עשר: 10,
+};
+
+/** A total head count such as "2 אורחים", "ל-3 אנשים", "שני צוללים" (used for diver lodging beds). */
+function peopleCount(raw: string): number | null {
+  const t = norm(raw);
+  const noun = "(?:אורח(?:ים|ות)?|אנשים|נפשות|צוללים|צוללות|מיטות)(?![א-ת])";
+  const digit = new RegExp(String.raw`(?<!\d)(\d{1,2})\s*` + noun).exec(t);
+  if (digit) return Number(digit[1]);
+  const words = Object.keys(PEOPLE_WORDS).sort((x, y) => y.length - x.length).join("|");
+  const word = new RegExp("(?<![א-ת])[והבלמש]{0,2}(" + words + ")" + String.raw`\s+` + noun).exec(t);
+  return word ? PEOPLE_WORDS[word[1]] : null;
+}
 
 function datesOf(texts: string[], today: string): Dates {
   const out: Dates = { checkIn: null, checkOut: null, adults: null, children: null };
@@ -152,6 +168,8 @@ function datesOf(texts: string[], today: string): Dates {
       out.checkIn = dates[0].iso;
       out.checkOut = nights ? addDays(dates[0].iso, Number(nights[1])) : one ? addDays(dates[0].iso, 1) : null;
     }
+    const people = peopleCount(text);
+    if (people != null) out.guests = people;
     const g = findGuests(text);
     if (g.adults != null) out.adults = g.adults;
     if (g.children != null) out.children = g.children;
@@ -292,15 +310,21 @@ function diverMissing(d: Dates): string[] | null {
   const missing: string[] = [];
   if (!d.checkIn) missing.push("תאריך כניסה");
   if (!d.checkOut) missing.push("תאריך יציאה");
-  if (d.adults == null) missing.push("מספר אורחים");
+  if (diverGuests(d) == null) missing.push("מספר אורחים");
   return missing.length ? missing : null;
+}
+
+function diverGuests(d: Dates): number | null {
+  if (d.guests != null) return d.guests;
+  if (d.adults != null) return d.adults + (d.children ?? 0);
+  return null;
 }
 
 /** Live diver-lodging lines, or null when the calendar could not be read. */
 async function diverLiveLines(d: Dates, today: string): Promise<string[] | null> {
   const checkIn = d.checkIn!;
   const checkOut = d.checkOut!;
-  const guests = d.adults! + (d.children ?? 0);
+  const guests = diverGuests(d)!;
   const nights = nightsOf(checkIn, checkOut);
   if (checkIn < today) return [`בלינת הצוללים: תאריך הכניסה ${shortDate(checkIn)} כבר עבר. אפשר לכתוב לי תאריכים אחרים.`];
   if (nights < 1 || nights > 30) return null;
