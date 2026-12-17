@@ -33,8 +33,8 @@ describe("eilat lodging site", () => {
       assert.match(room.detailHref, /^\/c\/uiMqxpklD6CyuyT6Hw6FAi_4\/accommodation-in-eilat\//);
     }
     const divers = diverStays();
-    assert.equal(divers[0].buyHref, "https://deepsiam.co.il/he/promotions/jacobeilat/manual-signup.html?execute=addToCart");
-    assert.equal(divers[1].buyHref, "https://deepsiam.co.il/he/promotions/jacobeilat/PricelistItem5998570392884.html?execute=addToCart");
+    assert.equal(divers[0].buyHref, "https://deepsiam.co.il/he/promotions/Divers-Lodging/manual-signup.html?execute=addToCart");
+    assert.equal(divers[1].buyHref, "https://deepsiam.co.il/he/promotions/Divers-Lodging/PricelistItem5998570392884.html?execute=addToCart");
     assert.equal(divers.length, 2);
     assert.equal(divers[0].priceLines.some(line => line.value.includes("98")), true);
     assert.equal(divers[1].priceLines.some(line => line.value.includes("149")), true);

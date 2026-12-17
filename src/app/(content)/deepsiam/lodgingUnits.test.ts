@@ -23,7 +23,7 @@ test("diver lodging shows the published list and package prices", () => {
   assert.equal(gold.listPrice, 196);
   assert.equal(gold.packagePrice, 98);
   assert.equal(gold.packageLabel, "חבילת זהב");
-  assert.equal(gold.buyUrl, "https://deepsiam.co.il/he/promotions/jacobeilat/manual-signup.html?execute=addToCart");
+  assert.equal(gold.buyUrl, "https://deepsiam.co.il/he/promotions/Divers-Lodging/manual-signup.html?execute=addToCart");
   assert.equal(saving.listPrice, 196);
   assert.equal(saving.packagePrice, 149);
   assert.equal(saving.packageLabel, "חבילת חיסכון");
