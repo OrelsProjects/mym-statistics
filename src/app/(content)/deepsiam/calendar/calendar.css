@@ -167,15 +167,15 @@ body:has(.ddc-dr) .home-return {
 .ddc-sh em { font-style: normal; font-size: 14px; color: #4e6870; }
 .ddc-lbl { font-size: 13px; font-weight: 700; color: #2e5763; }
 .ddc-list { display: flex; flex-direction: column; gap: 10px; }
-.ddc-card { display: flex; flex-direction: column; gap: 8px; background: #f4fbfb; border-radius: 18px; padding: 8px; }
-.ddc-row { display: flex; align-items: flex-start; gap: 12px; background: transparent; border: 0; border-radius: 16px; padding: 0; font-family: inherit; text-align: right; cursor: pointer; width: 100%; transition: background .2s, transform .2s; color: inherit; }
+.ddc-card { display: flex; flex-direction: column; gap: 8px; background: #f4fbfb; border-radius: 18px; padding: 8px; overflow: hidden; }
+.ddc-row { display: flex; align-items: flex-start; gap: 12px; background: transparent; border: 0; border-radius: 16px; padding: 0; font-family: inherit; text-align: right; cursor: pointer; width: 100%; transition: background .2s, transform .2s; color: inherit; min-width: 0; }
 .ddc-row:hover { background: transparent; transform: none; }
 .ddc-card:hover { background: #e3f5f4; }
 .ddc-row img { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; flex: none; filter: none; opacity: 1; }
 .ddc-row .t { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
 .ddc-row .t b { font-size: 16px; font-weight: 800; color: #24434c; }
 .ddc-row .t small { font-size: 13px; color: #4e6870; }
-.ddc-row .t em { font-style: normal; font-size: 12px; font-weight: 700; color: #2e5763; }
+.ddc-row .t em { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: #2e5763; }
 .ddc-row .bar { width: 5px; align-self: stretch; border-radius: 3px; }
 .ddc-card-buy { display: block; text-align: center; text-decoration: none; background: #e8896a; color: #fff !important; font-weight: 800; font-size: 14px; padding: 9px 12px; border-radius: 12px; }
 .ddc-slots { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -122,7 +122,12 @@ export default function CourseCalendar({
       const id = d.activity + "|" + d.date;
       if (seen.has(id)) return [];
       seen.add(id);
-      const slots = d.slots?.length ? d.slots : Array.from(new Set(d.times)).map(time => ({ time, free: null }));
+      const seenTimes = new Set<string>();
+      const slots = (d.slots?.length ? d.slots : Array.from(new Set(d.times)).map(time => ({ time, free: null }))).filter(slot => {
+        if (seenTimes.has(slot.time)) return false;
+        seenTimes.add(slot.time);
+        return true;
+      });
       const times = slots.map(slot => slot.time);
       return [{ s: T(d.date), e: T(d.date) + DAY, k: d.activity, id, times, slots }];
     });
