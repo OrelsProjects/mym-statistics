@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { courseDateQuestion, courseOfTitle, formatCourseAnswer, parseCourseCalendar } from "./courseCalendar";
+import { courseDateQuestion, courseOfTitle, formatCourseAnswer, parseCourseCalendar, toPublicCourseEvents } from "./courseCalendar";
 
 const ICS = [
   "BEGIN:VCALENDAR",
@@ -68,6 +68,19 @@ test("detects course date questions and leaves the banners alone", () => {
   assert.equal(q("מתי יש צלילת רענון?"), null);
   assert.equal(q("כמה עולה התמחות עומק?"), null);
   assert.deepEqual(q("מתי מתחיל קורס צלילה?")?.courses, ["ow12"]);
+});
+
+test("public calendar events keep exclusive end dates and drop private titles", () => {
+  const all = parseCourseCalendar(ICS, "2026-12-16", "2027-03-31");
+  const pub = toPublicCourseEvents(all);
+  assert.deepEqual(pub.filter(o => o.k === "deep").map(o => o.s + "/" + o.e), [
+    "2027-01-10/2027-01-12",
+    "2027-02-14/2027-02-16",
+    "2027-03-14/2027-03-16",
+  ]);
+  assert.equal(pub.some(o => o.k.includes("רוני") || o.s === "2027-01-05"), false);
+  const keys = new Set(pub.map(o => o.s + "|" + o.k));
+  assert.equal(keys.size, pub.length);
 });
 
 test("says honestly when the calendar can't be read", () => {

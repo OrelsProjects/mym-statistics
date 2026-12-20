@@ -370,6 +370,41 @@ export async function upcomingCourses(now: Date = new Date()): Promise<CourseOcc
   }
 }
 
+/** Public calendar event: course key, start date, exclusive end date. No titles from the feed. */
+export type PublicCourseEvent = { k: string; s: string; e: string };
+
+const PUBLIC_HORIZON_DAYS = 220;
+
+function monthStart(iso: string): string {
+  return iso.slice(0, 7) + "-01";
+}
+
+/** Convert parsed occurrences to the public calendar shape (exclusive end dates). */
+export function toPublicCourseEvents(occurrences: CourseOccurrence[]): PublicCourseEvent[] {
+  return occurrences.map(o => ({ k: o.course, s: o.start, e: addDays(o.end, 1) }));
+}
+
+/**
+ * Read-only public course dates for /deepsiam/calendar.
+ * Reuses the same ICS fetch, title whitelist and (T) filter as the chat calendar.
+ * Descriptions, attendees and locations are never read.
+ */
+export async function publicCourseCalendar(now: Date = new Date()): Promise<{
+  today: string;
+  ev: PublicCourseEvent[];
+  synced: boolean;
+}> {
+  const today = dateInTimeZone(now, JERUSALEM_TZ);
+  const from = monthStart(addDays(monthStart(today), -1));
+  const to = addDays(today, PUBLIC_HORIZON_DAYS);
+  try {
+    const ics = await loadIcs();
+    return { today, ev: toPublicCourseEvents(parseCourseCalendar(ics, from, to)), synced: true };
+  } catch {
+    return { today, ev: [], synced: false };
+  }
+}
+
 /* ---------------- questions and answers ---------------- */
 
 const norm = (text: string) => text.toLowerCase().replace(/['"\u0060׳״’‘”“]/g, "").replace(/\s+/g, " ").trim();

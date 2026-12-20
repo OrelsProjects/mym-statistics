@@ -14,8 +14,9 @@ export type ConceptHit = { id: string; name: string; short: string; path: string
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
 
 const QUICK = [
-  { path: "/deepsiam/diving-school", title: "קורס צלילה באילת", tone: "tq" },
-  { path: "/deepsiam/scuba-diving/diving-with-instructor", title: "צלילות עם מדריך", tone: "peach" },
+  { path: "/deepsiam/calendar", title: "יומן קורסים", tone: "tq" },
+  { path: "/deepsiam/diving-school", title: "קורס צלילה באילת", tone: "peach" },
+  { path: "/deepsiam/scuba-diving/diving-with-instructor", title: "צלילות עם מדריך", tone: "white" },
   { path: "/deepsiam/scuba-diving/equipment-for-rent", title: "השכרת ציוד צלילה", tone: "white" },
 ];
 
