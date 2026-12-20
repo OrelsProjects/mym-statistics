@@ -6,7 +6,7 @@ import type { PackageItem } from "./packageData";
 const wish = (t: string) => {
   const r = parsePackageWish(t);
   assert.equal(r.ok, true, r.ok ? "" : r.error);
-  if (!r.ok) throw new Error(r.error);
+  if (!r.ok) throw new Error("expected a parsed package wish");
   return r.wish;
 };
 

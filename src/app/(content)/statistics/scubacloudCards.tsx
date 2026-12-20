@@ -5,11 +5,8 @@ import axios from "axios";
 import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type {
-  CategoryComparison,
   DeepDesertDebtor,
   DeepDesertDebtorsResponse,
-  DeepDesertInvoice,
-  DeepDesertInvoicesResponse,
   PeriodTotals,
   ScubacloudStatisticsResponse,
 } from "@/lib/scubacloud/types";
@@ -120,58 +117,6 @@ function formatIsoHe(iso: string): string {
 }
 
 
-function CategoryRows({
-  rows,
-  emptyHint,
-}: {
-  rows: CategoryComparison[];
-  emptyHint?: string;
-}) {
-  if (!rows.length) return null;
-  const noneMapped = rows.every(row => row.amount === null);
-  return (
-    <div>
-      {noneMapped && emptyHint ? (
-        <p className="mb-2 text-xs font-medium text-[#64748B] md:text-sm">{emptyHint}</p>
-      ) : null}
-      <div className="space-y-1">
-        {rows.map(row => (
-          <div
-            key={row.name}
-            className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] py-2 last:border-0"
-          >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold md:text-base">{row.name}</p>
-              {row.amount != null && row.previous != null ? (
-                <p className="text-xs font-medium text-[#64748B]">
-                  בשנה שעברה <span dir="ltr">{formatCompactIls(row.previous)}</span>
-                </p>
-              ) : null}
-              {row.calls != null && row.orders != null ? (
-                <p className="text-xs font-medium text-[#64748B]" dir="ltr">
-                  {row.calls.toLocaleString("he-IL")} / {row.orders.toLocaleString("he-IL")}
-                </p>
-              ) : null}
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-1">
-              {row.amount == null ? (
-                <span className="text-sm font-bold text-[#94A3B8]">—</span>
-              ) : (
-                <>
-                  <span className="text-sm font-bold md:text-base" dir="ltr">
-                    {formatCompactIls(row.amount)}
-                  </span>
-                  <YearDelta current={row.amount} previous={row.previous} />
-                </>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="flex min-h-[140px] flex-col items-center justify-center gap-2 px-4 py-10 text-center md:min-h-[180px]">
@@ -279,34 +224,6 @@ export function ScubacloudStatisticsSections({
                     </div>
                   )}
                 </div>
-                {data.todayRevenue.terminals.filter(t => t.amount !== 0).length > 0 && (
-                  <div className="mt-4 space-y-2">
-                    <p className="text-sm font-extrabold text-[#064E3B]">
-                      פירוט לפי מסוף
-                    </p>
-                    {data.todayRevenue.terminals.filter(t => t.amount !== 0).map(terminal => {
-                      const max = Math.max(
-                        ...data.todayRevenue.terminals.filter(t => t.amount !== 0).map(item => item.amount),
-                        1,
-                      );
-                      const width = Math.max(0, (terminal.amount / max) * 100);
-                      return (
-                        <div key={terminal.name}>
-                          <div className="mb-1 flex justify-between gap-3 text-sm font-bold md:text-base">
-                            <span>{terminal.name}</span>
-                            <span dir="ltr">{formatIls(terminal.amount)}</span>
-                          </div>
-                          <div className="h-2.5 overflow-hidden rounded-full bg-[#F1F5F9]">
-                            <i
-                              className="block h-full rounded-full bg-[#059669]"
-                              style={{ width: `${width}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
               </>
             ) : (
               <EmptyState title="הכנסות היום" hint={emptyHint} />
@@ -404,8 +321,6 @@ export function ScubacloudStatisticsSections({
         error={error}
       />
 
-      <DeepDesertDebtorsCard />
-
       <Card className={cardClass}>
         <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
           <CardTitle className="text-lg font-extrabold text-[#0F172A] md:text-xl">
@@ -502,6 +417,8 @@ function DeepDesertRevenueCard({
   loading: boolean;
   error: boolean;
 }) {
+  const debtorsState = useDeepDesertDebtors();
+
   return (
     <Card className="w-full rounded-2xl border border-[#EBD3AE] bg-[#FFFBF5] shadow-sm">
       <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
@@ -513,35 +430,40 @@ function DeepDesertRevenueCard({
       <CardContent className="relative p-4 pt-0 md:p-6 md:pt-0">
         <div className="space-y-4">
           {dd ? (
-            <>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <DeepDesertKpiTile
-                  label="הכנסות מתחילת השנה"
-                  totals={dd.revenue}
-                  featured
-                />
-                <DeepDesertKpiTile label="תקבולים" totals={dd.receipts} />
-                <DeepDesertKpiTile label="חייבים" totals={dd.receivables} invertDelta />
-              </div>
-              {dd.incomeCategories.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-base font-extrabold text-[#7C2D12] md:text-lg">לפי קטגוריה</h3>
-                  <div className="[&_.border-b]:border-[#F1DDBF]">
-                    <CategoryRows rows={dd.incomeCategories} />
-                  </div>
-                </div>
-              )}
-            </>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <DeepDesertKpiTile
+                label="הכנסות מתחילת השנה"
+                totals={dd.revenue}
+                featured
+              />
+              <DeepDesertKpiTile label="תקבולים" totals={dd.receipts} />
+              <DeepDesertUnpaidKpiTile
+                amount={debtorsState.payload?.totalOpenBalance ?? null}
+                loading={debtorsState.loading}
+                error={debtorsState.error}
+              />
+            </div>
           ) : (
-            <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
-              {loading
-                ? "סיכום ההכנסות של דיפ דזרט עדיין נטען."
-                : error
-                  ? "לא ניתן לטעון את סיכום ההכנסות של דיפ דזרט כרגע. החשבוניות למטה עדיין מוצגות."
-                  : "אין סיכום הכנסות לדיפ דזרט כרגע. החשבוניות למטה עדיין מוצגות."}
-            </p>
+            <>
+              <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+                {loading
+                  ? "סיכום ההכנסות של דיפ דזרט עדיין נטען."
+                  : error
+                    ? "לא ניתן לטעון את סיכום ההכנסות של דיפ דזרט כרגע. רשימת החייבים למטה עדיין מוצגת."
+                    : "אין סיכום הכנסות לדיפ דזרט כרגע. רשימת החייבים למטה עדיין מוצגת."}
+              </p>
+              <DeepDesertUnpaidKpiTile
+                amount={debtorsState.payload?.totalOpenBalance ?? null}
+                loading={debtorsState.loading}
+                error={debtorsState.error}
+              />
+            </>
           )}
-          <DeepDesertRecentInvoices />
+          <DeepDesertUnpaidInvoicesList
+            payload={debtorsState.payload}
+            loading={debtorsState.loading}
+            error={debtorsState.error}
+          />
         </div>
       </CardContent>
     </Card>
@@ -552,12 +474,10 @@ function DeepDesertKpiTile({
   label,
   totals,
   featured = false,
-  invertDelta = false,
 }: {
   label: string;
   totals?: PeriodTotals | null;
   featured?: boolean;
-  invertDelta?: boolean;
 }) {
   if (!totals) return null;
   return (
@@ -587,14 +507,44 @@ function DeepDesertKpiTile({
           <span>
             בשנה שעברה <span dir="ltr">{formatIls(totals.previous)}</span>
           </span>
-          <YearDelta current={totals.amount} previous={totals.previous} invert={invertDelta} />
+          <YearDelta current={totals.amount} previous={totals.previous} />
         </div>
       )}
     </div>
   );
 }
 
-function DeepDesertDebtorsCard() {
+function DeepDesertUnpaidKpiTile({
+  amount,
+  loading,
+  error,
+}: {
+  amount: number | null;
+  loading: boolean;
+  error: string | null;
+}) {
+  return (
+    <div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#F1DDBF] bg-white p-3 md:p-4">
+      <p className="text-sm font-bold text-[#7C2D12] md:text-base">חייבים</p>
+      {loading ? (
+        <p className="mt-2 flex items-center gap-2 text-sm font-medium text-[#8A6A4F]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#B45309]" />
+          טוען…
+        </p>
+      ) : error || amount == null ? (
+        <p className="mt-2 text-sm font-medium text-[#8A6A4F]">
+          {error || "לא ניתן לטעון את סכום החייבים כרגע."}
+        </p>
+      ) : (
+        <p className="mt-1 text-2xl font-extrabold leading-none text-[#B45309] md:text-3xl" dir="ltr">
+          {formatInvoiceAmountIls(amount)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function useDeepDesertDebtors() {
   const [payload, setPayload] = useState<DeepDesertDebtorsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -630,53 +580,40 @@ function DeepDesertDebtorsCard() {
     };
   }, []);
 
+  return { payload, loading, error };
+}
+
+function DeepDesertUnpaidInvoicesList({
+  payload,
+  loading,
+  error,
+}: {
+  payload: DeepDesertDebtorsResponse | null;
+  loading: boolean;
+  error: string | null;
+}) {
   const debtors = payload?.debtors || [];
 
   return (
-    <Card className="w-full rounded-2xl border border-[#EBD3AE] bg-[#FFFBF5] shadow-sm">
-      <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
-        <CardTitle className="text-lg font-extrabold text-[#7C2D12] md:text-xl">חייבים</CardTitle>
-        <p className="text-sm font-medium text-[#8A6A4F]">
-          דיפ דזרט · חשבונות פתוחים עם יתרה לתשלום
+    <div className="relative min-w-0">
+      <h3 className="mb-2 text-base font-extrabold text-[#7C2D12] md:text-lg">חשבוניות פתוחות</h3>
+      {loading ? (
+        <div className="flex items-center gap-2 rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#B45309]" />
+          טוען חייבים…
+        </div>
+      ) : error || payload == null ? (
+        <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+          {error || "לא ניתן לטעון את רשימת החייבים של דיפ דזרט כרגע. נסו לרענן את העמוד."}
         </p>
-      </CardHeader>
-      <CardContent className="relative p-4 pt-0 md:p-6 md:pt-0">
-        {loading ? (
-          <div className="flex items-center gap-2 rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#B45309]" />
-            טוען חייבים…
-          </div>
-        ) : error || payload == null ? (
-          <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
-            {error || "לא ניתן לטעון את רשימת החייבים של דיפ דזרט כרגע. נסו לרענן את העמוד."}
-          </p>
-        ) : (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-2xl border border-[#F1DDBF] bg-white p-3">
-                <p className="text-xs font-bold text-[#8A6A4F] md:text-sm">חייבים פתוחים</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#B45309] md:text-3xl" dir="ltr">
-                  {payload.totalCount.toLocaleString("he-IL")}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[#E9C38F] bg-gradient-to-br from-[#FDF1DC] to-[#F8E1C0] p-3">
-                <p className="text-xs font-bold text-[#7C2D12] md:text-sm">סה״כ יתרה פתוחה</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#B45309] md:text-3xl" dir="ltr">
-                  {formatInvoiceAmountIls(payload.totalOpenBalance)}
-                </p>
-              </div>
-            </div>
-            {debtors.length === 0 ? (
-              <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
-                אין חייבים פתוחים בדיפ דזרט כרגע.
-              </p>
-            ) : (
-              <DeepDesertDebtorsTable debtors={debtors} />
-            )}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      ) : debtors.length === 0 ? (
+        <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+          אין חייבים פתוחים בדיפ דזרט כרגע.
+        </p>
+      ) : (
+        <DeepDesertDebtorsTable debtors={debtors} />
+      )}
+    </div>
   );
 }
 
@@ -733,120 +670,5 @@ function DeepDesertDebtorsTable({ debtors }: { debtors: DeepDesertDebtor[] }) {
         ))}
       </div>
     </>
-  );
-}
-
-function DeepDesertRecentInvoices() {
-  const [invoices, setInvoices] = useState<DeepDesertInvoice[] | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const res = await axios.get<DeepDesertInvoicesResponse>(
-          `/api/statistics/deep-desert-invoices?_ts=${Date.now()}`,
-          { headers: { "Cache-Control": "no-store", Pragma: "no-cache" }, timeout: 25_000 },
-        );
-        if (cancelled) return;
-        if (res.data.error) {
-          setError(res.data.error);
-          setInvoices(null);
-        } else {
-          setError(null);
-          setInvoices(res.data.invoices || []);
-        }
-      } catch {
-        if (!cancelled) {
-          setError("לא ניתן לטעון את החשבוניות כרגע. נתוני ההכנסות למעלה עדיין מעודכנים.");
-          setInvoices(null);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return (
-    <div className="relative min-w-0">
-      <h3 className="mb-2 text-base font-extrabold text-[#7C2D12] md:text-lg">10 חשבוניות אחרונות</h3>
-      {loading ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#B45309]" />
-          טוען חשבוניות…
-        </div>
-      ) : error || invoices == null ? (
-        <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
-          {error || "לא ניתן לטעון את החשבוניות כרגע. נתוני ההכנסות למעלה עדיין מעודכנים."}
-        </p>
-      ) : invoices.length === 0 ? (
-        <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
-          אין חשבוניות להצגה כרגע.
-        </p>
-      ) : (
-        <>
-          <div className="hidden overflow-hidden rounded-2xl border border-[#F1DDBF] bg-white md:block">
-            <table className="w-full table-fixed border-collapse text-right">
-              <thead>
-                <tr className="border-b border-[#F1DDBF] bg-[#FDF1DC] text-xs font-extrabold text-[#7C2D12] md:text-sm">
-                  <th className="w-[28%] px-3 py-2">שם</th>
-                  <th className="w-[50%] px-3 py-2">פריטים</th>
-                  <th className="w-[22%] px-3 py-2">סכום לתשלום</th>
-                </tr>
-              </thead>
-              <tbody>
-                {invoices.map(invoice => (
-                  <tr key={invoice.id} className="border-b border-[#F1DDBF] last:border-0">
-                    <td className="px-3 py-2 align-top">
-                      <p className="break-words text-sm font-extrabold text-[#0F172A]">{invoice.customerName}</p>
-                      {invoice.date ? (
-                        <p className="mt-0.5 text-xs font-medium text-[#8A6A4F]">{invoice.date}</p>
-                      ) : null}
-                    </td>
-                    <td className="px-3 py-2 align-top text-sm font-medium text-[#3F2A1D] break-words">
-                      {invoice.items || "—"}
-                    </td>
-                    <td className="px-3 py-2 align-top text-sm font-bold text-[#B45309]" dir="ltr">
-                      {formatInvoiceAmountIls(invoice.amountToPay)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="space-y-2 md:hidden">
-            {invoices.map(invoice => (
-              <article
-                key={invoice.id}
-                className="min-w-0 rounded-2xl border border-[#F1DDBF] bg-white p-3"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#8A6A4F]">שם</p>
-                    <p className="break-words text-sm font-extrabold text-[#0F172A]">{invoice.customerName}</p>
-                    {invoice.date ? (
-                      <p className="mt-0.5 text-xs font-medium text-[#8A6A4F]">{invoice.date}</p>
-                    ) : null}
-                  </div>
-                  <div className="shrink-0 text-left">
-                    <p className="text-xs font-bold text-[#8A6A4F]">סכום לתשלום</p>
-                    <p className="text-sm font-bold text-[#B45309]" dir="ltr">
-                      {formatInvoiceAmountIls(invoice.amountToPay)}
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-2 text-xs font-bold text-[#8A6A4F]">פריטים</p>
-                <p className="break-words text-sm font-medium text-[#3F2A1D]">{invoice.items || "—"}</p>
-              </article>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
   );
 }
