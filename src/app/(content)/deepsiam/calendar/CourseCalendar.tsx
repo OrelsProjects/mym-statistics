@@ -385,6 +385,7 @@ export default function CourseCalendar({
         <span className="t">
           <b>{c.t}</b>
           <small>{v.times?.length ? v.times.join(" · ") : rng(v)}</small>
+          {c.p ? <em>החל מ-{c.p}</em> : null}
         </span>
         <span className="bar" style={{ background: CAT_COLOR[c.c] }} />
         {withChev ? <Chev /> : null}
@@ -658,7 +659,7 @@ export default function CourseCalendar({
                         <div className="ddc-buy">
                           {selMeta.p ? (
                             <span className="ddc-price">
-                              <small>החל מ-</small>
+                              <small>לזכאי הנחה</small>
                               <b>{selMeta.p}</b>
                             </span>
                           ) : null}
@@ -673,7 +674,7 @@ export default function CourseCalendar({
                         <div className="ddc-buy">
                           {selMeta.p ? (
                             <span className="ddc-price">
-                              <small>החל מ-</small>
+                              <small>לזכאי הנחה</small>
                               <b>{selMeta.p}</b>
                             </span>
                           ) : null}
