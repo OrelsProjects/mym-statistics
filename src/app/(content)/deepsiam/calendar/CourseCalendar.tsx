@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ChevronRight, Phone } from "lucide-react";
 import { Rubik } from "next/font/google";
 import type { PublicCourseEvent } from "@/lib/welcomeChat/courseCalendar";
-import { CAT_COLOR, CAT_NAME, metaOf, type CourseCat } from "./courseMeta";
+import type { DiveDay } from "@/lib/deepsiam/calendarDives";
+import { CAL_CATS, CAT_COLOR, CAT_NAME, metaOf, type CalCat } from "./courseMeta";
 import "./calendar.css";
 
 const rubik = Rubik({ subsets: ["hebrew", "latin"], weight: ["400", "500", "700", "800", "900"] });
@@ -15,9 +17,16 @@ const WA = "972542444505";
 const FULL = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 const MON = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
 const DOW = "אבגדהוש";
-const CATS: CourseCat[] = ["base", "spec", "pro"];
+type Ev = { s: number; e: number; k: string; id: string; times?: string[] };
 
-type Ev = { s: number; e: number; k: string; id: string };
+const isoOf = (t: number) => new Date(t).toISOString().slice(0, 10);
+const monthBounds = (month: number) => {
+  const y = Math.floor(month / 12);
+  const mo = month % 12;
+  const from = new Date(Date.UTC(y, mo, 1)).toISOString().slice(0, 10);
+  const to = new Date(Date.UTC(y, mo + 1, 0)).toISOString().slice(0, 10);
+  return { from, to };
+};
 
 const T = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
 const dm = (t: number) => {
@@ -86,11 +95,20 @@ export default function CourseCalendar({
   synced: boolean;
 }) {
   const today = T(todayIso);
-  const EV = useMemo<Ev[]>(
-    () => events.map(e => ({ s: T(e.s), e: T(e.e), k: e.k, id: e.k + "|" + e.s })),
-    [events],
-  );
-  const cats = useMemo(() => CATS.filter(c => EV.some(v => metaOf(v.k).c === c)), [EV]);
+  const [dives, setDives] = useState<DiveDay[]>([]);
+  const [divesSynced, setDivesSynced] = useState(false);
+  const EV = useMemo<Ev[]>(() => {
+    const courses = events.map(e => ({ s: T(e.s), e: T(e.e), k: e.k, id: e.k + "|" + e.s }));
+    const diveEvents = dives.map(d => ({
+      s: T(d.date),
+      e: T(d.date) + DAY,
+      k: d.activity,
+      id: d.activity + "|" + d.date,
+      times: d.times,
+    }));
+    return [...courses, ...diveEvents].sort((a, b) => a.s - b.s || a.k.localeCompare(b.k));
+  }, [events, dives]);
+  const cats = CAL_CATS;
   const m0 = useMemo(() => {
     const d = new Date(today);
     return d.getUTCFullYear() * 12 + d.getUTCMonth();
@@ -115,8 +133,9 @@ export default function CourseCalendar({
 
   const [month, setMonth] = useState(initialMonth);
   const [day, setDay] = useState(initialDay);
-  const [filter, setFilter] = useState<"all" | CourseCat>("all");
+  const [filter, setFilter] = useState<"all" | CalCat>("all");
   const [sel, setSel] = useState<string | null>(null);
+  const [portalReady, setPortalReady] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const calRef = useRef<HTMLDivElement>(null);
   const sideRef = useRef<HTMLElement>(null);
@@ -140,6 +159,36 @@ export default function CourseCalendar({
     lastFocus.current = document.activeElement as HTMLElement;
     setSel(id);
   }, []);
+
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
+
+  useEffect(() => {
+    const { from, to } = monthBounds(month);
+    const start = from < todayIso ? todayIso : from;
+    if (start > to) {
+      setDives([]);
+      return;
+    }
+    let cancelled = false;
+    fetch("/api/deepsiam/calendar-dives?from=" + start + "&to=" + to)
+      .then(res => res.json())
+      .then((data: { ok?: boolean; days?: DiveDay[]; synced?: boolean }) => {
+        if (cancelled) return;
+        setDives(Array.isArray(data.days) ? data.days : []);
+        setDivesSynced(!!data.synced);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setDives([]);
+          setDivesSynced(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [month, todayIso]);
 
   useEffect(() => {
     if (!sel) return;
@@ -244,7 +293,7 @@ export default function CourseCalendar({
     const dd = new Date(t);
     const mm = dd.getUTCFullYear() * 12 + dd.getUTCMonth();
     if (mm !== month && mm >= m0 && mm <= mMax) setMonth(mm);
-    if (window.innerWidth < 1000) sideRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (window.innerWidth < 1120) sideRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const startOf = (t: number) => vis.filter(v => v.s === t);
@@ -280,7 +329,7 @@ export default function CourseCalendar({
           {CAT_NAME[c]}
         </span>
       ))}
-      {synced ? (
+      {synced || divesSynced ? (
         <span className="sync">
           <i />
           מסונכרן עם יומן הקורסים של דיפ סיאם
@@ -329,7 +378,7 @@ export default function CourseCalendar({
         <img decoding="async" src={c.img} alt="" loading="lazy" />
         <span className="t">
           <b>{c.t}</b>
-          <small>{rng(v)}</small>
+          <small>{v.times?.length ? v.times.join(" · ") : rng(v)}</small>
         </span>
         <span className="bar" style={{ background: CAT_COLOR[c.c] }} />
         {withChev ? <Chev /> : null}
@@ -485,7 +534,7 @@ export default function CourseCalendar({
                       </div>
                     ))}
                   {!Array.from({ length: dim }, (_, i) => first + i * DAY).some(t => startOf(t).length && t >= fromMob) ? (
-                    <p className="ddc-none ddc-empty">אין קורסים שמתחילים בהמשך החודש.</p>
+                    <p className="ddc-none ddc-empty">אין פעילות שמתחילה בהמשך החודש.</p>
                   ) : null}
                 </div>
               </div>
@@ -507,7 +556,7 @@ export default function CourseCalendar({
                 </div>
                 {stDay.length ? (
                   <div className="ddc-list">
-                    <span className="ddc-lbl">מתחילים ביום הזה</span>
+                    <span className="ddc-lbl">פעילות ביום הזה</span>
                     {stDay.map(v => courseRow(v, false))}
                   </div>
                 ) : null}
@@ -529,7 +578,7 @@ export default function CourseCalendar({
                   </div>
                 ) : null}
                 {!stDay.length && !ogDay.length ? (
-                  <p className="ddc-none">{nextAfter ? "הקורס הבא מתחיל ב" + fl(nextAfter.s) + "." : "אין עדיין מועדים בהמשך."}</p>
+                  <p className="ddc-none">{nextAfter ? "הפעילות הבאה מתחילה ב" + fl(nextAfter.s) + "." : "אין עדיין מועדים בהמשך."}</p>
                 ) : null}
                 {help}
               </div>
@@ -538,107 +587,115 @@ export default function CourseCalendar({
           </div>
         </div>
 
-        {selected && selMeta ? (
-          <>
-            <div className="ddc-ov" onClick={closeSel} />
-            <div className="ddc-dr" role="dialog" aria-modal="true" aria-labelledby="ddc-course-title">
-              <div className="ddc-dr-img">
-                <img decoding="async" src={selMeta.img} alt="" />
-                <button type="button" className="ddc-x" aria-label="סגירה" ref={closeRef} onClick={closeSel}>
-                  <CloseIco />
-                </button>
-                <div className="ddc-dr-t">
-                  <span className="ddc-tag" style={{ background: CAT_COLOR[selMeta.c] }}>
-                    {CAT_NAME[selMeta.c]}
-                  </span>
-                  <h3 id="ddc-course-title">{selMeta.t}</h3>
-                </div>
-              </div>
-              <div className="ddc-dr-b">
-                <div className={"ddc-se" + (oneDay ? " one" : "")}>
-                  {oneDay ? (
-                    <div>
-                      <small>תאריך</small>
-                      <b>
-                        {fl(selected.s)} · יום אחד
-                      </b>
+        {portalReady && selected && selMeta
+          ? createPortal(
+              <div className={"ddc " + rubik.className} dir="rtl">
+                <div className="ddc-ov" onClick={closeSel} />
+                <div className="ddc-dr" role="dialog" aria-modal="true" aria-labelledby="ddc-course-title">
+                  <div className="ddc-dr-img">
+                    <img decoding="async" src={selMeta.img} alt="" />
+                    <button type="button" className="ddc-x" aria-label="סגירה" ref={closeRef} onClick={closeSel}>
+                      <CloseIco />
+                    </button>
+                    <div className="ddc-dr-t">
+                      <span className="ddc-tag" style={{ background: CAT_COLOR[selMeta.c] }}>
+                        {CAT_NAME[selMeta.c]}
+                      </span>
+                      <h3 id="ddc-course-title">{selMeta.t}</h3>
                     </div>
-                  ) : (
-                    <>
-                      <div>
-                        <small>מתחילים</small>
-                        <b>{fl(selected.s)}</b>
+                  </div>
+                  <div className="ddc-dr-b">
+                    <div className={"ddc-se" + (oneDay ? " one" : "")}>
+                      {oneDay ? (
+                        <div>
+                          <small>תאריך</small>
+                          <b>{fl(selected.s)}{selected.times ? "" : " · יום אחד"}</b>
+                        </div>
+                      ) : (
+                        <>
+                          <div>
+                            <small>מתחילים</small>
+                            <b>{fl(selected.s)}</b>
+                          </div>
+                          <div>
+                            <small>מסיימים</small>
+                            <b>
+                              {fl(selected.e - DAY)} · {len((selected.e - selected.s) / DAY)}
+                            </b>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    {selected.times?.length ? (
+                      <div className="ddc-hours" aria-label="שעות פנויות">
+                        {selected.times.map(time => (
+                          <span key={time}>{time}</span>
+                        ))}
                       </div>
-                      <div>
-                        <small>מסיימים</small>
-                        <b>
-                          {fl(selected.e - DAY)} · {len((selected.e - selected.s) / DAY)}
-                        </b>
-                      </div>
-                    </>
-                  )}
-                </div>
-                {selMeta.d ? <p className="ddc-desc">{selMeta.d}</p> : null}
-                {selMeta.ch.length ? (
-                  <ul className="ddc-chips">
-                    {selMeta.ch.map(x => (
-                      <li key={x}>
-                        <Check />
-                        {x}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                {past ? (
-                  <>
-                    <div className="ddc-past">
-                      המועד הזה כבר התחיל.{nextSame ? " המועד הבא של הקורס: " + fl(nextSame.s) + "." : ""}
-                    </div>
-                    <div className="ddc-buy">
-                      {selMeta.p ? (
-                        <span className="ddc-price">
-                          <small>החל מ-</small>
-                          <b>{selMeta.p}</b>
-                        </span>
-                      ) : null}
-                      <a className="ddc-reg" href={selMeta.buy}>
-                        לרכישת הקורס ←
+                    ) : null}
+                    {selMeta.d ? <p className="ddc-desc">{selMeta.d}</p> : null}
+                    {selMeta.ch.length ? (
+                      <ul className="ddc-chips">
+                        {selMeta.ch.map(x => (
+                          <li key={x}>
+                            <Check />
+                            {x}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {past ? (
+                      <>
+                        <div className="ddc-past">
+                          המועד הזה כבר התחיל.{nextSame ? " המועד הבא: " + fl(nextSame.s) + "." : ""}
+                        </div>
+                        <div className="ddc-buy">
+                          {selMeta.p ? (
+                            <span className="ddc-price">
+                              <small>החל מ-</small>
+                              <b>{selMeta.p}</b>
+                            </span>
+                          ) : null}
+                          <a className="ddc-reg" href={selMeta.buy}>
+                            {selected.times ? "לרכישה ←" : "לרכישת הקורס ←"}
+                          </a>
+                        </div>
+                        {nextSame ? <p className="ddc-note">בעמוד ההרשמה בחרו את התאריך {dm(nextSame.s)}</p> : null}
+                      </>
+                    ) : (
+                      <>
+                        <div className="ddc-buy">
+                          {selMeta.p ? (
+                            <span className="ddc-price">
+                              <small>החל מ-</small>
+                              <b>{selMeta.p}</b>
+                            </span>
+                          ) : null}
+                          <a className="ddc-reg" href={selMeta.buy}>
+                            להרשמה למועד הזה ←
+                          </a>
+                        </div>
+                        <p className="ddc-note">בעמוד ההרשמה בחרו את התאריך {dm(selected.s)}</p>
+                      </>
+                    )}
+                    <div className="ddc-sec">
+                      <a
+                        className="ddc-wa2"
+                        href={waHref("היי, אשמח לפרטים על " + selMeta.t + " ב" + fl(selected.s))}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        <WhatsAppIcon />
+                        שאלה בוואטסאפ
                       </a>
+                      <Link href={selMeta.details}>{selected.times ? "כל הפרטים על הצלילה" : "כל הפרטים על הקורס"}</Link>
                     </div>
-                    {nextSame ? <p className="ddc-note">בעמוד ההרשמה בחרו את התאריך {dm(nextSame.s)}</p> : null}
-                  </>
-                ) : (
-                  <>
-                    <div className="ddc-buy">
-                      {selMeta.p ? (
-                        <span className="ddc-price">
-                          <small>החל מ-</small>
-                          <b>{selMeta.p}</b>
-                        </span>
-                      ) : null}
-                      <a className="ddc-reg" href={selMeta.buy}>
-                        להרשמה למועד הזה ←
-                      </a>
-                    </div>
-                    <p className="ddc-note">בעמוד ההרשמה בחרו את התאריך {dm(selected.s)}</p>
-                  </>
-                )}
-                <div className="ddc-sec">
-                  <a
-                    className="ddc-wa2"
-                    href={waHref("היי, אשמח לפרטים על " + selMeta.t + " שמתחיל ב" + fl(selected.s))}
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    <WhatsAppIcon />
-                    שאלה בוואטסאפ
-                  </a>
-                  <Link href={selMeta.details}>כל הפרטים על הקורס</Link>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </>
-        ) : null}
+              </div>,
+              document.body,
+            )
+          : null}
       </div>
     </div>
   );

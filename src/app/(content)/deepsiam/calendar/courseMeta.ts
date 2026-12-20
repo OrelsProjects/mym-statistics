@@ -1,10 +1,10 @@
-/** Public course cards for /deepsiam/calendar. Purchase links stay on deepsiam.co.il. */
-export type CourseCat = "base" | "spec" | "pro";
+/** Public course and dive cards for /deepsiam/calendar. Purchase links stay on deepsiam.co.il. */
+export type CalCat = "courses" | "intro" | "refresher" | "guided";
 
 export type CourseMeta = {
   t: string;
   s: string;
-  c: CourseCat;
+  c: CalCat;
   img: string;
   d: string;
   ch: string[];
@@ -13,23 +13,27 @@ export type CourseMeta = {
   details: string;
 };
 
-export const CAT_COLOR: Record<CourseCat, string> = {
-  base: "#00b2dd",
-  spec: "#2fd1c5",
-  pro: "#f5b400",
+export const CAT_COLOR: Record<CalCat, string> = {
+  courses: "#00b2dd",
+  intro: "#2fd1c5",
+  refresher: "#f5b400",
+  guided: "#ff8a57",
 };
 
-export const CAT_NAME: Record<CourseCat, string> = {
-  base: "קורסי בסיס",
-  spec: "התמחויות",
-  pro: "מסלול מקצועי",
+export const CAT_NAME: Record<CalCat, string> = {
+  courses: "קורסים",
+  intro: "צלילת היכרות",
+  refresher: "צלילת רענון",
+  guided: "צלילה מודרכת",
 };
+
+export const CAL_CATS: CalCat[] = ["courses", "intro", "refresher", "guided"];
 
 export const COURSE_META: Record<string, CourseMeta> = {
   ow12: {
     t: "קורס צלילה כוכב 1+2",
     s: "כוכב 1+2",
-    c: "base",
+    c: "courses",
     img: "/deepsiam/calendar/ow12.jpg",
     d: "שבעה ימים בשונית של חוף אלמוג, ובסוף רישיון צלילה בינלאומי לצלילה עד עומק 30 מטר. בלי ניסיון קודם.",
     ch: ["נפתח בכל יום ראשון", "ביטוח ומחשב צלילה כלולים", "רישיון שמוכר בכל העולם"],
@@ -40,7 +44,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   ow1: {
     t: "קורס צלילה כוכב 1",
     s: "כוכב 1",
-    c: "base",
+    c: "courses",
     img: "/deepsiam/calendar/ow1.jpg",
     d: "הקורס הראשון בעולם הצלילה: לומדים לצלול בשונית של חוף אלמוג, ומקבלים הסמכה בינלאומית.",
     ch: ["הסמכה בינלאומית SDI", "צלילות ב־4 אתרים", "בלי ניסיון קודם"],
@@ -51,7 +55,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   ow2: {
     t: "קורס כוכב שני",
     s: "כוכב שני",
-    c: "base",
+    c: "courses",
     img: "/deepsiam/calendar/ow2.jpg",
     d: "כוכב שני בדיפ סיאם: יותר צלילות, יותר אתרים, יותר בטיחות ויותר משתלם.",
     ch: ["שלושה ימים, חמישי עד שבת", "צלילה עד עומק 30 מטר", "הסמכת SDI או IANTD"],
@@ -62,7 +66,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   nitrox: {
     t: "קורס נייטרוקס",
     s: "נייטרוקס",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/nitrox.jpg",
     d: "קורס נייטרוקס TDI: צלילה עם אוויר מועשר בחמצן, לצלילות ארוכות ובטוחות יותר.",
     ch: ["קורס עיוני ממוקד", "אוויר מועשר עד 40%", "הסמכת נייטרוקס"],
@@ -73,7 +77,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   buoyancy: {
     t: "התמחות איזון",
     s: "איזון",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/buoyancy.jpg",
     d: "יומיים ושש צלילות שמלמדים לרחף במים בשליטה מלאה, כמו צוללים מנוסים.",
     ch: ["יומיים", "6 צלילות הכשרה", "שליטה מלאה בציפה"],
@@ -84,7 +88,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   deep: {
     t: "התמחות עומק",
     s: "עומק",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/deep.jpg",
     d: "לומדים לתכנן ולבצע צלילות עד 40 מטר, להשתמש בציוד עזר ולנהל מצבי חירום בעומק.",
     ch: ["יומיים", "עד 40 מטר", "5 צלילות הכשרה"],
@@ -95,7 +99,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   nav: {
     t: "התמחות ניווט",
     s: "ניווט",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/nav.jpg",
     d: "ניווט במצפן וניווט טבעי מתחת למים, כדי למצוא את הדרך בכל אתר צלילה.",
     ch: ["יומיים", "ניווט במצפן וניווט טבעי", "6 צלילות הכשרה"],
@@ -106,7 +110,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   wreck: {
     t: "התמחות ספינות טרופות",
     s: "ספינות טרופות",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/wreck.jpg",
     d: "קורס SDI לתכנון וביצוע צלילות לספינות טבועות, כולל טכניקות ניווט וחדירה בטוחה.",
     ch: ["הסמכת SDI", "ניווט וחדירה בטוחה", "6 צלילות הכשרה"],
@@ -117,7 +121,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   rescue: {
     t: "התמחות הצלה ועזרה ראשונה",
     s: "הצלה",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/rescue.jpg",
     d: "קורס צולל הצלה SDI: מניעת מצבי חירום, הצלת צוללים ועזרה ראשונה.",
     ch: ["תעודת SDI", "הצלת צוללים", "עזרה ראשונה"],
@@ -128,7 +132,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   night: {
     t: "התמחות לילה וראות מוגבלת",
     s: "לילה",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/night.jpg",
     d: "צלילות לילה ובראות מוגבלת, עם תאורה וטכניקות התמצאות.",
     ch: ["הסמכת SDI", "5 צלילות הכשרה", "תאורה והתמצאות"],
@@ -139,7 +143,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   scooter: {
     t: "התמחות סקוטרים",
     s: "סקוטרים",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/scooter.jpg",
     d: "צלילה עם רכב הנעה תת־ימי: כיסוי מרחק גדול יותר בנוחות ובשליטה.",
     ch: ["הסמכת סקוטר", "2 צלילות הכשרה"],
@@ -150,7 +154,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   sidemount: {
     t: "התמחות סיידמאונט",
     s: "סיידמאונט",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/sidemount.jpg",
     d: "צלילה עם מכלים בצידי הגוף, לגישה נוחה יותר ולשליטה טובה במים.",
     ch: [],
@@ -161,7 +165,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   search: {
     t: "התמחות סריקה וחילוץ",
     s: "סריקה וחילוץ",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/search.jpg",
     d: "טכניקות סריקה וחילוץ מתחת למים, לתכנון ולביצוע חיפוש מסודר.",
     ch: ["הסמכת SDI", "6 צלילות הכשרה"],
@@ -172,7 +176,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   drysuit: {
     t: "קורס חליפה יבשה",
     s: "חליפה יבשה",
-    c: "spec",
+    c: "courses",
     img: "/deepsiam/calendar/drysuit.jpg",
     d: "צלילה בחליפה יבשה: שמירה על חום הגוף ושליטה בציפה במים קרירים.",
     ch: ["הסמכת SDI", "2 צלילות הכשרה"],
@@ -183,7 +187,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   ai: {
     t: "קורס עוזר מדריך",
     s: "עוזר מדריך",
-    c: "pro",
+    c: "courses",
     img: "/deepsiam/calendar/ai.jpg",
     d: "הצעד הראשון במסלול המקצועי: מלווים מדריכים בקורסים ולומדים להוביל צוללים.",
     ch: ["מסלול הדרכה SDI", "ליווי מדריכים בקורסים"],
@@ -194,7 +198,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   dm: {
     t: "קורס דייבמאסטר",
     s: "דייבמאסטר",
-    c: "pro",
+    c: "courses",
     img: "/deepsiam/calendar/dm.jpg",
     d: "ההסמכה המקצועית הראשונה: מובילים צלילות ומסייעים בהדרכה.",
     ch: ["הסמכה מקצועית ראשונה", "הובלת צלילות"],
@@ -205,7 +209,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   idc: {
     t: "קורס מדריכים",
     s: "מדריכים",
-    c: "pro",
+    c: "courses",
     img: "/deepsiam/calendar/idc.jpg",
     d: "קורס מדריכי צלילה SDI: הכשרה להוראת צלילה ולהובלת קורסים.",
     ch: ["מסלול הדרכה SDI"],
@@ -216,7 +220,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   ccr: {
     t: "קורס מערכת סגורה",
     s: "מערכת סגורה",
-    c: "pro",
+    c: "courses",
     img: "/deepsiam/calendar/ccr.jpg",
     d: "צלילה במערכת סגורה IANTD, לצוללים שעוברים למסלול טכני.",
     ch: [],
@@ -227,7 +231,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
   tech: {
     t: "קורס טכני",
     s: "קורס טכני",
-    c: "pro",
+    c: "courses",
     img: "/deepsiam/calendar/tech.jpg",
     d: "קורס Intro to Tech: הצעד הראשון אל הצלילה הטכנית.",
     ch: [],
@@ -237,10 +241,46 @@ export const COURSE_META: Record<string, CourseMeta> = {
   },
 };
 
+export const DIVE_META: Record<string, CourseMeta> = {
+  intro: {
+    t: "צלילת היכרות",
+    s: "היכרות",
+    c: "intro",
+    img: "/deepsiam/calendar/ow12.jpg",
+    d: "צלילה ראשונה לגמרי, בלי ניסיון ובלי רישיון. מדריך מלווה אתכם לאורך כל הצלילה.",
+    ch: ["מגיל 8", "בלי רישיון צלילה", "מדריך צמוד לאורך כל הצלילה"],
+    p: "₪363.00",
+    buy: "https://deepsiam.co.il/he/scuba-diving/diving-with-instructor/Introductory/short-intro.html?execute=addToCart",
+    details: "/deepsiam/scuba-diving/diving-with-instructor/Introductory/short-intro",
+  },
+  refresher: {
+    t: "צלילת רענון",
+    s: "רענון",
+    c: "refresher",
+    img: "/deepsiam/calendar/ow1.jpg",
+    d: "לפי חוק הצלילה הספורטיבית בישראל, צולל שלא צלל בחצי השנה האחרונה צריך צלילת רענון.",
+    ch: ["לצוללים מוסמכים", "תדריך ותרגול במים", "עם מדריך"],
+    p: "₪268.75",
+    buy: "https://deepsiam.co.il/he/scuba-diving/diving-with-instructor/refresh-dives/refresh-dive.html?execute=addToCart",
+    details: "/deepsiam/scuba-diving/diving-with-instructor/refresh-dives/refresh-dive",
+  },
+  guided: {
+    t: "צלילה מודרכת",
+    s: "מודרכת",
+    c: "guided",
+    img: "/deepsiam/calendar/nav.jpg",
+    d: "צלילה עם מדריך שמכיר את האתרים, את הזרמים ואת תנאי הים באילת, כולל ציוד מלא.",
+    ch: ["לבעלי רישיון", "כולל ציוד מלא", "מדריך שמכיר את האתרים"],
+    p: "₪227.50",
+    buy: "https://deepsiam.co.il/he/scuba-diving/diving-with-instructor/guided/guided-dive.html?execute=addToCart",
+    details: "/deepsiam/scuba-diving/diving-with-instructor/guided/guided-dive",
+  },
+};
+
 export const FALLBACK_META: CourseMeta = {
   t: "קורס צלילה",
   s: "קורס",
-  c: "spec",
+  c: "courses",
   img: "/deepsiam/calendar/hero.jpg",
   d: "פרטים על המועד והקורס אפשר לקבל במועדון.",
   ch: [],
@@ -249,4 +289,4 @@ export const FALLBACK_META: CourseMeta = {
   details: "/deepsiam/diving-school",
 };
 
-export const metaOf = (key: string): CourseMeta => COURSE_META[key] ?? FALLBACK_META;
+export const metaOf = (key: string): CourseMeta => DIVE_META[key] ?? COURSE_META[key] ?? FALLBACK_META;

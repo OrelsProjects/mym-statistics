@@ -29,6 +29,10 @@ body:has(.ddc-page) .app-shell > div[class*="lg:w-72"] {
 body:has(.ddc-page) .app-shell > .overflow-auto {
   padding: 0 !important;
 }
+body:has(.ddc-dr) .site-chat-launcher,
+body:has(.ddc-dr) .home-return {
+  z-index: 1;
+}
 
 .cal-top {
   background: #fff;
@@ -180,8 +184,10 @@ body:has(.ddc-page) .app-shell > .overflow-auto {
 .ddc-help span { font-size: 14px; line-height: 1.5; color: #9fc3d2; }
 .ddc-wa, .ddc-sec a.ddc-wa2 { background: #25d366 !important; border-color: #25d366 !important; color: #fff !important; text-decoration: none; font-weight: 800; font-size: 15px; padding: 12px; border-radius: 12px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .ddc-wa:hover, .ddc-sec a.ddc-wa2:hover { background: #1ebe5b !important; }
-.ddc-ov { position: fixed; inset: 0; background: rgba(4,16,26,.6); z-index: 99998; }
-.ddc-dr { position: fixed; top: 0; left: 0; width: 500px; max-width: 100%; height: 100%; background: #fff; z-index: 99999; box-shadow: 24px 0 60px rgba(4,16,26,.35); overflow-y: auto; animation: ddcIn .35s cubic-bezier(.2,.7,.2,1); }
+.ddc-ov { position: fixed; inset: 0; background: rgba(4,16,26,.6); z-index: 9998; }
+.ddc-dr { position: fixed; top: 0; left: 0; width: 500px; max-width: 100%; height: 100%; background: #fff; z-index: 9999; box-shadow: 24px 0 60px rgba(4,16,26,.35); overflow-y: auto; animation: ddcIn .35s cubic-bezier(.2,.7,.2,1); }
+.ddc-hours { display: flex; flex-wrap: wrap; gap: 8px; }
+.ddc-hours span { background: var(--ice); color: var(--n); font-weight: 800; font-size: 15px; border-radius: 999px; padding: 7px 12px; }
 @keyframes ddcIn { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ddcUp { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
 .ddc-dr-img { position: relative; height: 300px; }
@@ -219,7 +225,7 @@ body:has(.ddc-page) .app-shell > .overflow-auto {
 .ddc-side-mob { display: none; }
 .ddc-empty { color: #c9e6f0; }
 
-@media (max-width: 1000px) {
+@media (max-width: 1120px) {
   .ddc-grid2 { grid-template-columns: minmax(0, 1fr); }
   .ddc-side { position: static; margin-top: 0; }
 }
