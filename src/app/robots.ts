@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
           "/",
           "/images/",
           "/favicon.ico",
+          "/favicon.svg",
           "/favicon-360.svg",
           "/favicon-360.png",
           "/apple-touch-icon.png",

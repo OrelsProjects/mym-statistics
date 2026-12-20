@@ -1,7 +1,7 @@
 const SITE_ORIGIN = "https://www.0542444505.com";
 
 /** Bump when favicon, app icons, or share images change so caches fetch the new files. */
-export const ASSET_VERSION = "4";
+export const ASSET_VERSION = "5";
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
