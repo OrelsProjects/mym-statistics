@@ -138,7 +138,7 @@ async function loadActivityRange(
     try {
       const html = await loadDayHtml(productId, date, pageHtml, pageDate, cookie, fetchImpl);
       const parsed = parsePublicSignupHtml(html);
-      const times = parsed.times.map((slot: OpenTime) => slot.time);
+      const times = Array.from(new Set(parsed.times.map((slot: OpenTime) => slot.time)));
       if (times.length) days.push({ activity, date, times });
     } catch {
       // Skip a single day if the public page is momentarily unavailable.

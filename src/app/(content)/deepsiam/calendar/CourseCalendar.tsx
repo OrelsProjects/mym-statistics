@@ -72,7 +72,7 @@ function Chev() {
 }
 function Check() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00b2dd" strokeWidth="2.4" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5763" strokeWidth="2.4" aria-hidden="true">
       <path d="M5 12l5 5L20 7" />
     </svg>
   );
@@ -98,14 +98,20 @@ export default function CourseCalendar({
   const [dives, setDives] = useState<DiveDay[]>([]);
   const [divesSynced, setDivesSynced] = useState(false);
   const EV = useMemo<Ev[]>(() => {
-    const courses = events.map(e => ({ s: T(e.s), e: T(e.e), k: e.k, id: e.k + "|" + e.s }));
-    const diveEvents = dives.map(d => ({
-      s: T(d.date),
-      e: T(d.date) + DAY,
-      k: d.activity,
-      id: d.activity + "|" + d.date,
-      times: d.times,
-    }));
+    const seen = new Set<string>();
+    const courses = events.flatMap(e => {
+      const id = e.k + "|" + e.s;
+      if (seen.has(id)) return [];
+      seen.add(id);
+      return [{ s: T(e.s), e: T(e.e), k: e.k, id }];
+    });
+    const diveEvents = dives.flatMap(d => {
+      const id = d.activity + "|" + d.date;
+      if (seen.has(id)) return [];
+      seen.add(id);
+      const times = Array.from(new Set(d.times));
+      return [{ s: T(d.date), e: T(d.date) + DAY, k: d.activity, id, times }];
+    });
     return [...courses, ...diveEvents].sort((a, b) => a.s - b.s || a.k.localeCompare(b.k));
   }, [events, dives]);
   const cats = CAL_CATS;

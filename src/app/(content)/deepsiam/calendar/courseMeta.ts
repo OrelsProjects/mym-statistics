@@ -14,10 +14,10 @@ export type CourseMeta = {
 };
 
 export const CAT_COLOR: Record<CalCat, string> = {
-  courses: "#00b2dd",
-  intro: "#2fd1c5",
-  refresher: "#f5b400",
-  guided: "#ff8a57",
+  courses: "#b9e3f2",
+  intro: "#b8e6e4",
+  refresher: "#f6e7b8",
+  guided: "#f5d5c1",
 };
 
 export const CAT_NAME: Record<CalCat, string> = {
@@ -243,7 +243,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
 
 export const DIVE_META: Record<string, CourseMeta> = {
   intro: {
-    t: "צלילת היכרות",
+    t: "צלילת היכרות קצרה",
     s: "היכרות",
     c: "intro",
     img: "/deepsiam/calendar/ow12.jpg",
@@ -254,7 +254,7 @@ export const DIVE_META: Record<string, CourseMeta> = {
     details: "/deepsiam/scuba-diving/diving-with-instructor/Introductory/short-intro",
   },
   refresher: {
-    t: "צלילת רענון",
+    t: "צלילת רענון בסיסית",
     s: "רענון",
     c: "refresher",
     img: "/deepsiam/calendar/ow1.jpg",
@@ -265,7 +265,7 @@ export const DIVE_META: Record<string, CourseMeta> = {
     details: "/deepsiam/scuba-diving/diving-with-instructor/refresh-dives/refresh-dive",
   },
   guided: {
-    t: "צלילה מודרכת",
+    t: "צלילה מודרכת כולל ציוד",
     s: "מודרכת",
     c: "guided",
     img: "/deepsiam/calendar/nav.jpg",
