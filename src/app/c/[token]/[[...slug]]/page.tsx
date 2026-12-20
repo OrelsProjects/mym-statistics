@@ -103,7 +103,7 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
       // /package is the builder, a duplicate of the home page: keep it out of the index
       robots: isPackageSlug(params.slug) ? { index: false, follow: true } : { index: true, follow: true },
       alternates: isPackageSlug(params.slug) ? undefined : { canonical: agentsCanonical(params.slug) },
-      openGraph: { title: { absolute: title }, description, siteName: brand, locale: "he_IL", type: "website", ...(isPackageSlug(params.slug) ? {} : { url: agentsCanonical(params.slug) }), images: [{ url: image }] },
+      openGraph: { title: { absolute: title }, description, siteName: brand, locale: "he_IL", type: "website", ...(isPackageSlug(params.slug) ? {} : { url: agentsCanonical(params.slug) }), images: [image] },
       twitter: { card: "summary_large_image", title: { absolute: title }, description, images: [image] },
     };
   }
@@ -116,7 +116,9 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
     appleWebApp: { title: t },
     robots: { index: false, follow: false },
     alternates: insurance ? { canonical: deepsiamCanonical(path) } : undefined,
-    openGraph: dsShare?.openGraph ?? { title: { absolute: title }, description, siteName: brand, locale: "he_IL", images: [homeOgImage] },
+    openGraph: dsShare?.openGraph
+      ? { ...dsShare.openGraph, url: deepsiamCanonical(path) }
+      : { title: { absolute: title }, description, siteName: brand, locale: "he_IL", images: [homeOgImage] },
     twitter: dsShare?.twitter ?? { card: "summary_large_image", title: { absolute: title }, description, images: [homeOgImage] },
   };
 }

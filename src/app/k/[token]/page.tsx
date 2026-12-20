@@ -13,7 +13,7 @@ import {
   summaryText,
   withQty,
 } from "@/app/(content)/sochnim/packageData";
-import { homeOgImage } from "@/lib/defaultOg";
+import { homeOgImage, shareOgImage } from "@/lib/defaultOg";
 
 /**
  * Public, login-free page for ONE package built with "הרכיבו חבילה", reached only by its unguessable link
@@ -45,7 +45,16 @@ export async function generateMetadata({
         .map(i => i.name)
         .slice(0, 4)
         .join(" · "),
-      images: thumb ? [thumb] : [homeOgImage],
+      images: [thumb ? shareOgImage(thumb, title) : homeOgImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: f?.items
+        .map(i => i.name)
+        .slice(0, 4)
+        .join(" · "),
+      images: [thumb ? shareOgImage(thumb, title) : homeOgImage],
     },
   };
 }

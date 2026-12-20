@@ -30,6 +30,7 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
     description,
     robots: { index: false, follow: false },
     openGraph: { title, description, locale: "he_IL", images: [homeOgImage] },
+    twitter: { card: "summary_large_image", title, description, images: [homeOgImage] },
   };
 }
 

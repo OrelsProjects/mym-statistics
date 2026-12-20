@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string[] } }): Metadata {
   const seo = seoForPath("/sochnim/" + params.slug.map(decodeURIComponent).join("/"));
   if (!seo) return {};
-  return { title: { absolute: seo.title }, description: seo.description, openGraph: { title: seo.title, description: seo.description, siteName: "הסוכנים", locale: "he_IL", images: [homeOgImage] } };
+  return { title: { absolute: seo.title }, description: seo.description, openGraph: { title: seo.title, description: seo.description, siteName: "הסוכנים", locale: "he_IL", images: [homeOgImage] }, twitter: { card: "summary_large_image", title: seo.title, description: seo.description, images: [homeOgImage] } };
 }
 
 export default async function SochnimPath({ params }: { params: { slug: string[] } }) {

@@ -25,7 +25,8 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
     ...base,
     robots: { index: true, follow: true },
     alternates: { canonical: agentsCanonical(slug) },
-    openGraph: { type: "website", url: agentsCanonical(slug), images: [{ url: agentsOgImage(slug) }] },
+    openGraph: { type: "website", url: agentsCanonical(slug), images: [agentsOgImage(slug)] },
+    twitter: { card: "summary_large_image", images: [agentsOgImage(slug)] },
   };
 }
 

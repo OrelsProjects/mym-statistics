@@ -19,12 +19,6 @@ export const metadata: Metadata = {
   description: HOME_DESCRIPTION,
   robots: { index: true, follow: true },
   alternates: { canonical: HOME_CANONICAL },
-  icons: {
-    icon: [
-      { url: "/favicon-360.svg", type: "image/svg+xml" },
-      { url: "/favicon-360.png", sizes: "96x96", type: "image/png" },
-    ],
-  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

@@ -10,7 +10,8 @@ import { ProductDetail as DsProductDetail } from "@/app/(content)/deepsiam/views
 import { CentralParkDetail } from "@/app/(content)/deepsiam/CentralParkPages";
 import { isCentralParkPath } from "@/app/(content)/deepsiam/centralPark";
 import { deepsiamCanonical } from "@/lib/agentsSeo";
-import { homeOgImage } from "@/lib/defaultOg";
+import { homeOgImage, shareOgImage } from "@/lib/defaultOg";
+import { deepsiamShare } from "@/lib/deepsiamOg";
 
 /**
  * Public, login-free page for ONE product, reached only by its unguessable share token.
@@ -42,14 +43,18 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
   const seo = f?.kind === "info" ? f.i.seo : f?.p.seo;
   const title = seo?.seoTitle ?? (name ? `${name} | ${brand}` : brand);
   const description = seo?.metaDescription ?? (f?.kind === "info" ? undefined : f?.p.short);
-  const image = f?.kind === "info" ? f.i.images[0] : f?.p.thumb;
+  const image = f?.kind === "deepsiam"
+    ? deepsiamShare(f.p.path, title, description).meta.openGraph?.images
+    : [shareOgImage(f?.kind === "info" ? f.i.images[0] : f?.p.thumb, title)];
+  const shareImages = Array.isArray(image) ? image : image ? [image] : [homeOgImage];
   const canonical = f?.kind === "deepsiam" && f.p.path.startsWith("/deepsiam/insurance") ? deepsiamCanonical(f.p.path) : undefined;
   return {
     title: { absolute: title },
     description,
     robots: { index: false, follow: false },
     alternates: canonical ? { canonical } : undefined,
-    openGraph: { title, description, images: image ? [image] : [homeOgImage] },
+    openGraph: { title, description, locale: "he_IL", type: "website", images: shareImages },
+    twitter: { card: "summary_large_image", title, description, images: shareImages },
   };
 }
 

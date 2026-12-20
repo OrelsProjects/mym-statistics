@@ -17,8 +17,13 @@ export default function robots(): MetadataRoute.Robots {
         allow: [
           "/",
           "/images/",
+          "/favicon.ico",
           "/favicon-360.svg",
           "/favicon-360.png",
+          "/apple-touch-icon.png",
+          "/icons/",
+          "/og/",
+          "/manifest.webmanifest",
           `/c/${CATALOG_SHARE_TOKEN}`,
           `/ipad/${CATALOG_SHARE_TOKEN}`,
           "/sochnim/img/",

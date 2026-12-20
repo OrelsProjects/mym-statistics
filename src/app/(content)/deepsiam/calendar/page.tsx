@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { publicCourseCalendar } from "@/lib/welcomeChat/courseCalendar";
 import { deepsiamCanonical } from "@/lib/agentsSeo";
+import { homeOgImage } from "@/lib/defaultOg";
 import CourseCalendar from "./CourseCalendar";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,8 @@ export function generateMetadata(): Metadata {
     description: DESCRIPTION,
     robots: { index: true, follow: true },
     alternates: { canonical },
-    openGraph: { title: TITLE, description: DESCRIPTION, url: canonical, locale: "he_IL", siteName: "Deep Siam" },
+    openGraph: { title: TITLE, description: DESCRIPTION, url: canonical, locale: "he_IL", siteName: "Deep Siam", type: "website", images: [homeOgImage] },
+    twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [homeOgImage] },
   };
 }
 

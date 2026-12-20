@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CATALOG, ROOT, getCategory, getProductByPath, productsOf, titleOf, type Category, type Product } from "@/app/(content)/deepsiam/catalog";
 import { SITE_ORIGIN } from "@/lib/agentsSeo";
+import { withAssetVersion } from "@/lib/defaultOg";
 
 /** JPEG share image size WhatsApp and Facebook accept reliably. */
 export const OG_WIDTH = 1200;
@@ -10,7 +11,7 @@ export const OG_HEIGHT = 630;
 export const DEEPSIAM_OG_FALLBACK_ID = "ede850a9";
 
 export function ogImageUrl(id: string) {
-  return `${SITE_ORIGIN}/ds-og/${id}.jpg`;
+  return withAssetVersion(`${SITE_ORIGIN}/ds-og/${id}.jpg`);
 }
 
 function productImage(p: Product): string | null {
@@ -59,7 +60,7 @@ export function deepsiamShare(path: string, title: string, description?: string)
     url,
     meta: {
       openGraph: { title, description, siteName: "Deep Siam", locale: "he_IL", type: "website", images: [image] },
-      twitter: { card: "summary_large_image", title, description, images: [url] },
+      twitter: { card: "summary_large_image", title, description, images: [image] },
     },
   };
 }

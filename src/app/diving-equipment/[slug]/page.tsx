@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { jsonLdHtml } from "@/lib/seoJsonLd";
 import { SITE_ORIGIN } from "@/lib/agentsSeo";
+import { shareOgImage } from "@/lib/defaultOg";
 import { PHONE_HREF } from "@/lib/homePage";
 import {
   GEAR_GROUPS,
@@ -32,8 +33,7 @@ export function generateMetadata({ params }: Props): Metadata {
   const url = `${SITE_ORIGIN}${groupPath(group)}`;
   const title = groupTitle(group);
   const description = groupDescription(group);
-  const image = groupImage(group);
-  const abs = image ? (image.startsWith("http") ? image : `${SITE_ORIGIN}${image}`) : null;
+  const image = shareOgImage(groupImage(group), `${group.title} – ציוד צלילה באילת`, "/og/gear-1200x630.jpg");
   return {
     title: { absolute: title },
     description,
@@ -46,9 +46,9 @@ export function generateMetadata({ params }: Props): Metadata {
       locale: "he_IL",
       title: { absolute: title },
       description,
-      ...(abs ? { images: [{ url: abs, alt: `${group.title} – ציוד צלילה באילת` }] } : {}),
+      images: [image],
     },
-    twitter: { card: "summary_large_image", title: { absolute: title }, description, ...(abs ? { images: [abs] } : {}) },
+    twitter: { card: "summary_large_image", title: { absolute: title }, description, images: [image] },
   };
 }
 

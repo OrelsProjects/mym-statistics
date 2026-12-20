@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { jsonLdHtml } from "@/lib/seoJsonLd";
-import { SITE_ORIGIN } from "@/lib/agentsSeo";
 import { DIVING_PATH, PHONE_HREF } from "@/lib/homePage";
+import { gearOgImage } from "@/lib/defaultOg";
 import {
   GEAR_CANONICAL,
   GEAR_DESCRIPTION,
@@ -11,15 +11,11 @@ import {
   GEAR_NAME,
   GEAR_OG_DESCRIPTION,
   GEAR_TITLE,
-  gearCoverImages,
   gearJsonLd,
   groupImage,
   groupProducts,
 } from "@/lib/gearSite";
 import { GearShell, GroupTile, MaskIcon } from "./GearShell";
-
-const image = gearCoverImages()[0];
-const abs = (src: string) => (src.startsWith("http") ? src : `${SITE_ORIGIN}${src}`);
 
 export const metadata: Metadata = {
   applicationName: GEAR_NAME,
@@ -27,12 +23,6 @@ export const metadata: Metadata = {
   description: GEAR_DESCRIPTION,
   robots: { index: true, follow: true },
   alternates: { canonical: GEAR_CANONICAL },
-  icons: {
-    icon: [
-      { url: "/favicon-360.svg", type: "image/svg+xml" },
-      { url: "/favicon-360.png", sizes: "96x96", type: "image/png" },
-    ],
-  },
   openGraph: {
     type: "website",
     url: GEAR_CANONICAL,
@@ -40,13 +30,13 @@ export const metadata: Metadata = {
     locale: "he_IL",
     title: { absolute: GEAR_TITLE },
     description: GEAR_OG_DESCRIPTION,
-    ...(image ? { images: [{ url: abs(image), alt: "ציוד צלילה באילת" }] } : {}),
+    images: [gearOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: { absolute: GEAR_TITLE },
     description: GEAR_OG_DESCRIPTION,
-    ...(image ? { images: [abs(image)] } : {}),
+    images: [gearOgImage],
   },
 };
 

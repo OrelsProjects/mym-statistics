@@ -1,4 +1,5 @@
 import { CATALOG_SHARE_TOKEN, getInfoByPath, getProductByPath } from "@/app/(content)/sochnim/catalog";
+import { CATALOG_OG_ALT, CATALOG_OG_PATH, shareOgImage, type ShareOgImage } from "@/lib/defaultOg";
 
 /** Public origin of the agents site. Canonicals, sitemap and og:image use absolute URLs on this host. */
 export const SITE_ORIGIN = "https://www.0542444505.com";
@@ -13,11 +14,9 @@ export const agentsCanonical = (slug?: string[]) =>
 /** The builder route (/package) duplicates the home page, so it is kept out of Google. */
 export const isPackageSlug = (slug?: string[]) => !!slug && slug.length === 1 && slug[0] === "package";
 
-const absolute = (src: string) => (src.startsWith("http") ? src : `${SITE_ORIGIN}${src}`);
-
-/** Share image for a catalog page: the product or info photo, else the site header photo. */
-export function agentsOgImage(slug?: string[]): string {
+/** Share image for a catalog page: a baseline 1200×630 JPEG of the product photo, else the catalog card. */
+export function agentsOgImage(slug?: string[]): ShareOgImage {
   const path = slug && slug.length ? "/sochnim/" + slug.join("/") : "";
   const img = path ? getProductByPath(path)?.thumb ?? getInfoByPath(path)?.images?.[0] ?? null : null;
-  return absolute(img ?? "/sochnim/header-desert-sea.webp");
+  return shareOgImage(img, img ? "אטרקציות באילת" : CATALOG_OG_ALT, CATALOG_OG_PATH);
 }

@@ -12,7 +12,7 @@ import TopLoaderProvider from "../providers/TopLoaderProvider";
 import { cn } from "../lib/utils";
 import { Poppins } from "../lib/utils/fontUtils";
 import { SITE_ORIGIN } from "../lib/agentsSeo";
-import { homeOgImage } from "../lib/defaultOg";
+import { ASSET_VERSION, homeOgImage } from "../lib/defaultOg";
 import HomeReturnLink from "../components/homeReturn/HomeReturnLink";
 import SiteChatLauncher from "../components/siteChat/SiteChatLauncher";
 
@@ -35,16 +35,17 @@ export const metadata: Metadata = {
     template: APP_TITLE_TEMPLATE,
   },
   description: APP_DESCRIPTION,
-  manifest: "/manifest.webmanifest?v=4",
+  manifest: `/manifest.webmanifest?v=${ASSET_VERSION}`,
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
-      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: `/favicon.ico?v=${ASSET_VERSION}`, sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: `/favicon-360.svg?v=${ASSET_VERSION}`, type: "image/svg+xml" },
+      { url: `/icons/icon-32.png?v=${ASSET_VERSION}`, sizes: "32x32", type: "image/png" },
+      { url: `/icons/icon-192.png?v=${ASSET_VERSION}`, sizes: "192x192", type: "image/png" },
+      { url: `/icons/icon-512.png?v=${ASSET_VERSION}`, sizes: "512x512", type: "image/png" },
     ],
     apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      { url: `/apple-touch-icon.png?v=${ASSET_VERSION}`, sizes: "180x180", type: "image/png" },
     ],
   },
   appleWebApp: {
@@ -68,13 +69,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    // Images stay off this object. A page that sets its own og:image and no twitter
-    // image still receives that photo; a twitter image here would block the fill-in.
     title: {
       default: APP_DEFAULT_TITLE,
       template: APP_TITLE_TEMPLATE,
     },
     description: APP_DESCRIPTION,
+    images: [homeOgImage],
   },
   verification: {
     google: "XkzpEy6NuyKmUrW9uSxx0v7DrdpG_uJ4XATJUXb6qxY",
