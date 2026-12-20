@@ -10,6 +10,8 @@
  * in the Next.js Data Cache when that runtime is available.
  * Each concurrent summary uses its own read-only login cookie jar so PHP
  * session locking cannot serialize YTD / today / comparison reports.
+ * Deep Desert Receivables (open debtors) uses a dedicated jar so a concurrent
+ * Deep Siam SelectNode cannot flip the PHP session mid-flight.
  */
 import {
   JERUSALEM_TZ,
@@ -34,6 +36,8 @@ const DEFAULT_SITE = "deep_siam";
 /** SCUBACLOUD site of the Deep Desert terminal (deepdesert.club) on the same account. */
 const DEEP_DESERT_SITE = "deep_desert";
 const DEFAULT_SESSION_JAR = "default";
+/** Isolated login jar for Deep Desert Finances/Receivables (open debtors). */
+export const CMS_DEEP_DESERT_RECEIVABLES_JAR = "deep-desert-receivables";
 const SESSION_TTL_MS = 8 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 45_000;
 const REQUIRED_SUMMARY_TIMEOUT_MS = 35_000;
@@ -727,8 +731,9 @@ export async function fetchCmsPageHtml(
   path: string,
   allowRetry = true,
   timeoutMs?: number,
+  jarKey: string = DEFAULT_SESSION_JAR,
 ): Promise<string> {
-  const cookies = await getSession();
+  const cookies = await getSession(jarKey);
   try {
     const page = await cmsRequest(path, { cookies, timeoutMs });
     if (page.status >= 400) {
@@ -740,8 +745,8 @@ export async function fetchCmsPageHtml(
     return page.text;
   } catch (error) {
     if (!allowRetry || !isSessionError(error)) throw error;
-    clearSessionJar(DEFAULT_SESSION_JAR);
-    return fetchCmsPageHtml(path, false, timeoutMs);
+    clearSessionJar(jarKey);
+    return fetchCmsPageHtml(path, false, timeoutMs, jarKey);
   }
 }
 
@@ -756,12 +761,13 @@ export async function postCmsFetchForm(
   form: Record<string, string>,
   referer?: string,
   timeoutMs?: number,
+  jarKey: string = DEFAULT_SESSION_JAR,
 ): Promise<Record<string, unknown>> {
   const action = form.Action || "";
   if (/^(save|set|use|create|delete|remove|modify|update|edit|add)/i.test(action)) {
     throw new Error(`SCUBACLOUD action ${action} is not allowed (read-only)`);
   }
-  const cookies = await getSession();
+  const cookies = await getSession(jarKey);
   const posted = await cmsRequest("/fetch", {
     method: "POST",
     cookies,

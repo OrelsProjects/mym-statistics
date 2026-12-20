@@ -6,17 +6,29 @@
  * the session-only "חוב" ToggleCheck (data-id 1|150000) plus LoadMore.
  * Never call saveFilters, never open invoice modals, never create/edit/pay.
  * Deep Siam debtors are not loaded.
+ *
+ * Uses a dedicated SCUBACLOUD login jar so a concurrent Deep Siam SelectNode
+ * cannot flip this PHP session. After the site switch, the Receivables tree
+ * must show deep_desert as the active node or the load fails without caching.
  */
-import { fetchCmsPageHtml, postCmsFetchForm } from "./cmsClient";
+import {
+  CMS_DEEP_DESERT_RECEIVABLES_JAR,
+  fetchCmsPageHtml,
+  postCmsFetchForm,
+} from "./cmsClient";
 import {
   ACCOUNTS_MANAGER,
   DEEP_DESERT_SITE,
   RECEIVABLES_PATH,
   RECEIVABLES_REFERER,
+  assertDeepDesertReceivableRows,
+  assertDeepDesertReceivablesSite,
   ensureReceivablesDebtFilter,
   parseInvoiceDateKey,
   receivablesColumnsFromHeader,
   receivablesDebtFilterTarget,
+  receivablesActiveSite,
+  receivablesHtmlFromRefresh,
   receivablesTreeTarget,
   setReceivablesDebtFilter,
   tableHtmlFromRefresh,
@@ -157,6 +169,29 @@ export function summarizeDebtors(debtors: DeepDesertDebtor[]): DeepDesertDebtors
   };
 }
 
+const DEBTORS_JAR = CMS_DEEP_DESERT_RECEIVABLES_JAR;
+
+async function verifyDeepDesertReceivablesSession(
+  payload?: Record<string, unknown> | null,
+): Promise<string> {
+  const pageHtml = await fetchCmsPageHtml(
+    RECEIVABLES_PATH,
+    true,
+    REQUEST_TIMEOUT_MS,
+    DEBTORS_JAR,
+  );
+  // The live page is the session's current tree. Refresh fragments can still
+  // carry the previous site's markup, so they are not used as the site proof.
+  assertDeepDesertReceivablesSite(pageHtml);
+  if (payload) {
+    const refreshHtml = receivablesHtmlFromRefresh(payload);
+    if (/\bnode_selector\b/i.test(refreshHtml) && /\bactive_node\b/i.test(refreshHtml)) {
+      assertDeepDesertReceivablesSite(refreshHtml);
+    }
+  }
+  return pageHtml;
+}
+
 async function loadMoreRows(
   view: string,
   display: string,
@@ -181,6 +216,7 @@ async function loadMoreRows(
         },
         RECEIVABLES_REFERER,
         REQUEST_TIMEOUT_MS,
+        DEBTORS_JAR,
       );
     } catch {
       break;
@@ -189,6 +225,7 @@ async function loadMoreRows(
       more.loadMore && typeof more.loadMore === "object"
         ? String((more.loadMore as Record<string, unknown>).Body || "")
         : "";
+    assertDeepDesertReceivableRows(body);
     const next = parseDebtorRowsHtml(`<table>${body}</table>`);
     if (!next.length) break;
     collected.push(...next);
@@ -197,7 +234,12 @@ async function loadMoreRows(
 }
 
 async function loadDeepDesertDebtors(): Promise<DeepDesertDebtorsData> {
-  const pageHtml = await fetchCmsPageHtml(RECEIVABLES_PATH, true, REQUEST_TIMEOUT_MS);
+  const pageHtml = await fetchCmsPageHtml(
+    RECEIVABLES_PATH,
+    true,
+    REQUEST_TIMEOUT_MS,
+    DEBTORS_JAR,
+  );
   const target = receivablesTreeTarget(pageHtml);
   if (!target || target.site !== DEEP_DESERT_SITE) {
     throw new Error("SCUBACLOUD Receivables tree for deep_desert was not found");
@@ -214,14 +256,30 @@ async function loadDeepDesertDebtors(): Promise<DeepDesertDebtorsData> {
     },
     RECEIVABLES_REFERER,
     REQUEST_TIMEOUT_MS,
+    DEBTORS_JAR,
   );
+  if (typeof payload.Site === "string" && payload.Site && payload.Site !== DEEP_DESERT_SITE) {
+    throw new Error(
+      `SCUBACLOUD Receivables SelectNode stayed on ${payload.Site} instead of deep_desert`,
+    );
+  }
+  // Re-read the tree after SelectNode: LoadMore uses the session site, not the POST body.
+  const verifiedHtml = await verifyDeepDesertReceivablesSession(payload);
+  const verifiedSite =
+    receivablesActiveSite(verifiedHtml) ||
+    receivablesActiveSite(receivablesHtmlFromRefresh(payload));
+  if (verifiedSite && verifiedSite !== DEEP_DESERT_SITE) {
+    throw new Error(
+      `SCUBACLOUD Receivables site switch to deep_desert did not stick (active site: ${verifiedSite})`,
+    );
+  }
 
-  const filter = receivablesDebtFilterTarget(pageHtml, payload);
+  const filter = receivablesDebtFilterTarget(verifiedHtml, payload);
   let turnedFilterOn = false;
   const unfilteredPayload = payload;
   if (filter && !filter.checked) {
     try {
-      payload = await setReceivablesDebtFilter(filter, true, REQUEST_TIMEOUT_MS);
+      payload = await setReceivablesDebtFilter(filter, true, REQUEST_TIMEOUT_MS, DEBTORS_JAR);
       turnedFilterOn = true;
     } catch {
       payload = unfilteredPayload;
@@ -235,6 +293,7 @@ async function loadDeepDesertDebtors(): Promise<DeepDesertDebtorsData> {
     if (!tableHtml) {
       throw new Error("SCUBACLOUD Receivables SelectNode returned no AccountsData table");
     }
+    assertDeepDesertReceivableRows(tableHtml);
     let rows = parseDebtorRowsHtml(tableHtml);
     if (!rows.length && !receivablesColumnsFromHeader(tableHtml)) {
       throw new Error("SCUBACLOUD Receivables table columns were not found");
@@ -244,15 +303,22 @@ async function loadDeepDesertDebtors(): Promise<DeepDesertDebtorsData> {
       target.display,
       target.customVars,
       rows,
-      totalRecords(payload, pageHtml),
+      totalRecords(payload, verifiedHtml),
     );
+    const finalHtml = await verifyDeepDesertReceivablesSession(payload);
+    const finalSite = receivablesActiveSite(finalHtml);
+    if (finalSite && finalSite !== DEEP_DESERT_SITE) {
+      throw new Error(
+        `SCUBACLOUD Receivables left deep_desert before debtors were cached (active site: ${finalSite})`,
+      );
+    }
     return summarizeDebtors(selectOpenDebtors(rows));
   } finally {
     if (filter && (turnedFilterOn || filter.checked)) {
       try {
-        await setReceivablesDebtFilter(filter, false, REQUEST_TIMEOUT_MS);
+        await setReceivablesDebtFilter(filter, false, REQUEST_TIMEOUT_MS, DEBTORS_JAR);
       } catch {
-        // Leave the session as-is; the next invoices load also turns the filter off.
+        // Leave the isolated session as-is; the next debtors load selects deep_desert again.
       }
     }
   }
@@ -265,6 +331,10 @@ export async function fetchDeepDesertDebtors(): Promise<DeepDesertDebtorsData> {
       .then(data => {
         cache = { at: Date.now(), data };
         return data;
+      })
+      .catch(error => {
+        cache = null;
+        throw error;
       })
       .finally(() => {
         inflight = null;

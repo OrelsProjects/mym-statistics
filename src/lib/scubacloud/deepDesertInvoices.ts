@@ -232,6 +232,62 @@ export function receivablesTreeTarget(pageHtml: string): ReceivablesTreeTarget |
   };
 }
 
+/**
+ * Active Receivables tree site from the CMS `active_node` marker.
+ * SelectNode stores the chosen site in the PHP session; LoadMore then reads
+ * that session, so the marker is the site the table is actually showing.
+ */
+export function receivablesActiveSites(html: string): string[] {
+  const sites: string[] = [];
+  for (const match of Array.from(html.matchAll(/<span\b[^>]*\bnode_selector\b[^>]*>/gi))) {
+    const tag = match[0];
+    if (!/\bactive_node\b/i.test(tag)) continue;
+    const site = attr(tag, "data-site");
+    if (site) sites.push(site);
+  }
+  return sites;
+}
+
+export function receivablesActiveSite(html: string): string | null {
+  const unique = Array.from(new Set(receivablesActiveSites(html)));
+  return unique.length === 1 ? unique[0] : null;
+}
+
+export function receivablesHtmlFromRefresh(
+  payload: Record<string, unknown> | null | undefined,
+  pageHtml = "",
+): string {
+  return refreshBlob(payload, pageHtml);
+}
+
+/**
+ * Fail closed unless the Receivables tree is showing Deep Desert only.
+ * If the CMS HTML includes `active_node`, that marker is required to be
+ * deep_desert. A missing marker is not treated as proof of another site.
+ */
+export function assertDeepDesertReceivablesSite(html: string): void {
+  const activeSites = receivablesActiveSites(html);
+  if (!activeSites.length) return;
+  const active = receivablesActiveSite(html);
+  if (active !== DEEP_DESERT_SITE) {
+    throw new Error(
+      `SCUBACLOUD Receivables is not on deep_desert (active site: ${active || "unknown"})`,
+    );
+  }
+}
+
+/** Reject table rows that advertise a site other than Deep Desert. */
+export function assertDeepDesertReceivableRows(html: string): void {
+  const foreign = Array.from(html.matchAll(/<tr\b([^>]*)>/gi))
+    .map(match => attr(match[1] || "", "data-site"))
+    .filter(site => site && site !== DEEP_DESERT_SITE);
+  if (foreign.length) {
+    throw new Error(
+      `SCUBACLOUD Receivables returned non-Deep-Desert rows (${foreign[0]})`,
+    );
+  }
+}
+
 /** SCUBACLOUD "חוב" payment-status checkbox: data-id 1|150000. */
 export const DEBT_FILTER_CHECKBOX_ID = "1|150000";
 export const DEBT_FILTER_CHECKBOX_HTML_ID = "AccountsDataFiltersPaymentStatus317c313530303030";
@@ -296,6 +352,7 @@ export async function setReceivablesDebtFilter(
   target: ReceivablesDebtFilterTarget,
   checked: boolean,
   timeoutMs = 10_000,
+  jarKey?: string,
 ): Promise<Record<string, unknown>> {
   return postCmsFetchForm(
     {
@@ -310,6 +367,7 @@ export async function setReceivablesDebtFilter(
     },
     RECEIVABLES_REFERER,
     timeoutMs,
+    jarKey,
   );
 }
 
@@ -318,10 +376,11 @@ export async function ensureReceivablesDebtFilter(
   payload: Record<string, unknown> | null,
   checked: boolean,
   timeoutMs = 10_000,
+  jarKey?: string,
 ): Promise<Record<string, unknown> | null> {
   const target = receivablesDebtFilterTarget(pageHtml, payload);
   if (!target || target.checked === checked) return payload;
-  return setReceivablesDebtFilter(target, checked, timeoutMs);
+  return setReceivablesDebtFilter(target, checked, timeoutMs, jarKey);
 }
 
 export function tableHtmlFromRefresh(payload: Record<string, unknown>): string {

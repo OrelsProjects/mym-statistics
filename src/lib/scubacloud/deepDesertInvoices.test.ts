@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   amountToPay,
+  assertDeepDesertReceivableRows,
+  assertDeepDesertReceivablesSite,
   parseInvoiceDateKey,
   parseReceivablesTableHtml,
+  receivablesActiveSite,
   receivablesColumnsFromHeader,
   receivablesTreeTarget,
   selectLastInvoices,
@@ -116,6 +119,42 @@ test("receivablesTreeTarget reads the deep_desert SelectNode fields from the sid
     site: "deep_desert",
     node: "",
   });
+});
+
+test("receivablesActiveSite reads the CMS active_node marker", () => {
+  const html = `
+    <div id="AccountsDataTree">
+      <span class="node_selector active_node" data-treeid="AccountsDataTree" data-site="deep_desert" data-id=""></span>
+      <span class="node_selector" data-treeid="AccountsDataTree" data-site="deep_siam" data-id=""></span>
+    </div>`;
+  assert.equal(receivablesActiveSite(html), "deep_desert");
+  assert.doesNotThrow(() => assertDeepDesertReceivablesSite(html));
+});
+
+test("assertDeepDesertReceivablesSite rejects Deep Siam active nodes", () => {
+  const siam = `
+    <span class="node_selector active_node" data-site="deep_siam" data-id=""></span>
+    <span class="node_selector" data-site="deep_desert" data-id=""></span>`;
+  assert.equal(receivablesActiveSite(siam), "deep_siam");
+  assert.throws(() => assertDeepDesertReceivablesSite(siam), /not on deep_desert/);
+  assert.doesNotThrow(() =>
+    assertDeepDesertReceivablesSite(
+      `<span class="node_selector" data-site="deep_desert" data-id=""></span>`,
+    ),
+  );
+});
+
+test("assertDeepDesertReceivableRows rejects rows tagged with another site", () => {
+  assert.doesNotThrow(() =>
+    assertDeepDesertReceivableRows(`<tr class="light_row" data-item="1" data-site="deep_desert"><td>x</td></tr>`),
+  );
+  assert.throws(
+    () =>
+      assertDeepDesertReceivableRows(
+        `<tr class="light_row" data-item="2" data-site="deep_siam"><td>x</td></tr>`,
+      ),
+    /non-Deep-Desert/,
+  );
 });
 
 test("tableHtmlFromRefresh prefers the AccountsData dataset fragment", () => {
