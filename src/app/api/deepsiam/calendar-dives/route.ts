@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { calendarClock, visibleDiveDays } from "@/app/(content)/deepsiam/calendar/calendarVisibility";
 import { loadDiveAvailability, validDiveRange } from "@/lib/deepsiam/calendarDives";
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 
@@ -14,9 +15,10 @@ export async function GET(req: NextRequest) {
   if (!validDiveRange(from < today ? today : from, to, today)) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-  const data = await loadDiveAvailability(from, to);
+  const now = new Date();
+  const data = await loadDiveAvailability(from, to, now);
   return NextResponse.json(
-    { ok: true, today: data.today, days: data.days, synced: data.synced },
+    { ok: true, today: data.today, days: visibleDiveDays(data.days, calendarClock(now)), synced: data.synced },
     { headers: { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=300" } },
   );
 }

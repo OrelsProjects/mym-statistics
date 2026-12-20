@@ -244,7 +244,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
 
 export const DIVE_META: Record<string, CourseMeta> = {
   intro: {
-    t: "צלילת היכרות קצרה",
+    t: "צלילת היכרות",
     s: "היכרות",
     c: "intro",
     img: "/deepsiam/calendar/ow12.jpg",
@@ -255,7 +255,7 @@ export const DIVE_META: Record<string, CourseMeta> = {
     details: "/deepsiam/scuba-diving/diving-with-instructor/Introductory/short-intro",
   },
   refresher: {
-    t: "צלילת רענון בסיסית",
+    t: "צלילת רענון",
     s: "רענון",
     c: "refresher",
     img: "/deepsiam/calendar/ow1.jpg",
@@ -266,7 +266,7 @@ export const DIVE_META: Record<string, CourseMeta> = {
     details: "/deepsiam/scuba-diving/diving-with-instructor/refresh-dives/refresh-dive",
   },
   guided: {
-    t: "צלילה מודרכת כולל ציוד",
+    t: "צלילה מודרכת",
     s: "מודרכת",
     c: "guided",
     img: "/deepsiam/calendar/nav.jpg",

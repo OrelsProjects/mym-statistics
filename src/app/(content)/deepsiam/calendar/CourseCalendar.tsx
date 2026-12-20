@@ -7,6 +7,7 @@ import { ChevronRight, Phone } from "lucide-react";
 import { Rubik } from "next/font/google";
 import type { PublicCourseEvent } from "@/lib/welcomeChat/courseCalendar";
 import type { DiveDay } from "@/lib/deepsiam/calendarDives";
+import { calendarClock, courseStartVisible, dayIsPast, drawerShowsCategory, visibleCourseEvents, visibleDiveDays } from "./calendarVisibility";
 import { CAL_CATS, CAT_COLOR, CAT_NAME, metaOf, type CalCat } from "./courseMeta";
 import "./calendar.css";
 
@@ -87,25 +88,29 @@ function CloseIco() {
 
 export default function CourseCalendar({
   todayIso,
+  nowIso,
   events,
   synced,
 }: {
   todayIso: string;
+  nowIso: string;
   events: PublicCourseEvent[];
   synced: boolean;
 }) {
-  const today = T(todayIso);
+  const [nowMs, setNowMs] = useState(() => Date.parse(nowIso));
+  const clock = calendarClock(new Date(nowMs));
+  const today = T(clock.date || todayIso);
   const [dives, setDives] = useState<DiveDay[]>([]);
   const [divesSynced, setDivesSynced] = useState(false);
   const EV = useMemo<Ev[]>(() => {
     const seen = new Set<string>();
-    const courses = events.flatMap(e => {
+    const courses = visibleCourseEvents(events, clock).flatMap(e => {
       const id = e.k + "|" + e.s;
       if (seen.has(id)) return [];
       seen.add(id);
       return [{ s: T(e.s), e: T(e.e), k: e.k, id }];
     });
-    const diveEvents = dives.flatMap(d => {
+    const diveEvents = visibleDiveDays(dives, clock).flatMap(d => {
       const id = d.activity + "|" + d.date;
       if (seen.has(id)) return [];
       seen.add(id);
@@ -113,7 +118,7 @@ export default function CourseCalendar({
       return [{ s: T(d.date), e: T(d.date) + DAY, k: d.activity, id, times }];
     });
     return [...courses, ...diveEvents].sort((a, b) => a.s - b.s || a.k.localeCompare(b.k));
-  }, [events, dives]);
+  }, [events, dives, clock.date, clock.time]);
   const cats = CAL_CATS;
   const m0 = useMemo(() => {
     const d = new Date(today);
@@ -151,7 +156,7 @@ export default function CourseCalendar({
   const stripRef = useRef<HTMLDivElement>(null);
 
   const vis = useMemo(() => EV.filter(v => filter === "all" || metaOf(v.k).c === filter), [EV, filter]);
-  const selected = sel ? EV.find(v => v.id === sel) ?? null : null;
+  const selected = sel ? EV.find(v => v.id === sel && (v.times || courseStartVisible({ k: v.k, s: isoOf(v.s) }, clock) || v.s < today)) ?? null : null;
   const y = Math.floor(month / 12);
   const mo = month % 12;
 
@@ -171,8 +176,22 @@ export default function CourseCalendar({
   }, []);
 
   useEffect(() => {
+    const tick = () => setNowMs(Date.now());
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  useEffect(() => {
     const { from, to } = monthBounds(month);
-    const start = from < todayIso ? todayIso : from;
+    const start = from < clock.date ? clock.date : from;
     if (start > to) {
       setDives([]);
       return;
@@ -194,7 +213,7 @@ export default function CourseCalendar({
     return () => {
       cancelled = true;
     };
-  }, [month, todayIso]);
+  }, [month, clock.date]);
 
   useEffect(() => {
     if (!sel) return;
@@ -302,8 +321,8 @@ export default function CourseCalendar({
     if (window.innerWidth < 1120) sideRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const startOf = (t: number) => vis.filter(v => v.s === t);
-  const ongoing = (t: number) => vis.filter(v => v.s < t && v.e > t);
+  const startOf = (t: number) => (dayIsPast(isoOf(t), clock) ? [] : vis.filter(v => v.s === t && courseStartVisible({ k: v.k, s: isoOf(v.s) }, clock)));
+  const ongoing = (t: number) => (dayIsPast(isoOf(t), clock) ? [] : vis.filter(v => v.s < t && v.e > t));
 
   const first = Date.UTC(y, mo, 1);
   const dim = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
@@ -605,9 +624,11 @@ export default function CourseCalendar({
                       <CloseIco />
                     </button>
                     <div className="ddc-dr-t">
-                      <span className="ddc-tag" style={{ background: CAT_COLOR[selMeta.c] }}>
-                        {CAT_NAME[selMeta.c]}
-                      </span>
+                      {drawerShowsCategory(selMeta) ? (
+                        <span className="ddc-tag" style={{ background: CAT_COLOR[selMeta.c] }}>
+                          {CAT_NAME[selMeta.c]}
+                        </span>
+                      ) : null}
                       <h3 id="ddc-course-title">{selMeta.t}</h3>
                     </div>
                   </div>
