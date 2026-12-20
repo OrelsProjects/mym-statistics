@@ -351,14 +351,6 @@ export function ScubacloudStatisticsSections({
                 )}
               </div>
 
-              {data.period.incomeCategories && data.period.incomeCategories.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-base font-extrabold md:text-lg">לפי קטגוריה</h3>
-                  <CategoryRows rows={data.period.incomeCategories} />
-                </div>
-              )}
-
-
               {data.period.terminals.filter(t => t.amount !== 0).length > 0 && (
                 <div>
                   <h3 className="mb-2 text-base font-extrabold md:text-lg">
