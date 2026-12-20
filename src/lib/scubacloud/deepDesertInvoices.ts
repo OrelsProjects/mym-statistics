@@ -8,6 +8,7 @@
  */
 import { fetchCmsPageHtml, postCmsFetchForm } from "./cmsClient";
 import { parseCmsNumber, stripTags } from "./parseSummary";
+import { withReceivablesSession } from "./receivablesLock";
 import type { DeepDesertInvoice } from "./types";
 
 export const DEEP_DESERT_SITE = "deep_desert";
@@ -231,6 +232,98 @@ export function receivablesTreeTarget(pageHtml: string): ReceivablesTreeTarget |
   };
 }
 
+/** SCUBACLOUD "חוב" payment-status checkbox: data-id 1|150000. */
+export const DEBT_FILTER_CHECKBOX_ID = "1|150000";
+export const DEBT_FILTER_CHECKBOX_HTML_ID = "AccountsDataFiltersPaymentStatus317c313530303030";
+export const ACCOUNTS_FILTERS = `${ACCOUNTS_MANAGER}Filters`;
+
+export type ReceivablesDebtFilterTarget = {
+  view: string;
+  display: string;
+  name: string;
+  checkboxId: string;
+  elementId: string;
+  customVars: string;
+  checked: boolean;
+};
+
+function refreshBlob(payload: Record<string, unknown> | null | undefined, pageHtml = ""): string {
+  const elements =
+    payload?.refreshElements && typeof payload.refreshElements === "object"
+      ? Object.values(payload.refreshElements as Record<string, unknown>)
+      : [];
+  return `${elements.filter((value): value is string => typeof value === "string").join("\n")}\n${pageHtml}`;
+}
+
+/** Read the Receivables "חוב" filter checkbox used by ToggleCheck (session view only). */
+export function receivablesDebtFilterTarget(
+  pageHtml: string,
+  payload?: Record<string, unknown> | null,
+): ReceivablesDebtFilterTarget | null {
+  const html = refreshBlob(payload, pageHtml);
+  const tags = Array.from(html.matchAll(/<(?:span|a|div|label|input)\b[^>]*>/gi)).map(m => m[0]);
+  const handle =
+    tags.find(tag => attr(tag, "data-id") === DEBT_FILTER_CHECKBOX_ID) ||
+    tags.find(tag => attr(tag, "id") === DEBT_FILTER_CHECKBOX_HTML_ID) ||
+    tags.find(
+      tag =>
+        /filtersCheckbox/i.test(tag) &&
+        (/PaymentStatus/i.test(attr(tag, "id")) || /PaymentStatus/i.test(attr(tag, "data-name"))) &&
+        (attr(tag, "data-id") === DEBT_FILTER_CHECKBOX_ID || /חוב/.test(tag)),
+    );
+  if (!handle) return null;
+  const filtersId = attr(handle, "data-filtersId") || ACCOUNTS_FILTERS;
+  const filtersTag =
+    html.match(new RegExp(`<[^>]+id="${filtersId}"[^>]*>`, "i"))?.[0] ||
+    html.match(new RegExp(`<[^>]+id='${filtersId}'[^>]*>`, "i"))?.[0] ||
+    "";
+  return {
+    view: attr(filtersTag, "data-view") || "\\_CMS\\Finances\\Receivables",
+    display: attr(filtersTag, "data-display") || "Home",
+    name: attr(handle, "data-name") || "PaymentStatus",
+    checkboxId: attr(handle, "data-id") || DEBT_FILTER_CHECKBOX_ID,
+    elementId: filtersId,
+    customVars: attr(filtersTag, "data-custom") || attr(handle, "data-custom"),
+    checked: /\bfilter_checked\b/i.test(handle) && !/\bfilter_unchecked\b/i.test(handle),
+  };
+}
+
+/**
+ * Session-only ToggleCheck for the Receivables payment-status filter.
+ * Same click the CMS checkbox sends. Never saveFilters.
+ */
+export async function setReceivablesDebtFilter(
+  target: ReceivablesDebtFilterTarget,
+  checked: boolean,
+  timeoutMs = 10_000,
+): Promise<Record<string, unknown>> {
+  return postCmsFetchForm(
+    {
+      Action: "ToggleCheck",
+      View: target.view,
+      Display: target.display,
+      Name: target.name,
+      CheckboxId: target.checkboxId,
+      Status: checked ? "filter_checked" : "filter_unchecked",
+      ElementId: target.elementId,
+      CustomVars: target.customVars,
+    },
+    RECEIVABLES_REFERER,
+    timeoutMs,
+  );
+}
+
+export async function ensureReceivablesDebtFilter(
+  pageHtml: string,
+  payload: Record<string, unknown> | null,
+  checked: boolean,
+  timeoutMs = 10_000,
+): Promise<Record<string, unknown> | null> {
+  const target = receivablesDebtFilterTarget(pageHtml, payload);
+  if (!target || target.checked === checked) return payload;
+  return setReceivablesDebtFilter(target, checked, timeoutMs);
+}
+
 export function tableHtmlFromRefresh(payload: Record<string, unknown>): string {
   const elements = payload.refreshElements;
   if (!elements || typeof elements !== "object") return "";
@@ -247,7 +340,7 @@ export function tableHtmlFromRefresh(payload: Record<string, unknown>): string {
     .find(value => /שם הלקוח|פרטי חשבון|ds-columns-row/i.test(value)) || "";
 }
 
-function totalRecords(payload: Record<string, unknown>, pageHtml: string): number {
+export function totalRecords(payload: Record<string, unknown>, pageHtml: string): number {
   const elements =
     payload.refreshElements && typeof payload.refreshElements === "object"
       ? (payload.refreshElements as Record<string, unknown>)
@@ -304,7 +397,7 @@ async function loadFromReceivables(): Promise<DeepDesertInvoice[]> {
   if (!target) {
     throw new Error("SCUBACLOUD Receivables tree for deep_desert was not found");
   }
-  const payload = await postCmsFetchForm(
+  let payload = await postCmsFetchForm(
     {
       Action: "SelectNode",
       View: target.view,
@@ -317,6 +410,9 @@ async function loadFromReceivables(): Promise<DeepDesertInvoice[]> {
     RECEIVABLES_REFERER,
     REQUEST_TIMEOUT_MS,
   );
+  // Last-10 invoices must include paid accounts, so leave the חוב filter off.
+  const unfiltered = await ensureReceivablesDebtFilter(pageHtml, payload, false, REQUEST_TIMEOUT_MS);
+  if (unfiltered) payload = unfiltered;
   const tableHtml = tableHtmlFromRefresh(payload);
   if (!tableHtml) {
     throw new Error("SCUBACLOUD Receivables SelectNode returned no AccountsData table");
@@ -332,7 +428,7 @@ async function loadFromReceivables(): Promise<DeepDesertInvoice[]> {
 export async function fetchDeepDesertRecentInvoices(): Promise<DeepDesertInvoice[]> {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.data;
   if (!inflight) {
-    inflight = loadFromReceivables()
+    inflight = withReceivablesSession(loadFromReceivables)
       .then(data => {
         cache = { at: Date.now(), data };
         return data;

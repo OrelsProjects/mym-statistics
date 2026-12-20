@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   clearCmsSessionForTests,
   fetchCmsDashboard,
+  mapDeepDesertYtd,
   setCmsNowForTests,
   summaryCacheRevalidateSeconds,
   summaryCacheTtlMs,
@@ -13,6 +14,7 @@ import {
 import {
   JERUSALEM_TZ,
   dateInTimeZone,
+  parseFinanceSummaryHtml,
   previousInclusiveRange,
   previousYearToDateRange,
   yearToDateRange,
@@ -155,6 +157,24 @@ afterEach(() => {
   }
 });
 
+test("mapDeepDesertYtd maps income, receipts and receivables with last-year comparison", () => {
+  const current = parseFinanceSummaryHtml(fixture);
+  assert.ok(current);
+  const previous = {
+    ...current!,
+    income: 30000,
+    receipts: 20000,
+    receivables: 5000,
+  };
+  const mapped = mapDeepDesertYtd(current!, previous, { from: "2026-01-01", to: "2026-12-20" });
+  assert.deepEqual(mapped.revenue, { amount: 40721, previous: 30000 });
+  assert.deepEqual(mapped.receipts, { amount: 24788, previous: 20000 });
+  assert.deepEqual(mapped.receivables, { amount: 4284, previous: 5000 });
+  const withoutPrevious = mapDeepDesertYtd(current!, null, { from: "2026-01-01", to: "2026-12-20" });
+  assert.equal(withoutPrevious.receipts.previous, null);
+  assert.equal(withoutPrevious.receivables.previous, null);
+});
+
 test("summaryCacheTtlMs uses 6h for past periods, 5m for current YTD, 2m for today", () => {
   const today = "2026-12-20";
   assert.equal(summaryCacheTtlMs("2025-01-01", "2025-12-20", today), 6 * 60 * 60 * 1000);
@@ -175,6 +195,9 @@ test("summary cache hits skip a second UpdateSummaryReport for the same site and
   assert.ok(callsAfterFirst > 0);
   assert.equal(first.todayRevenue.amount, 111);
   assert.equal(first.period.revenue.amount, 40721);
+  assert.equal(first.deepDesert?.revenue.amount, 40721);
+  assert.equal(first.deepDesert?.receipts.amount, 24788);
+  assert.equal(first.deepDesert?.receivables.amount, 4284);
 
   const second = await fetchCmsDashboard({ from: today, to: today });
   assert.equal(summaryCalls.length, callsAfterFirst);

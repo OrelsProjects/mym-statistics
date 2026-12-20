@@ -6,8 +6,11 @@ import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type {
   CategoryComparison,
+  DeepDesertDebtor,
+  DeepDesertDebtorsResponse,
   DeepDesertInvoice,
   DeepDesertInvoicesResponse,
+  PeriodTotals,
   ScubacloudStatisticsResponse,
 } from "@/lib/scubacloud/types";
 import { cn } from "@/lib/utils";
@@ -80,14 +83,18 @@ function Delta({
 function YearDelta({
   current,
   previous,
+  invert = false,
 }: {
   current: number;
   previous?: number | null;
+  invert?: boolean;
 }) {
   const value = percentDelta(current, previous);
   if (value === null) return null;
   const up = value > 0;
   const down = value < 0;
+  const improved = invert ? down : up;
+  const worsened = invert ? up : down;
   const label = `${value > 0 ? "+" : ""}${value.toLocaleString("he-IL", {
     maximumFractionDigits: 0,
   })}%`;
@@ -96,7 +103,7 @@ function YearDelta({
       dir="ltr"
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold md:text-sm",
-        up ? "bg-[#ECFDF5] text-[#065F46]" : down ? "bg-[#FFF1F2] text-[#9F1239]" : "bg-[#F1F5F9] text-[#475569]",
+        improved ? "bg-[#ECFDF5] text-[#065F46]" : worsened ? "bg-[#FFF1F2] text-[#9F1239]" : "bg-[#F1F5F9] text-[#475569]",
       )}
     >
       {up ? <ArrowUp className="h-3.5 w-3.5" aria-hidden /> : null}
@@ -405,6 +412,8 @@ export function ScubacloudStatisticsSections({
         error={error}
       />
 
+      <DeepDesertDebtorsCard />
+
       <Card className={cardClass}>
         <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
           <CardTitle className="text-lg font-extrabold text-[#0F172A] md:text-xl">
@@ -513,20 +522,14 @@ function DeepDesertRevenueCard({
         <div className="space-y-4">
           {dd ? (
             <>
-              <div className="relative overflow-hidden rounded-2xl border border-[#E9C38F] bg-gradient-to-br from-[#FDF1DC] to-[#F8E1C0] p-3 md:p-4">
-                <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-[#D97706] via-[#C2410C] to-[#9A3412]" />
-                <p className="text-sm font-bold text-[#7C2D12] md:text-base">הכנסות מתחילת השנה</p>
-                <p className="mt-1 text-3xl font-extrabold leading-none text-[#B45309] md:text-4xl" dir="ltr">
-                  {formatIls(dd.revenue.amount)}
-                </p>
-                {dd.revenue.previous != null && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-[#8A6A4F]">
-                    <span>
-                      בשנה שעברה <span dir="ltr">{formatIls(dd.revenue.previous)}</span>
-                    </span>
-                    <YearDelta current={dd.revenue.amount} previous={dd.revenue.previous} />
-                  </div>
-                )}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <DeepDesertKpiTile
+                  label="הכנסות מתחילת השנה"
+                  totals={dd.revenue}
+                  featured
+                />
+                <DeepDesertKpiTile label="תקבולים" totals={dd.receipts} />
+                <DeepDesertKpiTile label="חייבים" totals={dd.receivables} invertDelta />
               </div>
               {dd.incomeCategories.length > 0 && (
                 <div>
@@ -550,6 +553,194 @@ function DeepDesertRevenueCard({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function DeepDesertKpiTile({
+  label,
+  totals,
+  featured = false,
+  invertDelta = false,
+}: {
+  label: string;
+  totals?: PeriodTotals | null;
+  featured?: boolean;
+  invertDelta?: boolean;
+}) {
+  if (!totals) return null;
+  return (
+    <div
+      className={cn(
+        "relative min-w-0 overflow-hidden rounded-2xl border p-3 md:p-4",
+        featured
+          ? "border-[#E9C38F] bg-gradient-to-br from-[#FDF1DC] to-[#F8E1C0]"
+          : "border-[#F1DDBF] bg-white",
+      )}
+    >
+      {featured ? (
+        <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-[#D97706] via-[#C2410C] to-[#9A3412]" />
+      ) : null}
+      <p className="text-sm font-bold text-[#7C2D12] md:text-base">{label}</p>
+      <p
+        className={cn(
+          "mt-1 font-extrabold leading-none text-[#B45309]",
+          featured ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl",
+        )}
+        dir="ltr"
+      >
+        {formatIls(totals.amount)}
+      </p>
+      {totals.previous != null && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#8A6A4F] md:text-sm">
+          <span>
+            בשנה שעברה <span dir="ltr">{formatIls(totals.previous)}</span>
+          </span>
+          <YearDelta current={totals.amount} previous={totals.previous} invert={invertDelta} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DeepDesertDebtorsCard() {
+  const [payload, setPayload] = useState<DeepDesertDebtorsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await axios.get<DeepDesertDebtorsResponse>(
+          `/api/statistics/debtors?_ts=${Date.now()}`,
+          { headers: { "Cache-Control": "no-store", Pragma: "no-cache" }, timeout: 55_000 },
+        );
+        if (cancelled) return;
+        if (res.data.error) {
+          setError(res.data.error);
+          setPayload(null);
+        } else {
+          setError(null);
+          setPayload(res.data);
+        }
+      } catch {
+        if (!cancelled) {
+          setError("לא ניתן לטעון את רשימת החייבים של דיפ דזרט כרגע. נסו לרענן את העמוד.");
+          setPayload(null);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const debtors = payload?.debtors || [];
+
+  return (
+    <Card className="w-full rounded-2xl border border-[#EBD3AE] bg-[#FFFBF5] shadow-sm">
+      <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
+        <CardTitle className="text-lg font-extrabold text-[#7C2D12] md:text-xl">חייבים</CardTitle>
+        <p className="text-sm font-medium text-[#8A6A4F]">
+          דיפ דזרט · חשבונות פתוחים עם יתרה לתשלום
+        </p>
+      </CardHeader>
+      <CardContent className="relative p-4 pt-0 md:p-6 md:pt-0">
+        {loading ? (
+          <div className="flex items-center gap-2 rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#B45309]" />
+            טוען חייבים…
+          </div>
+        ) : error || payload == null ? (
+          <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+            {error || "לא ניתן לטעון את רשימת החייבים של דיפ דזרט כרגע. נסו לרענן את העמוד."}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-2xl border border-[#F1DDBF] bg-white p-3">
+                <p className="text-xs font-bold text-[#8A6A4F] md:text-sm">חייבים פתוחים</p>
+                <p className="mt-1 text-2xl font-extrabold text-[#B45309] md:text-3xl" dir="ltr">
+                  {payload.totalCount.toLocaleString("he-IL")}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[#E9C38F] bg-gradient-to-br from-[#FDF1DC] to-[#F8E1C0] p-3">
+                <p className="text-xs font-bold text-[#7C2D12] md:text-sm">סה״כ יתרה פתוחה</p>
+                <p className="mt-1 text-2xl font-extrabold text-[#B45309] md:text-3xl" dir="ltr">
+                  {formatInvoiceAmountIls(payload.totalOpenBalance)}
+                </p>
+              </div>
+            </div>
+            {debtors.length === 0 ? (
+              <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+                אין חייבים פתוחים בדיפ דזרט כרגע.
+              </p>
+            ) : (
+              <DeepDesertDebtorsTable debtors={debtors} />
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function DeepDesertDebtorsTable({ debtors }: { debtors: DeepDesertDebtor[] }) {
+  return (
+    <>
+      <div className="hidden overflow-hidden rounded-2xl border border-[#F1DDBF] bg-white md:block">
+        <table className="w-full table-fixed border-collapse text-right">
+          <thead>
+            <tr className="border-b border-[#F1DDBF] bg-[#FDF1DC] text-xs font-extrabold text-[#7C2D12] md:text-sm">
+              <th className="w-[46%] px-3 py-2">שם מלא</th>
+              <th className="w-[27%] px-3 py-2">תאריך חשבונית</th>
+              <th className="w-[27%] px-3 py-2">סכום לתשלום</th>
+            </tr>
+          </thead>
+          <tbody>
+            {debtors.map(debtor => (
+              <tr key={debtor.id} className="border-b border-[#F1DDBF] last:border-0">
+                <td className="px-3 py-2 align-top">
+                  <p className="break-words text-sm font-extrabold text-[#0F172A]">{debtor.customerName}</p>
+                </td>
+                <td className="px-3 py-2 align-top text-sm font-medium text-[#3F2A1D]">
+                  {debtor.invoiceDate}
+                </td>
+                <td className="px-3 py-2 align-top text-sm font-bold text-[#B45309]" dir="ltr">
+                  {formatInvoiceAmountIls(debtor.amountToPay)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="space-y-2 md:hidden">
+        {debtors.map(debtor => (
+          <article
+            key={debtor.id}
+            className="min-w-0 rounded-2xl border border-[#F1DDBF] bg-white p-3"
+          >
+            <p className="text-xs font-bold text-[#8A6A4F]">שם מלא</p>
+            <p className="break-words text-sm font-extrabold text-[#0F172A]">{debtor.customerName}</p>
+            <div className="mt-2 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#8A6A4F]">תאריך חשבונית</p>
+                <p className="text-sm font-medium text-[#3F2A1D]">{debtor.invoiceDate}</p>
+              </div>
+              <div className="shrink-0 text-left">
+                <p className="text-xs font-bold text-[#8A6A4F]">סכום לתשלום</p>
+                <p className="text-sm font-bold text-[#B45309]" dir="ltr">
+                  {formatInvoiceAmountIls(debtor.amountToPay)}
+                </p>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
   );
 }
 

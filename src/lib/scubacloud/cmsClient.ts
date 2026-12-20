@@ -626,11 +626,32 @@ export async function fetchCmsDashboard(params: {
 }
 
 /**
- * Deep Desert year-to-date income vs the same period last year, by category (read-only summary report,
- * the same one used for Deep Siam). Categories are listed in SCUBACLOUD's order; categories with no income
- * in either year are left out. A failure here never breaks the Deep Siam numbers (returns null).
- * Each report uses its own read-only login cookie jar so PHP session locking cannot serialize the dashboard.
+ * Deep Desert year-to-date income, receipts and receivables vs the same period last year
+ * (read-only summary report, the same one used for Deep Siam). Categories are listed in
+ * SCUBACLOUD's order; categories with no income in either year are left out. A failure here
+ * never breaks the Deep Siam numbers (returns null). Each report uses its own read-only
+ * login cookie jar so PHP session locking cannot serialize the dashboard.
  */
+/** Map Deep Desert YTD income, receipts and receivables, with last-year comparison. */
+export function mapDeepDesertYtd(
+  current: ParsedFinanceSummary,
+  previous: ParsedFinanceSummary | null,
+  ytd: { from: string; to: string },
+): NonNullable<ScubacloudDashboard["deepDesert"]> {
+  const prevByName = new Map((previous?.categories || []).map(c => [normalizeCategoryTitle(c.name), c.sales]));
+  const names = Array.from(new Set([...current.categories, ...(previous?.categories || [])].map(c => normalizeCategoryTitle(c.name))));
+  const curByName = new Map(current.categories.map(c => [normalizeCategoryTitle(c.name), c.sales]));
+  return {
+    revenue: { amount: current.income, previous: previous?.income ?? null },
+    receipts: { amount: current.receipts, previous: previous?.receipts ?? null },
+    receivables: { amount: current.receivables, previous: previous?.receivables ?? null },
+    range: ytd,
+    incomeCategories: names
+      .map(name => ({ name, amount: curByName.get(name) ?? 0, previous: previous ? prevByName.get(name) ?? 0 : null }))
+      .filter(c => c.amount !== 0 || (c.previous ?? 0) !== 0),
+  };
+}
+
 async function loadDeepDesertYtd(
   ytd: { from: string; to: string },
   previousYtd: { from: string; to: string },
@@ -640,16 +661,7 @@ async function loadDeepDesertYtd(
       loadSummary(ytd.from, ytd.to, true, DEEP_DESERT_SITE),
       loadOptionalSummary(previousYtd.from, previousYtd.to, DEEP_DESERT_SITE),
     ]);
-    const prevByName = new Map((previous?.categories || []).map(c => [normalizeCategoryTitle(c.name), c.sales]));
-    const names = Array.from(new Set([...current.categories, ...(previous?.categories || [])].map(c => normalizeCategoryTitle(c.name))));
-    const curByName = new Map(current.categories.map(c => [normalizeCategoryTitle(c.name), c.sales]));
-    return {
-      revenue: { amount: current.income, previous: previous?.income ?? null },
-      range: ytd,
-      incomeCategories: names
-        .map(name => ({ name, amount: curByName.get(name) ?? 0, previous: previous ? prevByName.get(name) ?? 0 : null }))
-        .filter(c => c.amount !== 0 || (c.previous ?? 0) !== 0),
-    };
+    return mapDeepDesertYtd(current, previous, ytd);
   } catch {
     return null;
   }

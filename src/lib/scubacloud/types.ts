@@ -90,12 +90,31 @@ export type DeepDesertInvoice = {
 
 export type DeepDesertDashboard = {
   revenue: PeriodTotals;
+  receipts: PeriodTotals;
+  receivables: PeriodTotals;
   incomeCategories: CategoryComparison[];
   range: DateRange;
 };
 
 export type DeepDesertInvoicesResponse = {
   invoices: DeepDesertInvoice[];
+  error?: string;
+  fetchedAt: string;
+};
+
+/** One open Deep Desert debtor: full name, invoice date, remaining balance. */
+export type DeepDesertDebtor = {
+  id: string;
+  customerName: string;
+  invoiceDate: string;
+  amountToPay: number;
+  invoiceNumber?: string | null;
+};
+
+export type DeepDesertDebtorsResponse = {
+  debtors: DeepDesertDebtor[];
+  totalCount: number;
+  totalOpenBalance: number;
   error?: string;
   fetchedAt: string;
 };
