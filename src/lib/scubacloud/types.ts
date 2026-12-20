@@ -92,11 +92,12 @@ export type DeepDesertDashboard = {
   revenue: PeriodTotals;
   incomeCategories: CategoryComparison[];
   range: DateRange;
-  /**
-   * Last 10 Deep Desert invoices, newest first.
-   * null = invoice feed failed (revenue stats still shown); [] = none found.
-   */
-  recentInvoices?: DeepDesertInvoice[] | null;
+};
+
+export type DeepDesertInvoicesResponse = {
+  invoices: DeepDesertInvoice[];
+  error?: string;
+  fetchedAt: string;
 };
 
 export type ScubacloudDashboard = {

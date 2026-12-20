@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import axios from "axios";
 import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type {
   CategoryComparison,
   DeepDesertInvoice,
+  DeepDesertInvoicesResponse,
   ScubacloudStatisticsResponse,
 } from "@/lib/scubacloud/types";
 import { cn } from "@/lib/utils";
@@ -526,33 +529,60 @@ function DeepDesertRevenueCard({
               </div>
             </div>
           )}
-          <DeepDesertRecentInvoices invoices={dd.recentInvoices} loading={loading} />
+          <DeepDesertRecentInvoices />
         </div>
       </CardContent>
     </Card>
   );
 }
 
-function DeepDesertRecentInvoices({
-  invoices,
-  loading,
-}: {
-  invoices: DeepDesertInvoice[] | null | undefined;
-  loading: boolean;
-}) {
-  if (invoices === undefined) {
-    return loading ? (
-      <div className="min-w-0">
-        <h3 className="mb-2 text-base font-extrabold text-[#7C2D12] md:text-lg">10 חשבוניות אחרונות</h3>
-      </div>
-    ) : null;
-  }
+function DeepDesertRecentInvoices() {
+  const [invoices, setInvoices] = useState<DeepDesertInvoice[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await axios.get<DeepDesertInvoicesResponse>(
+          `/api/statistics/deep-desert-invoices?_ts=${Date.now()}`,
+          { headers: { "Cache-Control": "no-store", Pragma: "no-cache" }, timeout: 25_000 },
+        );
+        if (cancelled) return;
+        if (res.data.error) {
+          setError(res.data.error);
+          setInvoices(null);
+        } else {
+          setError(null);
+          setInvoices(res.data.invoices || []);
+        }
+      } catch {
+        if (!cancelled) {
+          setError("לא ניתן לטעון את החשבוניות כרגע. נתוני ההכנסות למעלה עדיין מעודכנים.");
+          setInvoices(null);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
-    <div className="min-w-0">
+    <div className="relative min-w-0">
       <h3 className="mb-2 text-base font-extrabold text-[#7C2D12] md:text-lg">10 חשבוניות אחרונות</h3>
-      {invoices === null ? (
+      {loading ? (
+        <div className="flex items-center gap-2 rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#B45309]" />
+          טוען חשבוניות…
+        </div>
+      ) : error || invoices == null ? (
         <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
-          לא ניתן לטעון את החשבוניות כרגע. נתוני ההכנסות למעלה עדיין מעודכנים.
+          {error || "לא ניתן לטעון את החשבוניות כרגע. נתוני ההכנסות למעלה עדיין מעודכנים."}
         </p>
       ) : invoices.length === 0 ? (
         <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">

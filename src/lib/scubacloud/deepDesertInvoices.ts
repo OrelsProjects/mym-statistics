@@ -1,10 +1,10 @@
 /**
- * Last Deep Desert invoices (SCUBACLOUD site deep_desert), read-only.
+ * Last Deep Desert invoices from SCUBACLOUD Finances > Receivables
+ * (/he/CMS/Finances/Receivables/, table manager AccountsData).
  *
- * Uses the same CMS login as the Finances Summary that feeds "הכנסות דיפ דזרט".
- * Only GET of list/document pages and read-only list actions (SelectNode,
- * LoadMore, site/view switches) are sent. Never create, edit, delete, issue,
- * or pay an invoice.
+ * Read-only: GET the Receivables page, then one SelectNode POST that switches
+ * the tree to site deep_desert (the same click the sidebar sends). Never open
+ * invoice modals, never create/edit/delete/pay an account.
  */
 import { fetchCmsPageHtml, postCmsFetchForm } from "./cmsClient";
 import { parseCmsNumber, stripTags } from "./parseSummary";
@@ -12,57 +12,52 @@ import type { DeepDesertInvoice } from "./types";
 
 export const DEEP_DESERT_SITE = "deep_desert";
 export const LAST_INVOICE_LIMIT = 10;
+export const RECEIVABLES_PATH = "/he/CMS/Finances/Receivables/";
+export const RECEIVABLES_REFERER = "https://deepsiam.club/he/CMS/Finances/Receivables/";
+export const ACCOUNTS_MANAGER = "AccountsData";
 const CACHE_MS = 2 * 60 * 1000;
-const MAX_LIST_PAGES = 4;
+const REQUEST_TIMEOUT_MS = 10_000;
+const MAX_LOAD_MORE = 2;
 
-const INVOICE_LIST_CANDIDATES = [
-  "/he/CMS/Finances/Invoices/",
-  "/he/CMS/Finances/Invoice/",
-  "/he/CMS/Finances/Documents/",
-  "/he/CMS/Finances/TaxInvoices/",
-  "/he/CMS/Finances/",
-  "/he/CMS/Accounting/Invoices/",
-  "/he/CMS/Dashboard/Invoices/",
-];
-
-const NAME_HEADERS = ["שם", "שם לקוח", "לקוח", "שם הלקוח", "לכבוד", "client", "customer", "name"];
-const ITEM_HEADERS = ["פריטים", "פריט", "פירוט", "תיאור", "פרטים", "מוצרים", "items", "description", "details"];
-const AMOUNT_HEADERS = [
-  "סכום לתשלום",
-  "לתשלום",
-  "יתרה לתשלום",
-  "סה\"כ לתשלום",
-  "סה״כ לתשלום",
+export const RECEIVABLES_COLUMNS = [
+  "מספר חשבון",
+  "נוצר",
+  "פרטי חשבון",
+  "שם הלקוח",
+  "הלקוח הגיע",
+  "חשבונית מס",
+  "סוכן",
+  "עדכון אחרון",
+  "ברוטו",
+  "הנחות",
+  'מע"מ',
+  "שולם",
+  "הערות",
   "יתרה",
-  "סה\"כ",
-  "סה״כ",
-  "סכום",
-  "total",
-  "amount",
-];
-const DATE_HEADERS = ["תאריך", "תאריך הפקה", "הופק", "date"];
-const ID_HEADERS = ["מספר", "מספר חשבונית", "חשבונית", "מסמך", "מזהה", "id", "invoice"];
-const SITE_HEADERS = ["אתר", "מסוף", "סניף", "site", "terminal"];
+] as const;
 
-export type ParsedInvoiceRow = DeepDesertInvoice & {
-  sortKey: number;
-  detailPath?: string | null;
-  site?: string | null;
+export type ReceivablesColumnMap = {
+  id: number;
+  created: number;
+  items: number;
+  name: number;
+  invoice: number;
+  gross: number;
+  discounts: number;
+  balance: number;
 };
 
-type ColumnMap = {
-  name: number;
-  items: number;
-  amount: number;
-  date: number;
-  id: number;
-  site: number;
+export type ParsedReceivableRow = DeepDesertInvoice & {
+  sortKey: number;
+  cancelled: boolean;
 };
 
 let cache: { at: number; data: DeepDesertInvoice[] } | null = null;
+let inflight: Promise<DeepDesertInvoice[]> | null = null;
 
 export function clearDeepDesertInvoiceCacheForTests(): void {
   cache = null;
+  inflight = null;
 }
 
 export function formatInvoiceAmountIls(amount: number): string {
@@ -74,11 +69,9 @@ export function formatInvoiceAmountIls(amount: number): string {
   }).format(amount);
 }
 
-export function joinInvoiceItems(parts: string[]): string {
-  const cleaned = parts
-    .map(part => part.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-  return Array.from(new Set(cleaned)).join(" · ");
+export function amountToPay(gross: number, discounts: number | null): number {
+  const cut = discounts && discounts > 0 ? discounts : 0;
+  return Math.max(0, gross - cut);
 }
 
 export function parseInvoiceDateKey(raw: string | null | undefined): number {
@@ -101,11 +94,92 @@ export function parseInvoiceDateKey(raw: string | null | undefined): number {
   return Date.UTC(year, Number(dmy[2]) - 1, Number(dmy[1]), Number(dmy[4] || 0), Number(dmy[5] || 0));
 }
 
+export function isCancelledReceivable(balance: string, invoice: string, rowHtml = ""): boolean {
+  return /מבוטל|CANCEL/i.test(`${balance} ${invoice} ${rowHtml}`);
+}
+
+function headerLabels(html: string): string[] {
+  const headerRow =
+    html.match(/<tr[^>]*ds-columns-row[^>]*>([\s\S]*?)<\/tr>/i) ||
+    html.match(/<tr\b[^>]*>([\s\S]*?)<\/tr>/i);
+  if (!headerRow) return [];
+  return Array.from(headerRow[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)).map(m =>
+    stripTags(m[1]).replace(/\s+/g, " ").trim(),
+  );
+}
+
+function findHeader(labels: string[], name: string): number {
+  const needle = name.replace(/\s+/g, " ").trim();
+  const exact = labels.findIndex(label => label === needle);
+  if (exact >= 0) return exact;
+  return labels.findIndex(label => label.includes(needle));
+}
+
+export function receivablesColumnsFromHeader(html: string): ReceivablesColumnMap | null {
+  const labels = headerLabels(html);
+  if (!labels.length) return null;
+  const columns: ReceivablesColumnMap = {
+    id: findHeader(labels, "מספר חשבון"),
+    created: findHeader(labels, "נוצר"),
+    items: findHeader(labels, "פרטי חשבון"),
+    name: findHeader(labels, "שם הלקוח"),
+    invoice: findHeader(labels, "חשבונית מס"),
+    gross: findHeader(labels, "ברוטו"),
+    discounts: findHeader(labels, "הנחות"),
+    balance: findHeader(labels, "יתרה"),
+  };
+  if (columns.name < 0 || columns.gross < 0 || columns.items < 0) return null;
+  return columns;
+}
+
+function cell(cells: string[], index: number): string {
+  if (index < 0 || index >= cells.length) return "";
+  return cells[index] || "";
+}
+
+export function parseReceivablesTableHtml(html: string): ParsedReceivableRow[] {
+  const columns = receivablesColumnsFromHeader(html);
+  if (!columns) return [];
+  const rows: ParsedReceivableRow[] = [];
+  const rowRe = /<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = rowRe.exec(html))) {
+    const attrs = match[1] || "";
+    if (/ds-columns-row/i.test(attrs)) continue;
+    const body = match[2] || "";
+    if (/<th\b/i.test(body) && !/<td\b/i.test(body)) continue;
+    const cells = Array.from(body.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)).map(m => stripTags(m[1]));
+    if (cells.length <= Math.max(columns.name, columns.gross, columns.items)) continue;
+    const customerName = cell(cells, columns.name);
+    const gross = parseCmsNumber(cell(cells, columns.gross));
+    if (!customerName || gross === null) continue;
+    const discounts = parseCmsNumber(cell(cells, columns.discounts));
+    const created = cell(cells, columns.created) || null;
+    const id =
+      cell(cells, columns.id) ||
+      attrs.match(/data-item="([^"]+)"/i)?.[1] ||
+      `${customerName}-${created || ""}`;
+    const balance = cell(cells, columns.balance);
+    const invoice = cell(cells, columns.invoice);
+    rows.push({
+      id,
+      customerName,
+      items: cell(cells, columns.items) || "—",
+      amountToPay: amountToPay(gross, discounts),
+      date: created,
+      sortKey: parseInvoiceDateKey(created) || Number(id) || 0,
+      cancelled: isCancelledReceivable(balance, invoice, body),
+    });
+  }
+  return rows;
+}
+
 export function selectLastInvoices(
-  rows: ParsedInvoiceRow[],
+  rows: ParsedReceivableRow[],
   limit = LAST_INVOICE_LIMIT,
 ): DeepDesertInvoice[] {
   return rows
+    .filter(row => !row.cancelled)
     .slice()
     .sort((a, b) => b.sortKey - a.sortKey || b.id.localeCompare(a.id, "en", { numeric: true }))
     .slice(0, limit)
@@ -118,315 +192,154 @@ export function selectLastInvoices(
     }));
 }
 
-function headerIndex(labels: string[], candidates: string[]): number {
-  const normalized = labels.map(label => label.replace(/\s+/g, " ").trim().toLowerCase());
-  for (const candidate of candidates) {
-    const needle = candidate.toLowerCase();
-    const exact = normalized.findIndex(label => label === needle);
-    if (exact >= 0) return exact;
-  }
-  for (const candidate of candidates) {
-    const needle = candidate.toLowerCase();
-    const partial = normalized.findIndex(label => label.includes(needle));
-    if (partial >= 0) return partial;
-  }
-  return -1;
+export type ReceivablesTreeTarget = {
+  view: string;
+  display: string;
+  elementId: string;
+  customVars: string;
+  site: string;
+  node: string;
+};
+
+function attr(tag: string, name: string): string {
+  return tag.match(new RegExp(`\\b${name}="([^"]*)"`, "i"))?.[1] ?? "";
 }
 
-export function invoiceColumnsFromHeader(html: string): ColumnMap | null {
-  const headerRow =
-    html.match(/<tr[^>]*ds-columns-row[^>]*>([\s\S]*?)<\/tr>/i) ||
-    html.match(/<tr\b[^>]*>([\s\S]*?)<\/tr>/i);
-  if (!headerRow) return null;
-  const labels = Array.from(headerRow[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)).map(m =>
-    stripTags(m[1]),
-  );
-  if (!labels.length) return null;
-  const columns: ColumnMap = {
-    name: headerIndex(labels, NAME_HEADERS),
-    items: headerIndex(labels, ITEM_HEADERS),
-    amount: headerIndex(labels, AMOUNT_HEADERS),
-    date: headerIndex(labels, DATE_HEADERS),
-    id: headerIndex(labels, ID_HEADERS),
-    site: headerIndex(labels, SITE_HEADERS),
+/** Read the Deep Desert tree node the Receivables sidebar uses for SelectNode. */
+export function receivablesTreeTarget(pageHtml: string): ReceivablesTreeTarget | null {
+  const nodeTag = Array.from(pageHtml.matchAll(/<span\b[^>]*node_selector[^>]*>/gi))
+    .map(m => m[0])
+    .find(tag => attr(tag, "data-site") === DEEP_DESERT_SITE && attr(tag, "data-id") === "");
+  const treeId =
+    (nodeTag && attr(nodeTag, "data-treeid")) ||
+    pageHtml.match(new RegExp(`id="(${ACCOUNTS_MANAGER}[^"]*Tree)"`, "i"))?.[1] ||
+    "";
+  if (!treeId) return null;
+  const treeTag =
+    pageHtml.match(new RegExp(`<[^>]+id="${treeId}"[^>]*>`, "i"))?.[0] ||
+    pageHtml.match(new RegExp(`<[^>]+id='${treeId}'[^>]*>`, "i"))?.[0] ||
+    "";
+  const view = attr(treeTag, "data-view") || "\\_CMS\\Finances\\Receivables";
+  const display = attr(treeTag, "data-display") || "Home";
+  return {
+    view,
+    display,
+    elementId: treeId,
+    customVars: attr(treeTag, "data-custom"),
+    site: DEEP_DESERT_SITE,
+    node: nodeTag ? attr(nodeTag, "data-id") : "",
   };
-  if (columns.name < 0 || columns.amount < 0) return null;
-  return columns;
 }
 
-function cellText(cells: string[], index: number): string {
-  if (index < 0 || index >= cells.length) return "";
-  return cells[index] || "";
-}
-
-function rowDetailPath(rowHtml: string): string | null {
-  const href = rowHtml.match(/href="(\/he\/CMS\/[^"]+)"/i)?.[1];
-  if (href && !/logout|login/i.test(href)) return href;
-  return null;
-}
-
-function looksLikeDeepDesert(site: string | null | undefined, html = ""): boolean {
-  const text = `${site || ""} ${html}`.toLowerCase();
-  if (/deep_siam|deep siam|דיפ סיאם|דיפסיאם/.test(text) && !/deep_desert|deep desert|דיפ דזרט|deepdesert/.test(text)) {
-    return false;
+export function tableHtmlFromRefresh(payload: Record<string, unknown>): string {
+  const elements = payload.refreshElements;
+  if (!elements || typeof elements !== "object") return "";
+  const map = elements as Record<string, unknown>;
+  const preferred = [
+    `${ACCOUNTS_MANAGER}DataSetRefreshForm`,
+    `${ACCOUNTS_MANAGER}RefreshForm`,
+  ];
+  for (const key of preferred) {
+    if (typeof map[key] === "string" && map[key]) return String(map[key]);
   }
-  return true;
+  return Object.values(map)
+    .filter((value): value is string => typeof value === "string")
+    .find(value => /שם הלקוח|פרטי חשבון|ds-columns-row/i.test(value)) || "";
 }
 
-export function parseInvoiceListHtml(html: string): ParsedInvoiceRow[] {
-  const columns = invoiceColumnsFromHeader(html);
-  if (!columns) return [];
-  const rows: ParsedInvoiceRow[] = [];
-  const rowRe = /<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = rowRe.exec(html))) {
-    const attrs = match[1] || "";
-    if (/ds-columns-row/i.test(attrs)) continue;
-    const body = match[2] || "";
-    if (/<th\b/i.test(body) && !/<td\b/i.test(body)) continue;
-    const cells = Array.from(body.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)).map(m => stripTags(m[1]));
-    if (cells.length <= Math.max(columns.name, columns.amount)) continue;
-    const customerName = cellText(cells, columns.name);
-    const amountToPay = parseCmsNumber(cellText(cells, columns.amount));
-    if (!customerName || amountToPay === null) continue;
-    const id =
-      attrs.match(/data-item="([^"]+)"/i)?.[1] ||
-      cellText(cells, columns.id) ||
-      `${customerName}-${cellText(cells, columns.date)}-${amountToPay}`;
-    const date = cellText(cells, columns.date) || null;
-    const items = cellText(cells, columns.items);
-    const site = cellText(cells, columns.site) || attrs.match(/data-site="([^"]+)"/i)?.[1] || null;
-    if (!looksLikeDeepDesert(site)) continue;
-    rows.push({
-      id,
-      customerName,
-      items,
-      amountToPay,
-      date,
-      sortKey: parseInvoiceDateKey(date) || Number(id) || 0,
-      detailPath: rowDetailPath(body),
-      site,
-    });
-  }
-  return rows;
-}
-
-export function parseInvoiceItemsFromDetailHtml(html: string): string {
-  const columnsHtml =
-    html.match(/<tr[^>]*ds-columns-row[^>]*>([\s\S]*?)<\/tr>/i) ||
-    html.match(/<table\b[^>]*>[\s\S]*?<tr\b[^>]*>([\s\S]*?)<\/tr>/i);
-  if (columnsHtml) {
-    const labels = Array.from(columnsHtml[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)).map(m =>
-      stripTags(m[1]),
-    );
-    const itemCol = headerIndex(labels, ITEM_HEADERS);
-    if (itemCol >= 0) {
-      const items: string[] = [];
-      const rowRe = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
-      let match: RegExpExecArray | null;
-      let first = true;
-      while ((match = rowRe.exec(html))) {
-        if (first) {
-          first = false;
-          continue;
-        }
-        const cells = Array.from(match[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)).map(m => stripTags(m[1]));
-        if (cells[itemCol]) items.push(cells[itemCol]);
-      }
-      const joined = joinInvoiceItems(items);
-      if (joined) return joined;
-    }
-  }
-  const labeled = html.match(
-    /(?:פריטים|פירוט|תיאור)\s*[:：]?\s*<\/[^>]+>\s*<[^>]+>([\s\S]*?)<\//i,
-  );
-  if (labeled) return stripTags(labeled[1]);
-  return "";
-}
-
-export function discoverInvoiceListPaths(html: string): string[] {
-  const found: string[] = [];
-  const re = /<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(html))) {
-    const href = match[1];
-    const text = stripTags(match[2]);
-    if (!/\/he\/CMS\//i.test(href) && !/^\/he\/CMS\//i.test(href)) continue;
-    if (/חשבונ|invoice|documents|מסמכ/i.test(`${href} ${text}`)) {
-      const path = href.startsWith("http") ? new URL(href).pathname : href;
-      if (!found.includes(path)) found.push(path);
-    }
-  }
-  return found;
-}
-
-function pageLooksLikeInvoiceList(html: string): boolean {
-  return Boolean(invoiceColumnsFromHeader(html)) && /חשבונ|invoice|לקוח|סכום/i.test(html);
-}
-
-function extractView(html: string): string | null {
-  return (
-    html.match(/View["']?\s*[:=]\s*["'](\\\\?_CMS\\\\[^"']+)["']/)?.[1] ||
-    html.match(/data-view="([^"]+)"/i)?.[1] ||
-    null
-  );
-}
-
-function extractDataSetId(html: string): string | null {
-  return (
-    html.match(/DSTotalRecords_([A-Za-z0-9_]+)/)?.[1] ||
-    html.match(/id="([A-Za-z0-9_]*DataSet)"/)?.[1] ||
-    null
-  );
-}
-
-function extractTotal(html: string, dataSetId: string | null): number {
-  if (!dataSetId) return 0;
-  const match = html.match(new RegExp(`DSTotalRecords_${dataSetId}[\\s\\S]{0,80}<span>(\\d+)</span>`));
+function totalRecords(payload: Record<string, unknown>, pageHtml: string): number {
+  const elements =
+    payload.refreshElements && typeof payload.refreshElements === "object"
+      ? (payload.refreshElements as Record<string, unknown>)
+      : {};
+  const blob = `${Object.values(elements).join("\n")}\n${pageHtml}`;
+  const match = blob.match(/DSTotalRecords_[A-Za-z0-9_]+[\s\S]{0,80}<span>(\d+)<\/span>/);
   return match ? Number(match[1]) : 0;
 }
 
-async function switchListToDeepDesert(html: string, path: string): Promise<string> {
-  if (/deep_desert/.test(html) && /selected[^>]*deep_desert|deep_desert[^>]*selected/i.test(html)) {
-    return html;
-  }
-  const view = extractView(html);
-  if (!view) return html;
-  const treeId = html.match(/id="([A-Za-z0-9_]*Tree)"/)?.[1];
-  try {
-    const payload = await postCmsFetchForm(
-      {
-        Action: "SelectNode",
-        View: view,
-        Display: "Home",
-        Site: DEEP_DESERT_SITE,
-        Node: "",
-        ElementId: treeId || "",
-        CustomVars: "",
-      },
-      `https://deepsiam.club${path}`,
-    );
-    const elements = payload.refreshElements;
-    if (elements && typeof elements === "object") {
-      const joined = Object.values(elements as Record<string, unknown>)
-        .filter((value): value is string => typeof value === "string")
-        .join("\n");
-      if (joined) return joined;
-    }
-  } catch {
-    // Site switch is optional: some invoice lists are already scoped, or have no tree.
-  }
-  return html;
-}
-
-async function loadMoreRows(
-  html: string,
-  path: string,
-  existing: ParsedInvoiceRow[],
-): Promise<ParsedInvoiceRow[]> {
-  const view = extractView(html);
-  const dataSetId = extractDataSetId(html);
-  if (!view || !dataSetId) return existing;
-  const total = extractTotal(html, dataSetId);
-  const rows = existing.slice();
+async function loadMoreIfNeeded(
+  target: ReceivablesTreeTarget,
+  rows: ParsedReceivableRow[],
+  total: number,
+): Promise<ParsedReceivableRow[]> {
+  const collected = rows.slice();
   let pages = 0;
-  while (rows.length < Math.max(total, LAST_INVOICE_LIMIT) && rows.length < 80 && pages < MAX_LIST_PAGES) {
+  while (
+    selectLastInvoices(collected).length < LAST_INVOICE_LIMIT &&
+    collected.length < Math.max(total, LAST_INVOICE_LIMIT) &&
+    pages < MAX_LOAD_MORE
+  ) {
     pages += 1;
-    const more = await postCmsFetchForm(
-      {
-        Action: "LoadMore",
-        View: view,
-        Display: "Home",
-        LastClass: rows.length % 2 ? "dark_row" : "light_row",
-        ElementId: dataSetId,
-        CustomVars: "",
-      },
-      `https://deepsiam.club${path}`,
-    );
+    let more: Record<string, unknown>;
+    try {
+      more = await postCmsFetchForm(
+        {
+          Action: "LoadMore",
+          View: target.view,
+          Display: target.display,
+          LastClass: collected.length % 2 ? "dark_row" : "light_row",
+          ElementId: `${ACCOUNTS_MANAGER}DataSet`,
+          CustomVars: target.customVars,
+        },
+        RECEIVABLES_REFERER,
+        REQUEST_TIMEOUT_MS,
+      );
+    } catch {
+      break;
+    }
     const body =
       more.loadMore && typeof more.loadMore === "object"
         ? String((more.loadMore as Record<string, unknown>).Body || "")
         : "";
-    const next = parseInvoiceListHtml(`<table>${body}</table>`);
+    const next = parseReceivablesTableHtml(`<table>${body}</table>`);
     if (!next.length) break;
-    rows.push(...next);
+    collected.push(...next);
   }
-  return rows;
+  return collected;
 }
 
-async function fillMissingItems(rows: ParsedInvoiceRow[]): Promise<ParsedInvoiceRow[]> {
-  const filled: ParsedInvoiceRow[] = [];
-  for (const row of rows) {
-    if (row.items.trim()) {
-      filled.push(row);
-      continue;
-    }
-    let items = "";
-    const detailPaths = [
-      row.detailPath,
-      `/he/CMS/Finances/Invoices/${encodeURIComponent(row.id)}/`,
-      `/he/CMS/Finances/Invoice/${encodeURIComponent(row.id)}/`,
-      `/he/CMS/Finances/Documents/${encodeURIComponent(row.id)}/`,
-    ].filter((path): path is string => Boolean(path));
-    for (const path of detailPaths) {
-      try {
-        items = parseInvoiceItemsFromDetailHtml(await fetchCmsPageHtml(path));
-        if (items) break;
-      } catch {
-        items = "";
-      }
-    }
-    filled.push({ ...row, items: items || "—" });
+async function loadFromReceivables(): Promise<DeepDesertInvoice[]> {
+  const pageHtml = await fetchCmsPageHtml(RECEIVABLES_PATH, true, REQUEST_TIMEOUT_MS);
+  const target = receivablesTreeTarget(pageHtml);
+  if (!target) {
+    throw new Error("SCUBACLOUD Receivables tree for deep_desert was not found");
   }
-  return filled;
-}
-
-async function readInvoiceList(path: string): Promise<ParsedInvoiceRow[]> {
-  let html = await fetchCmsPageHtml(path);
-  html = await switchListToDeepDesert(html, path);
-  if (!pageLooksLikeInvoiceList(html) && !invoiceColumnsFromHeader(html)) return [];
-  let rows = parseInvoiceListHtml(html);
-  rows = await loadMoreRows(html, path, rows);
-  return rows;
-}
-
-async function discoverPaths(): Promise<string[]> {
-  const paths = [...INVOICE_LIST_CANDIDATES];
-  try {
-    const home = await fetchCmsPageHtml("/he/CMS/");
-    for (const path of discoverInvoiceListPaths(home)) {
-      if (!paths.includes(path)) paths.unshift(path);
-    }
-  } catch {
-    // Home menu is optional; candidate finance URLs are tried next.
+  const payload = await postCmsFetchForm(
+    {
+      Action: "SelectNode",
+      View: target.view,
+      Display: target.display,
+      Site: target.site,
+      Node: target.node,
+      ElementId: target.elementId,
+      CustomVars: target.customVars,
+    },
+    RECEIVABLES_REFERER,
+    REQUEST_TIMEOUT_MS,
+  );
+  const tableHtml = tableHtmlFromRefresh(payload);
+  if (!tableHtml) {
+    throw new Error("SCUBACLOUD Receivables SelectNode returned no AccountsData table");
   }
-  try {
-    const finances = await fetchCmsPageHtml("/he/CMS/Finances/");
-    for (const path of discoverInvoiceListPaths(finances)) {
-      if (!paths.includes(path)) paths.unshift(path);
-    }
-  } catch {
-    // Finances index may 404; candidates still cover the usual list URLs.
+  let rows = parseReceivablesTableHtml(tableHtml);
+  if (!rows.length && !receivablesColumnsFromHeader(tableHtml)) {
+    throw new Error("SCUBACLOUD Receivables table columns were not found");
   }
-  return paths;
+  rows = await loadMoreIfNeeded(target, rows, totalRecords(payload, pageHtml));
+  return selectLastInvoices(rows, LAST_INVOICE_LIMIT);
 }
 
 export async function fetchDeepDesertRecentInvoices(): Promise<DeepDesertInvoice[]> {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.data;
-  const paths = await discoverPaths();
-  let lastError: unknown = null;
-  for (const path of paths) {
-    try {
-      const rows = await readInvoiceList(path);
-      if (!rows.length) continue;
-      const newest = selectLastInvoices(await fillMissingItems(rows), LAST_INVOICE_LIMIT);
-      cache = { at: Date.now(), data: newest };
-      return newest;
-    } catch (error) {
-      lastError = error;
-    }
+  if (!inflight) {
+    inflight = loadFromReceivables()
+      .then(data => {
+        cache = { at: Date.now(), data };
+        return data;
+      })
+      .finally(() => {
+        inflight = null;
+      });
   }
-  if (lastError) throw lastError instanceof Error ? lastError : new Error("Deep Desert invoices unavailable");
-  cache = { at: Date.now(), data: [] };
-  return [];
+  return inflight;
 }

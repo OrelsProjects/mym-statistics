@@ -1,99 +1,129 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  discoverInvoiceListPaths,
-  formatInvoiceAmountIls,
-  invoiceColumnsFromHeader,
-  joinInvoiceItems,
+  amountToPay,
   parseInvoiceDateKey,
-  parseInvoiceItemsFromDetailHtml,
-  parseInvoiceListHtml,
+  parseReceivablesTableHtml,
+  receivablesColumnsFromHeader,
+  receivablesTreeTarget,
   selectLastInvoices,
+  tableHtmlFromRefresh,
 } from "./deepDesertInvoices";
 
-const header =
-  '<tr class="ds-columns-row"><th>מספר</th><th>תאריך</th><th>שם</th><th>פריטים</th><th>סכום לתשלום</th><th>אתר</th></tr>';
+const header = `<tr class="ds-columns-row">
+  <th>מספר חשבון</th><th>נוצר</th><th>פרטי חשבון</th><th>שם הלקוח</th>
+  <th>הלקוח הגיע</th><th>חשבונית מס</th><th>סוכן</th><th>עדכון אחרון</th>
+  <th>ברוטו</th><th>הנחות</th><th>מע"מ</th><th>שולם</th><th>הערות</th><th>יתרה</th>
+</tr>`;
 
-function row(
-  id: string,
-  date: string,
-  name: string,
-  items: string,
-  amount: string,
-  site = "deep_desert",
-): string {
-  return `<tr class="light_row" data-item="${id}" data-site="${site}"><td>${id}</td><td>${date}</td><td>${name}</td><td>${items}</td><td>${amount}</td><td>${site}</td></tr>`;
+function row(opts: {
+  id: string;
+  created: string;
+  items: string;
+  name: string;
+  gross: string;
+  discounts?: string;
+  balance?: string;
+  invoice?: string;
+}): string {
+  return `<tr class="light_row" data-item="${opts.id}">
+    <td>${opts.id}</td><td>${opts.created}</td><td>${opts.items}</td><td>${opts.name}</td>
+    <td>כן</td><td>${opts.invoice || "חשבונית"}</td><td></td><td>${opts.created}</td>
+    <td>${opts.gross}</td><td>${opts.discounts ?? "0"}</td><td>0</td><td>0</td><td></td>
+    <td>${opts.balance ?? "100"}</td>
+  </tr>`;
 }
 
-test("invoiceColumnsFromHeader finds Hebrew name, items and amount columns", () => {
-  const columns = invoiceColumnsFromHeader(`<table>${header}</table>`);
+test("receivablesColumnsFromHeader maps the verified 14-column AccountsData table", () => {
+  const columns = receivablesColumnsFromHeader(`<table>${header}</table>`);
   assert.ok(columns);
-  assert.equal(columns?.name, 2);
-  assert.equal(columns?.items, 3);
-  assert.equal(columns?.amount, 4);
+  assert.equal(columns?.id, 0);
+  assert.equal(columns?.created, 1);
+  assert.equal(columns?.items, 2);
+  assert.equal(columns?.name, 3);
+  assert.equal(columns?.invoice, 5);
+  assert.equal(columns?.gross, 8);
+  assert.equal(columns?.discounts, 9);
+  assert.equal(columns?.balance, 13);
 });
 
-test("parseInvoiceListHtml reads name, items and amount, and skips Deep Siam rows", () => {
-  const html = `<table>${header}${row("11", "18.12.2026", "נועה כהן", "ספארי בוקר", "₪1,250.00")}${row(
-    "12",
-    "19.12.2026",
-    "יוסי לוי",
-    "לינה במדבר",
-    "2,480",
-    "deep_siam",
-  )}</table>`;
-  const rows = parseInvoiceListHtml(html);
+test("parseReceivablesTableHtml maps name, items, and ברוטו minus הנחות", () => {
+  const html = `<table>${header}${row({
+    id: "501",
+    created: "19.12.2026",
+    items: "טלפון לוויני, חובש",
+    name: "נועה כהן",
+    gross: "1,480",
+    discounts: "80",
+  })}</table>`;
+  const rows = parseReceivablesTableHtml(html);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].customerName, "נועה כהן");
-  assert.equal(rows[0].items, "ספארי בוקר");
-  assert.equal(rows[0].amountToPay, 1250);
+  assert.equal(rows[0].items, "טלפון לוויני, חובש");
+  assert.equal(rows[0].amountToPay, 1400);
+  assert.equal(rows[0].date, "19.12.2026");
 });
 
-test("selectLastInvoices sorts newest first and keeps 10", () => {
-  const rows = Array.from({ length: 12 }, (_, i) => ({
-    id: String(i + 1),
-    customerName: `לקוח ${i + 1}`,
-    items: "פריט",
-    amountToPay: 100 + i,
-    date: `${String(i + 1).padStart(2, "0")}.12.2026`,
-    sortKey: parseInvoiceDateKey(`${String(i + 1).padStart(2, "0")}.12.2026`),
-  }));
+test("amountToPay uses ברוטו when הנחות is empty or zero", () => {
+  assert.equal(amountToPay(1250, 0), 1250);
+  assert.equal(amountToPay(1250, null), 1250);
+  assert.equal(amountToPay(1250, 50), 1200);
+});
+
+test("selectLastInvoices drops cancelled rows, sorts newest first, and keeps 10", () => {
+  const rows = parseReceivablesTableHtml(
+    `<table>${header}${Array.from({ length: 12 }, (_, i) =>
+      row({
+        id: String(100 + i),
+        created: `${String(i + 1).padStart(2, "0")}.12.2026`,
+        items: "פריט",
+        name: `לקוח ${i + 1}`,
+        gross: String(100 + i),
+      }),
+    ).join("")}${row({
+      id: "999",
+      created: "20.12.2026",
+      items: "מבוטל",
+      name: "לקוח מבוטל",
+      gross: "50",
+      balance: "מבוטל",
+    })}</table>`,
+  );
   const last = selectLastInvoices(rows, 10);
   assert.equal(last.length, 10);
-  assert.equal(last[0].id, "12");
-  assert.equal(last[9].id, "3");
+  assert.equal(last[0].id, "111");
   assert.equal(last[0].customerName, "לקוח 12");
+  assert.equal(last[9].id, "102");
+  assert.equal(last.some(item => item.customerName === "לקוח מבוטל"), false);
 });
 
-test("parseInvoiceDateKey understands CMS day-first and ISO dates", () => {
+test("parseInvoiceDateKey understands CMS day-first dates", () => {
   assert.ok(parseInvoiceDateKey("20.12.2026") > parseInvoiceDateKey("19.12.2026"));
-  assert.ok(parseInvoiceDateKey("2026-12-20") > parseInvoiceDateKey("2026-12-19"));
-  assert.equal(parseInvoiceDateKey(""), 0);
 });
 
-test("joinInvoiceItems and formatInvoiceAmountIls keep a clean Hebrew display", () => {
-  assert.equal(joinInvoiceItems([" ג'יפ ", "ארוחת בוקר", "ג'יפ "]), "ג'יפ · ארוחת בוקר");
-  assert.match(formatInvoiceAmountIls(1250), /1,250/);
-  assert.match(formatInvoiceAmountIls(1250), /₪|ש"ח|ILS/);
-});
-
-test("parseInvoiceItemsFromDetailHtml reads line-item descriptions", () => {
+test("receivablesTreeTarget reads the deep_desert SelectNode fields from the sidebar", () => {
   const html = `
-    <table>
-      <tr><th>תיאור</th><th>כמות</th><th>סכום</th></tr>
-      <tr><td>טיול ג'יפים בנחל</td><td>2</td><td>800</td></tr>
-      <tr><td>ארוחת בוקר במדבר</td><td>2</td><td>180</td></tr>
-    </table>`;
-  assert.equal(parseInvoiceItemsFromDetailHtml(html), "טיול ג'יפים בנחל · ארוחת בוקר במדבר");
+    <div id="AccountsDataTree" data-view="\\_CMS\\Finances\\Receivables" data-display="Home" data-custom="">
+      <span class="node_selector" data-treeid="AccountsDataTree" data-site="deep_siam" data-id=""></span>
+      <span class="node_selector" data-treeid="AccountsDataTree" data-site="deep_desert" data-id=""></span>
+      <span class="node_selector" data-treeid="AccountsDataTree" data-site="deep_desert" data-id="2026"></span>
+    </div>`;
+  assert.deepEqual(receivablesTreeTarget(html), {
+    view: "\\_CMS\\Finances\\Receivables",
+    display: "Home",
+    elementId: "AccountsDataTree",
+    customVars: "",
+    site: "deep_desert",
+    node: "",
+  });
 });
 
-test("discoverInvoiceListPaths finds Hebrew invoice menu links", () => {
-  const html = `
-    <a href="/he/CMS/Finances/Invoices/">חשבוניות</a>
-    <a href="/he/CMS/DivingSchool/Reservations/">הזמנות</a>
-    <a href="/he/CMS/Finances/Documents/">מסמכים</a>`;
-  assert.deepEqual(discoverInvoiceListPaths(html), [
-    "/he/CMS/Finances/Invoices/",
-    "/he/CMS/Finances/Documents/",
-  ]);
+test("tableHtmlFromRefresh prefers the AccountsData dataset fragment", () => {
+  const html = tableHtmlFromRefresh({
+    refreshElements: {
+      AccountsDataDataSetRefreshForm: `<table>${header}</table>`,
+      other: "<div>ignore</div>",
+    },
+  });
+  assert.match(html, /שם הלקוח/);
 });

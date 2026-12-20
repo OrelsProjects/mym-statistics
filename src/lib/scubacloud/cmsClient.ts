@@ -1,10 +1,9 @@
 /**
  * Read-only SCUBACLOUD CMS adapter.
  *
- * Allowed traffic: the login POST, GET/read-only /fetch requests used by
- * the Finances Summary report, and read-only GETs of finance invoice list /
- * document pages. Never call saveFilters, never submit create/edit/delete/
- * booking forms, never persist credentials.
+ * Allowed traffic: the login POST and GET/read-only /fetch requests used by
+ * the Finances Summary report. Never call saveFilters, never submit create/
+ * edit/delete/booking forms, never persist credentials.
  *
  * Session cookies are kept in memory only, for a few minutes.
  */
@@ -99,6 +98,7 @@ async function cmsRequest(
     form?: Record<string, string>;
     referer?: string;
     accept?: string;
+    timeoutMs?: number;
   },
 ): Promise<{ status: number; headers: Headers; text: string }> {
   const url = `${baseUrl()}${path.startsWith("/") ? path : `/${path}`}`;
@@ -122,7 +122,7 @@ async function cmsRequest(
     body,
     cache: "no-store",
     redirect: "follow",
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(init.timeoutMs || REQUEST_TIMEOUT_MS),
   });
   storeSetCookies(init.cookies, response.headers);
   const text = await response.text();
@@ -385,21 +385,8 @@ export async function fetchCmsDashboard(params: {
     },
     period,
     conversion: selected.conversion,
-    deepDesert: await withDeepDesertInvoices(deepDesert),
+    deepDesert,
   };
-}
-
-/** Attach last-10 invoices without letting an invoice-feed failure hide YTD revenue. */
-async function withDeepDesertInvoices(
-  deepDesert: ScubacloudDashboard["deepDesert"],
-): Promise<ScubacloudDashboard["deepDesert"]> {
-  if (!deepDesert) return deepDesert;
-  try {
-    const { fetchDeepDesertRecentInvoices } = await import("./deepDesertInvoices");
-    return { ...deepDesert, recentInvoices: await fetchDeepDesertRecentInvoices() };
-  } catch {
-    return { ...deepDesert, recentInvoices: null };
-  }
 }
 
 /** SCUBACLOUD site of the Deep Desert terminal (deepdesert.club) on the same account. */
@@ -490,10 +477,14 @@ export async function openCmsPage(path: string): Promise<void> {
 }
 
 /** Read-only GET of a CMS page. Returns HTML. Never posts a form. */
-export async function fetchCmsPageHtml(path: string, allowRetry = true): Promise<string> {
+export async function fetchCmsPageHtml(
+  path: string,
+  allowRetry = true,
+  timeoutMs?: number,
+): Promise<string> {
   const cookies = await getSession();
   try {
-    const page = await cmsRequest(path, { cookies });
+    const page = await cmsRequest(path, { cookies, timeoutMs });
     if (page.status >= 400) {
       throw new Error(`SCUBACLOUD page ${path} failed with status ${page.status}`);
     }
@@ -504,7 +495,7 @@ export async function fetchCmsPageHtml(path: string, allowRetry = true): Promise
   } catch (error) {
     if (!allowRetry || !isSessionError(error)) throw error;
     cachedSession = null;
-    return fetchCmsPageHtml(path, false);
+    return fetchCmsPageHtml(path, false, timeoutMs);
   }
 }
 
@@ -518,6 +509,7 @@ export async function fetchCmsPageHtml(path: string, allowRetry = true): Promise
 export async function postCmsFetchForm(
   form: Record<string, string>,
   referer?: string,
+  timeoutMs?: number,
 ): Promise<Record<string, unknown>> {
   const action = form.Action || "";
   if (/^(save|set|use|create|delete|remove|modify|update|edit|add)/i.test(action)) {
@@ -530,6 +522,7 @@ export async function postCmsFetchForm(
     form,
     referer,
     accept: "application/json, text/javascript, */*; q=0.01",
+    timeoutMs,
   });
   if (posted.status >= 400) {
     throw new Error(`SCUBACLOUD ${action} failed with status ${posted.status}`);
