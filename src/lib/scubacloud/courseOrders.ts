@@ -1,5 +1,5 @@
 /**
- * Course bookings per upcoming Sunday, read from SCUBACLOUD
+ * Course bookings per upcoming Sunday in the next 14 Israel days, read from SCUBACLOUD
  * ניהול עסקי > הזמנות (\_CMS\DivingSchool\Reservations).
  *
  * Read-only: the list is narrowed with the same view selectors the CMS page
@@ -140,6 +140,24 @@ export function nextSundays(today: string, count = 5): string[] {
   });
 }
 
+/**
+ * Sundays from `today` through `today + daysAhead` (inclusive), Israel calendar dates.
+ * Default window is 14 days ahead.
+ */
+export function sundaysWithinDaysAhead(today: string, daysAhead = 14): string[] {
+  const [y, m, d] = today.split("-").map(Number);
+  const base = new Date(Date.UTC(y, m - 1, d));
+  const endMs = base.getTime() + daysAhead * 86_400_000;
+  const offset = (7 - base.getUTCDay()) % 7;
+  const sundays: string[] = [];
+  for (let i = 0; ; i += 1) {
+    const day = new Date(base.getTime() + (offset + i * 7) * 86_400_000);
+    if (day.getTime() > endMs) break;
+    sundays.push(day.toISOString().slice(0, 10));
+  }
+  return sundays;
+}
+
 function referer(): string {
   return `https://deepsiam.club${PAGE_PATH}`;
 }
@@ -218,7 +236,7 @@ async function loadAll(today: string): Promise<SundayCourseOrdersData> {
   refreshElements(node);
   const sundays: SundayCourseOrders[] = [];
   // Sequential on purpose: the list filter is per login session.
-  for (const date of nextSundays(today, 5)) {
+  for (const date of sundaysWithinDaysAhead(today, 14)) {
     sundays.push(await loadSunday(date));
   }
   return { today, sundays };

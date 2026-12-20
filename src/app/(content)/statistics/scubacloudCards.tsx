@@ -33,17 +33,6 @@ function formatInvoiceAmountIls(amount: number): string {
   }).format(amount);
 }
 
-function formatCompactIls(amount: number): string {
-  const abs = Math.abs(amount);
-  if (abs >= 1_000_000) {
-    return `${(amount / 1_000_000).toLocaleString("he-IL", { maximumFractionDigits: 2 })} מיליון ₪`;
-  }
-  if (abs >= 1000) {
-    return `${(amount / 1000).toLocaleString("he-IL", { maximumFractionDigits: 1 })} אלף ₪`;
-  }
-  return formatIls(amount);
-}
-
 function percentDelta(current: number, previous: number | null | undefined) {
   if (previous === null || previous === undefined || previous === 0) return null;
   return ((current - previous) / Math.abs(previous)) * 100;
@@ -272,89 +261,6 @@ export function ScubacloudStatisticsSections({
         loading={loading}
         error={error}
       />
-
-      <Card className={cardClass}>
-        <CardHeader className="p-4 pb-2 md:p-6 md:pb-3">
-          <CardTitle className="text-lg font-extrabold text-[#0F172A] md:text-xl">
-            נתוני המרה משיחות
-          </CardTitle>
-          <p className="text-sm font-medium text-[#64748B]">
-            האם משיחה נכנסת נוצרה הזמנה ותשלום בחשבון הניהול
-          </p>
-        </CardHeader>
-        <CardContent className="relative p-4 pt-0 md:p-6 md:pt-0">
-          <LoadingMask loading={loading} />
-          {data ? (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <div className="rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] p-3">
-                  <p className="text-sm font-bold text-[#1E3A8A]">שיחות</p>
-                  <p className="mt-1 text-3xl font-extrabold text-[#2563EB] md:text-4xl" dir="ltr">
-                    {data.conversion.calls.toLocaleString("he-IL")}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-[#DDD6FE] bg-[#F5F3FF] p-3">
-                  <p className="text-sm font-bold text-[#4C1D95]">הזמנות</p>
-                  <p className="mt-1 text-3xl font-extrabold text-[#7C3AED] md:text-4xl" dir="ltr">
-                    {data.conversion.orders.toLocaleString("he-IL")}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-3">
-                  <p className="text-sm font-bold text-[#064E3B]">שווי הזמנות</p>
-                  <p className="mt-1 text-3xl font-extrabold text-[#059669] md:text-4xl" dir="ltr">
-                    {formatCompactIls(data.conversion.orderValue)}
-                  </p>
-                </div>
-              </div>
-              {data.conversion.tags.length > 0 && (
-                <div className="space-y-2">
-                  <h3 className="text-base font-extrabold md:text-lg">לפי תגית</h3>
-                  {data.conversion.tags
-                    .slice()
-                    .sort((a, b) => b.successRate - a.successRate)
-                    .map(tag => (
-                      <div
-                        key={tag.name}
-                        className="border-b border-[#E2E8F0] py-2 last:border-0"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-sm font-extrabold md:text-base">{tag.name}</p>
-                            <p className="text-xs font-medium text-[#64748B]" dir="ltr">
-                              {tag.calls} / {tag.orders}
-                            </p>
-                          </div>
-                          <div className="text-left">
-                            <p
-                              className={cn(
-                                "text-sm font-extrabold md:text-base",
-                                tag.successRate > 0 ? "text-[#059669]" : "text-[#E11D48]",
-                              )}
-                              dir="ltr"
-                            >
-                              {(tag.successRate <= 1
-                                ? tag.successRate * 100
-                                : tag.successRate
-                              ).toLocaleString("he-IL", {
-                                maximumFractionDigits: 0,
-                              })}
-                              %
-                            </p>
-                            <p className="text-xs font-medium text-[#64748B]" dir="ltr">
-                              {formatCompactIls(tag.value)}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              )}
-            </div>
-          ) : (
-            <EmptyState title="נתוני המרה" hint={emptyHint} />
-          )}
-        </CardContent>
-      </Card>
     </section>
   );
 }

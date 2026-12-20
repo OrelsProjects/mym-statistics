@@ -30,7 +30,7 @@ export function CourseOrdersBanner({
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-3 4k:max-w-screen-2xl" dir="rtl">
       <div className="px-0.5">
         <h2 className="text-base font-bold text-[#0F172A] md:text-lg">הזמנות קורסים</h2>
-        <p className="text-sm font-medium text-[#64748B]">ימי ראשון, 5 שבועות קדימה (ללא מבוטלות)</p>
+        <p className="text-sm font-medium text-[#64748B]">ימי ראשון, שבועיים קדימה (14 ימים, ללא מבוטלות)</p>
       </div>
       {error ? (
         <p className="rounded-2xl border border-[#E2E8F0] bg-white px-4 py-6 text-center text-sm font-medium text-[#64748B]">

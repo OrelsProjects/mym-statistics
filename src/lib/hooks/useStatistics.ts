@@ -25,7 +25,10 @@ export default function useStatistics() {
     try {
       const stats = await axios.get<MessagesSentStatisticsResponse>(
         `/api/statistics/messages-sent?from=${from}&to=${to}`,
-        { cancelToken: messagesCancelTokenSource.token },
+        {
+          cancelToken: messagesCancelTokenSource.token,
+          headers: { "Cache-Control": "no-store", Pragma: "no-cache" },
+        },
       );
       // Clear the messages cancel token after the request completes
       messagesCancelTokenSource = null;
@@ -58,7 +61,10 @@ export default function useStatistics() {
     try {
       const stats = await axios.get<CallsStatistics>(
         `/api/statistics/calls?from=${from}&to=${to}`,
-        { cancelToken: callsCancelTokenSource.token },
+        {
+          cancelToken: callsCancelTokenSource.token,
+          headers: { "Cache-Control": "no-store", Pragma: "no-cache" },
+        },
       );
       // Clear the calls cancel token after the request completes
       callsCancelTokenSource = null;

@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/app/api/_db/db";
-import moment from "moment";
 import loggerServer from "@/loggerServer";
 import { CallsStatistics } from "@/lib/utils/statisticsUtils";
 import { CallRecord, findUnhandledCalls } from "@/lib/utils/unhandledCalls";
 import { loadHandledCallIds } from "@/lib/utils/handledCallMarks";
 import { requireUser } from "@/app/api/_utils/requireUser";
+import { jerusalemDayRange } from "@/lib/utils/jerusalemRange";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const NO_STORE = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+  Pragma: "no-cache",
+};
 
 export async function GET(req: NextRequest): Promise<NextResponse<any>> {
   const auth = await requireUser();
@@ -20,18 +28,15 @@ export async function GET(req: NextRequest): Promise<NextResponse<any>> {
     if (!from || !to) {
       return NextResponse.json(
         { error: "Missing 'from' or 'to' query parameters" },
-        { status: 400 },
+        { status: 400, headers: NO_STORE },
       );
     }
 
-    const fromMoment = moment(from);
-    const toMoment = moment(to);
-    if (!fromMoment.isValid() || !toMoment.isValid()) {
-      return NextResponse.json({ error: "Invalid date" }, { status: 400 });
+    const range = jerusalemDayRange(from, to);
+    if (!range) {
+      return NextResponse.json({ error: "Invalid date" }, { status: 400, headers: NO_STORE });
     }
-
-    const fromDate = fromMoment.clone().startOf("day").toDate();
-    const toDate = toMoment.clone().endOf("day").toDate();
+    const { fromDate, toDate } = range;
 
     // Calls are "in the period" by start time. Follow-ups after `to` are
     // loaded too so a callback made later still clears an older missed call.
@@ -109,7 +114,7 @@ export async function GET(req: NextRequest): Promise<NextResponse<any>> {
       unhandledCalls,
     };
 
-    return NextResponse.json(statistics, { status: 200 });
+    return NextResponse.json(statistics, { status: 200, headers: NO_STORE });
   } catch (error) {
     loggerServer.error("Error in GET /api/statistics/calls", auth.userId, {
       data: { error },
@@ -117,7 +122,7 @@ export async function GET(req: NextRequest): Promise<NextResponse<any>> {
 
     return NextResponse.json(
       { error: "Internal Server Error" },
-      { status: 500 },
+      { status: 500, headers: NO_STORE },
     );
   }
 }

@@ -1,28 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/app/api/_db/db";
 import loggerServer from "@/loggerServer";
-import moment from "moment";
 import { requireUser } from "@/app/api/_utils/requireUser";
 import { MessagesSentStatisticsResponse } from "@/lib/utils/statisticsUtils";
+import {
+  jerusalemDateKey,
+  jerusalemDayRange,
+  previousJerusalemPeriod,
+} from "@/lib/utils/jerusalemRange";
+import { addDays, isDateStr } from "@/lib/diary/tz";
 
-function eachDayInclusive(from: moment.Moment, to: moment.Moment): string[] {
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const NO_STORE = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+  Pragma: "no-cache",
+};
+
+function eachDayInclusive(from: string, to: string): string[] {
   const days: string[] = [];
-  const cursor = from.clone().startOf("day");
-  const end = to.clone().startOf("day");
-  while (cursor.isSameOrBefore(end, "day")) {
-    days.push(cursor.format("YYYY-MM-DD"));
-    cursor.add(1, "day");
+  let cursor = from;
+  while (cursor <= to) {
+    days.push(cursor);
+    cursor = addDays(cursor, 1);
   }
   return days;
-}
-
-function previousPeriod(from: moment.Moment, to: moment.Moment) {
-  const start = from.clone().startOf("day");
-  const end = to.clone().startOf("day");
-  const days = end.diff(start, "days") + 1;
-  const prevTo = start.clone().subtract(1, "day");
-  const prevFrom = prevTo.clone().subtract(days - 1, "days");
-  return { prevFrom, prevTo };
 }
 
 export async function GET(
@@ -39,21 +42,24 @@ export async function GET(
     if (!from || !to) {
       return NextResponse.json(
         { error: "Missing parameters" },
-        { status: 400 },
+        { status: 400, headers: NO_STORE },
       );
     }
 
-    const fromMoment = moment(from);
-    const toMoment = moment(to);
-    if (!fromMoment.isValid() || !toMoment.isValid()) {
-      return NextResponse.json({ error: "Invalid date" }, { status: 400 });
+    if (!isDateStr(from) || !isDateStr(to)) {
+      return NextResponse.json({ error: "Invalid date" }, { status: 400, headers: NO_STORE });
     }
 
-    const fromDate = fromMoment.clone().startOf("day").toDate();
-    const toDate = toMoment.clone().endOf("day").toDate();
-    const { prevFrom, prevTo } = previousPeriod(fromMoment, toMoment);
-    const prevFromDate = prevFrom.clone().startOf("day").toDate();
-    const prevToDate = prevTo.clone().endOf("day").toDate();
+    const range = jerusalemDayRange(from, to);
+    const previous = previousJerusalemPeriod(from, to);
+    if (!range || !previous) {
+      return NextResponse.json({ error: "Invalid date" }, { status: 400, headers: NO_STORE });
+    }
+    const { fromDate, toDate } = range;
+    const prevRange = jerusalemDayRange(previous.prevFrom, previous.prevTo);
+    if (!prevRange) {
+      return NextResponse.json({ error: "Invalid date" }, { status: 400, headers: NO_STORE });
+    }
 
     const userFilter = {
       message: {
@@ -97,8 +103,8 @@ export async function GET(
         by: ["messageId"],
         where: {
           sentAt: {
-            gte: prevFromDate,
-            lte: prevToDate,
+            gte: prevRange.fromDate,
+            lte: prevRange.toDate,
           },
           ...userFilter,
         },
@@ -120,12 +126,12 @@ export async function GET(
       },
     });
 
-    const days = eachDayInclusive(fromMoment, toMoment);
+    const days = eachDayInclusive(from, to);
     const countsByDay = new Map<string, number>();
     const countsByTemplateDay = new Map<string, Map<string, number>>();
     for (const row of sentTimes) {
       if (!row.sentAt) continue;
-      const key = moment(row.sentAt).format("YYYY-MM-DD");
+      const key = jerusalemDateKey(row.sentAt);
       countsByDay.set(key, (countsByDay.get(key) || 0) + 1);
       let perDay = countsByTemplateDay.get(row.messageId);
       if (!perDay) {
@@ -165,13 +171,13 @@ export async function GET(
       daily,
       currentTotal,
       previous: {
-        from: prevFrom.format("YYYY-MM-DD"),
-        to: prevTo.format("YYYY-MM-DD"),
+        from: previous.prevFrom,
+        to: previous.prevTo,
         total: previousTotal,
       },
     };
 
-    return NextResponse.json(body, { status: 200 });
+    return NextResponse.json(body, { status: 200, headers: NO_STORE });
   } catch (error) {
     loggerServer.error(
       "Error in GET /api/statistics/messages-sent",
@@ -180,9 +186,7 @@ export async function GET(
     );
     return NextResponse.json(
       { error: "Internal Server Error" },
-      { status: 500 },
+      { status: 500, headers: NO_STORE },
     );
   }
 }
-
-export async function POST(req: NextRequest): Promise<any> {}

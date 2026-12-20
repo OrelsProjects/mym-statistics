@@ -5,6 +5,7 @@ import {
   nextSundays,
   parseReservationRows,
   summarizeSunday,
+  sundaysWithinDaysAhead,
 } from "./courseOrders";
 
 test("nextSundays starts at the coming Sunday", () => {
@@ -16,6 +17,26 @@ test("nextSundays starts at the coming Sunday", () => {
     "2027-01-03",
   ]);
   assert.equal(nextSundays("2026-12-06", 1)[0], "2026-12-06");
+});
+
+test("sundaysWithinDaysAhead keeps only Sundays in today through +14 Israel days", () => {
+  assert.deepEqual(sundaysWithinDaysAhead("2026-12-20"), [
+    "2026-12-20",
+    "2026-12-27",
+    "2027-01-03",
+  ]);
+  assert.deepEqual(sundaysWithinDaysAhead("2026-12-21"), [
+    "2026-12-27",
+    "2027-01-03",
+  ]);
+  assert.deepEqual(sundaysWithinDaysAhead("2026-12-19"), [
+    "2026-12-20",
+    "2026-12-27",
+  ]);
+  assert.deepEqual(sundaysWithinDaysAhead("2026-11-30"), [
+    "2026-12-06",
+    "2026-12-13",
+  ]);
 });
 
 test("parses rows and skips cancelled orders", () => {

@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import {
-  format,
   startOfWeek,
   endOfWeek,
   subMonths,
@@ -33,6 +32,7 @@ import { ScubacloudStatisticsSections } from "@/app/(content)/statistics/scubacl
 import { CourseOrdersBanner, useSundayCourseOrders } from "@/app/(content)/statistics/courseOrders";
 import type { ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
 import { HANDLED_MARKS_UNAVAILABLE_MESSAGE } from "@/lib/utils/handledCallMarks";
+import { jerusalemDateKey } from "@/lib/utils/jerusalemRange";
 
 type DateRange = "daily" | "weekly" | "monthly" | "custom";
 
@@ -141,8 +141,8 @@ export default function StatisticsDashboard() {
 
   const fetchData = async (from: Date, to: Date) => {
     try {
-      const formattedFrom = format(from, "yyyy-MM-dd");
-      const formattedTo = format(to, "yyyy-MM-dd");
+      const formattedFrom = jerusalemDateKey(from);
+      const formattedTo = jerusalemDateKey(to);
       setLoading(true);
       setScubacloudLoading(true);
       const newMessagesSentDataPromise = getMessagesSentStatistics(
@@ -299,8 +299,8 @@ export default function StatisticsDashboard() {
       if (document.visibilityState !== "visible" || loadingRef.current) return;
       const active = dateRangeRef.current;
       if (!active.from || !active.to) return;
-      const from = format(active.from, "yyyy-MM-dd");
-      const to = format(active.to, "yyyy-MM-dd");
+      const from = jerusalemDateKey(active.from);
+      const to = jerusalemDateKey(active.to);
       try {
         const [callsRes, messagesRes] = await Promise.all([
           axios.get<CallsStatistics>(
@@ -461,14 +461,8 @@ export default function StatisticsDashboard() {
               </div>
               <DynamicChart
                 data={messagesSent.templates}
-                from={
-                  dateRange.from
-                    ? moment(dateRange.from).format("YYYY-MM-DD")
-                    : ""
-                }
-                to={
-                  dateRange.to ? moment(dateRange.to).format("YYYY-MM-DD") : ""
-                }
+                from={dateRange.from ? jerusalemDateKey(dateRange.from) : ""}
+                to={dateRange.to ? jerusalemDateKey(dateRange.to) : ""}
               />
             </div>
           </CardContent>
