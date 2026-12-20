@@ -28,6 +28,7 @@ model AppUser {
   OngoingCall      OngoingCall[]
   handledCallMarks HandledCallMark[]
   calendarEvents   CalendarEvent[]
+  statisticsIngestToken StatisticsIngestToken?
 
   @@map("app_users")
 }
@@ -353,6 +354,17 @@ model AgentPriceListOverride {
 
   @@index([listId])
   @@map("agent_price_list_overrides")
+}
+
+/// Per-user SHA-256 hash of the statistics ingest bearer token. Plaintext is never stored.
+model StatisticsIngestToken {
+  userId    String   @id @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  appUser AppUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("statistics_ingest_tokens")
 }
 
 /// Owner's task & reminder diary (יומן משימות). Dates are Asia/Jerusalem local days ("YYYY-MM-DD") and
