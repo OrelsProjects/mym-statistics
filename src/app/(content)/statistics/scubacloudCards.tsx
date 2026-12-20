@@ -110,13 +110,6 @@ function YearDelta({
   );
 }
 
-function formatIsoHe(iso: string): string {
-  const [year, month, day] = iso.split("-");
-  if (!year || !month || !day) return iso;
-  return `${day}.${month}.${year}`;
-}
-
-
 function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="flex min-h-[140px] flex-col items-center justify-center gap-2 px-4 py-10 text-center md:min-h-[180px]">
@@ -267,47 +260,6 @@ export function ScubacloudStatisticsSections({
                   </div>
                 )}
               </div>
-
-              {data.period.terminals.filter(t => t.amount !== 0).length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-base font-extrabold md:text-lg">
-                    לפי מסוף
-                    {data.period.terminalsRange
-                      ? ` · ${
-                          data.period.terminalsRange.from === data.period.terminalsRange.to
-                            ? formatIsoHe(data.period.terminalsRange.from)
-                            : `${formatIsoHe(data.period.terminalsRange.from)}–${formatIsoHe(data.period.terminalsRange.to)}`
-                        }`
-                      : ""}
-                  </h3>
-                  <div className="space-y-2">
-                    {data.period.terminals.filter(t => t.amount !== 0).map(terminal => (
-                      <div
-                        key={terminal.name}
-                        className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] py-2 last:border-0"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-extrabold md:text-base">
-                            {terminal.name}
-                          </p>
-                          {terminal.previous != null && (
-                            <p className="text-xs font-medium text-[#64748B]">
-                              קודם{" "}
-                              <span dir="ltr">{formatCompactIls(terminal.previous)}</span>
-                            </p>
-                          )}
-                        </div>
-                        <div className="flex shrink-0 flex-col items-end gap-1">
-                          <span className="text-sm font-bold md:text-base" dir="ltr">
-                            {formatCompactIls(terminal.amount)}
-                          </span>
-                          <Delta current={terminal.amount} previous={terminal.previous} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           ) : (
             <EmptyState title="הכנסות" hint={emptyHint} />
