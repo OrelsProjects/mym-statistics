@@ -2,7 +2,11 @@
 
 import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { CategoryComparison, ScubacloudStatisticsResponse } from "@/lib/scubacloud/types";
+import type {
+  CategoryComparison,
+  DeepDesertInvoice,
+  ScubacloudStatisticsResponse,
+} from "@/lib/scubacloud/types";
 import { cn } from "@/lib/utils";
 
 const cardClass =
@@ -15,6 +19,15 @@ function formatIls(amount: number): string {
     maximumFractionDigits: amount >= 1000 ? 0 : 2,
   }).format(amount);
   return formatted;
+}
+
+function formatInvoiceAmountIls(amount: number): string {
+  return new Intl.NumberFormat("he-IL", {
+    style: "currency",
+    currency: "ILS",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
 
 function formatCompactIls(amount: number): string {
@@ -513,8 +526,97 @@ function DeepDesertRevenueCard({
               </div>
             </div>
           )}
+          <DeepDesertRecentInvoices invoices={dd.recentInvoices} loading={loading} />
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function DeepDesertRecentInvoices({
+  invoices,
+  loading,
+}: {
+  invoices: DeepDesertInvoice[] | null | undefined;
+  loading: boolean;
+}) {
+  if (invoices === undefined) {
+    return loading ? (
+      <div className="min-w-0">
+        <h3 className="mb-2 text-base font-extrabold text-[#7C2D12] md:text-lg">10 חשבוניות אחרונות</h3>
+      </div>
+    ) : null;
+  }
+  return (
+    <div className="min-w-0">
+      <h3 className="mb-2 text-base font-extrabold text-[#7C2D12] md:text-lg">10 חשבוניות אחרונות</h3>
+      {invoices === null ? (
+        <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+          לא ניתן לטעון את החשבוניות כרגע. נתוני ההכנסות למעלה עדיין מעודכנים.
+        </p>
+      ) : invoices.length === 0 ? (
+        <p className="rounded-2xl border border-[#F1DDBF] bg-white px-3 py-4 text-sm font-medium text-[#8A6A4F]">
+          אין חשבוניות להצגה כרגע.
+        </p>
+      ) : (
+        <>
+          <div className="hidden overflow-hidden rounded-2xl border border-[#F1DDBF] bg-white md:block">
+            <table className="w-full table-fixed border-collapse text-right">
+              <thead>
+                <tr className="border-b border-[#F1DDBF] bg-[#FDF1DC] text-xs font-extrabold text-[#7C2D12] md:text-sm">
+                  <th className="w-[28%] px-3 py-2">שם</th>
+                  <th className="w-[50%] px-3 py-2">פריטים</th>
+                  <th className="w-[22%] px-3 py-2">סכום לתשלום</th>
+                </tr>
+              </thead>
+              <tbody>
+                {invoices.map(invoice => (
+                  <tr key={invoice.id} className="border-b border-[#F1DDBF] last:border-0">
+                    <td className="px-3 py-2 align-top">
+                      <p className="break-words text-sm font-extrabold text-[#0F172A]">{invoice.customerName}</p>
+                      {invoice.date ? (
+                        <p className="mt-0.5 text-xs font-medium text-[#8A6A4F]">{invoice.date}</p>
+                      ) : null}
+                    </td>
+                    <td className="px-3 py-2 align-top text-sm font-medium text-[#3F2A1D] break-words">
+                      {invoice.items || "—"}
+                    </td>
+                    <td className="px-3 py-2 align-top text-sm font-bold text-[#B45309]" dir="ltr">
+                      {formatInvoiceAmountIls(invoice.amountToPay)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="space-y-2 md:hidden">
+            {invoices.map(invoice => (
+              <article
+                key={invoice.id}
+                className="min-w-0 rounded-2xl border border-[#F1DDBF] bg-white p-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#8A6A4F]">שם</p>
+                    <p className="break-words text-sm font-extrabold text-[#0F172A]">{invoice.customerName}</p>
+                    {invoice.date ? (
+                      <p className="mt-0.5 text-xs font-medium text-[#8A6A4F]">{invoice.date}</p>
+                    ) : null}
+                  </div>
+                  <div className="shrink-0 text-left">
+                    <p className="text-xs font-bold text-[#8A6A4F]">סכום לתשלום</p>
+                    <p className="text-sm font-bold text-[#B45309]" dir="ltr">
+                      {formatInvoiceAmountIls(invoice.amountToPay)}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-2 text-xs font-bold text-[#8A6A4F]">פריטים</p>
+                <p className="break-words text-sm font-medium text-[#3F2A1D]">{invoice.items || "—"}</p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
   );
 }

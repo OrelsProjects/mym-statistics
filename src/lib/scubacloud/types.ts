@@ -78,12 +78,33 @@ export type PeriodRevenue = {
   terminalsRange?: DateRange;
 };
 
+/** One Deep Desert invoice row for the statistics page (name, items, amount to pay). */
+export type DeepDesertInvoice = {
+  id: string;
+  customerName: string;
+  items: string;
+  amountToPay: number;
+  /** Invoice date as shown by SCUBACLOUD, when available. */
+  date?: string | null;
+};
+
+export type DeepDesertDashboard = {
+  revenue: PeriodTotals;
+  incomeCategories: CategoryComparison[];
+  range: DateRange;
+  /**
+   * Last 10 Deep Desert invoices, newest first.
+   * null = invoice feed failed (revenue stats still shown); [] = none found.
+   */
+  recentInvoices?: DeepDesertInvoice[] | null;
+};
+
 export type ScubacloudDashboard = {
   todayRevenue: TodayRevenue;
   period: PeriodRevenue;
   conversion: ConversionStats;
   /** Deep Desert terminal (SCUBACLOUD site deep_desert): year-to-date income by category; null if unavailable. */
-  deepDesert?: { revenue: PeriodTotals; incomeCategories: CategoryComparison[]; range: DateRange } | null;
+  deepDesert?: DeepDesertDashboard | null;
 };
 
 export type ScubacloudStatisticsResponse =

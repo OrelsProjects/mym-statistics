@@ -1,9 +1,10 @@
 /**
  * Read-only SCUBACLOUD CMS adapter.
  *
- * Allowed traffic: the login POST and GET/read-only /fetch requests used by
- * the Finances Summary report. Never call saveFilters, never submit create/
- * edit/delete/booking forms, never persist credentials.
+ * Allowed traffic: the login POST, GET/read-only /fetch requests used by
+ * the Finances Summary report, and read-only GETs of finance invoice list /
+ * document pages. Never call saveFilters, never submit create/edit/delete/
+ * booking forms, never persist credentials.
  *
  * Session cookies are kept in memory only, for a few minutes.
  */
@@ -384,8 +385,21 @@ export async function fetchCmsDashboard(params: {
     },
     period,
     conversion: selected.conversion,
-    deepDesert,
+    deepDesert: await withDeepDesertInvoices(deepDesert),
   };
+}
+
+/** Attach last-10 invoices without letting an invoice-feed failure hide YTD revenue. */
+async function withDeepDesertInvoices(
+  deepDesert: ScubacloudDashboard["deepDesert"],
+): Promise<ScubacloudDashboard["deepDesert"]> {
+  if (!deepDesert) return deepDesert;
+  try {
+    const { fetchDeepDesertRecentInvoices } = await import("./deepDesertInvoices");
+    return { ...deepDesert, recentInvoices: await fetchDeepDesertRecentInvoices() };
+  } catch {
+    return { ...deepDesert, recentInvoices: null };
+  }
 }
 
 /** SCUBACLOUD site of the Deep Desert terminal (deepdesert.club) on the same account. */
@@ -472,10 +486,25 @@ export async function postCmsHomeAction(
 }
 
 export async function openCmsPage(path: string): Promise<void> {
+  await fetchCmsPageHtml(path);
+}
+
+/** Read-only GET of a CMS page. Returns HTML. Never posts a form. */
+export async function fetchCmsPageHtml(path: string, allowRetry = true): Promise<string> {
   const cookies = await getSession();
-  const page = await cmsRequest(path, { cookies });
-  if (page.status >= 400) {
-    throw new Error(`SCUBACLOUD page ${path} failed with status ${page.status}`);
+  try {
+    const page = await cmsRequest(path, { cookies });
+    if (page.status >= 400) {
+      throw new Error(`SCUBACLOUD page ${path} failed with status ${page.status}`);
+    }
+    if (/id="StaticLoginForm"/i.test(page.text) || /userLoggedIn["']?\s*:\s*false/.test(page.text)) {
+      throw new Error("SCUBACLOUD page required a login (session)");
+    }
+    return page.text;
+  } catch (error) {
+    if (!allowRetry || !isSessionError(error)) throw error;
+    cachedSession = null;
+    return fetchCmsPageHtml(path, false);
   }
 }
 
