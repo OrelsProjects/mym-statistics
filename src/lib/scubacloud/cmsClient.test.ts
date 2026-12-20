@@ -7,6 +7,7 @@ import {
   clearCmsSessionForTests,
   fetchCmsDashboard,
   setCmsNowForTests,
+  summaryCacheRevalidateSeconds,
   summaryCacheTtlMs,
 } from "./cmsClient";
 import {
@@ -39,6 +40,21 @@ let loginCount = 0;
 let failKeys = new Set<string>();
 let timeoutKeys = new Set<string>();
 let summaryDelayMs = 0;
+let activeSummaries = 0;
+let maxActiveSummaries = 0;
+let summarySessionCookies = new Set<string>();
+
+function cookieFromInit(init?: RequestInit): string {
+  const headers = init?.headers;
+  if (!headers) return "";
+  if (headers instanceof Headers) return headers.get("cookie") || headers.get("Cookie") || "";
+  if (Array.isArray(headers)) {
+    const found = headers.find(([name]) => name.toLowerCase() === "cookie");
+    return found?.[1] || "";
+  }
+  const record = headers as Record<string, string>;
+  return record.Cookie || record.cookie || "";
+}
 
 function callKey(site: string, from: string, to: string): string {
   return `${site}:${from}:${to}`;
@@ -83,19 +99,27 @@ async function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
     const to = form.get("Payload[End]") || "";
     const key = callKey(site, from, to);
     summaryCalls.push({ site, from, to });
-    if (summaryDelayMs > 0) {
-      await new Promise(resolve => setTimeout(resolve, summaryDelayMs));
+    const cookie = cookieFromInit(init);
+    if (cookie) summarySessionCookies.add(cookie);
+    activeSummaries += 1;
+    maxActiveSummaries = Math.max(maxActiveSummaries, activeSummaries);
+    try {
+      if (summaryDelayMs > 0) {
+        await new Promise(resolve => setTimeout(resolve, summaryDelayMs));
+      }
+      if (timeoutKeys.has(key)) {
+        const timeoutError = new Error("The operation was aborted due to timeout");
+        timeoutError.name = "TimeoutError";
+        throw timeoutError;
+      }
+      if (failKeys.has(key)) {
+        throw new Error(`SCUBACLOUD summary request failed with status 500`);
+      }
+      const receipts = to === from ? 111 : 24788;
+      return jsonResponse({ Result: summaryHtml(receipts) });
+    } finally {
+      activeSummaries -= 1;
     }
-    if (timeoutKeys.has(key)) {
-      const timeoutError = new Error("The operation was aborted due to timeout");
-      timeoutError.name = "TimeoutError";
-      throw timeoutError;
-    }
-    if (failKeys.has(key)) {
-      throw new Error(`SCUBACLOUD summary request failed with status 500`);
-    }
-    const receipts = to === from ? 111 : 24788;
-    return jsonResponse({ Result: summaryHtml(receipts) });
   }
 
   throw new Error(`unexpected CMS request ${method} ${url} ${body}`);
@@ -115,6 +139,9 @@ beforeEach(() => {
   failKeys = new Set();
   timeoutKeys = new Set();
   summaryDelayMs = 0;
+  activeSummaries = 0;
+  maxActiveSummaries = 0;
+  summarySessionCookies = new Set();
   clearCmsSessionForTests();
   globalThis.fetch = mockFetch as typeof fetch;
 });
@@ -136,6 +163,9 @@ test("summaryCacheTtlMs uses 6h for past periods, 5m for current YTD, 2m for tod
   assert.equal(summaryCacheTtlMs("2026-12-20", "2026-12-20", today), 2 * 60 * 1000);
   assert.equal(summaryCacheTtlMs("2026-12-01", "2026-12-20", today), 2 * 60 * 1000);
   assert.equal(summaryCacheTtlMs("2026-01-01", "2026-01-01", "2026-01-01"), 2 * 60 * 1000);
+  assert.equal(summaryCacheRevalidateSeconds("2025-01-01", "2025-12-20", today), 21600);
+  assert.equal(summaryCacheRevalidateSeconds("2026-01-01", "2026-12-20", today), 300);
+  assert.equal(summaryCacheRevalidateSeconds("2026-12-20", "2026-12-20", today), 120);
 });
 
 test("summary cache hits skip a second UpdateSummaryReport for the same site and range", async () => {
@@ -228,10 +258,22 @@ test("dashboard still returns today and YTD revenue when yesterday times out", a
   assert.equal(data.period.revenue.amount, 40721);
 });
 
-test("Deep Desert summaries log in on a separate cookie jar from Deep Siam", async () => {
+test("summary reports run in parallel on independent read-only session jars", async () => {
   const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  summaryDelayMs = 80;
+  const started = Date.now();
   await fetchCmsDashboard({ from: today, to: today });
-  assert.equal(loginCount, 2);
-  assert.ok(countCalls("deep_siam", today, today) >= 1);
-  assert.ok(countCalls("deep_desert", yearToDateRange().from, yearToDateRange().to) >= 1);
+  const elapsed = Date.now() - started;
+  assert.ok(summaryCalls.length >= 6);
+  assert.ok(
+    maxActiveSummaries >= 4,
+    `expected overlapping summary fetches, max concurrent was ${maxActiveSummaries}`,
+  );
+  assert.ok(
+    summarySessionCookies.size >= 4,
+    `expected separate PHP sessions, saw ${summarySessionCookies.size}`,
+  );
+  assert.ok(loginCount >= 4);
+  // Serial execution of 6 delayed reports would take ~480ms; parallel should finish sooner.
+  assert.ok(elapsed < 400, `dashboard load took ${elapsed}ms`);
 });

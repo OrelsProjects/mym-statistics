@@ -6,9 +6,10 @@
  * edit/delete/booking forms, never persist credentials.
  *
  * Session cookies are kept in memory only, for a few minutes.
- * Summary reports are cached in memory and de-duplicated in flight.
- * Deep Desert summaries use a second read-only login cookie jar so PHP
- * session locking on that site cannot stall Deep Siam.
+ * Summary reports are cached in memory, de-duplicated in flight, and stored
+ * in the Next.js Data Cache when that runtime is available.
+ * Each concurrent summary uses its own read-only login cookie jar so PHP
+ * session locking cannot serialize YTD / today / comparison reports.
  */
 import {
   JERUSALEM_TZ,
@@ -35,8 +36,10 @@ const DEEP_DESERT_SITE = "deep_desert";
 const DEFAULT_SESSION_JAR = "default";
 const SESSION_TTL_MS = 8 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 45_000;
-const REQUIRED_SUMMARY_TIMEOUT_MS = 40_000;
-const OPTIONAL_SUMMARY_TIMEOUT_MS = 22_000;
+const REQUIRED_SUMMARY_TIMEOUT_MS = 35_000;
+const OPTIONAL_SUMMARY_TIMEOUT_MS = 25_000;
+const MAX_SUMMARY_JARS = 12;
+const SUMMARY_JAR_PREFIX = "summary-";
 const PAST_SUMMARY_TTL_MS = 6 * 60 * 60 * 1000;
 const YTD_SUMMARY_TTL_MS = 5 * 60 * 1000;
 const CURRENT_SUMMARY_TTL_MS = 2 * 60 * 1000;
@@ -55,7 +58,6 @@ type CachedSession = {
 type SessionJar = {
   cached: CachedSession | null;
   inflight: Promise<CookieMap> | null;
-  queue: Promise<unknown>;
 };
 
 type CachedSummary = {
@@ -66,6 +68,10 @@ type CachedSummary = {
 const sessionJars = new Map<string, SessionJar>();
 const summaryCache = new Map<string, CachedSummary>();
 const inflightSummaries = new Map<string, Promise<ParsedFinanceSummary>>();
+const freeSummaryJars: string[] = [];
+const busySummaryJars = new Set<string>();
+const summaryJarWaiters: Array<(jarKey: string) => void> = [];
+let summaryJarSeq = 0;
 
 let testNowMs: number | null = null;
 
@@ -76,14 +82,10 @@ function nowMs(): number {
 function sessionJar(key: string): SessionJar {
   let jar = sessionJars.get(key);
   if (!jar) {
-    jar = { cached: null, inflight: null, queue: Promise.resolve() };
+    jar = { cached: null, inflight: null };
     sessionJars.set(key, jar);
   }
   return jar;
-}
-
-function jarKeyForSite(site: string): string {
-  return site === DEEP_DESERT_SITE ? DEEP_DESERT_SITE : DEFAULT_SESSION_JAR;
 }
 
 function clearSessionJar(key: string): void {
@@ -93,19 +95,61 @@ function clearSessionJar(key: string): void {
   jar.inflight = null;
 }
 
+function resetSummaryJarPool(): void {
+  summaryJarSeq = 0;
+  freeSummaryJars.length = 0;
+  busySummaryJars.clear();
+  summaryJarWaiters.length = 0;
+}
+
 /**
- * PHP serializes requests that share one PHPSESSID. Queue summary fetches
- * per cookie jar so a 22s timeout measures CMS work, not lock wait, and so
- * Deep Desert never sits in front of Deep Siam.
+ * PHP serializes requests that share one PHPSESSID. Hand each in-flight
+ * summary its own read-only login jar so reports run in parallel.
  */
-function enqueueOnSessionJar<T>(jarKey: string, fn: () => Promise<T>): Promise<T> {
-  const jar = sessionJar(jarKey);
-  const run = jar.queue.then(fn, fn);
-  jar.queue = run.then(
-    () => undefined,
-    () => undefined,
-  );
-  return run;
+function acquireSummaryJar(): Promise<string> {
+  const free = freeSummaryJars.pop();
+  if (free) {
+    busySummaryJars.add(free);
+    return Promise.resolve(free);
+  }
+  if (summaryJarSeq < MAX_SUMMARY_JARS) {
+    const key = `${SUMMARY_JAR_PREFIX}${summaryJarSeq}`;
+    summaryJarSeq += 1;
+    busySummaryJars.add(key);
+    return Promise.resolve(key);
+  }
+  return new Promise(resolve => {
+    summaryJarWaiters.push(resolve);
+  });
+}
+
+function releaseSummaryJar(jarKey: string): void {
+  busySummaryJars.delete(jarKey);
+  const waiter = summaryJarWaiters.shift();
+  if (waiter) {
+    busySummaryJars.add(jarKey);
+    waiter(jarKey);
+    return;
+  }
+  freeSummaryJars.push(jarKey);
+}
+
+async function withSummaryJar<T>(fn: (jarKey: string) => Promise<T>): Promise<T> {
+  const jarKey = await acquireSummaryJar();
+  try {
+    return await fn(jarKey);
+  } finally {
+    releaseSummaryJar(jarKey);
+  }
+}
+
+function canUseNextDataCache(): boolean {
+  return Boolean(process.env.NEXT_RUNTIME);
+}
+
+/** Seconds for Next.js `unstable_cache` revalidate, matching the in-memory TTLs. */
+export function summaryCacheRevalidateSeconds(from: string, to: string, today: string): number {
+  return Math.round(summaryCacheTtlMs(from, to, today) / 1000);
 }
 
 /** TTL for a cached UpdateSummaryReport, using Israel calendar dates. */
@@ -300,6 +344,7 @@ export function clearCmsSessionForTests(): void {
   sessionJars.clear();
   summaryCache.clear();
   inflightSummaries.clear();
+  resetSummaryJarPool();
   testNowMs = null;
 }
 
@@ -356,8 +401,8 @@ async function loadSummaryFresh(
   allowRetry: boolean,
   site: string,
   timeoutMs: number,
+  jarKey: string,
 ): Promise<ParsedFinanceSummary> {
-  const jarKey = jarKeyForSite(site);
   const cookies = await getSession(jarKey);
   try {
     const html = await fetchSummaryHtml(cookies, from, to, site, timeoutMs);
@@ -367,7 +412,45 @@ async function loadSummaryFresh(
   } catch (error) {
     if (!allowRetry || !isSessionError(error)) throw error;
     clearSessionJar(jarKey);
-    return loadSummaryFresh(from, to, false, site, timeoutMs);
+    return loadSummaryFresh(from, to, false, site, timeoutMs, jarKey);
+  }
+}
+
+async function loadSummaryUncached(
+  from: string,
+  to: string,
+  allowRetry: boolean,
+  site: string,
+  timeoutMs: number,
+): Promise<ParsedFinanceSummary> {
+  return withSummaryJar(jarKey => loadSummaryFresh(from, to, allowRetry, site, timeoutMs, jarKey));
+}
+
+async function loadSummaryThroughDataCache(
+  from: string,
+  to: string,
+  allowRetry: boolean,
+  site: string,
+  timeoutMs: number,
+): Promise<ParsedFinanceSummary> {
+  const today = dateInTimeZone(new Date(nowMs()), JERUSALEM_TZ);
+  if (!canUseNextDataCache()) {
+    return loadSummaryUncached(from, to, allowRetry, site, timeoutMs);
+  }
+  try {
+    const { unstable_cache } = await import("next/cache");
+    const cached = unstable_cache(
+      () => loadSummaryUncached(from, to, allowRetry, site, timeoutMs),
+      ["scubacloud-summary", site, from, to],
+      { revalidate: summaryCacheRevalidateSeconds(from, to, today) },
+    );
+    return await cached();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (/incrementalCache|static generation store|unstable_cache/i.test(message)) {
+      return loadSummaryUncached(from, to, allowRetry, site, timeoutMs);
+    }
+    throw error;
   }
 }
 
@@ -387,9 +470,7 @@ async function loadSummary(
   if (pending) return pending;
 
   const timeoutMs = timeoutForSummary(optional);
-  const request = enqueueOnSessionJar(jarKeyForSite(site), () =>
-    loadSummaryFresh(from, to, allowRetry, site, timeoutMs),
-  )
+  const request = loadSummaryThroughDataCache(from, to, allowRetry, site, timeoutMs)
     .then(parsed => {
       const today = dateInTimeZone(new Date(nowMs()), JERUSALEM_TZ);
       summaryCache.set(key, {
@@ -486,8 +567,8 @@ export async function fetchCmsDashboard(params: {
   );
 
   const loaded = new Map<string, ParsedFinanceSummary | null>();
-  // Enqueue required Deep Siam reports first so they take the session before
-  // historical comparisons. Optional failures become null instead of a 504.
+  // Each summary takes its own read-only session jar, so required and
+  // historical reports run in parallel. Optional failures become null.
   const requiredLoad = Promise.all(
     requiredRanges.map(async range => {
       const parsed = await loadSummary(range.from, range.to);
@@ -548,7 +629,7 @@ export async function fetchCmsDashboard(params: {
  * Deep Desert year-to-date income vs the same period last year, by category (read-only summary report,
  * the same one used for Deep Siam). Categories are listed in SCUBACLOUD's order; categories with no income
  * in either year are left out. A failure here never breaks the Deep Siam numbers (returns null).
- * Uses a separate in-memory login cookie jar from Deep Siam so the two sites do not share PHP session locking.
+ * Each report uses its own read-only login cookie jar so PHP session locking cannot serialize the dashboard.
  */
 async function loadDeepDesertYtd(
   ytd: { from: string; to: string },
