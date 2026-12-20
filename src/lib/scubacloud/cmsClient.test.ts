@@ -1,0 +1,237 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { afterEach, beforeEach, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  clearCmsSessionForTests,
+  fetchCmsDashboard,
+  setCmsNowForTests,
+  summaryCacheTtlMs,
+} from "./cmsClient";
+import {
+  JERUSALEM_TZ,
+  dateInTimeZone,
+  previousInclusiveRange,
+  previousYearToDateRange,
+  yearToDateRange,
+} from "./parseSummary";
+
+const fixture = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "fixtures/summary-sample.html"),
+  "utf8",
+);
+
+const LOGIN_HTML = `<form id="StaticLoginForm"><input name="username" type="text" value="" /><input name="password" type="password" value="" /></form>`;
+
+type SummaryCall = { site: string; from: string; to: string };
+
+const originalFetch = globalThis.fetch;
+const originalEnv = {
+  SCUBACLOUD_USERNAME: process.env.SCUBACLOUD_USERNAME,
+  SCUBACLOUD_PASSWORD: process.env.SCUBACLOUD_PASSWORD,
+  SCUBACLOUD_BASE_URL: process.env.SCUBACLOUD_BASE_URL,
+  SCUBACLOUD_SITE: process.env.SCUBACLOUD_SITE,
+};
+
+let summaryCalls: SummaryCall[] = [];
+let loginCount = 0;
+let failKeys = new Set<string>();
+let timeoutKeys = new Set<string>();
+let summaryDelayMs = 0;
+
+function callKey(site: string, from: string, to: string): string {
+  return `${site}:${from}:${to}`;
+}
+
+function jsonResponse(body: unknown, cookies?: string): Response {
+  const headers = new Headers({ "content-type": "application/json" });
+  if (cookies) headers.append("set-cookie", cookies);
+  return new Response(JSON.stringify(body), { status: 200, headers });
+}
+
+function htmlResponse(html: string, cookies?: string): Response {
+  const headers = new Headers({ "content-type": "text/html" });
+  if (cookies) headers.append("set-cookie", cookies);
+  return new Response(html, { status: 200, headers });
+}
+
+function summaryHtml(receipts: number): string {
+  return fixture.replace(
+    /<h2>תקבולים<\/h2><h3><span class="modalInitiator">[^<]*<\/span>/,
+    `<h2>תקבולים</h2><h3><span class="modalInitiator">${receipts}</span>`,
+  );
+}
+
+async function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const url = String(input);
+  const method = (init?.method || "GET").toUpperCase();
+  if (method === "GET" && url.includes("/he/CMS/")) {
+    return htmlResponse(LOGIN_HTML, "PHPSESSID=loginpage; Path=/");
+  }
+
+  const body = typeof init?.body === "string" ? init.body : "";
+  const form = new URLSearchParams(body);
+  if (form.get("login") === "true") {
+    loginCount += 1;
+    return jsonResponse({ userLoggedIn: true }, `PHPSESSID=session${loginCount}; Path=/`);
+  }
+
+  if (form.get("Action") === "UpdateSummaryReport") {
+    const site = form.get("Payload[Site]") || "";
+    const from = form.get("Payload[Start]") || "";
+    const to = form.get("Payload[End]") || "";
+    const key = callKey(site, from, to);
+    summaryCalls.push({ site, from, to });
+    if (summaryDelayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, summaryDelayMs));
+    }
+    if (timeoutKeys.has(key)) {
+      const timeoutError = new Error("The operation was aborted due to timeout");
+      timeoutError.name = "TimeoutError";
+      throw timeoutError;
+    }
+    if (failKeys.has(key)) {
+      throw new Error(`SCUBACLOUD summary request failed with status 500`);
+    }
+    const receipts = to === from ? 111 : 24788;
+    return jsonResponse({ Result: summaryHtml(receipts) });
+  }
+
+  throw new Error(`unexpected CMS request ${method} ${url} ${body}`);
+}
+
+function countCalls(site: string, from: string, to: string): number {
+  return summaryCalls.filter(call => call.site === site && call.from === from && call.to === to).length;
+}
+
+beforeEach(() => {
+  process.env.SCUBACLOUD_USERNAME = "user@example.com";
+  process.env.SCUBACLOUD_PASSWORD = "secret";
+  process.env.SCUBACLOUD_BASE_URL = "https://deepsiam.club";
+  process.env.SCUBACLOUD_SITE = "deep_siam";
+  summaryCalls = [];
+  loginCount = 0;
+  failKeys = new Set();
+  timeoutKeys = new Set();
+  summaryDelayMs = 0;
+  clearCmsSessionForTests();
+  globalThis.fetch = mockFetch as typeof fetch;
+});
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+  clearCmsSessionForTests();
+  for (const [key, value] of Object.entries(originalEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+});
+
+test("summaryCacheTtlMs uses 6h for past periods, 5m for current YTD, 2m for today", () => {
+  const today = "2026-12-20";
+  assert.equal(summaryCacheTtlMs("2025-01-01", "2025-12-20", today), 6 * 60 * 60 * 1000);
+  assert.equal(summaryCacheTtlMs("2026-12-19", "2026-12-19", today), 6 * 60 * 60 * 1000);
+  assert.equal(summaryCacheTtlMs("2026-01-01", "2026-12-20", today), 5 * 60 * 1000);
+  assert.equal(summaryCacheTtlMs("2026-12-20", "2026-12-20", today), 2 * 60 * 1000);
+  assert.equal(summaryCacheTtlMs("2026-12-01", "2026-12-20", today), 2 * 60 * 1000);
+  assert.equal(summaryCacheTtlMs("2026-01-01", "2026-01-01", "2026-01-01"), 2 * 60 * 1000);
+});
+
+test("summary cache hits skip a second UpdateSummaryReport for the same site and range", async () => {
+  const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  const first = await fetchCmsDashboard({ from: today, to: today });
+  const callsAfterFirst = summaryCalls.length;
+  assert.ok(callsAfterFirst > 0);
+  assert.equal(first.todayRevenue.amount, 111);
+  assert.equal(first.period.revenue.amount, 40721);
+
+  const second = await fetchCmsDashboard({ from: today, to: today });
+  assert.equal(summaryCalls.length, callsAfterFirst);
+  assert.equal(second.todayRevenue.amount, 111);
+  assert.equal(second.period.revenue.amount, first.period.revenue.amount);
+});
+
+test("clearCmsSessionForTests drops the summary cache so the next load refetches", async () => {
+  const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  await fetchCmsDashboard({ from: today, to: today });
+  const callsAfterFirst = summaryCalls.length;
+  clearCmsSessionForTests();
+  await fetchCmsDashboard({ from: today, to: today });
+  assert.ok(summaryCalls.length > callsAfterFirst);
+});
+
+test("cache TTL refetches today after 2 minutes, YTD after 5, and past periods after 6 hours", async () => {
+  const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  const ytd = yearToDateRange();
+  const previousYtd = previousYearToDateRange();
+  const t0 = Date.now();
+  setCmsNowForTests(t0);
+
+  await fetchCmsDashboard({ from: today, to: today });
+  assert.equal(countCalls("deep_siam", today, today), 1);
+  assert.equal(countCalls("deep_siam", ytd.from, ytd.to), 1);
+  assert.equal(countCalls("deep_siam", previousYtd.from, previousYtd.to), 1);
+
+  setCmsNowForTests(t0 + 2 * 60 * 1000 + 1);
+  await fetchCmsDashboard({ from: today, to: today });
+  assert.equal(countCalls("deep_siam", today, today), 2);
+  assert.equal(countCalls("deep_siam", ytd.from, ytd.to), 1);
+  assert.equal(countCalls("deep_siam", previousYtd.from, previousYtd.to), 1);
+
+  setCmsNowForTests(t0 + 5 * 60 * 1000 + 1);
+  await fetchCmsDashboard({ from: today, to: today });
+  assert.equal(countCalls("deep_siam", ytd.from, ytd.to), 2);
+  assert.equal(countCalls("deep_siam", previousYtd.from, previousYtd.to), 1);
+
+  setCmsNowForTests(t0 + 6 * 60 * 60 * 1000 + 1);
+  await fetchCmsDashboard({ from: today, to: today });
+  assert.equal(countCalls("deep_siam", previousYtd.from, previousYtd.to), 2);
+});
+
+test("in-flight summary requests are de-duplicated across concurrent dashboard loads", async () => {
+  const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  const ytd = yearToDateRange();
+  summaryDelayMs = 40;
+  const [first, second] = await Promise.all([
+    fetchCmsDashboard({ from: today, to: today }),
+    fetchCmsDashboard({ from: today, to: today }),
+  ]);
+  assert.equal(first.period.revenue.amount, second.period.revenue.amount);
+  assert.equal(countCalls("deep_siam", today, today), 1);
+  assert.equal(countCalls("deep_siam", ytd.from, ytd.to), 1);
+  assert.equal(countCalls("deep_desert", ytd.from, ytd.to), 1);
+});
+
+test("dashboard still returns today and YTD revenue when previousYtd fails", async () => {
+  const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  const ytd = yearToDateRange();
+  const previousYtd = previousYearToDateRange();
+  failKeys.add(callKey("deep_siam", previousYtd.from, previousYtd.to));
+
+  const data = await fetchCmsDashboard({ from: today, to: today });
+  assert.equal(data.todayRevenue.amount, 111);
+  assert.equal(data.period.revenue.amount, 40721);
+  assert.equal(data.period.revenue.previous, null);
+  assert.equal(data.period.range?.from, ytd.from);
+});
+
+test("dashboard still returns today and YTD revenue when yesterday times out", async () => {
+  const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  const yesterday = previousInclusiveRange(today, today);
+  assert.ok(yesterday);
+  timeoutKeys.add(callKey("deep_siam", yesterday!.from, yesterday!.to));
+
+  const data = await fetchCmsDashboard({ from: today, to: today });
+  assert.equal(data.todayRevenue.amount, 111);
+  assert.equal(data.todayRevenue.previousSameTime, null);
+  assert.equal(data.period.revenue.amount, 40721);
+});
+
+test("Deep Desert summaries log in on a separate cookie jar from Deep Siam", async () => {
+  const today = dateInTimeZone(new Date(), JERUSALEM_TZ);
+  await fetchCmsDashboard({ from: today, to: today });
+  assert.equal(loginCount, 2);
+  assert.ok(countCalls("deep_siam", today, today) >= 1);
+  assert.ok(countCalls("deep_desert", yearToDateRange().from, yearToDateRange().to) >= 1);
+});

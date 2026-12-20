@@ -6,6 +6,9 @@
  * edit/delete/booking forms, never persist credentials.
  *
  * Session cookies are kept in memory only, for a few minutes.
+ * Summary reports are cached in memory and de-duplicated in flight.
+ * Deep Desert summaries use a second read-only login cookie jar so PHP
+ * session locking on that site cannot stall Deep Siam.
  */
 import {
   JERUSALEM_TZ,
@@ -27,8 +30,16 @@ const ENV_BASE = "SCUBACLOUD_BASE_URL";
 const ENV_SITE = "SCUBACLOUD_SITE";
 const DEFAULT_BASE = "https://deepsiam.club";
 const DEFAULT_SITE = "deep_siam";
+/** SCUBACLOUD site of the Deep Desert terminal (deepdesert.club) on the same account. */
+const DEEP_DESERT_SITE = "deep_desert";
+const DEFAULT_SESSION_JAR = "default";
 const SESSION_TTL_MS = 8 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 45_000;
+const REQUIRED_SUMMARY_TIMEOUT_MS = 40_000;
+const OPTIONAL_SUMMARY_TIMEOUT_MS = 22_000;
+const PAST_SUMMARY_TTL_MS = 6 * 60 * 60 * 1000;
+const YTD_SUMMARY_TTL_MS = 5 * 60 * 1000;
+const CURRENT_SUMMARY_TTL_MS = 2 * 60 * 1000;
 const UA =
   "Mozilla/5.0 (compatible; MyMessagesStatistics/1.0; +https://www.0542444505.com)";
 
@@ -41,8 +52,77 @@ type CachedSession = {
   expiresAt: number;
 };
 
-let cachedSession: CachedSession | null = null;
-let inflightSession: Promise<CookieMap> | null = null;
+type SessionJar = {
+  cached: CachedSession | null;
+  inflight: Promise<CookieMap> | null;
+  queue: Promise<unknown>;
+};
+
+type CachedSummary = {
+  parsed: ParsedFinanceSummary;
+  expiresAt: number;
+};
+
+const sessionJars = new Map<string, SessionJar>();
+const summaryCache = new Map<string, CachedSummary>();
+const inflightSummaries = new Map<string, Promise<ParsedFinanceSummary>>();
+
+let testNowMs: number | null = null;
+
+function nowMs(): number {
+  return testNowMs ?? Date.now();
+}
+
+function sessionJar(key: string): SessionJar {
+  let jar = sessionJars.get(key);
+  if (!jar) {
+    jar = { cached: null, inflight: null, queue: Promise.resolve() };
+    sessionJars.set(key, jar);
+  }
+  return jar;
+}
+
+function jarKeyForSite(site: string): string {
+  return site === DEEP_DESERT_SITE ? DEEP_DESERT_SITE : DEFAULT_SESSION_JAR;
+}
+
+function clearSessionJar(key: string): void {
+  const jar = sessionJars.get(key);
+  if (!jar) return;
+  jar.cached = null;
+  jar.inflight = null;
+}
+
+/**
+ * PHP serializes requests that share one PHPSESSID. Queue summary fetches
+ * per cookie jar so a 22s timeout measures CMS work, not lock wait, and so
+ * Deep Desert never sits in front of Deep Siam.
+ */
+function enqueueOnSessionJar<T>(jarKey: string, fn: () => Promise<T>): Promise<T> {
+  const jar = sessionJar(jarKey);
+  const run = jar.queue.then(fn, fn);
+  jar.queue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+/** TTL for a cached UpdateSummaryReport, using Israel calendar dates. */
+export function summaryCacheTtlMs(from: string, to: string, today: string): number {
+  if (to < today) return PAST_SUMMARY_TTL_MS;
+  const yearStart = `${today.slice(0, 4)}-01-01`;
+  if (from === yearStart && from !== to && to >= today) return YTD_SUMMARY_TTL_MS;
+  return CURRENT_SUMMARY_TTL_MS;
+}
+
+export function setCmsNowForTests(now: number | null): void {
+  testNowMs = now;
+}
+
+function timeoutForSummary(optional: boolean): number {
+  return optional ? OPTIONAL_SUMMARY_TIMEOUT_MS : REQUIRED_SUMMARY_TIMEOUT_MS;
+}
 
 function readEnv(name: string): string {
   return (process.env[name] || "").trim();
@@ -198,26 +278,29 @@ async function login(): Promise<CookieMap> {
   return cookies;
 }
 
-async function getSession(): Promise<CookieMap> {
-  if (cachedSession && cachedSession.expiresAt > Date.now()) {
-    return { ...cachedSession.cookies };
+async function getSession(jarKey: string = DEFAULT_SESSION_JAR): Promise<CookieMap> {
+  const jar = sessionJar(jarKey);
+  if (jar.cached && jar.cached.expiresAt > nowMs()) {
+    return { ...jar.cached.cookies };
   }
-  if (!inflightSession) {
-    inflightSession = login()
+  if (!jar.inflight) {
+    jar.inflight = login()
       .then(cookies => {
-        cachedSession = { cookies, expiresAt: Date.now() + SESSION_TTL_MS };
+        jar.cached = { cookies, expiresAt: nowMs() + SESSION_TTL_MS };
         return cookies;
       })
       .finally(() => {
-        inflightSession = null;
+        jar.inflight = null;
       });
   }
-  return { ...(await inflightSession) };
+  return { ...(await jar.inflight) };
 }
 
 export function clearCmsSessionForTests(): void {
-  cachedSession = null;
-  inflightSession = null;
+  sessionJars.clear();
+  summaryCache.clear();
+  inflightSummaries.clear();
+  testNowMs = null;
 }
 
 async function fetchSummaryHtml(
@@ -225,6 +308,7 @@ async function fetchSummaryHtml(
   from: string,
   to: string,
   site: string = siteName(),
+  timeoutMs: number = REQUIRED_SUMMARY_TIMEOUT_MS,
 ): Promise<string> {
   const compareTo = String(Math.max(2000, Number(from.slice(0, 4)) - 1));
   const posted = await cmsRequest("/fetch", {
@@ -232,6 +316,7 @@ async function fetchSummaryHtml(
     cookies,
     referer: `${baseUrl()}/he/CMS/Dashboard/Summary/`,
     accept: "application/json, text/javascript, */*; q=0.01",
+    timeoutMs,
     form: {
       View: SUMMARY_VIEW,
       Display: "ClientsideRequests",
@@ -265,22 +350,70 @@ function isSessionError(error: unknown): boolean {
   );
 }
 
-async function loadSummary(
+async function loadSummaryFresh(
   from: string,
   to: string,
-  allowRetry = true,
-  site: string = siteName(),
+  allowRetry: boolean,
+  site: string,
+  timeoutMs: number,
 ): Promise<ParsedFinanceSummary> {
-  const cookies = await getSession();
+  const jarKey = jarKeyForSite(site);
+  const cookies = await getSession(jarKey);
   try {
-    const html = await fetchSummaryHtml(cookies, from, to, site);
+    const html = await fetchSummaryHtml(cookies, from, to, site, timeoutMs);
     const parsed = parseFinanceSummaryHtml(html);
     if (!parsed) throw new Error("SCUBACLOUD summary HTML could not be parsed");
     return parsed;
   } catch (error) {
     if (!allowRetry || !isSessionError(error)) throw error;
-    cachedSession = null;
-    return loadSummary(from, to, false, site);
+    clearSessionJar(jarKey);
+    return loadSummaryFresh(from, to, false, site, timeoutMs);
+  }
+}
+
+async function loadSummary(
+  from: string,
+  to: string,
+  allowRetry = true,
+  site: string = siteName(),
+  optional = false,
+): Promise<ParsedFinanceSummary> {
+  const key = `${site}:${from}:${to}`;
+  const cached = summaryCache.get(key);
+  if (cached && cached.expiresAt > nowMs()) {
+    return cached.parsed;
+  }
+  const pending = inflightSummaries.get(key);
+  if (pending) return pending;
+
+  const timeoutMs = timeoutForSummary(optional);
+  const request = enqueueOnSessionJar(jarKeyForSite(site), () =>
+    loadSummaryFresh(from, to, allowRetry, site, timeoutMs),
+  )
+    .then(parsed => {
+      const today = dateInTimeZone(new Date(nowMs()), JERUSALEM_TZ);
+      summaryCache.set(key, {
+        parsed,
+        expiresAt: nowMs() + summaryCacheTtlMs(from, to, today),
+      });
+      return parsed;
+    })
+    .finally(() => {
+      inflightSummaries.delete(key);
+    });
+  inflightSummaries.set(key, request);
+  return request;
+}
+
+async function loadOptionalSummary(
+  from: string,
+  to: string,
+  site: string = siteName(),
+): Promise<ParsedFinanceSummary | null> {
+  try {
+    return await loadSummary(from, to, true, site, true);
+  } catch {
+    return null;
   }
 }
 
@@ -340,22 +473,44 @@ export async function fetchCmsDashboard(params: {
   const previousSelectedRange = previousInclusiveRange(params.from, params.to);
   if (previousSelectedRange) add(previousSelectedRange.from, previousSelectedRange.to);
 
-  const loaded = new Map<string, ParsedFinanceSummary>();
-  const [, deepDesert] = await Promise.all([
-    Promise.all(
-      Array.from(needed.values()).map(async range => {
-        const parsed = await loadSummary(range.from, range.to);
-        loaded.set(`${range.from}/${range.to}`, parsed);
-      }),
-    ),
+  const requiredKeys = new Set([
+    `${ytd.from}/${ytd.to}`,
+    `${today}/${today}`,
+    `${params.from}/${params.to}`,
+  ]);
+  const optionalRanges = Array.from(needed.values()).filter(
+    range => !requiredKeys.has(`${range.from}/${range.to}`),
+  );
+  const requiredRanges = Array.from(needed.values()).filter(range =>
+    requiredKeys.has(`${range.from}/${range.to}`),
+  );
+
+  const loaded = new Map<string, ParsedFinanceSummary | null>();
+  // Enqueue required Deep Siam reports first so they take the session before
+  // historical comparisons. Optional failures become null instead of a 504.
+  const requiredLoad = Promise.all(
+    requiredRanges.map(async range => {
+      const parsed = await loadSummary(range.from, range.to);
+      loaded.set(`${range.from}/${range.to}`, parsed);
+    }),
+  );
+  const optionalLoad = Promise.all(
+    optionalRanges.map(async range => {
+      const parsed = await loadOptionalSummary(range.from, range.to);
+      loaded.set(`${range.from}/${range.to}`, parsed);
+    }),
+  );
+  const [, , deepDesert] = await Promise.all([
+    requiredLoad,
+    optionalLoad,
     loadDeepDesertYtd(ytd, previousYtd),
   ]);
 
-  const ytdData = loaded.get(`${ytd.from}/${ytd.to}`);
+  const ytdData = loaded.get(`${ytd.from}/${ytd.to}`) || null;
   const previousYtdData = loaded.get(`${previousYtd.from}/${previousYtd.to}`) || null;
-  const todayData = loaded.get(`${today}/${today}`);
+  const todayData = loaded.get(`${today}/${today}`) || null;
   const yesterdayData = loaded.get(`${yesterdayRange.from}/${yesterdayRange.to}`) || null;
-  const selected = loaded.get(`${params.from}/${params.to}`);
+  const selected = loaded.get(`${params.from}/${params.to}`) || null;
   const previousSelected = previousSelectedRange
     ? loaded.get(`${previousSelectedRange.from}/${previousSelectedRange.to}`) || null
     : null;
@@ -389,13 +544,11 @@ export async function fetchCmsDashboard(params: {
   };
 }
 
-/** SCUBACLOUD site of the Deep Desert terminal (deepdesert.club) on the same account. */
-const DEEP_DESERT_SITE = "deep_desert";
-
 /**
  * Deep Desert year-to-date income vs the same period last year, by category (read-only summary report,
  * the same one used for Deep Siam). Categories are listed in SCUBACLOUD's order; categories with no income
  * in either year are left out. A failure here never breaks the Deep Siam numbers (returns null).
+ * Uses a separate in-memory login cookie jar from Deep Siam so the two sites do not share PHP session locking.
  */
 async function loadDeepDesertYtd(
   ytd: { from: string; to: string },
@@ -404,7 +557,7 @@ async function loadDeepDesertYtd(
   try {
     const [current, previous] = await Promise.all([
       loadSummary(ytd.from, ytd.to, true, DEEP_DESERT_SITE),
-      loadSummary(previousYtd.from, previousYtd.to, true, DEEP_DESERT_SITE).catch(() => null),
+      loadOptionalSummary(previousYtd.from, previousYtd.to, DEEP_DESERT_SITE),
     ]);
     const prevByName = new Map((previous?.categories || []).map(c => [normalizeCategoryTitle(c.name), c.sales]));
     const names = Array.from(new Set([...current.categories, ...(previous?.categories || [])].map(c => normalizeCategoryTitle(c.name))));
@@ -467,7 +620,7 @@ export async function postCmsHomeAction(
     return payload;
   } catch (error) {
     if (!allowRetry || !isSessionError(error)) throw error;
-    cachedSession = null;
+    clearSessionJar(DEFAULT_SESSION_JAR);
     return postCmsHomeAction(params, false);
   }
 }
@@ -494,7 +647,7 @@ export async function fetchCmsPageHtml(
     return page.text;
   } catch (error) {
     if (!allowRetry || !isSessionError(error)) throw error;
-    cachedSession = null;
+    clearSessionJar(DEFAULT_SESSION_JAR);
     return fetchCmsPageHtml(path, false, timeoutMs);
   }
 }
@@ -590,11 +743,11 @@ export async function fetchCmsModalHtml(
     return html;
   } catch (error) {
     if (!allowRetry || !isSessionError(error)) throw error;
-    cachedSession = null;
+    clearSessionJar(DEFAULT_SESSION_JAR);
     return fetchCmsModalHtml(params, false);
   }
 }
 
 export function resetCmsSession(): void {
-  cachedSession = null;
+  clearSessionJar(DEFAULT_SESSION_JAR);
 }
