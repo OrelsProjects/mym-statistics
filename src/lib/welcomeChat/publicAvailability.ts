@@ -67,13 +67,17 @@ export function productPageUrl(productId: string): string {
   return `${baseUrl()}/he/Home/product/${productId}/`;
 }
 
-/** The public date-picker body. Time stays empty so no slot is selected for a booking. */
-export function bookingActionsBody(productId: string, date: string): string {
+/**
+ * The public date-picker body. Time stays empty so no slot is selected for a booking.
+ * Passing a listed HH:MM is the same read the club page sends when a visitor taps that
+ * time: it only refreshes "מקומות נותרו" for the slot. Never Action or SUBMIT_CONFIG.
+ */
+export function bookingActionsBody(productId: string, date: string, time = ""): string {
   const params = new URLSearchParams();
   params.set("View", "\\View\\DivingActivitySignUp");
   params.set("Display", "BookingActions");
   params.set("Date", date);
-  params.set("Time", "");
+  params.set("Time", time);
   params.set("ItemId", productId);
   params.set("CustomerId", "0");
   return params.toString();
@@ -81,6 +85,14 @@ export function bookingActionsBody(productId: string, date: string): string {
 
 export function isReadOnlyBookingBody(body: string): boolean {
   return !/(?:^|&)(?:Action|save\w*|SUBMIT_CONFIG|password|username)=/i.test(body);
+}
+
+/** Numeric remaining spots from SCUBACLOUD "מקומות נותרו: N". Course pages say "עדיין יש מקום!" with no count. */
+export function remainingSpotsFromHtml(html: string): number | null {
+  const match = html.match(/מקומות נותרו:\s*(\d+)/);
+  if (!match) return null;
+  const n = Number(match[1]);
+  return Number.isFinite(n) ? n : null;
 }
 
 function padTime(value: string): string | null {
@@ -103,8 +115,7 @@ export function parsePublicSignupHtml(html: string): ParsedSignup {
   const wrapper = html.match(/id=["']RequestedTime_wrapper["'][^>]*>([\s\S]*?)<\/div>/i)?.[1] ?? "";
   const selectedRaw = wrapper.match(/id=["']RequestedTime["'][^>]*value=["'](\d{1,2}:\d{2})["']/i)?.[1] ?? null;
   const selected = selectedRaw ? padTime(selectedRaw) : null;
-  const freeSelected = html.match(/מקומות נותרו:\s*(\d+)/);
-  const free = freeSelected ? Number(freeSelected[1]) : null;
+  const free = remainingSpotsFromHtml(html);
   const times: OpenTime[] = [];
   const seen = new Set<string>();
   for (const tag of Array.from(wrapper.matchAll(/<span\b([^>]*)>/gi))) {

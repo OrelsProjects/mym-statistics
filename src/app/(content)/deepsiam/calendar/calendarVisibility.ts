@@ -33,6 +33,12 @@ export function upcomingDiveTimes(day: DiveDay, clock: CalendarClock): string[] 
   return times.filter(time => slotStillUpcoming(day.date, time, clock));
 }
 
+export function upcomingDiveSlots(day: DiveDay, clock: CalendarClock): Array<{ time: string; free: number | null }> {
+  const times = upcomingDiveTimes(day, clock);
+  const byTime = new Map((day.slots ?? []).map(slot => [slot.time, slot.free]));
+  return times.map(time => ({ time, free: byTime.has(time) ? byTime.get(time)! : null }));
+}
+
 /** כוכב 1 and כוכב 1+2 leave today's start list at 10:00 Israel time. Later days of the same course stay visible. */
 export function courseStartVisible(event: { k: string; s: string; startTime?: string }, clock: CalendarClock): boolean {
   if (event.s < clock.date) return false;
@@ -54,7 +60,8 @@ export function visibleDiveDays(days: DiveDay[], clock: CalendarClock): DiveDay[
   return days.flatMap(day => {
     if (day.date < clock.date) return [];
     const times = upcomingDiveTimes(day, clock);
-    return times.length ? [{ ...day, times }] : [];
+    const slots = upcomingDiveSlots(day, clock);
+    return times.length ? [{ ...day, times, slots }] : [];
   });
 }
 

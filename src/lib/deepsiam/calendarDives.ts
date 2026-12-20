@@ -1,7 +1,9 @@
 /**
  * Read-only daily availability for the public /deepsiam/calendar page.
  * Uses the same SCUBACLOUD public signup reads as welcomeChat/publicAvailability:
- * GET /he/Home/product/{id}/ and POST /fetch with Display=BookingActions and empty Time.
+ * GET /he/Home/product/{id}/ and POST /fetch with Display=BookingActions.
+ * Empty Time lists the day's open slots. A listed Time is the same read the club
+ * page sends when a visitor taps that hour, and returns "מקומות נותרו" for it.
  * Never sends Action, SUBMIT_CONFIG, or saveCapacity.
  */
 import {
@@ -10,21 +12,29 @@ import {
   parsePublicSignupHtml,
   productPageUrl,
   PUBLIC_ACTIVITIES,
+  remainingSpotsFromHtml,
   type ActivityKey,
   type OpenTime,
 } from "@/lib/welcomeChat/publicAvailability";
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 
+export type DiveSlot = {
+  time: string;
+  /** Live SCUBACLOUD remaining spots, or null when the page gave no count. */
+  free: number | null;
+};
+
 export type DiveDay = {
   activity: ActivityKey;
   date: string;
   times: string[];
+  slots?: DiveSlot[];
 };
 
 const CACHE_MS = 12 * 60 * 1000;
 const TIMEOUT_MS = 12_000;
 const MAX_SPAN_DAYS = 45;
-const CONCURRENCY = 3;
+const CONCURRENCY = 4;
 const ACTIVITIES: ActivityKey[] = ["intro", "refresher", "guided"];
 
 type CacheEntry = { at: number; days: DiveDay[] };
@@ -83,17 +93,14 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
   return out;
 }
 
-async function loadDayHtml(
+async function postBookingHtml(
   productId: string,
   date: string,
-  pageHtml: string,
-  pageDate: string | null,
+  time: string,
   cookie: string,
   fetchImpl: FetchLike,
 ): Promise<string> {
-  const parsed = parsePublicSignupHtml(pageHtml);
-  if (pageDate === date && (parsed.times.length > 0 || parsed.soldOut)) return pageHtml;
-  const body = bookingActionsBody(productId, date);
+  const body = bookingActionsBody(productId, date, time);
   if (!isReadOnlyBookingBody(body)) throw new Error("refusing a non-read-only availability request");
   const posted = await fetchImpl(`${baseUrl()}/fetch`, {
     method: "POST",
@@ -117,6 +124,47 @@ async function loadDayHtml(
   return payload.Result;
 }
 
+async function loadDayHtml(
+  productId: string,
+  date: string,
+  pageHtml: string,
+  pageDate: string | null,
+  cookie: string,
+  fetchImpl: FetchLike,
+): Promise<string> {
+  const parsed = parsePublicSignupHtml(pageHtml);
+  if (pageDate === date && (parsed.times.length > 0 || parsed.soldOut)) return pageHtml;
+  return postBookingHtml(productId, date, "", cookie, fetchImpl);
+}
+
+async function slotsWithRemaining(
+  productId: string,
+  date: string,
+  html: string,
+  cookie: string,
+  fetchImpl: FetchLike,
+): Promise<DiveSlot[]> {
+  const parsed = parsePublicSignupHtml(html);
+  const slots: DiveSlot[] = [];
+  const seen = new Set<string>();
+  for (const slot of parsed.times as OpenTime[]) {
+    if (seen.has(slot.time)) continue;
+    seen.add(slot.time);
+    let free = slot.free;
+    if (free == null) {
+      try {
+        const slotHtml = await postBookingHtml(productId, date, slot.time, cookie, fetchImpl);
+        const selected = parsePublicSignupHtml(slotHtml).times.find(item => item.time === slot.time);
+        free = selected?.free ?? remainingSpotsFromHtml(slotHtml);
+      } catch {
+        free = null;
+      }
+    }
+    slots.push({ time: slot.time, free });
+  }
+  return slots.sort((a, b) => a.time.localeCompare(b.time));
+}
+
 async function loadActivityRange(
   activity: ActivityKey,
   dates: string[],
@@ -137,9 +185,9 @@ async function loadActivityRange(
   await mapPool(dates, CONCURRENCY, async date => {
     try {
       const html = await loadDayHtml(productId, date, pageHtml, pageDate, cookie, fetchImpl);
-      const parsed = parsePublicSignupHtml(html);
-      const times = Array.from(new Set(parsed.times.map((slot: OpenTime) => slot.time)));
-      if (times.length) days.push({ activity, date, times });
+      const slots = await slotsWithRemaining(productId, date, html, cookie, fetchImpl);
+      const times = slots.map(slot => slot.time);
+      if (times.length) days.push({ activity, date, times, slots });
     } catch {
       // Skip a single day if the public page is momentarily unavailable.
     }

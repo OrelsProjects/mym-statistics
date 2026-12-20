@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { COURSE_META, DIVE_META, FALLBACK_META } from "./courseMeta";
+import catalog from "../data/catalog.json";
+
+type CatalogProduct = { path: string; thumb: string | null };
+const PRODUCTS = Object.values((catalog as { products: Record<string, CatalogProduct> }).products);
 
 /** Public "זכאי הנחה" prices read from the matching deepsiam.co.il product pages. */
 const ELIGIBLE: Record<string, string> = {
@@ -62,4 +66,14 @@ test("calendar starting prices are the public eligible-discount amounts", () => 
     assert.match(items[key].buy, /^https:\/\/deepsiam\.co\.il\//);
   }
   assert.equal(FALLBACK_META.p, "");
+});
+
+test("calendar activity photos are the original 054 catalog thumbs", () => {
+  const items = { ...COURSE_META, ...DIVE_META };
+  for (const [key, meta] of Object.entries(items)) {
+    const product = PRODUCTS.find(item => item.path === meta.details);
+    assert.ok(product, key);
+    assert.equal(meta.img, product?.thumb, key);
+    assert.match(meta.img, /^https:\/\/deepsiam\.co\.il\/uploads\/public\/deep_siam\//);
+  }
 });

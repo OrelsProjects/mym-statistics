@@ -54,6 +54,11 @@ test("the date request never submits a booking", () => {
   assert.equal(isReadOnlyBookingBody(body), true);
   assert.match(body, /Display=BookingActions/);
   assert.match(body, /Time=/);
+  assert.equal(new URLSearchParams(body).get("Time"), "");
+  const timed = bookingActionsBody("1186", "2026-12-17", "10:45");
+  assert.equal(isReadOnlyBookingBody(timed), true);
+  assert.equal(new URLSearchParams(timed).get("Time"), "10:45");
+  assert.doesNotMatch(timed, /Action=|SUBMIT_CONFIG|saveCapacity/);
   assert.doesNotMatch(body, /Action=/);
   assert.doesNotMatch(body, /SUBMIT_CONFIG/);
   assert.doesNotMatch(body, /saveCapacity/);

@@ -7,8 +7,10 @@ import { ChevronRight, Phone } from "lucide-react";
 import { Rubik } from "next/font/google";
 import type { PublicCourseEvent } from "@/lib/welcomeChat/courseCalendar";
 import type { DiveDay } from "@/lib/deepsiam/calendarDives";
+import type { CourseDay } from "@/lib/deepsiam/calendarCourses";
 import { calendarClock, courseStartVisible, dayIsPast, drawerShowsCategory, visibleCourseEvents, visibleDiveDays } from "./calendarVisibility";
 import { CAL_CATS, CAT_COLOR, CAT_NAME, metaOf, type CalCat } from "./courseMeta";
+import { remainingSpotsLabel, remainingSpotsTone } from "./remainingSpots";
 import "./calendar.css";
 
 const rubik = Rubik({ subsets: ["hebrew", "latin"], weight: ["400", "500", "700", "800", "900"] });
@@ -18,7 +20,8 @@ const WA = "972542444505";
 const FULL = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 const MON = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
 const DOW = "אבגדהוש";
-type Ev = { s: number; e: number; k: string; id: string; times?: string[] };
+type Slot = { time: string; free: number | null };
+type Ev = { s: number; e: number; k: string; id: string; times?: string[]; slots?: Slot[] };
 
 const isoOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 const monthBounds = (month: number) => {
@@ -102,23 +105,29 @@ export default function CourseCalendar({
   const today = T(clock.date || todayIso);
   const [dives, setDives] = useState<DiveDay[]>([]);
   const [divesSynced, setDivesSynced] = useState(false);
+  const [courseDays, setCourseDays] = useState<CourseDay[]>([]);
   const EV = useMemo<Ev[]>(() => {
     const seen = new Set<string>();
+    const courseSlots = new Map(courseDays.map(day => [day.k + "|" + day.date, day]));
     const courses = visibleCourseEvents(events, clock).flatMap(e => {
       const id = e.k + "|" + e.s;
       if (seen.has(id)) return [];
       seen.add(id);
-      return [{ s: T(e.s), e: T(e.e), k: e.k, id }];
+      const live = courseSlots.get(id);
+      const slots = live?.slots?.filter(slot => courseStartVisible({ k: e.k, s: e.s, startTime: slot.time }, clock));
+      const times = slots?.map(slot => slot.time);
+      return [{ s: T(e.s), e: T(e.e), k: e.k, id, times: times?.length ? times : undefined, slots: slots?.length ? slots : undefined }];
     });
     const diveEvents = visibleDiveDays(dives, clock).flatMap(d => {
       const id = d.activity + "|" + d.date;
       if (seen.has(id)) return [];
       seen.add(id);
-      const times = Array.from(new Set(d.times));
-      return [{ s: T(d.date), e: T(d.date) + DAY, k: d.activity, id, times }];
+      const slots = d.slots?.length ? d.slots : Array.from(new Set(d.times)).map(time => ({ time, free: null }));
+      const times = slots.map(slot => slot.time);
+      return [{ s: T(d.date), e: T(d.date) + DAY, k: d.activity, id, times, slots }];
     });
     return [...courses, ...diveEvents].sort((a, b) => a.s - b.s || a.k.localeCompare(b.k));
-  }, [events, dives, clock.date, clock.time]);
+  }, [events, dives, courseDays, clock.date, clock.time]);
   const cats = CAL_CATS;
   const m0 = useMemo(() => {
     const d = new Date(today);
@@ -194,6 +203,7 @@ export default function CourseCalendar({
     const start = from < clock.date ? clock.date : from;
     if (start > to) {
       setDives([]);
+      setCourseDays([]);
       return;
     }
     let cancelled = false;
@@ -209,6 +219,15 @@ export default function CourseCalendar({
           setDives([]);
           setDivesSynced(false);
         }
+      });
+    fetch("/api/deepsiam/calendar-courses?from=" + start + "&to=" + to)
+      .then(res => res.json())
+      .then((data: { ok?: boolean; days?: CourseDay[] }) => {
+        if (cancelled) return;
+        setCourseDays(Array.isArray(data.days) ? data.days : []);
+      })
+      .catch(() => {
+        if (!cancelled) setCourseDays([]);
       });
     return () => {
       cancelled = true;
@@ -396,19 +415,43 @@ export default function CourseCalendar({
     </div>
   );
 
+  const slotChips = (slots: Slot[] | undefined, times: string[] | undefined) => {
+    const list = slots?.length ? slots : (times ?? []).map(time => ({ time, free: null }));
+    if (!list.length) return null;
+    return (
+      <span className="ddc-slots">
+        {list.map(slot => {
+          const label = remainingSpotsLabel(slot.free);
+          const tone = remainingSpotsTone(slot.free);
+          return (
+            <span key={slot.time} className={"ddc-slot" + (tone ? " " + tone : "")}>
+              <b>{slot.time}</b>
+              {label ? <em>{label}</em> : null}
+            </span>
+          );
+        })}
+      </span>
+    );
+  };
+
   const courseRow = (v: Ev, withChev: boolean) => {
     const c = metaOf(v.k);
     return (
-      <button key={v.id} type="button" className="ddc-row" data-id={v.id} onClick={() => openSel(v.id)}>
-        <img decoding="async" src={c.img} alt="" loading="lazy" />
-        <span className="t">
-          <b>{c.t}</b>
-          <small>{v.times?.length ? v.times.join(" · ") : rng(v)}</small>
-          {c.p ? <em>החל מ-{c.p}</em> : null}
-        </span>
-        <span className="bar" style={{ background: CAT_COLOR[c.c] }} />
-        {withChev ? <Chev /> : null}
-      </button>
+      <div key={v.id} className="ddc-card">
+        <button type="button" className="ddc-row" data-id={v.id} onClick={() => openSel(v.id)}>
+          <img decoding="async" src={c.img} alt={c.t} loading="lazy" />
+          <span className="t">
+            <b>{c.t}</b>
+            {v.slots?.length || v.times?.length ? slotChips(v.slots, v.times) : <small>{rng(v)}</small>}
+            {c.p ? <em>החל מ-{c.p} · לזכאי הנחה</em> : null}
+          </span>
+          <span className="bar" style={{ background: CAT_COLOR[c.c] }} />
+          {withChev ? <Chev /> : null}
+        </button>
+        <a className="ddc-card-buy" href={c.buy}>
+          לרכישה
+        </a>
+      </div>
     );
   };
 
@@ -623,16 +666,14 @@ export default function CourseCalendar({
                     <button type="button" className="ddc-x" aria-label="סגירה" ref={closeRef} onClick={closeSel}>
                       <CloseIco />
                     </button>
-                    <div className="ddc-dr-t">
-                      {drawerShowsCategory(selMeta) ? (
-                        <span className="ddc-tag" style={{ background: CAT_COLOR[selMeta.c] }}>
-                          {CAT_NAME[selMeta.c]}
-                        </span>
-                      ) : null}
-                      <h3 id="ddc-course-title">{selMeta.t}</h3>
-                    </div>
                   </div>
                   <div className="ddc-dr-b">
+                    {drawerShowsCategory(selMeta) ? (
+                      <span className="ddc-tag" style={{ background: CAT_COLOR[selMeta.c] }}>
+                        {CAT_NAME[selMeta.c]}
+                      </span>
+                    ) : null}
+                    <h3 id="ddc-course-title">{selMeta.t}</h3>
                     <div className={"ddc-se" + (oneDay ? " one" : "")}>
                       {oneDay ? (
                         <div>
@@ -654,11 +695,18 @@ export default function CourseCalendar({
                         </>
                       )}
                     </div>
-                    {selected.times?.length ? (
+                    {selected.slots?.length || selected.times?.length ? (
                       <div className="ddc-hours" aria-label="שעות פנויות">
-                        {selected.times.map(time => (
-                          <span key={time}>{time}</span>
-                        ))}
+                        {(selected.slots?.length ? selected.slots : (selected.times ?? []).map(time => ({ time, free: null }))).map(slot => {
+                          const label = remainingSpotsLabel(slot.free);
+                          const tone = remainingSpotsTone(slot.free);
+                          return (
+                            <span key={slot.time} className={"ddc-slot" + (tone ? " " + tone : "")}>
+                              <b>{slot.time}</b>
+                              {label ? <em>{label}</em> : null}
+                            </span>
+                          );
+                        })}
                       </div>
                     ) : null}
                     {selMeta.d ? <p className="ddc-desc">{selMeta.d}</p> : null}

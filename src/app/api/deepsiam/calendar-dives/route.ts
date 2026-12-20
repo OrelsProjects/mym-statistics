@@ -5,7 +5,7 @@ import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 /** Public read-only dive availability for /deepsiam/calendar. */
 export async function GET(req: NextRequest) {

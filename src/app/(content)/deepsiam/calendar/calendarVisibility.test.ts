@@ -54,7 +54,21 @@ test("a dive disappears for today once every slot has passed", () => {
     ],
     clock,
   );
-  assert.deepEqual(days, [{ activity: "guided", date: "2026-12-20", times: ["15:30"] }]);
+  assert.deepEqual(days, [{ activity: "guided", date: "2026-12-20", times: ["15:30"], slots: [{ time: "15:30", free: null }] }]);
+});
+
+test("visible dive days keep the live remaining-spots count on each upcoming slot", () => {
+  const clock = clockAt("2026-12-20", "11:10");
+  const days = visibleDiveDays(
+    [{
+      activity: "intro",
+      date: "2026-12-21",
+      times: ["10:45", "13:45"],
+      slots: [{ time: "10:45", free: 1 }, { time: "13:45", free: 2 }],
+    }],
+    clock,
+  );
+  assert.deepEqual(days[0].slots, [{ time: "10:45", free: 1 }, { time: "13:45", free: 2 }]);
 });
 
 test("כוכב 1 and כוכב 1+2 hide on today's start date from 10:00 Israel time", () => {

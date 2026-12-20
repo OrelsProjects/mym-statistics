@@ -29,14 +29,24 @@ test("loads open times for the three public dive products", async () => {
     }
     const body = String(init?.body ?? "");
     assert.equal(isReadOnlyBookingBody(body), true);
-    const date = new URLSearchParams(body).get("Date");
+    const params = new URLSearchParams(body);
+    const date = params.get("Date");
+    const time = params.get("Time") || "";
+    if (date === "2026-12-20") {
+      return new Response(JSON.stringify({
+        Result: `<input id="RequestedDate" value="${date}"/><div id="RequestedTime_wrapper"><input id="RequestedTime" value="09:00"/><span class="OButton OBSelected" data-value="09:00">09:00</span></div>`,
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    const selected = time || "11:00";
     return new Response(JSON.stringify({
-      Result: `<input id="RequestedDate" value="${date}"/><div id="RequestedTime_wrapper"><span class="OButton" data-value="11:00">11:00</span><span class="OButton OBDisabled" data-value="13:00">13:00</span></div>`,
+      Result: `<input id="RequestedDate" value="${date}"/><span class="ResSpaceLeft">מקומות נותרו: 4</span><div id="RequestedTime_wrapper"><input id="RequestedTime" value="${selected}"/><span class="OButton OBSelected" data-value="11:00">11:00</span><span class="OButton OBDisabled" data-value="13:00">13:00</span></div>`,
     }), { status: 200, headers: { "content-type": "application/json" } });
   };
   const data = await loadDiveAvailability("2026-12-20", "2026-12-21", new Date("2026-12-20T08:00:00Z"), fetchImpl);
   assert.equal(data.synced, true);
   assert.equal(data.days.length, 6);
   assert.deepEqual(data.days.find(d => d.activity === "intro" && d.date === "2026-12-20")?.times, ["09:00"]);
+  assert.deepEqual(data.days.find(d => d.activity === "intro" && d.date === "2026-12-20")?.slots, [{ time: "09:00", free: null }]);
   assert.deepEqual(data.days.find(d => d.activity === "guided" && d.date === "2026-12-21")?.times, ["11:00"]);
+  assert.deepEqual(data.days.find(d => d.activity === "guided" && d.date === "2026-12-21")?.slots, [{ time: "11:00", free: 4 }]);
 });
