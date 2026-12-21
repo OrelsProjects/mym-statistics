@@ -250,6 +250,9 @@
   gap: 8px;
   padding: 0 14px 12px;
 }
+.ea-product-foot [data-testid="agent-profit-banner"] {
+  margin-inline: auto;
+}
 .ea-detail {
   overflow: hidden;
   background: #fff;
