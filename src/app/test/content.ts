@@ -62,7 +62,7 @@ function resolve(picks: Pick[], removed: ReadonlySet<string>): Feature[] {
 export const desertFeatures = (removed: ReadonlySet<string>) => resolve(DESERT, removed);
 export const shoreFeatures = (removed: ReadonlySet<string>) => resolve(SHORE, removed);
 
-const STAY_ANCHORS = ["paradise-1", "family-rakefet", "garden-suite", "golf-residence-8"];
+const STAY_ANCHORS = ["hatmarim-13", "family-rakefet", "garden-suite", "golf-residence-8"];
 
 export function featuredStays() {
   const all = [...suites(), ...extraPrivateStays()];

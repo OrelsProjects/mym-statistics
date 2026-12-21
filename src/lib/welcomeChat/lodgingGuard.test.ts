@@ -41,6 +41,8 @@ test("scope detection", () => {
   assert.equal(lodgingScope("יש מקום בלינת צוללים?"), "divers");
   assert.equal(lodgingScope("איזה לינה פנויה?"), "generic");
   assert.equal(lodgingScope("יש זמינות בסנטרל פארק?"), null);
+  assert.equal(lodgingScope("יש מקום בפרדייז?"), null);
+  assert.equal(lodgingScope("יש מקום בהתמרים?"), "other");
 });
 
 test("safe Rakefet answer never claims availability or totals", () => {

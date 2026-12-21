@@ -181,8 +181,8 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
 
         <section className="band alt" id="private-apartments">
           <div className="wrap">
-            <h2>סוויטות על החוף ודירות נופש באילת</h2>
-            <p>סוויטות פרדייז על חוף אלמוג, ודירות נופש בהתמרים, בגולף רזידנס ובאבני החושן. כפתור ההזמנה פותח את מערכת ההזמנות של היחידות האלה.</p>
+            <h2>דירות נופש באילת</h2>
+            <p>דירות נופש בהתמרים, בגולף רזידנס ובאבני החושן. כפתור ההזמנה פותח את מערכת ההזמנות של היחידות האלה.</p>
             <div className="stays">
               {extra.map(stay => <StayArticle key={stay.id} stay={stay} bookLabel="הזמן עכשיו" />)}
             </div>
