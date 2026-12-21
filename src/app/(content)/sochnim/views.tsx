@@ -123,8 +123,8 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
           <span className="ea-product-ph" />
         )}
         <div className="ea-product-body">
-          <h3 className="line-clamp-3 break-words">{p.name}</h3>
-          {p.short && <p className="line-clamp-3 break-words">{p.short}</p>}
+          <h3 className="line-clamp-3 break-words">{p.seo?.h1 ?? p.name}</h3>
+          {(p.seo?.intro?.[0]?.text || p.short) && <p className="line-clamp-3 break-words">{p.seo?.intro?.[0]?.text ?? p.short}</p>}
         </div>
       </Link>
       <div className="ea-product-foot">
@@ -196,8 +196,9 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
   const specs = p.specs ?? p.dt?.specs ?? [];
   const qa = p.qa ?? p.dt?.qa ?? [];
   const map = p.map ?? p.dt?.map ?? null;
-  const main = p.content.length ? p.content : p.about ? [{ t: "p", text: p.about } as Block] : [];
-  const extra = p.dt?.content ?? [];
+  const rewritten = p.seo?.intro?.length ? p.seo.intro : null;
+  const main = rewritten ? [] : p.content.length ? p.content : p.about ? [{ t: "p", text: p.about } as Block] : [];
+  const extra = rewritten ? [] : p.dt?.content ?? [];
   const sources = [
     { href: p.source, label: p.origin === "deeptours" ? "deeptours.co.il" : "sochnim.net" },
     ...(p.dt ? [{ href: p.dt.source, label: "deeptours.co.il" }] : []),
@@ -220,9 +221,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
               <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" tone="sand" />
             </div>
           </div>
-          {p.seo?.intro?.length ? (
-            <div className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.seo.intro.map((b, i) => <p key={i}>{b.text}</p>)}</div>
-          ) : p.short ? (
+          {!rewritten && p.short ? (
             <p className="text-sm font-semibold leading-relaxed text-[#64748B]">{p.short}</p>
           ) : null}
           {specs.length > 0 && (
@@ -237,6 +236,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
           )}
         </div>
       </section>
+      {rewritten && <section className={card}><ContentBlocks blocks={rewritten} /></section>}
       {main.length > 0 && <section className={card}><ContentBlocks blocks={main} /></section>}
       {extra.length > 0 && <section className={card}><ContentBlocks blocks={extra} /></section>}
       {qa.length > 0 && (
@@ -323,7 +323,7 @@ export function InfoView({ i, standalone, base }: { i: InfoPage; standalone?: bo
         </p>
       )}
       {i.seo?.intro?.length ? <section className={card}><ContentBlocks blocks={i.seo.intro} base={base} /></section> : null}
-      {i.content.length > 0 && <section className={card}><ContentBlocks blocks={i.content} base={base} /></section>}
+      {!i.seo?.intro?.length && i.content.length > 0 && <section className={card}><ContentBlocks blocks={i.content} base={base} /></section>}
       {i.source ? (
         <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
           המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />
@@ -361,10 +361,9 @@ export function CategoryView({ c, title, base, removed }: { c: Category; title: 
       )}
       {c.seo?.intro?.length ? (
         <section className="ea-note"><ContentBlocks blocks={c.seo.intro} base={base} /></section>
-      ) : null}
-      {c.intro && c.intro.length > 0 && (
+      ) : c.intro && c.intro.length > 0 ? (
         <section className="ea-note"><ContentBlocks blocks={c.intro} base={base} /></section>
-      )}
+      ) : null}
       {c.iframe && (
         <section className="ea-note flex flex-col items-center gap-3 text-center">
           <p className="text-sm font-semibold text-[#64748B]">ההזמנה ב{title} נעשית במערכת הזמנות חיצונית באתר המקורי.</p>

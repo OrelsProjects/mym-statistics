@@ -196,7 +196,7 @@ export const promotedOf = (path: string) => CATALOG.promoted.find(p => p.path ==
 const HOME_ORDER = [
   "/sochnim/marine-activity", // אטרקציות ימיות
   "/sochnim/desert-trips", // אטרקציות מדבר
-  "/sochnim/beach-events-and-parties", // מסיבות וארועי חוף
+  "/sochnim/beach-events-and-parties", // מסיבות ואירועי חוף
   "/sochnim/food-and-beverage", // מזומ"ש
   "/sochnim/accommodation-in-eilat", // לינה
   "/sochnim/workshops", // סדנאות ופעילויות
@@ -291,7 +291,7 @@ export function crumbs(path: string): { path: string; title: string }[] {
 }
 
 export const searchIndex = () => [
-  ...PRODUCTS.map(p => ({ id: p.id, name: p.name, short: p.short ?? "", path: p.path, price: p.price ?? p.priceLevel ?? null, thumb: p.thumb, cat: titleOf(p.categories?.[0] ?? "") })),
+  ...PRODUCTS.map(p => ({ id: p.id, name: p.seo?.h1 ?? p.name, short: p.seo?.intro?.[0]?.text ?? p.short ?? "", path: p.path, price: p.price ?? p.priceLevel ?? null, thumb: p.thumb, cat: titleOf(p.categories?.[0] ?? "") })),
   ...INFO.map(i => ({ id: i.id, name: i.title, short: "", path: i.path, price: null as string | null, thumb: i.images[0] ?? null, cat: "מידע ומסלולים בים ובהרים" })),
 ];
 export type SearchItem = ReturnType<typeof searchIndex>[number];

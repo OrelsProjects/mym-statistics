@@ -15,7 +15,7 @@
   {
    "path": "/sochnim/desert-trips",
    "title": "אטרקציות מדבר",
-   "text": "אטקציות באילת עם חוויות מדבר בצורה שלא היכרתם.",
+   "text": "אטרקציות באילת עם חוויות מדבר בצורה שלא היכרתם.",
    "image": "/sochnim/img/3f50b397d9abdd.webp"
   },
   {
@@ -26,7 +26,7 @@
   },
   {
    "path": "/sochnim/beach-events-and-parties",
-   "title": "מסיבות וארועי חוף",
+   "title": "מסיבות ואירועי חוף",
    "text": "",
    "image": "/sochnim/img/0fbd80e131114b.webp"
   },
@@ -253,7 +253,7 @@
   "/sochnim/beach-events-and-parties": {
    "path": "/sochnim/beach-events-and-parties",
    "source": "https://sochnim.net/he/beach-events-and-parties/",
-   "title": "מסיבות וארועי חוף",
+   "title": "מסיבות ואירועי חוף",
    "subs": [
     {
      "title": "חוף קיסוס",
@@ -747,7 +747,7 @@
    "categories": [
     "/sochnim/beach-events-and-parties/kisuski/kisos3"
    ],
-   "short": "כולל: בר משקאות קלים, מוגזים, דיאט, בירה מקומית מהחבית גולסדטאר, הייניקן, יין אדום, לבן, מתקן מים קרים ונשנושי בר (בייגלה, זיתים ונאצ'וס) די ג'יי + ..",
+   "short": "כולל: בר משקאות קלים, מוגזים, דיאט, בירה מקומית מהחבית גולדסטאר, הייניקן, יין אדום, לבן, מתקן מים קרים ונשנושי בר (בייגלה, זיתים ונאצ'וס) די ג'יי + ..",
    "images": [
     "/sochnim/img/05aa335f2abf99.webp"
    ],
@@ -1185,7 +1185,7 @@
   },
   "3427": {
    "id": "3427",
-   "name": "שובר כוס בירה הייניקן",
+   "name": "שובר כוס בירה הייניקן – 40 ש״ח",
    "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem14104624713427.html",
    "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem14104624713427",
    "price": "₪40.00",
@@ -1311,7 +1311,7 @@
   },
   "3425": {
    "id": "3425",
-   "name": "שובר כוס בירה גולדסטאר",
+   "name": "שובר כוס בירה גולדסטאר – 35 ש״ח",
    "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem3847735893425.html",
    "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem3847735893425",
    "price": "₪35.00",
@@ -1347,7 +1347,7 @@
   },
   "3428": {
    "id": "3428",
-   "name": "שובר כוס בירה הייניקן",
+   "name": "שובר כוס בירה הייניקן – 45 ש״ח",
    "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem4326461353428.html",
    "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem4326461353428",
    "price": "₪45.00",
@@ -1401,7 +1401,7 @@
   },
   "3426": {
    "id": "3426",
-   "name": "שובר כוס בירה גולדסטאר",
+   "name": "שובר כוס בירה גולדסטאר – 42 ש״ח",
    "source": "https://sochnim.net/he/beach-events-and-parties/kisuski/kisusextra/PricelistItem9441942503426.html",
    "path": "/sochnim/beach-events-and-parties/kisuski/kisusextra/PricelistItem9441942503426",
    "price": "₪42.00",
