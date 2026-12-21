@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../_db/db";
 import Logger from "../../../../loggerServer";
 import { requireMessagesAccess } from "../../_utils/requireMessagesAccess";
-import { isIconCode } from "../../../../lib/messageIconCode";
+import { isWebsiteIconCode } from "../../../../lib/messageIconCode";
 
 export const dynamic = "force-dynamic";
 
@@ -39,10 +39,10 @@ export async function POST(req: NextRequest) {
     const copy = await prisma.message.create({
       data: {
         title: message.title,
-        shortTitle: isIconCode(message.shortTitle) ? "" : message.shortTitle,
+        shortTitle: isWebsiteIconCode(message.shortTitle) ? "" : message.shortTitle,
         iconCode:
           message.iconCode ??
-          (isIconCode(message.shortTitle) ? message.shortTitle : null),
+          (isWebsiteIconCode(message.shortTitle) ? message.shortTitle : null),
         body: message.body,
         position: nextPos,
         isActive: true,

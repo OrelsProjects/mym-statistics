@@ -7,6 +7,7 @@ import {
   getTopicSlug,
 } from "@/app/(content)/icons/iconBank";
 import { TopicIconDisc } from "@/components/ui/topicIcon";
+import { CUSTOM_IMAGE_ICONS } from "@/lib/customMessageIcons";
 
 export function IconPicker({
   onSelect,
@@ -33,6 +34,31 @@ export function IconPicker({
         </button>
       </div>
       <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-4">
+        <section>
+          <h2 className="text-sm font-semibold mb-2">תמונות הודעה</h2>
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            {CUSTOM_IMAGE_ICONS.map(icon => (
+              <button
+                key={icon.code}
+                type="button"
+                className="flex flex-col items-center text-center min-w-0 rounded-xl p-1.5 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => onSelect(icon.code)}
+                aria-label={icon.pickLabel}
+              >
+                <TopicIconDisc
+                  imageSrc={icon.src}
+                  hue={icon.hue}
+                  size={56}
+                  iconSize={46}
+                  label={icon.pickLabel}
+                />
+                <span className="mt-1 text-[11px] font-semibold leading-tight">
+                  {icon.pickLabel}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
         {ICON_BANK_TOPICS.map(topic => {
           const slug = getTopicSlug(topic);
           const hue = getTopicHue(topic);

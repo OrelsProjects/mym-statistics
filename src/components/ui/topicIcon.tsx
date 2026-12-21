@@ -78,6 +78,7 @@ function OneLineCaption({ text, color }: { text: string; color: string }) {
 
 export function TopicIconDisc({
   iconName,
+  imageSrc,
   hue,
   size = 56,
   iconSize,
@@ -87,7 +88,8 @@ export function TopicIconDisc({
   fill = false,
   shape = "circle",
 }: {
-  iconName: string;
+  iconName?: string;
+  imageSrc?: string;
   hue: TopicHue;
   size?: number;
   iconSize?: number;
@@ -97,11 +99,24 @@ export function TopicIconDisc({
   fill?: boolean;
   shape?: "circle" | "squircle";
 }) {
-  const Icon = getLucideIcon(iconName);
-  if (!Icon) return null;
+  const Icon = iconName ? getLucideIcon(iconName) : undefined;
+  if (!imageSrc && !Icon) return null;
+  const imageGlyph = Boolean(imageSrc);
   const glyph =
-    iconSize ?? (fill ? undefined : Math.round(size * (caption ? 0.34 : 0.5)));
+    iconSize ??
+    (fill
+      ? undefined
+      : Math.round(
+          size * (caption ? (imageGlyph ? 0.72 : 0.34) : imageGlyph ? 0.82 : 0.5),
+        ));
   const isSquircle = shape === "squircle";
+  const fillGlyphClass = imageGlyph
+    ? caption
+      ? "w-[78%] h-[62%] max-w-[4.25rem] max-h-[4.25rem]"
+      : "w-[78%] h-[78%]"
+    : caption
+      ? "w-[34%] h-[34%] max-w-8 max-h-8"
+      : "w-1/2 h-1/2";
 
   return (
     <span
@@ -123,18 +138,39 @@ export function TopicIconDisc({
       aria-label={label}
       role={label ? "img" : undefined}
     >
-      <Icon
-        width={glyph}
-        height={glyph}
-        strokeWidth={TOPIC_ICON_STROKE_WIDTH}
-        fill="none"
-        className={cn(
-          "overflow-visible shrink-0",
-          fill && !iconSize && (caption ? "w-[34%] h-[34%] max-w-8 max-h-8" : "w-1/2 h-1/2"),
-        )}
-        color={hue.glyph}
-        aria-hidden
-      />
+      {imageSrc ? (
+        // Transparent photo sits on the pastel disc with no inner box or frame.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageSrc}
+          alt=""
+          width={glyph}
+          height={glyph}
+          loading="lazy"
+          decoding="async"
+          className={cn(
+            "object-contain shrink-0 bg-transparent",
+            fill && !iconSize && fillGlyphClass,
+          )}
+          style={{
+            filter: "drop-shadow(0 1px 1.5px rgba(15,23,42,0.18))",
+          }}
+          aria-hidden
+        />
+      ) : Icon ? (
+        <Icon
+          width={glyph}
+          height={glyph}
+          strokeWidth={TOPIC_ICON_STROKE_WIDTH}
+          fill="none"
+          className={cn(
+            "overflow-visible shrink-0",
+            fill && !iconSize && fillGlyphClass,
+          )}
+          color={hue.glyph}
+          aria-hidden
+        />
+      ) : null}
       {caption ? <OneLineCaption text={caption} color={hue.glyph} /> : null}
     </span>
   );

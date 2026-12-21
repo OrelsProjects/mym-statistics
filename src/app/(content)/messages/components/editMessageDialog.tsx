@@ -1,7 +1,10 @@
 import { FoldersDropdown } from "@/app/(content)/messages/components/foldersDropdown";
 import { IconPicker } from "@/app/(content)/messages/components/iconPicker";
-import { resolveIconSelection } from "@/app/(content)/icons/iconBank";
-import { isIconCode, messageIconValue } from "@/lib/messageIconCode";
+import { isWebsiteIconCode } from "@/lib/messageIconCode";
+import {
+  resolveMessageDisplayIcon,
+  resolvedMessageIconCode,
+} from "@/lib/customMessageIcons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -69,7 +72,7 @@ export const EditMessageComponent = ({
       title: message?.title || "",
       // The website icon lives in iconCode; shortTitle stays the app's emoji/text.
       shortTitle: message?.shortTitle || "",
-      iconCode: (message && messageIconValue(message)) || "",
+      iconCode: (message && resolvedMessageIconCode(message)) || "",
       body: message?.body || "",
       folderId: folder?.id || "",
       position: message?.position || 0,
@@ -85,8 +88,8 @@ export const EditMessageComponent = ({
         return;
       }
       const { oldFolderId, ...messageNoOldFolderId } = values;
-      // Never send an icon: code as shortTitle.
-      if (isIconCode(messageNoOldFolderId.shortTitle)) {
+      // Never send an icon: or img: code as shortTitle.
+      if (isWebsiteIconCode(messageNoOldFolderId.shortTitle)) {
         messageNoOldFolderId.shortTitle = "";
       }
       if (isEdit && message) {
@@ -101,13 +104,17 @@ export const EditMessageComponent = ({
     },
   });
 
-  const selectedIcon = resolveIconSelection(formik.values.iconCode);
+  // Preview the form's chosen icon id. Title defaults are applied when the
+  // dialog opens, via resolvedMessageIconCode, so a later lucide pick stays visible.
+  const selectedIcon = resolveMessageDisplayIcon({
+    iconCode: formik.values.iconCode,
+  });
 
   useEffect(() => {
     formik.setValues({
       title: message?.title || "",
       shortTitle: message?.shortTitle || "",
-      iconCode: (message && messageIconValue(message)) || "",
+      iconCode: (message && resolvedMessageIconCode(message)) || "",
       body: message?.body || "",
       position: message?.position || 0,
       folderId: folder?.id || "",
@@ -120,8 +127,10 @@ export const EditMessageComponent = ({
     if (!open) setPickerOpen(false);
   }, [open]);
 
-  const shortTitlePreview = selectedIcon
-    ? selectedIcon.topic.pickLabel
+  const shortTitlePreview = formik.values.iconCode
+    ? selectedIcon.kind === "image"
+      ? selectedIcon.icon.pickLabel
+      : selectedIcon.pickLabel
     : "בחרו אייקון";
 
   return (
@@ -176,14 +185,24 @@ export const EditMessageComponent = ({
               aria-haspopup="dialog"
               aria-expanded={pickerOpen}
             >
-              {selectedIcon ? (
-                <TopicIconDisc
-                  iconName={selectedIcon.iconName}
-                  hue={selectedIcon.hue}
-                  size={32}
-                  iconSize={16}
-                  label={selectedIcon.topic.pickLabel}
-                />
+              {formik.values.iconCode ? (
+                selectedIcon.kind === "image" ? (
+                  <TopicIconDisc
+                    imageSrc={selectedIcon.icon.src}
+                    hue={selectedIcon.icon.hue}
+                    size={32}
+                    iconSize={26}
+                    label={selectedIcon.icon.pickLabel}
+                  />
+                ) : (
+                  <TopicIconDisc
+                    iconName={selectedIcon.iconName}
+                    hue={selectedIcon.hue}
+                    size={32}
+                    iconSize={16}
+                    label={selectedIcon.pickLabel}
+                  />
+                )
               ) : (
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-input text-xs text-muted-foreground">
                   +
