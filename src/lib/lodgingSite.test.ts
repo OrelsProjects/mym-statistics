@@ -50,7 +50,7 @@ describe("eilat lodging site", () => {
     assert.equal(JSON.stringify(ld).includes("\"price\""), false);
     const business = graph[0] as unknown as { containsPlace: unknown[]; telephone: string };
     assert.equal(business.telephone, "+972-54-244-4505");
-    assert.equal(business.containsPlace.length, 21);
+    assert.equal(business.containsPlace.length, 18);
     const park = centralParkStays();
     assert.equal(park.length, 5);
     for (const stay of park) {
@@ -62,11 +62,11 @@ describe("eilat lodging site", () => {
 });
 
 describe("extra private lodging from Deep Siam", () => {
-  it("lists the 10 units missing from the lodging page with the shared booking frame", async () => {
+  it("lists the 7 units missing from the lodging page with the shared booking frame", async () => {
     const { extraPrivateStays, PRIVATE_LODGING_BOOKING_URL } = await import("./lodgingSite");
     const extra = extraPrivateStays();
-    assert.equal(extra.length, 10);
-    assert.equal(new Set(extra.map(s => s.anchor)).size, 10);
+    assert.equal(extra.length, 7);
+    assert.equal(new Set(extra.map(s => s.anchor)).size, 7);
     for (const stay of extra) {
       assert.equal(stay.buyHref, PRIVATE_LODGING_BOOKING_URL);
       assert.equal(stay.images.length, 5);
@@ -75,11 +75,21 @@ describe("extra private lodging from Deep Siam", () => {
   });
 });
 
-describe("paradise 4 and 5 removed", () => {
-  it("keeps paradise 1-3 and drops paradise 4 and 5", async () => {
-    const { extraPrivateStays } = await import("./lodgingSite");
-    const ids = extraPrivateStays().map(s => s.id);
-    for (const keep of ["paradise-1", "paradise-2", "paradise-3"]) assert.ok(ids.includes(keep));
-    for (const gone of ["paradise-4", "paradise-5"]) assert.equal(ids.includes(gone), false);
+describe("paradise suites removed", () => {
+  it("drops every paradise suite from eilat lodging", async () => {
+    const { extraPrivateStays, lodgingJsonLd, lodgingSearchHits } = await import("./lodgingSite");
+    const extra = extraPrivateStays();
+    const ids = extra.map(s => s.id);
+    assert.deepEqual(ids, [
+      "hatmarim-13",
+      "golf-residence-3",
+      "golf-residence-5",
+      "golf-residence-8",
+      "avnei-hahoshen-3",
+      "avnei-hahoshen-38-3",
+      "avnei-hahoshen-38-4",
+    ]);
+    const blob = JSON.stringify({ extra, ld: lodgingJsonLd(), search: lodgingSearchHits() });
+    assert.equal(/paradise|פרדייז/i.test(blob), false);
   });
 });
