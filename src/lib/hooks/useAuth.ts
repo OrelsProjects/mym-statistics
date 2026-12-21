@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { signIn, signOut as signOutAuth } from "next-auth/react";
+import { getSession, signIn, signOut as signOutAuth } from "next-auth/react";
+import { destinationForExistingSession } from "@/auth/loginDestination";
 import { useCallback, useState } from "react";
 import { clearUser, setError } from "../features/auth/authSlice";
 import { useAppDispatch } from "./redux";
@@ -14,6 +15,11 @@ const useAuth = () => {
   const signInWithGoogle = useCallback(async () => {
     try {
       setLoading(true);
+      const existing = destinationForExistingSession(await getSession());
+      if (existing) {
+        window.location.assign(existing);
+        return;
+      }
       await signIn("google");
     } catch (error: any) {
       if (error?.name === "UserAlreadyAuthenticatedException") {
@@ -30,6 +36,11 @@ const useAuth = () => {
   const signInWithApple = useCallback(async () => {
     try {
       setLoading(true);
+      const existing = destinationForExistingSession(await getSession());
+      if (existing) {
+        window.location.assign(existing);
+        return;
+      }
       await signIn("apple");
     } catch (error: any) {
       if (error?.name === "UserAlreadyAuthenticatedException") {
