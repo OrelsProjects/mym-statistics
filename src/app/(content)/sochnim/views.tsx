@@ -127,9 +127,9 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
           {p.short && <p className="line-clamp-3 break-words">{p.short}</p>}
         </div>
       </Link>
-      <AgentProfitBanner itemId={p.id} catalogPrice={p.price} categories={p.categories} variant="card" />
       <div className="ea-product-foot">
         <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={levelOf(p)} variant="card" />
+        <AgentProfitBanner itemId={p.id} catalogPrice={p.price} categories={p.categories} variant="card" />
         <ShareButton token={p.shareToken} title={p.name} basePath="/s" tone="sand" />
       </div>
     </article>
@@ -212,8 +212,10 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
             <Link href="/lodging" className="text-sm font-extrabold underline" style={{ color: "#c2410c" }}>לאתר לינה באילת ולהזמנה</Link>
           )}
           <div className="flex flex-col gap-2">
-            <AgentProfitBanner itemId={p.id} catalogPrice={p.price} categories={p.categories} variant="detail" />
-            <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={level} variant="detail" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={level} variant="detail" />
+              <AgentProfitBanner itemId={p.id} catalogPrice={p.price} categories={p.categories} variant="detail" />
+            </div>
             <div className="self-end">
               <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" tone="sand" />
             </div>
