@@ -138,6 +138,18 @@ test("selectOpenDebtors hides the permanently ignored Deep Desert names and keep
     gross: "800",
     balance: "800.00",
   })}${row({
+    id: "705",
+    created: "18.12.2026",
+    name: 'בשביל תמר טיולים נופש בע"מ',
+    gross: "900",
+    balance: "900.00",
+  })}${row({
+    id: "706",
+    created: "18.12.2026",
+    name: "תמר כהן",
+    gross: "150",
+    balance: "150.00",
+  })}${row({
     id: "704",
     created: "17.12.2026",
     name: "נועה כהן",
@@ -147,12 +159,12 @@ test("selectOpenDebtors hides the permanently ignored Deep Desert names and keep
   const open = selectOpenDebtors(parseDebtorRowsHtml(html));
   assert.deepEqual(
     open.map(debtor => debtor.customerName),
-    ["דנה לוי", "נועה כהן"],
+    ["דנה לוי", "תמר כהן", "נועה כהן"],
   );
   assert.deepEqual(summarizeDebtors(open), {
     debtors: open,
-    totalCount: 2,
-    totalOpenBalance: 1400,
+    totalCount: 3,
+    totalOpenBalance: 1550,
   });
 });
 
