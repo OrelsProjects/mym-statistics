@@ -41,11 +41,11 @@ export function AgentProfitBanner({
       aria-label={agentProfitLabel(pct)}
       className={
         detail
-          ? "inline-flex min-w-[5.75rem] shrink-0 flex-col items-center justify-center rounded-2xl bg-[#065f46] px-3.5 py-2 text-center shadow-[0_6px_16px_rgba(6,95,70,0.28)] ring-1 ring-[#047857]"
-          : "inline-flex min-w-[4.75rem] shrink-0 flex-col items-center justify-center rounded-2xl bg-[#065f46] px-2.5 py-1.5 text-center shadow-[0_4px_12px_rgba(6,95,70,0.24)] ring-1 ring-[#047857]"
+          ? "inline-flex min-w-[5.75rem] shrink-0 flex-col items-center justify-center rounded-2xl bg-[#5b21b6] px-3.5 py-2 text-center shadow-[0_6px_16px_rgba(91,33,182,0.28)] ring-1 ring-[#6d28d9]"
+          : "inline-flex min-w-[4.75rem] shrink-0 flex-col items-center justify-center rounded-2xl bg-[#5b21b6] px-2.5 py-1.5 text-center shadow-[0_4px_12px_rgba(91,33,182,0.24)] ring-1 ring-[#6d28d9]"
       }
     >
-      <span className={`font-extrabold leading-tight text-[#d1fae5] ${detail ? "text-xs" : "text-[10px]"}`}>סוכן מרוויח</span>
+      <span className={`font-extrabold leading-tight text-[#ede9fe] ${detail ? "text-xs" : "text-[10px]"}`}>סוכן מרוויח</span>
       <span className={`font-black tabular-nums leading-none text-white ${detail ? "mt-0.5 text-2xl" : "mt-0.5 text-xl"}`} dir="ltr">
         {pct}%
       </span>
