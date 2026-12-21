@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import seo from "./data/seo-overrides.json";
 import catalog from "./data/catalog.json";
 import merged from "./data/merged.json";
+
+const publicCreditFiles = [
+  "src/app/(content)/sochnim/pages.tsx",
+  "src/app/(content)/sochnim/views.tsx",
+  "src/app/ipad/ipadViews.tsx",
+];
+const publicCredits = ["התוכן הועתק מהדפים הפומביים של sochnim.net", "המקור באתר", "לפתיחה ב-sochnim.net", "מתוך אתר דיפ טורס"];
 
 const products = { ...catalog.products, ...merged.products };
 const banned = ["הסוכנים", "אטנלנטיס", "ארועי חוף", "פרטים ומחיר לצרכן בקטלוג", "תוספת שאפשר לצרף לאירוע או למסיבה בחוף קיסוס"];
@@ -39,5 +47,14 @@ describe("Eilat attractions SEO copy", () => {
     assert.equal(products.dt6141.name, "אטלנטיס");
     assert.equal(seo.products["3425"].h1.includes("35"), true);
     assert.equal(seo.products.dt6341.h1.includes("הרים"), true);
+  });
+
+  it("does not render sochnim.net or deeptours.co.il source credits on public attraction pages", () => {
+    for (const file of publicCreditFiles) {
+      const source = readFileSync(file, "utf8");
+      for (const phrase of publicCredits) assert.equal(source.includes(phrase), false, `${file}: ${phrase}`);
+    }
+    const deepsiam = readFileSync("src/app/(content)/deepsiam/pages.tsx", "utf8");
+    assert.equal(deepsiam.includes("התוכן הועתק מהדפים הפומביים של deepsiam.co.il"), true);
   });
 });

@@ -189,8 +189,8 @@ export function ContentBlocks({ blocks, base }: { blocks: Block[]; base?: string
 
 const card = "ea-note";
 
-/** Full product view; used inside the site and on the public share page (standalone: no internal links). */
-export function ProductDetail({ p, standalone }: { p: Product; standalone?: boolean }) {
+/** Full product view; used inside the site and on the public share page. */
+export function ProductDetail({ p }: { p: Product }) {
   const images = Array.from(new Set([...p.images, ...(p.dt?.images ?? [])])).slice(0, 12);
   const level = levelOf(p);
   const specs = p.specs ?? p.dt?.specs ?? [];
@@ -199,10 +199,6 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
   const rewritten = p.seo?.intro?.length ? p.seo.intro : null;
   const main = rewritten ? [] : p.content.length ? p.content : p.about ? [{ t: "p", text: p.about } as Block] : [];
   const extra = rewritten ? [] : p.dt?.content ?? [];
-  const sources = [
-    { href: p.source, label: p.origin === "deeptours" ? "deeptours.co.il" : "sochnim.net" },
-    ...(p.dt ? [{ href: p.dt.source, label: "deeptours.co.il" }] : []),
-  ].filter(s => !!s.href);
   return (
     <div className="flex flex-col gap-4">
       <Gallery images={images.length ? images : p.thumb ? [p.thumb] : []} alt={p.name} alts={galleryAlts(images.length ? images : p.thumb ? [p.thumb] : [], p.name)} />
@@ -267,12 +263,6 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
       <a href="https://wa.me/972542444505" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 text-base font-extrabold text-white shadow-[0_6px_18px_rgba(37,211,102,0.35)]">
         <MessageCircle className="h-5 w-5" /> WhatsApp
       </a>
-      {!standalone &&
-        sources.map(s => (
-          <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
-            המקור באתר {s.label} <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        ))}
     </div>
   );
 }
@@ -290,24 +280,17 @@ function InfoLink({ i, base }: { i: InfoPage; base?: string }) {
   );
 }
 
-export function InfoView({ i, standalone, base }: { i: InfoPage; standalone?: boolean; base?: string }) {
+export function InfoView({ i, base }: { i: InfoPage; base?: string }) {
   return (
     <div className="flex flex-col gap-4">
       {i.images.length > 0 && <Gallery images={i.images} alt={i.title} alts={galleryAlts(i.images, i.title)} />}
       <div className="flex justify-start">
         <ShareButton token={i.shareToken} title={i.title} basePath="/s" tone="sand" />
       </div>
-      {i.imageCredit && (
+      {i.imageCredit && i.imageCredit.kind !== "site" && (
         <p className="-mt-2 px-1 text-[11px] font-semibold text-[#94A3B8]">
           {i.imageCredit.kind === "ai" ? (
             "תמונה להמחשה (נוצרה ב-AI)"
-          ) : i.imageCredit.kind === "site" ? (
-            <>
-              תמונה:{" "}
-              <a href={i.imageCredit.source} target="_blank" rel="noopener noreferrer" className="underline">
-                מתוך אתר דיפ טורס
-              </a>
-            </>
           ) : (
             <>
               תמונה:{" "}
@@ -324,11 +307,6 @@ export function InfoView({ i, standalone, base }: { i: InfoPage; standalone?: bo
       )}
       {i.seo?.intro?.length ? <section className={card}><ContentBlocks blocks={i.seo.intro} base={base} /></section> : null}
       {!i.seo?.intro?.length && i.content.length > 0 && <section className={card}><ContentBlocks blocks={i.content} base={base} /></section>}
-      {i.source ? (
-        <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
-          המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />
-        </a>
-      ) : null}
     </div>
   );
 }
@@ -350,7 +328,7 @@ function InfoLists({ c, base }: { c: Category; base?: string }) {
   );
 }
 
-export function CategoryView({ c, title, base, removed }: { c: Category; title: string; base?: string; removed?: Set<string> }) {
+export function CategoryView({ c, base, removed }: { c: Category; base?: string; removed?: Set<string> }) {
   const subs = c.subs ?? [];
   return (
     <div className="flex flex-col gap-4">
@@ -364,14 +342,6 @@ export function CategoryView({ c, title, base, removed }: { c: Category; title: 
       ) : c.intro && c.intro.length > 0 ? (
         <section className="ea-note"><ContentBlocks blocks={c.intro} base={base} /></section>
       ) : null}
-      {c.iframe && (
-        <section className="ea-note flex flex-col items-center gap-3 text-center">
-          <p className="text-sm font-semibold text-[#64748B]">ההזמנה ב{title} נעשית במערכת הזמנות חיצונית באתר המקורי.</p>
-          <a href={c.source} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full bg-[#c2410c] px-4 py-2 text-sm font-extrabold text-white shadow-[0_6px_14px_rgba(194,65,12,0.28)]">
-            לפתיחה ב-sochnim.net <ExternalLink className="h-4 w-4" />
-          </a>
-        </section>
-      )}
       <ProductsGrid c={c} base={base} removed={removed} />
       <InfoLists c={c} base={base} />
       {!subs.length && !c.products.length && !c.iframe && !(c.intro && c.intro.length) && !(c.info ?? []).length && (

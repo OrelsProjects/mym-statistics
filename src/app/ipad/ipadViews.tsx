@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ChevronLeft, ExternalLink, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
+import { ChevronLeft, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
 import { CATALOG, CATALOG_SHARE_TOKEN, CONSUMER_PRICES_PATH, HOME_SEO, INFO_BY_ID, countProducts, coverOf, getCategory, getInfoByPath, getProductByPath, homeTiles, infoSeo, productsOf, promotedOf, searchIndex, titleOf, type Block, type Category, type InfoPage, type Product } from "@/app/(content)/sochnim/catalog";
 import { ConsumerPriceList } from "@/app/(content)/sochnim/consumerPrices";
 import { ContentBlocks, Crumbs, L, levelOf } from "@/app/(content)/sochnim/views";
@@ -157,7 +157,6 @@ export async function IpadHome({ base }: { base: string }) {
           return <Tile key={s.path} path={s.path} title={s.title} image={s.image} base={base} count={c ? countProducts(c) : undefined} />;
         })}
       </div>
-      <p className="pt-1 text-center text-xs font-semibold text-[#94A3B8]">התוכן הועתק מהדפים הפומביים של sochnim.net ({CATALOG.fetchedAt.split("-").reverse().join("/")}). ללא מחירי סוכן.</p>
     </Shell>
   );
 }
@@ -215,14 +214,6 @@ function CategoryPage({ c, title, base, removed }: { c: Category; title: string;
       )}
       {c.seo?.intro?.length ? <TextCard blocks={c.seo.intro} base={base} /> : null}
       {c.intro && c.intro.length > 0 && <TextCard blocks={c.intro} base={base} />}
-      {c.iframe && (
-        <section className={`${card} flex flex-col items-center gap-3 !py-8 text-center`}>
-          <p className="text-base font-semibold text-[#64748B]">ההזמנה ב{title} נעשית במערכת הזמנות חיצונית באתר המקורי.</p>
-          <a href={c.source} target="_blank" rel="noopener noreferrer" className="flex min-h-16 items-center gap-1.5 rounded-full bg-[#0F172A] px-5 text-base font-extrabold text-white">
-            לפתיחה ב-sochnim.net <ExternalLink className="h-4 w-4" />
-          </a>
-        </section>
-      )}
       {list.length > 0 && <div className={GRID_CARDS}>{list.map(p => <IpadProductCard key={p.id} p={p} base={base} />)}</div>}
       {info.length > 0 && <div className="grid grid-cols-[repeat(auto-fill,minmax(22rem,1fr))] gap-3">{info.map(i => <InfoCard key={i.id} i={i} base={base} />)}</div>}
       {pages.length > 0 && (
@@ -321,11 +312,6 @@ function InfoPage_({ i, base }: { i: InfoPage; base: string }) {
         </div>
       </section>
       {i.content.length > 0 && <TextCard blocks={i.content} base={base} />}
-      {i.source ? (
-        <a href={i.source} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center gap-1.5 text-xs font-bold text-[#94A3B8]">
-          המקור באתר deeptours.co.il <ExternalLink className="h-3.5 w-3.5" />
-        </a>
-      ) : null}
     </>
   );
 }

@@ -37,7 +37,6 @@ export async function HomeView({ base }: { base?: string }) {
         {secs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.image} text={s.text} base={base} variant="sand" />)}
       </div>
       <p className="text-center text-sm font-extrabold"><Link href="/lodging" className="underline" style={{ color: "#c2410c" }}>לינה באילת — אתר הלינה והזמנה</Link></p>
-      <p className="pt-1 text-center text-xs font-semibold text-[#94A3B8]">התוכן הועתק מהדפים הפומביים של sochnim.net ({CATALOG.fetchedAt.split("-").reverse().join("/")}). ללא מחירי סוכן.</p>
     </div>
   );
 }
@@ -54,7 +53,7 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
   const product = getProductByPath(path);
   if (product) {
     if (removed.has(product.id)) return null;
-    return wrap(<><Crumbs path={path} base={base} /><ProductDetail p={product} standalone={!!base} /></>);
+    return wrap(<><Crumbs path={path} base={base} /><ProductDetail p={product} /></>);
   }
   if (path === CONSUMER_PRICES_PATH) {
     const seo = infoSeo("consumer-prices");
@@ -75,7 +74,7 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const title = titleOf(path);
-  return wrap(<><SochnimHeader title={category.seo?.h1 ?? title} small homeHref={base ?? "/sochnim"} /><Crumbs path={path} base={base} /><CategoryView c={category} title={title} base={base} removed={removed} /></>);
+  return wrap(<><SochnimHeader title={category.seo?.h1 ?? title} small homeHref={base ?? "/sochnim"} /><Crumbs path={path} base={base} /><CategoryView c={category} base={base} removed={removed} /></>);
 }
 
 export function titleForPath(path: string) {
