@@ -36,7 +36,7 @@ export default function IconsPage() {
         >
           <h2 className="text-base font-semibold">אייקונים מותאמים</h2>
           <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-            איורי הודעות שמופיעים באותה מסגרת כמו שאר האייקונים. אפשר לבחור אותם בעריכת הודעה.
+            תמונות הודעה שמופיעות באותה מסגרת כמו שאר האייקונים. אפשר לבחור אותן בעריכת הודעה.
           </p>
           <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2">
             {CUSTOM_IMAGE_ICONS.map(icon => (
@@ -48,7 +48,7 @@ export default function IconsPage() {
                   imageSrc={icon.src}
                   hue={icon.hue}
                   size={64}
-                  iconSize={38}
+                  iconSize={50}
                   className="sm:!w-14 sm:!h-14"
                   label={icon.pickLabel}
                 />

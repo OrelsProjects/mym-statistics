@@ -191,7 +191,7 @@ export const EditMessageComponent = ({
                     imageSrc={selectedIcon.icon.src}
                     hue={selectedIcon.icon.hue}
                     size={32}
-                    iconSize={20}
+                    iconSize={26}
                     label={selectedIcon.icon.pickLabel}
                   />
                 ) : (

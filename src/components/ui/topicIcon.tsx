@@ -106,12 +106,14 @@ export function TopicIconDisc({
     iconSize ??
     (fill
       ? undefined
-      : Math.round(size * (caption ? (imageGlyph ? 0.46 : 0.34) : imageGlyph ? 0.62 : 0.5)));
+      : Math.round(
+          size * (caption ? (imageGlyph ? 0.72 : 0.34) : imageGlyph ? 0.82 : 0.5),
+        ));
   const isSquircle = shape === "squircle";
   const fillGlyphClass = imageGlyph
     ? caption
-      ? "w-[46%] h-[46%] max-w-10 max-h-10"
-      : "w-[62%] h-[62%]"
+      ? "w-[78%] h-[62%] max-w-[4.25rem] max-h-[4.25rem]"
+      : "w-[78%] h-[78%]"
     : caption
       ? "w-[34%] h-[34%] max-w-8 max-h-8"
       : "w-1/2 h-1/2";
@@ -137,7 +139,7 @@ export function TopicIconDisc({
       role={label ? "img" : undefined}
     >
       {imageSrc ? (
-        // Custom message illustrations sit in the same disc as lucide glyphs.
+        // Transparent photo sits on the pastel disc with no inner box or frame.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={imageSrc}
@@ -145,9 +147,12 @@ export function TopicIconDisc({
           width={glyph}
           height={glyph}
           className={cn(
-            "object-contain shrink-0",
+            "object-contain shrink-0 bg-transparent",
             fill && !iconSize && fillGlyphClass,
           )}
+          style={{
+            filter: "drop-shadow(0 1px 1.5px rgba(15,23,42,0.18))",
+          }}
           aria-hidden
         />
       ) : Icon ? (

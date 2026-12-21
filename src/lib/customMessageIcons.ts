@@ -33,7 +33,7 @@ export const CUSTOM_IMAGE_ICONS: CustomImageIcon[] = [
   {
     id: "two-gold-stars",
     code: "img:two-gold-stars",
-    src: "/icons/messages/two-gold-stars.svg",
+    src: "/icons/messages/two-gold-stars.png",
     label: "שני כוכבים בצבע זהב",
     pickLabel: "כוכב 1+2 זהב",
     hue: GOLD_HUE,
@@ -41,7 +41,7 @@ export const CUSTOM_IMAGE_ICONS: CustomImageIcon[] = [
   {
     id: "two-piggy-banks",
     code: "img:two-piggy-banks",
-    src: "/icons/messages/two-piggy-banks.svg",
+    src: "/icons/messages/two-piggy-banks.png",
     label: "שתי קופות חיסכון",
     pickLabel: "1+2 חיסכון",
     hue: PIGGY_HUE,

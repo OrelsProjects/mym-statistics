@@ -49,7 +49,7 @@ export function IconPicker({
                   imageSrc={icon.src}
                   hue={icon.hue}
                   size={56}
-                  iconSize={34}
+                  iconSize={46}
                   label={icon.pickLabel}
                 />
                 <span className="mt-1 text-[11px] font-semibold leading-tight">

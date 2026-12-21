@@ -19,6 +19,14 @@ test("custom image codes are website icon codes", () => {
   assert.equal(isWebsiteIconCode("icon:specialties:Star"), true);
   assert.equal(isWebsiteIconCode("⭐"), false);
   assert.equal(resolveCustomImageIcon("img:two-gold-stars")?.id, "two-gold-stars");
+  assert.equal(
+    resolveCustomImageIcon("img:two-gold-stars")?.src,
+    "/icons/messages/two-gold-stars.png",
+  );
+  assert.equal(
+    resolveCustomImageIcon("img:two-piggy-banks")?.src,
+    "/icons/messages/two-piggy-banks.png",
+  );
 });
 
 test("messageIconValue prefers img: icon_code and never needs short_title", () => {
