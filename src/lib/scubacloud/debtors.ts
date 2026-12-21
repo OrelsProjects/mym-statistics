@@ -34,6 +34,7 @@ import {
   tableHtmlFromRefresh,
   totalRecords,
 } from "./deepDesertInvoices";
+import { excludeHiddenDeepDesertOpenDebtors } from "./deepDesertOpenDebtExclusions";
 import { parseCmsNumber, stripTags } from "./parseSummary";
 import { withReceivablesSession } from "./receivablesLock";
 import type { DeepDesertDebtor } from "./types";
@@ -148,17 +149,19 @@ export function parseDebtorRowsHtml(html: string): ParsedDebtorRow[] {
 }
 
 export function selectOpenDebtors(rows: ParsedDebtorRow[]): DeepDesertDebtor[] {
-  return rows
-    .filter(row => !row.cancelled && !row.paid && (row.openBalance ?? 0) > 0)
-    .slice()
-    .sort((a, b) => b.sortKey - a.sortKey || b.id.localeCompare(a.id, "en", { numeric: true }))
-    .map(({ id, customerName, invoiceDate, amountToPay, invoiceNumber }) => ({
-      id,
-      customerName,
-      invoiceDate,
-      amountToPay,
-      invoiceNumber: invoiceNumber || null,
-    }));
+  return excludeHiddenDeepDesertOpenDebtors(
+    rows
+      .filter(row => !row.cancelled && !row.paid && (row.openBalance ?? 0) > 0)
+      .slice()
+      .sort((a, b) => b.sortKey - a.sortKey || b.id.localeCompare(a.id, "en", { numeric: true }))
+      .map(({ id, customerName, invoiceDate, amountToPay, invoiceNumber }) => ({
+        id,
+        customerName,
+        invoiceDate,
+        amountToPay,
+        invoiceNumber: invoiceNumber || null,
+      })),
+  );
 }
 
 export function summarizeDebtors(debtors: DeepDesertDebtor[]): DeepDesertDebtorsData {

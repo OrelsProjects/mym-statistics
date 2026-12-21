@@ -118,6 +118,44 @@ test("parseDebtorRowsHtml reads LoadMore rows that omit the header", () => {
   assert.equal(open[0].amountToPay, 3006);
 });
 
+test("selectOpenDebtors hides the permanently ignored Deep Desert names and keeps totals aligned", () => {
+  const html = `<table>${header}${row({
+    id: "701",
+    created: "20.12.2026",
+    name: "דנה לוי",
+    gross: "1000",
+    balance: "1000.00",
+  })}${row({
+    id: "702",
+    created: "19.12.2026",
+    name: "סיונוב ליאור שי",
+    gross: "2500",
+    balance: "2500.00",
+  })}${row({
+    id: "703",
+    created: "18.12.2026",
+    name: "בשביל תמר טיולים ונופש בע״מ",
+    gross: "800",
+    balance: "800.00",
+  })}${row({
+    id: "704",
+    created: "17.12.2026",
+    name: "נועה כהן",
+    gross: "400",
+    balance: "400.00",
+  })}</table>`;
+  const open = selectOpenDebtors(parseDebtorRowsHtml(html));
+  assert.deepEqual(
+    open.map(debtor => debtor.customerName),
+    ["דנה לוי", "נועה כהן"],
+  );
+  assert.deepEqual(summarizeDebtors(open), {
+    debtors: open,
+    totalCount: 2,
+    totalOpenBalance: 1400,
+  });
+});
+
 test("formatDebtorInvoiceDate keeps a clean day-first date", () => {
   assert.equal(formatDebtorInvoiceDate("20.12.2026 09:15"), "20.12.2026");
   assert.equal(formatDebtorInvoiceDate(""), "—");
