@@ -78,6 +78,7 @@ function OneLineCaption({ text, color }: { text: string; color: string }) {
 
 export function TopicIconDisc({
   iconName,
+  imageSrc,
   hue,
   size = 56,
   iconSize,
@@ -87,7 +88,8 @@ export function TopicIconDisc({
   fill = false,
   shape = "circle",
 }: {
-  iconName: string;
+  iconName?: string;
+  imageSrc?: string;
   hue: TopicHue;
   size?: number;
   iconSize?: number;
@@ -97,11 +99,22 @@ export function TopicIconDisc({
   fill?: boolean;
   shape?: "circle" | "squircle";
 }) {
-  const Icon = getLucideIcon(iconName);
-  if (!Icon) return null;
+  const Icon = iconName ? getLucideIcon(iconName) : undefined;
+  if (!imageSrc && !Icon) return null;
+  const imageGlyph = Boolean(imageSrc);
   const glyph =
-    iconSize ?? (fill ? undefined : Math.round(size * (caption ? 0.34 : 0.5)));
+    iconSize ??
+    (fill
+      ? undefined
+      : Math.round(size * (caption ? (imageGlyph ? 0.46 : 0.34) : imageGlyph ? 0.62 : 0.5)));
   const isSquircle = shape === "squircle";
+  const fillGlyphClass = imageGlyph
+    ? caption
+      ? "w-[46%] h-[46%] max-w-10 max-h-10"
+      : "w-[62%] h-[62%]"
+    : caption
+      ? "w-[34%] h-[34%] max-w-8 max-h-8"
+      : "w-1/2 h-1/2";
 
   return (
     <span
@@ -123,18 +136,34 @@ export function TopicIconDisc({
       aria-label={label}
       role={label ? "img" : undefined}
     >
-      <Icon
-        width={glyph}
-        height={glyph}
-        strokeWidth={TOPIC_ICON_STROKE_WIDTH}
-        fill="none"
-        className={cn(
-          "overflow-visible shrink-0",
-          fill && !iconSize && (caption ? "w-[34%] h-[34%] max-w-8 max-h-8" : "w-1/2 h-1/2"),
-        )}
-        color={hue.glyph}
-        aria-hidden
-      />
+      {imageSrc ? (
+        // Custom message illustrations sit in the same disc as lucide glyphs.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageSrc}
+          alt=""
+          width={glyph}
+          height={glyph}
+          className={cn(
+            "object-contain shrink-0",
+            fill && !iconSize && fillGlyphClass,
+          )}
+          aria-hidden
+        />
+      ) : Icon ? (
+        <Icon
+          width={glyph}
+          height={glyph}
+          strokeWidth={TOPIC_ICON_STROKE_WIDTH}
+          fill="none"
+          className={cn(
+            "overflow-visible shrink-0",
+            fill && !iconSize && fillGlyphClass,
+          )}
+          color={hue.glyph}
+          aria-hidden
+        />
+      ) : null}
       {caption ? <OneLineCaption text={caption} color={hue.glyph} /> : null}
     </span>
   );

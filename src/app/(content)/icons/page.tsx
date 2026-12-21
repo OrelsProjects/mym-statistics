@@ -1,6 +1,7 @@
 "use client";
 
 import { TopicIconDisc } from "@/components/ui/topicIcon";
+import { CUSTOM_IMAGE_ICONS } from "@/lib/customMessageIcons";
 import { LUCIDE_ICONS } from "./lucideIcons";
 import {
   ICON_BANK_COUNTS,
@@ -29,6 +30,41 @@ export default function IconsPage() {
       </p>
 
       <div className="mt-6 flex flex-col gap-4">
+        <section
+          id="custom-images"
+          className="rounded-2xl border border-border bg-card p-3 sm:p-4"
+        >
+          <h2 className="text-base font-semibold">אייקונים מותאמים</h2>
+          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+            איורי הודעות שמופיעים באותה מסגרת כמו שאר האייקונים. אפשר לבחור אותם בעריכת הודעה.
+          </p>
+          <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2">
+            {CUSTOM_IMAGE_ICONS.map(icon => (
+              <div
+                key={icon.code}
+                className="flex flex-col items-center text-center min-w-0"
+              >
+                <TopicIconDisc
+                  imageSrc={icon.src}
+                  hue={icon.hue}
+                  size={64}
+                  iconSize={38}
+                  className="sm:!w-14 sm:!h-14"
+                  label={icon.pickLabel}
+                />
+                <div className="mt-1.5 text-xs font-semibold leading-tight px-0.5">
+                  {icon.pickLabel}
+                </div>
+                <div
+                  className="text-[10px] text-muted-foreground leading-tight"
+                  dir="ltr"
+                >
+                  {icon.code}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
         {ICON_BANK_TOPICS.map(topic => (
           <section
             key={topic.name}

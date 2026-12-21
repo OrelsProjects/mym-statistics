@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="שני כוכבים בצבע זהב">
+  <defs>
+    <linearGradient id="goldStarFill" x1="8" y1="4" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8DC78"/>
+      <stop offset="0.42" stop-color="#E8B423"/>
+      <stop offset="1" stop-color="#C48A0E"/>
+    </linearGradient>
+    <linearGradient id="goldStarShine" x1="14" y1="8" x2="32" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6CC" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#F6D56B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Left star -->
+  <g transform="translate(-2.4 7.4) scale(0.9)">
+    <path
+      d="M32 4.4 38.05 20.1 54.9 20.9 41.7 31.35 46.15 47.7 32 38.45 17.85 47.7 22.3 31.35 9.1 20.9 25.95 20.1Z"
+      fill="url(#goldStarFill)"
+      stroke="#9A7208"
+      stroke-width="1.85"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M32 9.1 35.7 19.7 46.4 20.25"
+      fill="none"
+      stroke="url(#goldStarShine)"
+      stroke-width="1.7"
+      stroke-linecap="round"
+    />
+  </g>
+  <!-- Right star, in front -->
+  <g transform="translate(14.6 1.6) scale(0.96)">
+    <path
+      d="M32 4.4 38.05 20.1 54.9 20.9 41.7 31.35 46.15 47.7 32 38.45 17.85 47.7 22.3 31.35 9.1 20.9 25.95 20.1Z"
+      fill="url(#goldStarFill)"
+      stroke="#9A7208"
+      stroke-width="1.85"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M32 9.1 35.7 19.7 46.4 20.25"
+      fill="none"
+      stroke="url(#goldStarShine)"
+      stroke-width="1.7"
+      stroke-linecap="round"
+    />
+  </g>
+</svg>

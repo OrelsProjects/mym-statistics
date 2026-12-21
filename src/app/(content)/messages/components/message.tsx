@@ -1,9 +1,5 @@
 import LongPressDiv from "@/components/ui/longPressDiv";
-import { TopicIconDisc } from "@/components/ui/topicIcon";
-import {
-  getTilePastel,
-  resolveIconSelectionOrDefault,
-} from "@/app/(content)/icons/iconBank";
+import { MessageIconDisc } from "@/components/ui/messageIconDisc";
 import { messageIconValue } from "@/lib/messageIconCode";
 import { cn } from "@/lib/utils";
 import { Message } from "@prisma/client";
@@ -26,8 +22,6 @@ export const MessageComponent = ({
   onDoubleClick?: (message: Omit<Message, "createdAt">) => void;
   onOpenActions?: (message: Omit<Message, "createdAt">) => void;
 }) => {
-  const selected = resolveIconSelectionOrDefault(messageIconValue(message));
-
   return (
     <LongPressDiv
       className={cn(
@@ -40,13 +34,16 @@ export const MessageComponent = ({
         onLongPress && onLongPress(message);
       }}
     >
-      <TopicIconDisc
-        iconName={selected.iconName}
-        hue={getTilePastel(index)}
+      <MessageIconDisc
+        title={message.title}
+        iconCode={messageIconValue(message)}
+        shortTitle={message.shortTitle}
+        index={index}
         fill
         shape="squircle"
         caption={message.title}
         label={message.title}
+        useTilePastel
       />
       {onOpenActions && (
         <button

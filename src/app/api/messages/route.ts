@@ -4,7 +4,7 @@ import Logger from "../../../loggerServer";
 import { Message } from "@prisma/client";
 import { CreateMessage } from "../../../models/message";
 import { requireMessagesAccess } from "../_utils/requireMessagesAccess";
-import { isIconCode } from "../../../lib/messageIconCode";
+import { isWebsiteIconCode } from "../../../lib/messageIconCode";
 
 export async function GET(req: NextRequest): Promise<any> {
   const auth = await requireMessagesAccess();
@@ -53,9 +53,9 @@ export async function POST(req: NextRequest): Promise<any> {
     const newMessage = await prisma.message.create({
       data: {
         title: message.title,
-        // short_title is the Android app's emoji/text: never store an icon: code there.
+        // short_title is the Android app's emoji/text: never store a website icon code there.
         shortTitle:
-          typeof message.shortTitle === "string" && !isIconCode(message.shortTitle)
+          typeof message.shortTitle === "string" && !isWebsiteIconCode(message.shortTitle)
             ? message.shortTitle
             : "",
         iconCode: pickIconCode(message),
@@ -160,7 +160,7 @@ export async function PATCH(req: NextRequest): Promise<any> {
       ?.iconCode;
     if (typeof data.message?.shortTitle === "string") {
       const incoming = data.message.shortTitle;
-      if (isIconCode(incoming)) {
+      if (isWebsiteIconCode(incoming)) {
         // Older web clients sent the icon id as shortTitle. Keep it in icon_code only.
         if (typeof incomingIconCode !== "string") {
           messageUpdate.iconCode = incoming.trim();
@@ -212,12 +212,12 @@ export async function PATCH(req: NextRequest): Promise<any> {
   }
 }
 
-/** Icon id from a create payload: explicit iconCode, or a legacy icon: shortTitle. */
+/** Icon id from a create payload: explicit iconCode, or a legacy website icon shortTitle. */
 function pickIconCode(message: {
   shortTitle?: string;
   iconCode?: string | null;
 }): string {
-  if (isIconCode(message.iconCode)) return message.iconCode.trim();
-  if (isIconCode(message.shortTitle)) return message.shortTitle.trim();
+  if (isWebsiteIconCode(message.iconCode)) return message.iconCode.trim();
+  if (isWebsiteIconCode(message.shortTitle)) return message.shortTitle.trim();
   return "icon:unlinked-content:FileText";
 }
