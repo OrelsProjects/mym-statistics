@@ -824,8 +824,8 @@ function DateJump({ value, todayKey, onPick }: { value: string; todayKey: string
       if (!btn) return;
       const r = btn.getBoundingClientRect();
       const pad = 8;
-      // Phones keep a fixed rail on the physical right. Stay in the content column.
-      const rail = window.innerWidth < 1024 ? 88 : 0;
+      // Tablets keep a fixed rail on the physical right. Phones use the bottom footer.
+      const rail = window.innerWidth >= 768 && window.innerWidth < 1024 ? 88 : 0;
       const width = Math.min(320, window.innerWidth - rail - pad * 2);
       let left = r.right - width;
       left = Math.max(pad, Math.min(left, window.innerWidth - rail - pad - width));

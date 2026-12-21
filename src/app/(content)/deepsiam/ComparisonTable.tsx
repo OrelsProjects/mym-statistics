@@ -99,7 +99,7 @@ function InfoTip({ label, note }: { label: string; note: string }) {
           id={id}
           role="dialog"
           aria-label={`הסבר: ${label}`}
-          className="fixed inset-x-3 bottom-3 z-50 max-h-[70vh] overflow-y-auto rounded-2xl bg-white p-4 text-right text-sm font-semibold leading-relaxed text-[#334155] shadow-2xl ring-1 ring-[#E2E8F0] sm:inset-x-auto sm:left-1/2 sm:w-[32rem] sm:-translate-x-1/2"
+          className="fixed inset-x-3 bottom-3 z-[70] max-h-[70vh] overflow-y-auto rounded-2xl bg-white p-4 text-right text-sm font-semibold leading-relaxed text-[#334155] shadow-2xl ring-1 ring-[#E2E8F0] max-md:[.app-shell_&]:bottom-[calc(3.5rem+0.75rem+env(safe-area-inset-bottom))] sm:inset-x-auto sm:left-1/2 sm:w-[32rem] sm:-translate-x-1/2"
         >
           <div className="mb-2 flex items-start justify-between gap-2">
             <p className="text-base font-black text-[#0F172A]">{label}</p>

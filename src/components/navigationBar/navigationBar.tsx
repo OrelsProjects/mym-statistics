@@ -177,7 +177,8 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     </div>
   );
 
-  // Phones: a vertical bar fixed along the full height of the right side (RTL).
+  // Tablets (md–lg): a vertical bar fixed along the full height of the right side (RTL).
+  // Phones hide this rail and use MessagesPhoneFooter instead.
   const MobileItem = ({ item }: { item: NavigationBarItem }) => {
     const active = isItemActive(item);
     const alert = quotesAlert(item);
@@ -226,7 +227,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     <nav
       aria-label="ניווט"
       data-testid="mobile-side-nav"
-      className="fixed inset-y-0 right-0 z-[60] flex w-[5.5rem] flex-col gap-5 overflow-y-auto overscroll-contain border-l border-base-content/10 bg-base-200 px-1.5 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-[max(env(safe-area-inset-top),0.75rem)] select-none lg:hidden max-md:[.app-shell:has(.phone-footer-nav)_&]:!hidden"
+      className="fixed inset-y-0 right-0 z-[60] flex w-[5.5rem] flex-col gap-5 overflow-y-auto overscroll-contain border-l border-base-content/10 bg-base-200 px-1.5 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-[max(env(safe-area-inset-top),0.75rem)] select-none lg:hidden max-md:!hidden"
     >
       {items.map(item => (
         <MobileItem item={item} key={item.href} />
@@ -234,7 +235,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     </nav>
   );
 
-  // Phones on the messages, agents-site (/sochnim) and Deep Siam (/deepsiam) screens: the right-hand rail moves into this footer.
+  // Phones: the right-hand rail moves into this footer on every staff-shell screen.
   // Tablet (md) and desktop keep MobileNavigationBar / SideNavigationBar unchanged.
   const FooterItem = ({ item }: { item: NavigationBarItem }) => {
     const active = isItemActive(item);
@@ -285,7 +286,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
     <nav
       aria-label="ניווט"
       data-testid="messages-mobile-footer"
-      className="fixed inset-x-0 bottom-0 z-[60] hidden w-full flex-col border-t border-base-content/10 bg-base-200 pb-[env(safe-area-inset-bottom)] select-none max-md:[.app-shell:has(.phone-footer-nav)_&]:!flex"
+      className="fixed inset-x-0 bottom-0 z-[60] hidden w-full flex-col border-t border-base-content/10 bg-base-200 pb-[env(safe-area-inset-bottom)] select-none max-md:!flex"
     >
       <div className="flex h-14 w-full items-stretch">
         <button
