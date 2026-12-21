@@ -146,6 +146,8 @@ export function TopicIconDisc({
           alt=""
           width={glyph}
           height={glyph}
+          loading="lazy"
+          decoding="async"
           className={cn(
             "object-contain shrink-0 bg-transparent",
             fill && !iconSize && fillGlyphClass,

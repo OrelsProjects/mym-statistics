@@ -1,16 +1,22 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import {
+  CUSTOM_IMAGE_ICONS,
   resolveCustomImageIcon,
   resolveMessageDisplayIcon,
   resolvedMessageIconCode,
   titleDefaultCustomIcon,
 } from "./customMessageIcons";
+import { MESSAGE_PHOTO_TITLES } from "./messagePhotoRegistry";
 import {
   isCustomImageIconCode,
   isWebsiteIconCode,
   messageIconValue,
 } from "./messageIconCode";
+
+const PUBLIC_DIR = path.join(process.cwd(), "public");
 
 test("custom image codes are website icon codes", () => {
   assert.equal(isCustomImageIconCode("img:two-gold-stars"), true);
@@ -46,26 +52,49 @@ test("messageIconValue prefers img: icon_code and never needs short_title", () =
   );
 });
 
-test("1+2 gold titles default to two gold stars", () => {
-  for (const title of [
-    "כוכב 1+2 זהב",
-    "1+2 זהב",
-    "כוכב 1 + 2 זהב",
-    "  כוכב 1+2 זהב  ",
-  ]) {
-    assert.equal(titleDefaultCustomIcon(title)?.id, "two-gold-stars", title);
+test("the registry covers 73 photos and every mapped PNG exists in public", () => {
+  assert.equal(CUSTOM_IMAGE_ICONS.length, 73);
+  const ids = new Set(CUSTOM_IMAGE_ICONS.map(icon => icon.id));
+  assert.equal(ids.size, 73);
+  for (const icon of CUSTOM_IMAGE_ICONS) {
+    assert.equal(icon.code, `img:${icon.id}`);
+    assert.equal(icon.src, `/icons/messages/${icon.id}.png`);
+    assert.equal(
+      existsSync(path.join(PUBLIC_DIR, icon.src.slice(1))),
+      true,
+      icon.src,
+    );
   }
 });
 
-test("single gold star titles do not use the two-star icon", () => {
-  for (const title of ["כוכב 1 זהב", "1 זהב", "כוכב זהב", "כוכב 2 זהב"]) {
+test("every mapped message title resolves to its photo", () => {
+  assert.equal(MESSAGE_PHOTO_TITLES.length >= 89, true);
+  for (const [title, id] of MESSAGE_PHOTO_TITLES) {
+    assert.equal(titleDefaultCustomIcon(title)?.id, id, title);
+  }
+});
+
+test("title matching normalizes spacing, plus signs, and English case", () => {
+  assert.equal(titleDefaultCustomIcon("  1+2 זהב  ")?.id, "two-gold-stars");
+  assert.equal(titleDefaultCustomIcon("כוכב 1 + 2 זהב")?.id, "two-gold-stars");
+  assert.equal(titleDefaultCustomIcon("1 + 2 חיסכון")?.id, "two-piggy-banks");
+  assert.equal(titleDefaultCustomIcon("1+2 חסכון")?.id, "two-piggy-banks");
+  assert.equal(titleDefaultCustomIcon("cloud")?.id, "scubacloud-laptop");
+  assert.equal(titleDefaultCustomIcon("ScubaCloud")?.id, "scubacloud-laptop");
+  assert.equal(titleDefaultCustomIcon("sdi")?.id, "cert-search");
+  assert.equal(titleDefaultCustomIcon("סיימנו")?.id, "closed-night");
+  assert.equal(titleDefaultCustomIcon("משפחתי")?.id, "family-suite");
+});
+
+test("single gold star titles use the one-star photo", () => {
+  assert.equal(titleDefaultCustomIcon("כוכב 1 זהב")?.id, "one-gold-star");
+  assert.equal(titleDefaultCustomIcon("כוכב 1")?.id, "one-gold-star");
+  assert.equal(titleDefaultCustomIcon("כוכב 2")?.id, "two-silver-stars");
+});
+
+test("unmapped titles stay unmatched", () => {
+  for (const title of ["1 זהב", "כוכב זהב", "כוכב 2 זהב", "הודעה חדשה"]) {
     assert.equal(titleDefaultCustomIcon(title), null, title);
-  }
-});
-
-test("1+2 savings titles default to two piggy banks", () => {
-  for (const title of ["1+2 חיסכון", "כוכב 1+2 חיסכון", "1 + 2 חיסכון"]) {
-    assert.equal(titleDefaultCustomIcon(title)?.id, "two-piggy-banks", title);
   }
 });
 
@@ -86,6 +115,13 @@ test("legacy lucide icon_code still yields the title default custom image", () =
     }),
     "img:two-piggy-banks",
   );
+  assert.equal(
+    resolvedMessageIconCode({
+      title: "שנירקול",
+      iconCode: "icon:snorkel:Waves",
+    }),
+    "img:snorkel-set",
+  );
 });
 
 test("an explicit custom image pick wins over the title default", () => {
@@ -99,9 +135,9 @@ test("an explicit custom image pick wins over the title default", () => {
   }
 });
 
-test("unrelated titles keep their lucide icon", () => {
+test("unmapped titles keep their lucide icon", () => {
   const resolved = resolveMessageDisplayIcon({
-    title: "כוכב 1 זהב",
+    title: "הודעה חדשה",
     iconCode: "icon:specialties:Star",
   });
   assert.equal(resolved.kind, "lucide");

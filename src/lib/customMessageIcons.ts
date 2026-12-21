@@ -3,53 +3,20 @@ import {
   type TopicHue,
 } from "@/app/(content)/icons/iconBank";
 import { messageIconValue } from "@/lib/messageIconCode";
+import {
+  CUSTOM_IMAGE_ICONS,
+  MESSAGE_PHOTO_TITLES,
+  type CustomImageIcon,
+} from "@/lib/messagePhotoRegistry";
 
-export type CustomImageIcon = {
-  id: "two-gold-stars" | "two-piggy-banks";
-  code: `img:${"two-gold-stars" | "two-piggy-banks"}`;
-  src: string;
-  label: string;
-  pickLabel: string;
-  hue: TopicHue;
-};
-
-const GOLD_HUE: TopicHue = {
-  from: "#FEFCE8",
-  mid: "#FEF9C3",
-  to: "#FFFBEB",
-  accent: "#A16207",
-  glyph: "#A16207",
-};
-
-const PIGGY_HUE: TopicHue = {
-  from: "#FDF2F8",
-  mid: "#FCE7F3",
-  to: "#FFF1F2",
-  accent: "#BE185D",
-  glyph: "#BE185D",
-};
-
-export const CUSTOM_IMAGE_ICONS: CustomImageIcon[] = [
-  {
-    id: "two-gold-stars",
-    code: "img:two-gold-stars",
-    src: "/icons/messages/two-gold-stars.png",
-    label: "שני כוכבים בצבע זהב",
-    pickLabel: "כוכב 1+2 זהב",
-    hue: GOLD_HUE,
-  },
-  {
-    id: "two-piggy-banks",
-    code: "img:two-piggy-banks",
-    src: "/icons/messages/two-piggy-banks.png",
-    label: "שתי קופות חיסכון",
-    pickLabel: "1+2 חיסכון",
-    hue: PIGGY_HUE,
-  },
-];
+export type { CustomImageIcon };
+export { CUSTOM_IMAGE_ICONS };
 
 const CUSTOM_IMAGE_BY_CODE = new Map(
   CUSTOM_IMAGE_ICONS.map(icon => [icon.code, icon]),
+);
+const CUSTOM_IMAGE_BY_ID = new Map(
+  CUSTOM_IMAGE_ICONS.map(icon => [icon.id, icon]),
 );
 
 const CUSTOM_IMAGE_CODE_RE = /^img:[a-z0-9-]+$/;
@@ -65,35 +32,33 @@ export function resolveCustomImageIcon(
   return CUSTOM_IMAGE_BY_CODE.get(value.trim() as CustomImageIcon["code"]) ?? null;
 }
 
-function normalizeTitle(title: string): string {
+export function normalizeMessageTitle(title: string): string {
   return title
     .normalize("NFKC")
     .replace(/[＋﹢]/g, "+")
+    .replace(/[״""]/g, '"')
     .replace(/\s+/g, " ")
-    .trim();
+    .replace(/\s*\+\s*/g, "+")
+    .trim()
+    .toLowerCase();
 }
 
-function hasOnePlusTwo(title: string): boolean {
-  return /1\s*\+\s*2/.test(title);
-}
+const TITLE_TO_PHOTO_ID = new Map(
+  MESSAGE_PHOTO_TITLES.map(([title, id]) => [normalizeMessageTitle(title), id]),
+);
 
 /**
  * Title defaults for production messages whose DB icon_code is still a legacy
- * lucide id. Requires 1+2 so "כוכב 1 זהב" does not pick up the two-star art.
+ * lucide id. Matching is exact after normalization so "כוכב 1 זהב" stays the
+ * one-star photo and does not pick up the two-star art.
  */
 export function titleDefaultCustomIcon(
   title: string | null | undefined,
 ): CustomImageIcon | null {
   if (!title) return null;
-  const normalized = normalizeTitle(title);
-  if (!hasOnePlusTwo(normalized)) return null;
-  if (normalized.includes("חיסכון")) {
-    return CUSTOM_IMAGE_BY_CODE.get("img:two-piggy-banks") ?? null;
-  }
-  if (normalized.includes("זהב")) {
-    return CUSTOM_IMAGE_BY_CODE.get("img:two-gold-stars") ?? null;
-  }
-  return null;
+  const id = TITLE_TO_PHOTO_ID.get(normalizeMessageTitle(title));
+  if (!id) return null;
+  return CUSTOM_IMAGE_BY_ID.get(id) ?? null;
 }
 
 export type ResolvedMessageIcon =
@@ -106,8 +71,8 @@ export type ResolvedMessageIcon =
     };
 
 /**
- * Custom image codes win. Otherwise a matching 1+2 title uses the custom art
- * even when icon_code is still a legacy lucide value.
+ * An explicit custom photo code wins. Otherwise a mapped message title uses
+ * its photo even when icon_code is still a legacy lucide value.
  */
 export function resolveMessageDisplayIcon(message: {
   title?: string | null;

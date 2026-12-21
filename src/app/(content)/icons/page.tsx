@@ -34,9 +34,9 @@ export default function IconsPage() {
           id="custom-images"
           className="rounded-2xl border border-border bg-card p-3 sm:p-4"
         >
-          <h2 className="text-base font-semibold">אייקונים מותאמים</h2>
+          <h2 className="text-base font-semibold">תמונות הודעה</h2>
           <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-            תמונות הודעה שמופיעות באותה מסגרת כמו שאר האייקונים. אפשר לבחור אותן בעריכת הודעה.
+            תמונות תלת־ממד שקופות שמופיעות על רקע הפסטל של כרטיס ההודעה. אפשר לבחור אותן בעריכת הודעה.
           </p>
           <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2">
             {CUSTOM_IMAGE_ICONS.map(icon => (

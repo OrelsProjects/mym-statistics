@@ -35,7 +35,7 @@ export function IconPicker({
       </div>
       <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-4">
         <section>
-          <h2 className="text-sm font-semibold mb-2">אייקונים מותאמים</h2>
+          <h2 className="text-sm font-semibold mb-2">תמונות הודעה</h2>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
             {CUSTOM_IMAGE_ICONS.map(icon => (
               <button
