@@ -1,0 +1,29 @@
+import { ADMIN_HOME_PATH, AGENTS_CATALOG_PATH } from "../lib/rootDestination";
+
+export type SessionLike = {
+  user?: {
+    userId?: string | null;
+    email?: string | null;
+  } | null;
+} | null | undefined;
+
+/** True on the staff sign-in / sign-up screens. */
+export function isAuthPage(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  return (
+    pathname === "/login" ||
+    pathname.startsWith("/login/") ||
+    pathname === "/register" ||
+    pathname.startsWith("/register/")
+  );
+}
+
+/**
+ * Where an already signed-in visitor should go instead of seeing Google again.
+ * Staff (session with userId) return to /messages. Agent Google sessions return to the catalog.
+ * Anonymous visitors stay on the login form (`null`).
+ */
+export function destinationForExistingSession(session: SessionLike): string | null {
+  if (!session?.user) return null;
+  return session.user.userId ? ADMIN_HOME_PATH : AGENTS_CATALOG_PATH;
+}

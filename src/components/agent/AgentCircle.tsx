@@ -3,7 +3,8 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { signIn, signOut } from "next-auth/react";
+import { getSession, signIn, signOut } from "next-auth/react";
+import { destinationForExistingSession } from "@/auth/loginDestination";
 import { KeyRound, LayoutDashboard, LogIn, ShieldCheck } from "lucide-react";
 import { useAgentPrices } from "./AgentProductPrice";
 
@@ -166,8 +167,15 @@ function AdminLoginPrompt({ onClose, tone = "default" }: { onClose: () => void; 
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
   const go = () => {
-    document.cookie = "agent_login=1; path=/; max-age=900; SameSite=Lax";
-    void signIn("google", { callbackUrl: window.location.href });
+    void getSession().then(session => {
+      const existing = destinationForExistingSession(session);
+      if (existing) {
+        window.location.assign(existing);
+        return;
+      }
+      document.cookie = "agent_login=1; path=/; max-age=900; SameSite=Lax";
+      void signIn("google", { callbackUrl: window.location.href });
+    });
   };
   if (typeof document === "undefined") return null;
   return createPortal(

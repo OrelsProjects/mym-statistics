@@ -15,6 +15,8 @@ import { useSession } from "next-auth/react";
 import { useAppDispatch } from "../lib/hooks/redux";
 import { DefaultSession, SessionUser } from "next-auth";
 import { AppUser } from "@prisma/client";
+import { authRedirectFor } from "@/auth/authRedirect";
+import { isAuthPage } from "@/auth/loginDestination";
 
 export default function AuthProvider({
   children,
@@ -90,25 +92,20 @@ export default function AuthProvider({
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;
 
   useEffect(() => {
-    if (status === "loading" || isPublicShare || isMessagesGate) return;
-    if (status === "authenticated" && isAgentOnly) {
-      // agents never see the staff app: send them to the public agents' catalog
-      router.push("/c/uiMqxpklD6CyuyT6Hw6FAi_4");
-    } else if (status === "authenticated") {
-      if (
-        pathname.includes("login") ||
-        pathname.includes("register")
-      ) {
-        router.push("/messages");
-      }
-    } else {
-      if (!pathname.includes("login") && !pathname.includes("register")) {
-        router.push("/login");
-      }
-    }
-  }, [status]);
+    const to = authRedirectFor({
+      status,
+      pathname,
+      publicShare: isPublicShare,
+      messagesGate: isMessagesGate,
+      staff: status === "authenticated" && !!session?.user?.userId,
+    });
+    if (to) router.push(to);
+  }, [status, pathname, isPublicShare, isMessagesGate, session?.user?.userId, router]);
 
-  if ((status === "loading" || isAgentOnly) && !isPublicShare && !isMessagesGate) {
+  const redirectingSignedInFromAuthPage =
+    status === "authenticated" && !isAgentOnly && isAuthPage(pathname);
+
+  if ((status === "loading" || isAgentOnly || redirectingSignedInFromAuthPage) && !isPublicShare && !isMessagesGate) {
     return (
       <div className="w-screen h-screen flex items-center justify-center">
         <Loading className="w-20 h-20" />
