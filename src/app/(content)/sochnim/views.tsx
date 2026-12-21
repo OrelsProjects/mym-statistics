@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, ExternalLink, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
+import { AgentProfitBanner } from "@/components/agent/AgentProfitBanner";
 import Gallery from "./gallery";
 import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import { INFO_BY_ID, coverOf, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
@@ -126,6 +127,7 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
           {p.short && <p className="line-clamp-3 break-words">{p.short}</p>}
         </div>
       </Link>
+      <AgentProfitBanner itemId={p.id} catalogPrice={p.price} categories={p.categories} variant="card" />
       <div className="ea-product-foot">
         <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={levelOf(p)} variant="card" />
         <ShareButton token={p.shareToken} title={p.name} basePath="/s" tone="sand" />
@@ -210,6 +212,7 @@ export function ProductDetail({ p, standalone }: { p: Product; standalone?: bool
             <Link href="/lodging" className="text-sm font-extrabold underline" style={{ color: "#c2410c" }}>לאתר לינה באילת ולהזמנה</Link>
           )}
           <div className="flex flex-col gap-2">
+            <AgentProfitBanner itemId={p.id} catalogPrice={p.price} categories={p.categories} variant="detail" />
             <AgentProductPrice itemId={p.id} catalogPrice={p.price} level={level} variant="detail" />
             <div className="self-end">
               <ShareButton token={p.shareToken} title={p.name} basePath="/s" label="שיתוף המוצר" tone="sand" />
