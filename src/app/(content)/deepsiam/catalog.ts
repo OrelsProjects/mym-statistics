@@ -230,6 +230,13 @@ export const DEEPSIAM_CATALOG_TOKEN = CATALOG.catalogToken;
 /** Home tiles: the original home page's category strip — same order, names and images. */
 export const homeTiles = () => CATALOG.tiles.filter(t => getCategory(t.path) && !getCategory(t.path).missing);
 
+/**
+ * Tiles shown on /deepsiam. Lodging lives on /lodging; the diving-gear store is the homepage
+ * category /diving-equipment. The catalog, /deepsiam/equipment pages and /diving-equipment stay.
+ */
+const HIDDEN_DEEPSIAM_HOME_TILES = new Set(["/deepsiam/promotions", "/deepsiam/equipment"]);
+export const deepsiamHomeTiles = () => homeTiles().filter(tile => !HIDDEN_DEEPSIAM_HOME_TILES.has(tile.path));
+
 export function coverOf(c: Category): string | null {
   const first = productsOf(c)[0]?.thumb;
   if (first) return first;

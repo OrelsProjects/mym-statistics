@@ -1,5 +1,5 @@
 import React from "react";
-import { CATALOG, DEEPSIAM_CATALOG_TOKEN, HOME_SEO, PRIVATE_LODGING_IDS, ROOT, coverOf, getCategory, getProductByPath, homeTiles, searchIndex, titleOf } from "./catalog";
+import { CATALOG, DEEPSIAM_CATALOG_TOKEN, HOME_SEO, PRIVATE_LODGING_IDS, ROOT, coverOf, deepsiamHomeTiles, getCategory, getProductByPath, searchIndex, titleOf } from "./catalog";
 import { lodgingUnits } from "./lodgingUnits";
 import { shareTokenOfCategory } from "./categoryShare";
 import { CategoryTile, CategoryView, ContentBlocks, Crumbs, DeepSiamHeader, ProductDetail } from "./views";
@@ -10,11 +10,9 @@ import { ShareButton } from "../prices/priceViews";
 import DeepSiamConcept from "./DeepSiamConcept";
 
 /** Deep Siam home. `base` set = public copy (/c/<token>): links stay inside it. */
-const LODGING_TILE = "/deepsiam/promotions";
-
 export function HomeView({ base }: { base?: string }) {
   const moved = new Set<string>(Array.from(PRIVATE_LODGING_IDS).concat(lodgingUnits().map(unit => unit.id)));
-  const tiles = homeTiles().filter(tile => tile.path !== LODGING_TILE);
+  const tiles = deepsiamHomeTiles();
   const total = Object.keys(CATALOG.products).filter(id => !moved.has(id)).length;
   if (!base) {
     return (
