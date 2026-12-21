@@ -3,6 +3,11 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import AppleProvider from "next-auth/providers/apple";
 import { authorize, getSession, signIn } from "./authUtils";
+import {
+  STAFF_SESSION_MAX_AGE_SEC,
+  STAFF_SESSION_UPDATE_AGE_SEC,
+  staffSessionCookie,
+} from "./sessionConfig";
 
 export const authOptions: AuthOptions = {
   providers: [
@@ -12,6 +17,7 @@ export const authOptions: AuthOptions = {
       httpOptions: {
         timeout: 10000,
       },
+      // Leave Google authorization params unset so an already signed-in browser account can continue.
     }),
     AppleProvider({
       clientId: process.env.APPLE_ID as string,
@@ -49,7 +55,15 @@ export const authOptions: AuthOptions = {
     error: "/login",
   },
   session: {
-    strategy: "jwt", // This is the default value
+    strategy: "jwt",
+    maxAge: STAFF_SESSION_MAX_AGE_SEC,
+    updateAge: STAFF_SESSION_UPDATE_AGE_SEC,
+  },
+  jwt: {
+    maxAge: STAFF_SESSION_MAX_AGE_SEC,
+  },
+  cookies: {
+    sessionToken: staffSessionCookie(),
   },
   secret: process.env.NEXTAUTH_SECRET,
 };
