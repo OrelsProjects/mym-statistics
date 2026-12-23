@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   CATALOG,
+  CATALOG_SHARE_TOKEN,
   PRODUCTS,
   allCatalogPaths,
   getProductByPath,
@@ -14,7 +15,7 @@ import { agentsCanonical } from "@/lib/agentsSeo";
 import { ATTRACTIONS_PATH, attractionHref } from "@/lib/homePage";
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const TOKEN = "uiMqxpklD6CyuyT6Hw6FAi_4";
+const TOKEN = CATALOG_SHARE_TOKEN;
 const redirects = JSON.parse(readFileSync("src/app/(content)/sochnim/data/phase3-redirects.json", "utf8")) as {
   source: string;
   destination: string;
