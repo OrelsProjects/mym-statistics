@@ -31,12 +31,6 @@
    "image": "/sochnim/img/0fbd80e131114b.webp"
   },
   {
-   "path": "/sochnim/desert-and-sea-packages/holyday-offers",
-   "title": "מבצעי חופשה",
-   "text": "",
-   "image": "/sochnim/img/1fd42a93d8e2ce.webp"
-  },
-  {
    "path": "/sochnim/workshops",
    "title": "סדנאות ופעילויות",
    "text": "",
@@ -66,7 +60,7 @@
   },
   {
    "path": "/sochnim/desert-and-sea-packages",
-   "title": "מבצעי חופשה"
+   "title": "חבילות ים ומדבר"
   },
   {
    "path": "/sochnim/accommodation-in-eilat",
@@ -99,8 +93,8 @@
   },
   {
    "path": "/sochnim/desert-and-sea-packages",
-   "title": "מבצעי חופשה",
-   "sub": "EXTRA-MEMBERS"
+   "title": "חבילות ים ומדבר",
+   "sub": "חבילות ים ומדבר"
   },
   {
    "path": "/sochnim/accommodation-in-eilat",
@@ -184,29 +178,10 @@
      "title": "חבילות",
      "banner": "/sochnim/img/324eec976e957a.webp",
      "path": "/sochnim/desert-and-sea-packages/packages"
-    },
-    {
-     "title": "מבצעי חופשה",
-     "banner": "/sochnim/img/1fd42a93d8e2ce.webp",
-     "path": "/sochnim/desert-and-sea-packages/holyday-offers"
     }
    ],
    "iframe": null,
    "intro": [],
-   "products": []
-  },
-  "/sochnim/desert-and-sea-packages/holyday-offers": {
-   "path": "/sochnim/desert-and-sea-packages/holyday-offers",
-   "source": "https://sochnim.net/he/desert-and-sea-packages/holyday-offers/",
-   "title": "מבצעי חופשה",
-   "subs": [],
-   "iframe": null,
-   "intro": [
-    {
-     "t": "h",
-     "text": "מבצעי חופשה"
-    }
-   ],
    "products": []
   },
   "/sochnim/desert-and-sea-packages/packages": {

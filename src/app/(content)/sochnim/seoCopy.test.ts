@@ -107,4 +107,27 @@ describe("Eilat attractions SEO copy", () => {
     assert.equal(desertCopy.includes("תומקאר"), false);
     assert.equal(desertCopy.includes("טומקאר"), false);
   });
+
+  it("does not list מבצעי חופשה or מנהלות שטח in the attractions catalog", () => {
+    const holiday = "/sochnim/desert-and-sea-packages/holyday-offers";
+    const fieldOps = ["/sochnim/more/78", "/sochnim/more/79", "/sochnim/more/80", "/sochnim/more/81", "/sochnim/more/82", "/sochnim/more/83", "/sochnim/more/95"];
+    assert.equal(holiday in catalog.categories, false);
+    assert.equal((catalog.categories["/sochnim/desert-and-sea-packages"].subs ?? []).some(sub => sub.path === holiday || sub.title === "מבצעי חופשה"), false);
+    assert.equal(catalog.promoted.some(item => item.path === holiday || item.title === "מבצעי חופשה"), false);
+    assert.equal(catalog.nav.some(item => item.title === "מבצעי חופשה"), false);
+    assert.equal(catalog.footer.some(item => item.title === "מבצעי חופשה"), false);
+    for (const path of fieldOps) {
+      assert.equal(merged.newCats.some(cat => cat.path === path), false, path);
+      assert.equal(path in seo.categories, false, path);
+    }
+    assert.equal(holiday in seo.categories, false);
+    const retired = ["dt6315", "dt6316", "dt6317", "dt6320", "dt6321", "dt6322", "dt6323", "dt6324", "dt6325", "dt6326", "dt6328", "dt6329", "dt6330", "dt6331", "dt6332", "dt6334", "dt6368", "dt6388"];
+    for (const id of retired) {
+      assert.equal(id in products, false, id);
+      assert.equal(id in seo.products, false, id);
+    }
+    const blob = JSON.stringify({ catalog, merged, seo });
+    assert.equal(blob.includes("מבצעי חופשה"), false);
+    assert.equal(blob.includes("מנהלות שטח"), false);
+  });
 });
