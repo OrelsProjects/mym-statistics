@@ -8,6 +8,7 @@ body:has(.lodge) {
 .lodge * { box-sizing: border-box; }
 .lodge * { margin: 0; padding: 0; }
 .lodge {
+  padding-bottom: 88px;
   --ink: #2c432c;
   --mute: #5c6b58;
   --line: #d5e0cc;

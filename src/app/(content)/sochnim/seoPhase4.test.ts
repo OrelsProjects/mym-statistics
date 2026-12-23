@@ -125,7 +125,7 @@ describe("Eilat attractions SEO phase 4", () => {
       assert.equal(phase3Destination(destination), null, destination);
     }
     const nextConfig = readFileSync("next.config.mjs", "utf8");
-    assert.equal(nextConfig.includes("phase3-redirects"), false);
+    assert.equal(nextConfig.includes("phase3-redirects.json"), true);
     const middleware = readFileSync("src/middleware.ts", "utf8");
     assert.match(middleware, /phase3Destination/);
   });

@@ -1,6 +1,13 @@
 import Link from "next/link";
-import { getCategory, homeTiles, productsOf, type Category, type Product } from "./catalog";
+import { getCategory, homeTiles, isLodgingAttractionPath, productsOf, type Category, type Product } from "./catalog";
 import { L } from "./views";
+
+const LODGING_PUBLIC: Record<string, string> = {
+  "/sochnim/couples-studio-rakefet": "/lodging#studio-rakefet",
+  "/sochnim/garden-suite": "/lodging#garden-suite",
+  "/sochnim/agas-suite-eilat": "/lodging#agas",
+  "/sochnim/sea-view-family-suite": "/lodging#family-rakefet",
+};
 
 /**
  * Public consumer price list. Reads only the price already shown on the public catalog card
@@ -26,7 +33,7 @@ function collect(c: Category, removed: Set<string>, seen: Set<string>, out: Prod
 
 export function ConsumerPriceList({ base, removed }: { base?: string; removed: Set<string> }) {
   const seen = new Set<string>();
-  const sections = homeTiles().map(tile => {
+  const sections = homeTiles().filter(tile => !isLodgingAttractionPath(tile.path)).map(tile => {
     const c = getCategory(tile.path);
     const items: Product[] = [];
     if (c) collect(c, removed, seen, items);
@@ -44,7 +51,7 @@ export function ConsumerPriceList({ base, removed }: { base?: string; removed: S
           <ul className="flex flex-col gap-2">
             {s.items.map(p => (
               <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3.5 py-3 ring-1 ring-[rgba(194,90,20,0.28)]">
-                <Link href={L(p.path, base)} className="min-w-0 flex-1 break-words text-sm font-extrabold leading-snug text-[#7c2d12]">{p.name}</Link>
+                <Link href={LODGING_PUBLIC[p.path] ?? L(p.path, base)} className="min-w-0 flex-1 break-words text-sm font-extrabold leading-snug text-[#7c2d12]">{p.name}</Link>
                 <span dir="ltr" className="shrink-0 text-sm font-black tabular-nums text-[#9a3412]">{p.price}</span>
               </li>
             ))}

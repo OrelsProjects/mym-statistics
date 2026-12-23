@@ -1,6 +1,9 @@
 import { readFileSync } from "fs";
 
-const deeptoursRedirects = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/redirects.json", import.meta.url), "utf8"));
+const deeptoursRedirectsRaw = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/redirects.json", import.meta.url), "utf8"));
+const phase3Redirects = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/phase3-redirects.json", import.meta.url), "utf8"));
+const cleanSlugs = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/clean-slugs.json", import.meta.url), "utf8"));
+const phase3BySource = new Map(phase3Redirects.map(row => [row.source, row.destination]));
 // Follows LODGING_BOOKING_ENABLED in src/app/(content)/deepsiam/lodgingReference.ts. Flip that one constant to bring the module back.
 const lodgingBookingEnabled = /export const LODGING_BOOKING_ENABLED = true\b/.test(
   readFileSync(new URL("./src/app/(content)/deepsiam/lodgingReference.ts", import.meta.url), "utf8"),
@@ -165,16 +168,56 @@ const nextConfig = {
         statusCode: 301,
       })),
     ];
-    // PricelistItem URLs -> descriptive slugs. statusCode 301 (not Next's default 308).
-    const pricelistRedirects = Object.entries(pricelistSlugs).flatMap(([from, to]) => {
+    // PricelistItem URLs -> final clean public slugs in one hop. statusCode 301 (not Next's default 308).
+    // next.config redirects run before middleware, so these must already be the canonical destination.
+    const lodgingClean = {
+      "/sochnim/couples-studio-rakefet": "/lodging#studio-rakefet",
+      "/sochnim/garden-suite": "/lodging#garden-suite",
+      "/sochnim/agas-suite-eilat": "/lodging#agas",
+      "/sochnim/sea-view-family-suite": "/lodging#family-rakefet",
+    };
+    const finalCatalogPath = path => cleanSlugs[path] ?? path;
+    const publicFromCatalog = path => {
+      const next = finalCatalogPath(path);
+      if (lodgingClean[next]) return lodgingClean[next];
+      if (next === "/sochnim") return publicCatalog;
+      return `${publicCatalog}${next.replace(/^\/sochnim/, "")}`;
+    };
+    const staffFromCatalog = path => {
+      const next = finalCatalogPath(path);
+      return lodgingClean[next] ?? next;
+    };
+    const ipadFromCatalog = path => {
+      const dest = publicFromCatalog(path);
+      if (dest.startsWith("/lodging") || dest === publicCatalog) return dest;
+      return dest.replace(publicCatalog, ipadCatalog);
+    };
+    const pricelistRedirects = Object.entries(pricelistSlugs).flatMap(([from]) => {
       const relFrom = from.replace(/^\/sochnim/, "");
-      const relTo = to.replace(/^\/sochnim/, "");
       return [
-        { source: from, destination: to, statusCode: 301 },
-        { source: `${publicCatalog}${relFrom}`, destination: `${publicCatalog}${relTo}`, statusCode: 301 },
-        { source: `${ipadCatalog}${relFrom}`, destination: `${ipadCatalog}${relTo}`, statusCode: 301 },
+        { source: from, destination: staffFromCatalog(from), statusCode: 301 },
+        { source: `${publicCatalog}${relFrom}`, destination: publicFromCatalog(from), statusCode: 301 },
+        { source: `${ipadCatalog}${relFrom}`, destination: ipadFromCatalog(from), statusCode: 301 },
       ];
     });
+    const deeptoursRedirects = deeptoursRedirectsRaw.map(row => ({
+      source: row.source,
+      destination: phase3BySource.get(row.source) ?? row.destination,
+      statusCode: 301,
+    }));
+    const missingLegacyRedirects = [
+      ["/rentals", publicCatalog, "/sochnim"],
+      ["/schools", publicCatalog, "/sochnim"],
+      ["/workshops/WorkshopsBoutique", publicWorkshops, workshops],
+      ["/workshops/workshops-boutique", publicWorkshops, workshops],
+      ["/workshops/workshopfree-diving", publicWorkshops, workshops],
+      ["/workshops/freediving", publicWorkshops, workshops],
+    ].flatMap(([from, publicTo, staffTo]) => [
+      { source: `/c/uiMqxpklD6CyuyT6Hw6FAi_4${from}`, destination: publicTo, statusCode: 301 },
+      { source: `${publicCatalog}${from}`, destination: publicTo, statusCode: 301 },
+      { source: `/sochnim${from}`, destination: staffTo, statusCode: 301 },
+      { source: `${ipadCatalog}${from}`, destination: publicTo, statusCode: 301 },
+    ]);
     const lodgingSlugRedirects = [
       ["/deepsiam/promotions/jacobeilat/manual-signup", "/deepsiam/promotions/jacobeilat/divers-lodging-gold"],
       ["/deepsiam/promotions/jacobeilat/PricelistItem5998570392884", "/deepsiam/promotions/jacobeilat/divers-lodging-savings"],
@@ -206,11 +249,12 @@ const nextConfig = {
       // `/` is the public homepage in src/app/page.tsx (HTTP 200).
       // Do not add a static redirect for `/` here.
       ...retiredWorkshopSubs.flatMap(sub => [
-        { source: `${workshops}${sub}`, destination: workshops, permanent: false },
-        { source: `${publicWorkshops}${sub}`, destination: publicWorkshops, permanent: false },
+        { source: `${workshops}${sub}`, destination: workshops, statusCode: 301 },
+        { source: `${publicWorkshops}${sub}`, destination: publicWorkshops, statusCode: 301 },
       ]),
       ...retiredTomcarLegacyRedirects,
       ...retiredFieldOpsLegacyRedirects,
+      ...missingLegacyRedirects,
       ...deeptoursRedirects,
       ...pricelistRedirects,
       ...lodgingSlugRedirects,

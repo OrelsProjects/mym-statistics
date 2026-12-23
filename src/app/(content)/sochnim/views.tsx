@@ -6,6 +6,7 @@ import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
 import { AgentProfitBanner } from "@/components/agent/AgentProfitBanner";
 import Gallery from "./gallery";
 import { galleryAlts, imageAlt } from "@/lib/imageAlt";
+import { imageDims } from "@/lib/imageDims";
 import { INFO_BY_ID, coverOf, crumbs, getCategory, isEmptyAttractionCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
 import { productFaqs } from "./productFaqs";
 import "./entryBanners.css";
@@ -82,7 +83,7 @@ export function CategoryTile({ path, title, banner, base, variant = "plain" }: {
         <span className="cat-banner-body">
           <span className="cat-banner-plate">
             {img ? (
-              <img src={img} alt={imageAlt(img, title)} loading="lazy" />
+              <img src={img} alt={imageAlt(img, title)} width={imageDims(img)?.width} height={imageDims(img)?.height} loading="lazy" decoding="async" />
             ) : (
               <i />
             )}
@@ -107,7 +108,7 @@ export function CategoryTile({ path, title, banner, base, variant = "plain" }: {
       </span>
       <span className="cat-banner-body">
         <span className="cat-banner-plate">
-          {img ? <img src={img} alt={imageAlt(img, title)} loading="lazy" /> : <i />}
+          {img ? <img src={img} alt={imageAlt(img, title)} width={imageDims(img)?.width} height={imageDims(img)?.height} loading="lazy" decoding="async" /> : <i />}
         </span>
       </span>
     </Link>
@@ -119,12 +120,12 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
     <article className="ea-product">
       <Link href={L(p.path, base)} className="block">
         {p.thumb ? (
-          <img src={p.thumb} alt={imageAlt(p.thumb, p.name)} loading="lazy" />
+          <img src={p.thumb} alt={imageAlt(p.thumb, p.name)} width={imageDims(p.thumb)?.width} height={imageDims(p.thumb)?.height} loading="lazy" decoding="async" />
         ) : (
           <span className="ea-product-ph" />
         )}
         <div className="ea-product-body">
-          <h3 className="line-clamp-3 break-words">{p.seo?.h1 ?? p.name}</h3>
+          <h2 className="line-clamp-3 break-words">{p.seo?.h1 ?? p.name}</h2>
           {(p.seo?.intro?.[0]?.text || p.short) && <p className="line-clamp-3 break-words">{p.seo?.intro?.[0]?.text ?? p.short}</p>}
         </div>
       </Link>
@@ -286,7 +287,7 @@ function InfoLink({ i, base }: { i: InfoPage; base?: string }) {
   return (
     <div className="ea-hit">
       <Link href={L(i.path, base)} className="flex min-w-0 flex-1 items-center gap-3">
-        {i.images[0] ? <img src={i.images[0]} alt={imageAlt(i.images[0], i.title)} loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#fff1e4]" />}
+        {i.images[0] ? <img src={i.images[0]} alt={imageAlt(i.images[0], i.title)} width={imageDims(i.images[0])?.width ?? 56} height={imageDims(i.images[0])?.height ?? 56} loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#fff1e4]" />}
         <span className="min-w-0 flex-1 break-words text-sm font-extrabold text-[#7c2d12]">{i.title}</span>
         <ChevronLeft className="h-4 w-4 shrink-0 text-[#e2b48a]" />
       </Link>
@@ -335,7 +336,7 @@ function InfoLists({ c, base }: { c: Category; base?: string }) {
       {info.length > 0 && <div className="flex flex-col gap-2">{info.map(i => <InfoLink key={i.id} i={i} base={base} />)}</div>}
       {pages.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h2 className="px-1 pt-1 text-lg font-black text-[#7c2d12]">דיפ טורס – עוד מידע</h2>
+          <h2 className="px-1 pt-1 text-lg font-black text-[#7c2d12]">עוד מידע על אילת</h2>
           {pages.map(i => <InfoLink key={i.id} i={i} base={base} />)}
         </div>
       )}

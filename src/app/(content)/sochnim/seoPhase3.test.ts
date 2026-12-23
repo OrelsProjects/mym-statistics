@@ -79,6 +79,12 @@ describe("Eilat attractions SEO phase 3", () => {
       ["/eilat-attractions/dt/6246", "/eilat-attractions/red-canyon-hike"],
       [`/ipad/${TOKEN}/dt/6246`, `/ipad/${TOKEN}/red-canyon-hike`],
       ["/deeptours/item/6246", "/eilat-attractions/red-canyon-hike"],
+      ["/deeptours", "/eilat-attractions"],
+      [`/c/${TOKEN}/rentals`, "/eilat-attractions"],
+      [`/c/${TOKEN}/schools`, "/eilat-attractions"],
+      [`/c/${TOKEN}/workshops/WorkshopsBoutique`, "/eilat-attractions/workshops"],
+      [`/c/${TOKEN}/workshops/freediving`, "/eilat-attractions/workshops"],
+      ["/eilat-attractions/desert-trips/PricelistItem19546549393241", "/eilat-attractions/jeep-tour-timna-park"],
       [`/c/${TOKEN}/accommodation-in-eilat`, "/lodging"],
       [`/c/${TOKEN}/accommodation-in-eilat/garden-suite`, "/lodging#garden-suite"],
       ["/eilat-attractions/accommodation-in-eilat", "/lodging"],
@@ -101,7 +107,7 @@ describe("Eilat attractions SEO phase 3", () => {
     assert.ok(phase3RedirectCount() >= 1200, `middleware map ${phase3RedirectCount()}`);
     const nextConfigSource = readFileSync("next.config.mjs", "utf8");
     const middlewareSource = readFileSync("src/middleware.ts", "utf8");
-    assert.equal(nextConfigSource.includes("phase3Redirects"), false);
+    assert.equal(nextConfigSource.includes("phase3-redirects.json"), true);
     assert.match(middlewareSource, /phase3Destination/);
     assert.match(middlewareSource, /NextResponse\.redirect/);
     assert.match(middlewareSource, /301/);
