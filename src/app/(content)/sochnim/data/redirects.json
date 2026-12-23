@@ -201,13 +201,13 @@
  },
  {
   "source": "/deeptours/item/6346",
-  "destination": "/sochnim/dt/6346",
-  "permanent": false
+  "destination": "/sochnim/desert-trips",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6345",
-  "destination": "/sochnim/dt/6345",
-  "permanent": false
+  "destination": "/sochnim/desert-trips",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6344",

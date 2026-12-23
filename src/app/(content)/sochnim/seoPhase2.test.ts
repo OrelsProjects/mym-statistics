@@ -3,12 +3,17 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   CATALOG,
+  CATALOG_SHARE_TOKEN,
   INFO,
   PRODUCTS,
+  allCatalogPaths,
   crumbs,
   getCategory,
+  getProductByPath,
+  getProductByToken,
   indexableCatalogPaths,
   isEmptyAttractionCategory,
+  searchIndex,
   titleOf,
 } from "./catalog";
 import imageAlts from "./data/image-alts.json";
@@ -148,6 +153,56 @@ describe("Eilat attractions SEO phase 2", () => {
     assert.match(nextConfig, /holyday-offers/);
     assert.match(nextConfig, /kisusmeal/);
     assert.match(nextConfig, /statusCode: 301/);
+  });
+
+  it("retires Tomcar trips from catalog, search, sitemap, public pages, and iPad pages", async () => {
+    const retired = [
+      { id: "dt6346", dtId: "6346", path: "/sochnim/dt/6346", token: "rLSjHR-k6VY1C5a5Ab_W", title: "טיול תומקארים – 4 משתתפים" },
+      { id: "dt6345", dtId: "6345", path: "/sochnim/dt/6345", token: "HRvep4y5nOctyS86ki0u", title: "טיול תומקארים זוגי" },
+    ];
+    const names = PRODUCTS.map(p => `${p.name} ${p.seo?.h1 ?? ""}`);
+    for (const item of retired) {
+      assert.equal(PRODUCTS.some(p => p.id === item.id), false, item.id);
+      assert.equal(getProductByPath(item.path), undefined, item.path);
+      assert.equal(getProductByToken(item.token), undefined, item.token);
+      assert.equal(allCatalogPaths().includes(item.path), false, item.path);
+      assert.equal(indexableCatalogPaths().includes(item.path), false, item.path);
+      assert.equal(searchIndex().some(row => row.id === item.id || row.path === item.path), false, item.id);
+    }
+    for (const blob of names) {
+      assert.equal(/תומקאר|טומקאר|tomcar/i.test(blob), false, blob);
+    }
+    const desert = getCategory("/sochnim/desert-trips");
+    assert.ok(desert);
+    const desertNames = (desert?.products ?? []).map(id => CATALOG.products[id]?.name ?? "");
+    for (const name of desertNames) {
+      assert.equal(/תומקאר|טומקאר|tomcar/i.test(name), false, name);
+    }
+    const sitemap = await buildSitemap();
+    const urls = sitemap.map(e => e.url);
+    for (const item of retired) {
+      assert.equal(urls.includes(agentsCanonical(["dt", item.dtId])), false, item.path);
+      assert.equal(urls.some(url => url.includes(`/dt/${item.dtId}`)), false, item.dtId);
+    }
+    const nextConfig = readFileSync("next.config.mjs", "utf8");
+    const redirects = JSON.parse(readFileSync("src/app/(content)/sochnim/data/redirects.json", "utf8")) as {
+      source: string;
+      destination: string;
+      permanent: boolean;
+    }[];
+    assert.match(nextConfig, /retiredTomcarIds = \["6346", "6345"\]/);
+    assert.match(nextConfig, /source: `\/sochnim\/dt\/\$\{id\}`, destination: desertCategory, statusCode: 301/);
+    assert.match(nextConfig, /source: `\$\{publicCatalog\}\/dt\/\$\{id\}`, destination: `\$\{publicCatalog\}\/desert-trips`, statusCode: 301/);
+    assert.match(nextConfig, /source: `\$\{ipadCatalog\}\/dt\/\$\{id\}`, destination: `\$\{ipadCatalog\}\/desert-trips`, statusCode: 301/);
+    assert.match(nextConfig, /source: `\/deeptours\/item\/\$\{id\}`,\s*destination: desertCategory,\s*statusCode: 301/);
+    assert.match(nextConfig, /\.\.\.retiredTomcarLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
+    for (const item of retired) {
+      assert.equal(nextConfig.includes(item.token), true, item.token);
+      const legacy = redirects.find(row => row.source === `/deeptours/item/${item.dtId}`);
+      assert.equal(legacy?.destination, "/sochnim/desert-trips", item.dtId);
+      assert.equal(legacy?.permanent, true, item.dtId);
+    }
+    assert.match(nextConfig, /destination: `\$\{publicCatalog\}\/desert-trips`,\s*statusCode: 301/);
   });
 
   it("adds internal bookable links on all 26 info guides without external credit hosts", () => {

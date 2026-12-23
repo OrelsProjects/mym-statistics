@@ -84,4 +84,27 @@ describe("Eilat attractions SEO copy", () => {
       assert.equal(marineNames.includes(title), false, title);
     }
   });
+
+  it("does not list the retired Tomcar trips on desert-trips", () => {
+    const desertIds = [
+      ...(catalog.categories["/sochnim/desert-trips"].products ?? []),
+      ...(merged.adds["/sochnim/desert-trips"] ?? []),
+    ];
+    const retired = [
+      { id: "dt6346", title: "טיול תומקארים – 4 משתתפים בערבה הדרומית" },
+      { id: "dt6345", title: "טיול תומקארים זוגי בערבה הדרומית" },
+    ];
+    for (const item of retired) {
+      assert.equal(desertIds.includes(item.id), false, item.id);
+      assert.equal(item.id in products, false, item.id);
+      assert.equal(item.id in seo.products, false, item.id);
+    }
+    const desertNames = desertIds.map(id => products[id as keyof typeof products]?.name);
+    for (const title of ["טיול תומקארים – 4 משתתפים", "טיול תומקארים – 4 משתתפים בערבה הדרומית", "טיול תומקארים זוגי", "טיול תומקארים זוגי בערבה הדרומית"]) {
+      assert.equal(desertNames.includes(title), false, title);
+    }
+    const desertCopy = JSON.stringify(seo.categories["/sochnim/desert-trips"]);
+    assert.equal(desertCopy.includes("תומקאר"), false);
+    assert.equal(desertCopy.includes("טומקאר"), false);
+  });
 });
