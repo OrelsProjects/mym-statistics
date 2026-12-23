@@ -10,9 +10,22 @@ export const deepsiamCanonical = (path: string) => `${SITE_ORIGIN}${path.startsW
 /** Public attractions base path. Canonicals, sitemap, and share links use this instead of /c/<token>. */
 export const ATTRACTIONS_PUBLIC_PATH = "/eilat-attractions";
 
-/** Canonical (indexable) URL of an attractions page: /eilat-attractions[/slug...]. */
-export const agentsCanonical = (slug?: string[]) =>
-  `${SITE_ORIGIN}${ATTRACTIONS_PUBLIC_PATH}${slug && slug.length ? "/" + slug.join("/") : ""}`;
+const LODGING_PUBLIC = `${SITE_ORIGIN}/lodging`;
+const LODGING_SLUGS = new Set([
+  "accommodation-in-eilat",
+  "couples-studio-rakefet",
+  "garden-suite",
+  "agas-suite-eilat",
+  "sea-view-family-suite",
+]);
+
+/** Canonical (indexable) URL of an attractions page: /eilat-attractions[/slug...], or /lodging for lodging. */
+export const agentsCanonical = (slug?: string[]) => {
+  if (slug?.[0] === "accommodation-in-eilat" || (slug?.length === 1 && LODGING_SLUGS.has(slug[0]))) {
+    return LODGING_PUBLIC;
+  }
+  return `${SITE_ORIGIN}${ATTRACTIONS_PUBLIC_PATH}${slug && slug.length ? "/" + slug.join("/") : ""}`;
+};
 
 /** The builder route (/package) duplicates the home page, so it is kept out of Google. */
 export const isPackageSlug = (slug?: string[]) => !!slug && slug.length === 1 && slug[0] === "package";

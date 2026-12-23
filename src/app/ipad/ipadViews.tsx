@@ -4,6 +4,7 @@ import { ChevronLeft, MapPin, MessageCircle, Phone, Sparkles } from "lucide-reac
 import { CATALOG, CATALOG_SHARE_TOKEN, CONSUMER_PRICES_PATH, HOME_SEO, INFO_BY_ID, countProducts, coverOf, getCategory, getInfoByPath, getProductByPath, homeTiles, infoSeo, isEmptyAttractionCategory, productsOf, promotedOf, searchIndex, titleOf, type Block, type Category, type InfoPage, type Product } from "@/app/(content)/sochnim/catalog";
 import { ConsumerPriceList } from "@/app/(content)/sochnim/consumerPrices";
 import { ContentBlocks, Crumbs, L, levelOf } from "@/app/(content)/sochnim/views";
+import { productFaqs } from "@/app/(content)/sochnim/productFaqs";
 import { packageItems } from "@/app/(content)/sochnim/packageItems";
 import PackageBuilder from "@/app/(content)/sochnim/packageBuilder";
 import { ShareButton } from "@/app/(content)/prices/priceViews";
@@ -234,6 +235,7 @@ function ProductPage({ p }: { p: Product }) {
   const level = levelOf(p);
   const specs = p.specs ?? p.dt?.specs ?? [];
   const qa = p.qa ?? p.dt?.qa ?? [];
+  const faqs = productFaqs(p.id);
   const map = p.map ?? p.dt?.map ?? null;
   const main = p.content.length ? p.content : p.about ? [{ t: "p", text: p.about } as Block] : [];
   const extra = p.dt?.content ?? [];
@@ -280,6 +282,19 @@ function ProductPage({ p }: { p: Product }) {
       </section>
       {main.length > 0 && <TextCard blocks={main} />}
       {extra.length > 0 && <TextCard blocks={extra} />}
+      {faqs.length > 0 && (
+        <section className={card}>
+          <h2 className="mb-3 text-2xl font-black text-[#0F172A]">שאלות נפוצות</h2>
+          <div className="grid items-start gap-3 lg:grid-cols-2">
+            {faqs.map((faq, i) => (
+              <details key={i} className="rounded-xl bg-[#F8FAFC] px-4 py-3 ring-1 ring-[#E2E8F0]">
+                <summary className="min-h-16 cursor-pointer py-2 text-base font-extrabold text-[#0F172A]">{faq.q}</summary>
+                <p className="pt-2 text-base leading-relaxed text-[#334155]">{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
       {qa.length > 0 && (
         <section className={`${card} grid items-start gap-3 lg:grid-cols-2`}>
           {qa.map((q, i) => (

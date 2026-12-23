@@ -5855,133 +5855,653 @@
   "statusCode": 301
  },
  {
+  "source": "/sochnim/info/p6577",
+  "destination": "/sochnim/info/shahorat-canyon-loop-trail",
+  "statusCode": 301
+ },
+ {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6577",
-  "destination": "/eilat-attractions/info/p6577",
+  "destination": "/eilat-attractions/info/shahorat-canyon-loop-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6577",
+  "destination": "/eilat-attractions/info/shahorat-canyon-loop-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6577",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/shahorat-canyon-loop-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/shahorat-canyon-loop-trail",
+  "destination": "/eilat-attractions/info/shahorat-canyon-loop-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6574",
+  "destination": "/sochnim/info/amram-pillars-trail",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6574",
-  "destination": "/eilat-attractions/info/p6574",
+  "destination": "/eilat-attractions/info/amram-pillars-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6574",
+  "destination": "/eilat-attractions/info/amram-pillars-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6574",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/amram-pillars-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/amram-pillars-trail",
+  "destination": "/eilat-attractions/info/amram-pillars-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6572",
+  "destination": "/sochnim/info/nahal-gesheron-to-mount-tzfahot-trail",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6572",
-  "destination": "/eilat-attractions/info/p6572",
+  "destination": "/eilat-attractions/info/nahal-gesheron-to-mount-tzfahot-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6572",
+  "destination": "/eilat-attractions/info/nahal-gesheron-to-mount-tzfahot-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6572",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/nahal-gesheron-to-mount-tzfahot-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/nahal-gesheron-to-mount-tzfahot-trail",
+  "destination": "/eilat-attractions/info/nahal-gesheron-to-mount-tzfahot-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6570",
+  "destination": "/sochnim/info/nahal-gesheron-loop-trail",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6570",
-  "destination": "/eilat-attractions/info/p6570",
+  "destination": "/eilat-attractions/info/nahal-gesheron-loop-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6570",
+  "destination": "/eilat-attractions/info/nahal-gesheron-loop-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6570",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/nahal-gesheron-loop-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/nahal-gesheron-loop-trail",
+  "destination": "/eilat-attractions/info/nahal-gesheron-loop-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6566",
+  "destination": "/sochnim/info/meishar-seifim-trail",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6566",
-  "destination": "/eilat-attractions/info/p6566",
+  "destination": "/eilat-attractions/info/meishar-seifim-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6566",
+  "destination": "/eilat-attractions/info/meishar-seifim-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6566",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/meishar-seifim-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/meishar-seifim-trail",
+  "destination": "/eilat-attractions/info/meishar-seifim-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6564",
+  "destination": "/sochnim/info/mount-shahmon-nahal-yael-trail",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6564",
-  "destination": "/eilat-attractions/info/p6564",
+  "destination": "/eilat-attractions/info/mount-shahmon-nahal-yael-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6564",
+  "destination": "/eilat-attractions/info/mount-shahmon-nahal-yael-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6564",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/mount-shahmon-nahal-yael-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/mount-shahmon-nahal-yael-trail",
+  "destination": "/eilat-attractions/info/mount-shahmon-nahal-yael-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6562",
+  "destination": "/sochnim/info/mount-tzfahot-trail",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6562",
-  "destination": "/eilat-attractions/info/p6562",
+  "destination": "/eilat-attractions/info/mount-tzfahot-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6562",
+  "destination": "/eilat-attractions/info/mount-tzfahot-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6562",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/mount-tzfahot-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/mount-tzfahot-trail",
+  "destination": "/eilat-attractions/info/mount-tzfahot-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6558",
+  "destination": "/sochnim/info/mount-amir-nahal-amir-trail",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6558",
-  "destination": "/eilat-attractions/info/p6558",
+  "destination": "/eilat-attractions/info/mount-amir-nahal-amir-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6558",
+  "destination": "/eilat-attractions/info/mount-amir-nahal-amir-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6558",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/mount-amir-nahal-amir-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/mount-amir-nahal-amir-trail",
+  "destination": "/eilat-attractions/info/mount-amir-nahal-amir-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6555",
+  "destination": "/sochnim/info/red-canyon-trail",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6555",
-  "destination": "/eilat-attractions/info/p6555",
+  "destination": "/eilat-attractions/info/red-canyon-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6555",
+  "destination": "/eilat-attractions/info/red-canyon-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6555",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/red-canyon-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/red-canyon-trail",
+  "destination": "/eilat-attractions/info/red-canyon-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6553",
+  "destination": "/sochnim/info/gevei-atek-trail",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6553",
-  "destination": "/eilat-attractions/info/p6553",
+  "destination": "/eilat-attractions/info/gevei-atek-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6553",
+  "destination": "/eilat-attractions/info/gevei-atek-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6553",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/gevei-atek-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/gevei-atek-trail",
+  "destination": "/eilat-attractions/info/gevei-atek-trail",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6454",
+  "destination": "/sochnim/info/netafim-roded-oil-route",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6454",
-  "destination": "/eilat-attractions/info/p6454",
+  "destination": "/eilat-attractions/info/netafim-roded-oil-route",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6454",
+  "destination": "/eilat-attractions/info/netafim-roded-oil-route",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6454",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/netafim-roded-oil-route",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/netafim-roded-oil-route",
+  "destination": "/eilat-attractions/info/netafim-roded-oil-route",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6451",
+  "destination": "/sochnim/info/nahal-shlomo-rahbaam-yehoshafat",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6451",
-  "destination": "/eilat-attractions/info/p6451",
+  "destination": "/eilat-attractions/info/nahal-shlomo-rahbaam-yehoshafat",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6451",
+  "destination": "/eilat-attractions/info/nahal-shlomo-rahbaam-yehoshafat",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6451",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/nahal-shlomo-rahbaam-yehoshafat",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/nahal-shlomo-rahbaam-yehoshafat",
+  "destination": "/eilat-attractions/info/nahal-shlomo-rahbaam-yehoshafat",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6450",
+  "destination": "/sochnim/info/gevei-atek-pools",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6450",
-  "destination": "/eilat-attractions/info/p6450",
+  "destination": "/eilat-attractions/info/gevei-atek-pools",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6450",
+  "destination": "/eilat-attractions/info/gevei-atek-pools",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6450",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/gevei-atek-pools",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/gevei-atek-pools",
+  "destination": "/eilat-attractions/info/gevei-atek-pools",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6377",
+  "destination": "/sochnim/info/caves-dive-site",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6377",
-  "destination": "/eilat-attractions/info/p6377",
+  "destination": "/eilat-attractions/info/caves-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6377",
+  "destination": "/eilat-attractions/info/caves-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6377",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/caves-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/caves-dive-site",
+  "destination": "/eilat-attractions/info/caves-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6376",
+  "destination": "/sochnim/info/paradise-dive-site",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6376",
-  "destination": "/eilat-attractions/info/p6376",
+  "destination": "/eilat-attractions/info/paradise-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6376",
+  "destination": "/eilat-attractions/info/paradise-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6376",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/paradise-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/paradise-dive-site",
+  "destination": "/eilat-attractions/info/paradise-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6285",
+  "destination": "/sochnim/info/moses-rock-dive-site",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6285",
-  "destination": "/eilat-attractions/info/p6285",
+  "destination": "/eilat-attractions/info/moses-rock-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6285",
+  "destination": "/eilat-attractions/info/moses-rock-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6285",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/moses-rock-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/moses-rock-dive-site",
+  "destination": "/eilat-attractions/info/moses-rock-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6148",
+  "destination": "/sochnim/info/yatush-wreck-dive-site",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6148",
-  "destination": "/eilat-attractions/info/p6148",
+  "destination": "/eilat-attractions/info/yatush-wreck-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6148",
+  "destination": "/eilat-attractions/info/yatush-wreck-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6148",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/yatush-wreck-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/yatush-wreck-dive-site",
+  "destination": "/eilat-attractions/info/yatush-wreck-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6147",
+  "destination": "/sochnim/info/university-dive-site",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6147",
-  "destination": "/eilat-attractions/info/p6147",
+  "destination": "/eilat-attractions/info/university-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6147",
+  "destination": "/eilat-attractions/info/university-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6147",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/university-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/university-dive-site",
+  "destination": "/eilat-attractions/info/university-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6144",
+  "destination": "/sochnim/info/katzaa-deep-dive-site",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6144",
-  "destination": "/eilat-attractions/info/p6144",
+  "destination": "/eilat-attractions/info/katzaa-deep-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6144",
+  "destination": "/eilat-attractions/info/katzaa-deep-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6144",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/katzaa-deep-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/katzaa-deep-dive-site",
+  "destination": "/eilat-attractions/info/katzaa-deep-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/p6143",
+  "destination": "/sochnim/info/neptune-tables-dive-site",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6143",
-  "destination": "/eilat-attractions/info/p6143",
+  "destination": "/eilat-attractions/info/neptune-tables-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/p6143",
+  "destination": "/eilat-attractions/info/neptune-tables-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/p6143",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/neptune-tables-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/neptune-tables-dive-site",
+  "destination": "/eilat-attractions/info/neptune-tables-dive-site",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/g8135",
+  "destination": "/sochnim/info/event-production",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/g8135",
-  "destination": "/eilat-attractions/info/g8135",
+  "destination": "/eilat-attractions/info/event-production",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/g8135",
+  "destination": "/eilat-attractions/info/event-production",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/g8135",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/event-production",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/event-production",
+  "destination": "/eilat-attractions/info/event-production",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/g7954",
+  "destination": "/sochnim/info/eilat-accommodation-guide",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/g7954",
-  "destination": "/eilat-attractions/info/g7954",
+  "destination": "/eilat-attractions/info/eilat-accommodation-guide",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/g7954",
+  "destination": "/eilat-attractions/info/eilat-accommodation-guide",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/g7954",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/eilat-accommodation-guide",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/eilat-accommodation-guide",
+  "destination": "/eilat-attractions/info/eilat-accommodation-guide",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/g7802",
+  "destination": "/sochnim/info/rakefet-guest-house",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/g7802",
-  "destination": "/eilat-attractions/info/g7802",
+  "destination": "/eilat-attractions/info/rakefet-guest-house",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/g7802",
+  "destination": "/eilat-attractions/info/rakefet-guest-house",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/g7802",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/rakefet-guest-house",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/rakefet-guest-house",
+  "destination": "/eilat-attractions/info/rakefet-guest-house",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/g7548",
+  "destination": "/sochnim/info/lodging-in-eilat-guide",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/g7548",
-  "destination": "/eilat-attractions/info/g7548",
+  "destination": "/eilat-attractions/info/lodging-in-eilat-guide",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/g7548",
+  "destination": "/eilat-attractions/info/lodging-in-eilat-guide",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/g7548",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/lodging-in-eilat-guide",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/lodging-in-eilat-guide",
+  "destination": "/eilat-attractions/info/lodging-in-eilat-guide",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/g4460",
+  "destination": "/sochnim/info/customer-recommendations",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/g4460",
-  "destination": "/eilat-attractions/info/g4460",
+  "destination": "/eilat-attractions/info/customer-recommendations",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/g4460",
+  "destination": "/eilat-attractions/info/customer-recommendations",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/g4460",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/customer-recommendations",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/customer-recommendations",
+  "destination": "/eilat-attractions/info/customer-recommendations",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/info/g4446",
+  "destination": "/sochnim/info/about-us",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/g4446",
-  "destination": "/eilat-attractions/info/g4446",
+  "destination": "/eilat-attractions/info/about-us",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/info/g4446",
+  "destination": "/eilat-attractions/info/about-us",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/g4446",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/info/about-us",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/info/about-us",
+  "destination": "/eilat-attractions/info/about-us",
   "statusCode": 301
  },
  {
@@ -6666,132 +7186,132 @@
  },
  {
   "source": "/deeptours/info/p6577",
-  "destination": "/eilat-attractions/info/p6577",
+  "destination": "/eilat-attractions/info/shahorat-canyon-loop-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6574",
-  "destination": "/eilat-attractions/info/p6574",
+  "destination": "/eilat-attractions/info/amram-pillars-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6572",
-  "destination": "/eilat-attractions/info/p6572",
+  "destination": "/eilat-attractions/info/nahal-gesheron-to-mount-tzfahot-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6570",
-  "destination": "/eilat-attractions/info/p6570",
+  "destination": "/eilat-attractions/info/nahal-gesheron-loop-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6566",
-  "destination": "/eilat-attractions/info/p6566",
+  "destination": "/eilat-attractions/info/meishar-seifim-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6564",
-  "destination": "/eilat-attractions/info/p6564",
+  "destination": "/eilat-attractions/info/mount-shahmon-nahal-yael-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6562",
-  "destination": "/eilat-attractions/info/p6562",
+  "destination": "/eilat-attractions/info/mount-tzfahot-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6558",
-  "destination": "/eilat-attractions/info/p6558",
+  "destination": "/eilat-attractions/info/mount-amir-nahal-amir-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6555",
-  "destination": "/eilat-attractions/info/p6555",
+  "destination": "/eilat-attractions/info/red-canyon-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6553",
-  "destination": "/eilat-attractions/info/p6553",
+  "destination": "/eilat-attractions/info/gevei-atek-trail",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6454",
-  "destination": "/eilat-attractions/info/p6454",
+  "destination": "/eilat-attractions/info/netafim-roded-oil-route",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6451",
-  "destination": "/eilat-attractions/info/p6451",
+  "destination": "/eilat-attractions/info/nahal-shlomo-rahbaam-yehoshafat",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6450",
-  "destination": "/eilat-attractions/info/p6450",
+  "destination": "/eilat-attractions/info/gevei-atek-pools",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6377",
-  "destination": "/eilat-attractions/info/p6377",
+  "destination": "/eilat-attractions/info/caves-dive-site",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6376",
-  "destination": "/eilat-attractions/info/p6376",
+  "destination": "/eilat-attractions/info/paradise-dive-site",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6285",
-  "destination": "/eilat-attractions/info/p6285",
+  "destination": "/eilat-attractions/info/moses-rock-dive-site",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6148",
-  "destination": "/eilat-attractions/info/p6148",
+  "destination": "/eilat-attractions/info/yatush-wreck-dive-site",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6147",
-  "destination": "/eilat-attractions/info/p6147",
+  "destination": "/eilat-attractions/info/university-dive-site",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6144",
-  "destination": "/eilat-attractions/info/p6144",
+  "destination": "/eilat-attractions/info/katzaa-deep-dive-site",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/p6143",
-  "destination": "/eilat-attractions/info/p6143",
+  "destination": "/eilat-attractions/info/neptune-tables-dive-site",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/g8135",
-  "destination": "/eilat-attractions/info/g8135",
+  "destination": "/eilat-attractions/info/event-production",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/g7954",
-  "destination": "/eilat-attractions/info/g7954",
+  "destination": "/eilat-attractions/info/eilat-accommodation-guide",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/g7802",
-  "destination": "/eilat-attractions/info/g7802",
+  "destination": "/eilat-attractions/info/rakefet-guest-house",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/g7548",
-  "destination": "/eilat-attractions/info/g7548",
+  "destination": "/eilat-attractions/info/lodging-in-eilat-guide",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/g4460",
-  "destination": "/eilat-attractions/info/g4460",
+  "destination": "/eilat-attractions/info/customer-recommendations",
   "statusCode": 301
  },
  {
   "source": "/deeptours/info/g4446",
-  "destination": "/eilat-attractions/info/g4446",
+  "destination": "/eilat-attractions/info/about-us",
   "statusCode": 301
  },
  {

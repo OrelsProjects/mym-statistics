@@ -7,6 +7,7 @@ import { AgentProfitBanner } from "@/components/agent/AgentProfitBanner";
 import Gallery from "./gallery";
 import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import { INFO_BY_ID, coverOf, crumbs, getCategory, isEmptyAttractionCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
+import { productFaqs } from "./productFaqs";
 import "./entryBanners.css";
 
 export const ORANGE = "#F95C19";
@@ -195,6 +196,7 @@ export function ProductDetail({ p }: { p: Product }) {
   const level = levelOf(p);
   const specs = p.specs ?? p.dt?.specs ?? [];
   const qa = p.qa ?? p.dt?.qa ?? [];
+  const faqs = productFaqs(p.id);
   const map = p.map ?? p.dt?.map ?? null;
   const rewritten = p.seo?.intro?.length ? p.seo.intro : null;
   const main = rewritten ? [] : p.content.length ? p.content : p.about ? [{ t: "p", text: p.about } as Block] : [];
@@ -235,6 +237,19 @@ export function ProductDetail({ p }: { p: Product }) {
       {rewritten && <section className={card}><ContentBlocks blocks={rewritten} /></section>}
       {main.length > 0 && <section className={card}><ContentBlocks blocks={main} /></section>}
       {extra.length > 0 && <section className={card}><ContentBlocks blocks={extra} /></section>}
+      {faqs.length > 0 && (
+        <section className={card}>
+          <h2 className="mb-2 text-lg font-black text-[#7c2d12]">שאלות נפוצות</h2>
+          <div className="flex flex-col gap-2">
+            {faqs.map((faq, i) => (
+              <details key={i} className="rounded-xl bg-[#fff6ee] px-3 py-2 ring-1 ring-[rgba(194,90,20,0.22)]">
+                <summary className="cursor-pointer font-extrabold text-[#7c2d12]">{faq.q}</summary>
+                <p className="pt-2 text-[0.95rem] leading-relaxed text-[#334155]">{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
       {qa.length > 0 && (
         <section className={card}>
           <div className="flex flex-col gap-2">

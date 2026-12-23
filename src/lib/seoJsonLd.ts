@@ -124,6 +124,7 @@ export type ProductJsonLdInput = {
   crumbs: JsonLdCrumb[];
   /** Service for rentals, logistics and add-ons; TouristAttraction for activities, lodging and packages. */
   schemaType?: "TouristAttraction" | "Service";
+  faqs?: { q: string; a: string }[];
 };
 
 /** BreadcrumbList + Product (with Offer) when a real consumer price exists; otherwise TouristAttraction or Service. Never invents a price. */
@@ -152,7 +153,18 @@ export function productJsonLd(input: ProductJsonLdInput): JsonLd {
       node.serviceArea = EILAT_PLACE;
     }
   }
-  return { "@context": "https://schema.org", "@graph": [breadcrumbNode(input.crumbs), node] };
+  const graph: JsonLd[] = [breadcrumbNode(input.crumbs), node];
+  if (input.faqs?.length) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: input.faqs.map(faq => ({
+        "@type": "Question",
+        name: faq.q,
+        acceptedAnswer: { "@type": "Answer", text: faq.a },
+      })),
+    });
+  }
+  return { "@context": "https://schema.org", "@graph": graph };
 }
 
 /** BreadcrumbList + WebPage for a public attractions-catalog info page (dive sites, hiking routes, about pages). */

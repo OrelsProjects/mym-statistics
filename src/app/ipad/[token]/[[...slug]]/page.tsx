@@ -13,8 +13,8 @@ import { agentsCanonical, agentsOgImage, isPackageSlug } from "@/lib/agentsSeo";
 export const revalidate = 300;
 
 /**
- * The /ipad pages are a presentation twin of /c/<token>. Their canonical points at the /c equivalent so Google keeps one
- * copy (the /c page); the builder (/package) stays noindex.
+ * The /ipad pages are a presentation twin of the public catalog. Their canonical points at the matching
+ * /eilat-attractions URL (or /lodging for lodging); the builder (/package) stays noindex.
  */
 export function generateMetadata({ params }: { params: { token: string; slug?: string[] } }): Metadata {
   const base: Metadata = { applicationName: "אטרקציות באילת", title: { absolute: "אטרקציות באילת" } };

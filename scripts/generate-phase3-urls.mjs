@@ -125,6 +125,35 @@ const PRODUCT_SLUGS = {
   dt4991: "underwater-observatory-eilat",
 };
 
+const INFO_SLUGS = {
+  p6577: "shahorat-canyon-loop-trail",
+  p6574: "amram-pillars-trail",
+  p6572: "nahal-gesheron-to-mount-tzfahot-trail",
+  p6570: "nahal-gesheron-loop-trail",
+  p6566: "meishar-seifim-trail",
+  p6564: "mount-shahmon-nahal-yael-trail",
+  p6562: "mount-tzfahot-trail",
+  p6558: "mount-amir-nahal-amir-trail",
+  p6555: "red-canyon-trail",
+  p6553: "gevei-atek-trail",
+  p6454: "netafim-roded-oil-route",
+  p6451: "nahal-shlomo-rahbaam-yehoshafat",
+  p6450: "gevei-atek-pools",
+  p6377: "caves-dive-site",
+  p6376: "paradise-dive-site",
+  p6285: "moses-rock-dive-site",
+  p6148: "yatush-wreck-dive-site",
+  p6147: "university-dive-site",
+  p6144: "katzaa-deep-dive-site",
+  p6143: "neptune-tables-dive-site",
+  g8135: "event-production",
+  g7954: "eilat-accommodation-guide",
+  g7802: "rakefet-guest-house",
+  g7548: "lodging-in-eilat-guide",
+  g4460: "customer-recommendations",
+  g4446: "about-us",
+};
+
 const LODGING_HASH = {
   "/sochnim/accommodation-in-eilat": "/lodging",
   "/sochnim/accommodation-in-eilat/couples-studio-room-": "/lodging#studio-rakefet",
@@ -250,6 +279,16 @@ for (const [id, product] of Object.entries(products)) {
 
 for (const [from, to] of Object.entries(pricelist)) {
   cleanSlugs[from] = cleanSlugs[to] ?? cleanSlugs[from];
+}
+
+const usedInfo = new Set();
+for (const info of Object.values(merged.info ?? {})) {
+  const slug = INFO_SLUGS[info.id];
+  if (!slug) throw new Error(`no clean slug for info ${info.id}`);
+  if (!SLUG_RE.test(slug)) throw new Error(`bad info slug ${slug} for ${info.id}`);
+  if (usedInfo.has(slug)) throw new Error(`duplicate info slug ${slug} for ${info.id}`);
+  usedInfo.add(slug);
+  cleanSlugs[info.path] = `/sochnim/info/${slug}`;
 }
 
 function remapCatalogPath(path) {

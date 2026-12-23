@@ -19,6 +19,7 @@ import IpadAutoRedirect from "@/app/ipad/IpadAutoRedirect";
 import { CATALOG_SHARE_TOKEN } from "@/app/(content)/sochnim/catalog";
 import { agentsCanonical, agentsOgImage, isPackageSlug } from "@/lib/agentsSeo";
 import { categoryJsonLd, homeJsonLd, infoJsonLd, jsonLdHtml, productJsonLd, type JsonLd } from "@/lib/seoJsonLd";
+import { productFaqs } from "@/app/(content)/sochnim/productFaqs";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 
 /**
@@ -69,6 +70,7 @@ async function catalogJsonLd(path: string): Promise<JsonLd | null> {
       price: priceNumber(product.price),
       crumbs: [...trail, { name, url: catalogUrl(path) }],
       schemaType: service ? "Service" : "TouristAttraction",
+      faqs: productFaqs(product.id),
     });
   }
   const info = getInfoByPath(path);
