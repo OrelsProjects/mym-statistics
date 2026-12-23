@@ -85,7 +85,7 @@ export default function SearchBox({
             </Link>
           )}
           {/* phone: keep "הרכיבו חבילה" + "שיתוף האתר" on the first row; "הצעות מחיר" wraps below. sm+: package · quotes · share */}
-          {shareToken && (showQuotes ? <span className="order-2 sm:order-3"><ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" tone={shareTone} className="h-11 px-4 py-0 text-[15px]" /></span> : <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} basePath="/c" label="שיתוף האתר" tone={shareTone} className="h-11 px-4 py-0 text-[15px]" />)}
+          {shareToken && (showQuotes ? <span className="order-2 sm:order-3"><ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} sharePath="/eilat-attractions" label="שיתוף האתר" tone={shareTone} className="h-11 px-4 py-0 text-[15px]" /></span> : <ShareButton token={shareToken} title={shareTitle ?? "אתר סוכנים"} sharePath="/eilat-attractions" label="שיתוף האתר" tone={shareTone} className="h-11 px-4 py-0 text-[15px]" />)}
         </div>
       )}
       <label

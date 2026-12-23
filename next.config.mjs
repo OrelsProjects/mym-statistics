@@ -14,7 +14,7 @@ const nextConfig = {
   // the separate /deeptours section was merged into /sochnim (Itzik, 1.12.2026)
   async redirects() {
     const workshops = "/sochnim/workshops";
-    const publicWorkshops = "/c/uiMqxpklD6CyuyT6Hw6FAi_4/workshops";
+    const publicWorkshops = "/eilat-attractions/workshops";
     // Exact subcategory roots only — do not use a wildcard, so product pages
     // under these paths keep working.
     const retiredWorkshopSubs = [
@@ -44,7 +44,7 @@ const nextConfig = {
     // Eilat Attractions lodging cleanup: Abraham Hostel, Lotus, Room 4 and Room 5
     // were removed. Old product and share URLs land on the lodging category.
     const retiredLodgingIds = ["7892", "6641", "6639", "6638", "6637", "6614", "6546", "6545"];
-    const publicCatalog = "/c/uiMqxpklD6CyuyT6Hw6FAi_4";
+    const publicCatalog = "/eilat-attractions";
     const ipadCatalog = "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4";
     const lodgingHome = "/lodging";
     const retiredLodgingRedirects = retiredLodgingIds.flatMap(id => [
@@ -115,18 +115,18 @@ const nextConfig = {
     // Eilat Attractions cleanup: the empty holiday-offers subcategory and the
     // field-ops category tree were removed. Exclusive products leave the catalog.
     // Old URLs land on the parent category or the attractions home.
-    const attractionsHome = "/sochnim";
+    const attractionsHome = "/eilat-attractions";
     const retiredFieldOpsCats = ["/more/78", "/more/79", "/more/80", "/more/81", "/more/82", "/more/83", "/more/95"];
     const retiredFieldOpsIds = ["6315", "6316", "6317", "6320", "6321", "6322", "6323", "6324", "6325", "6326", "6328", "6329", "6330", "6331", "6332", "6334", "6368", "6388"];
     const retiredFieldOpsCatRedirects = retiredFieldOpsCats.flatMap(from => [
       { source: `/sochnim${from}`, destination: attractionsHome, statusCode: 301 },
       { source: `${publicCatalog}${from}`, destination: publicCatalog, statusCode: 301 },
-      { source: `${ipadCatalog}${from}`, destination: ipadCatalog, statusCode: 301 },
+      { source: `${ipadCatalog}${from}`, destination: publicCatalog, statusCode: 301 },
     ]);
     const retiredFieldOpsRedirects = retiredFieldOpsIds.flatMap(id => [
       { source: `/sochnim/dt/${id}`, destination: attractionsHome, statusCode: 301 },
       { source: `${publicCatalog}/dt/${id}`, destination: publicCatalog, statusCode: 301 },
-      { source: `${ipadCatalog}/dt/${id}`, destination: ipadCatalog, statusCode: 301 },
+      { source: `${ipadCatalog}/dt/${id}`, destination: publicCatalog, statusCode: 301 },
     ]);
     const retiredFieldOpsShareTokens = [
       "_Lopb_DTJKfpL_H8ZzgD", // הקמת מתחם קמפינג
@@ -233,7 +233,7 @@ const nextConfig = {
         // so the private-lodging catalog and the Central Park unit pages remain public.
         "/deepsiam/promotions/jacobeilat",
         "/sochnim/accommodation-in-eilat",
-        "/c/uiMqxpklD6CyuyT6Hw6FAi_4/accommodation-in-eilat",
+        "/eilat-attractions/accommodation-in-eilat",
         "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions",
         "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions/jacobeilat",
         "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions/lina-pratit",

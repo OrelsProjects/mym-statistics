@@ -13,7 +13,7 @@ import type { QuoteParty } from "./quoteExport";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "הצעות מחיר", robots: { index: false, follow: false } };
 
-const CATALOG = `/c/${CATALOG_SHARE_TOKEN}`;
+const CATALOG = "/eilat-attractions";
 
 /**
  * "הצעות מחיר": the agents' quote builder. Open to the same people who see agent prices on the catalog:

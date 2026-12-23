@@ -191,7 +191,7 @@ export default function DiaryDesktop(p: DiaryDesktopProps) {
     <div className="min-h-[100dvh] bg-[#F5F7FF] pb-32" data-testid="diary-desktop">
       <header className="text-white" style={{ background: HERO }}>
         <div className="mx-auto flex w-full max-w-[1800px] items-center gap-6 px-8 py-5">
-          <Link href="/c/uiMqxpklD6CyuyT6Hw6FAi_4" aria-label="חזרה לאתר" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"><ChevronRight className="h-6 w-6" /></Link>
+          <Link href="/eilat-attractions" aria-label="חזרה לאתר" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"><ChevronRight className="h-6 w-6" /></Link>
           <img src="/images/logo-360.svg" alt="אילת 360" width={900} height={900} decoding="async" className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_0_1px_rgba(255,255,255,0.75)] xl:h-16 xl:w-16" />
           <div className="min-w-0 flex-1 pr-4">
             <div className="text-sm font-semibold text-white/75">יומן משימות</div>

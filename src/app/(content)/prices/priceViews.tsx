@@ -25,11 +25,11 @@ function matches(item: PriceItem, q: string) {
 
 
 /** Share one price list: native share sheet on phones (URL only), copy + toast elsewhere. */
-export function ShareButton({ token, basePath = "/p", label = "שיתוף", prominent = false, className, tone }: { token?: string; title?: string; basePath?: string; label?: string; prominent?: boolean; className?: string; tone?: "sea" | "sand" }) {
+export function ShareButton({ token, basePath = "/p", sharePath, label = "שיתוף", prominent = false, className, tone }: { token?: string; title?: string; basePath?: string; sharePath?: string; label?: string; prominent?: boolean; className?: string; tone?: "sea" | "sand" }) {
   const [copied, setCopied] = useState(false);
-  if (!token) return null;
+  if (!token && !sharePath) return null;
   const share = async () => {
-    const url = `${window.location.origin}${basePath}/${token}`;
+    const url = `${window.location.origin}${sharePath ?? `${basePath}/${token}`}`;
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ url });

@@ -30,7 +30,7 @@ describe("eilat lodging site", () => {
       assert.equal(room.priceLines.length, 0);
       assert.equal(room.buyLabel, "הזמינו עכשיו");
       assert.ok(room.images.length >= 1);
-      assert.match(room.detailHref, /^\/c\/uiMqxpklD6CyuyT6Hw6FAi_4\/accommodation-in-eilat\//);
+      assert.match(room.detailHref, /^\/lodging#/);
     }
     const divers = diverStays();
     assert.equal(divers[0].buyHref, "https://deepsiam.co.il/he/promotions/Divers-Lodging/manual-signup.html?execute=addToCart");

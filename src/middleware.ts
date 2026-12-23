@@ -1,5 +1,7 @@
 import { ReferralOptions } from "global";
-import { NextRequest, NextResponse } from "next/server";
+import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
+import nextAuthMiddleware from "next-auth/middleware";
+import { phase3Destination } from "@/lib/phase3Redirects";
 
 const getReferralOptions = (req: NextRequest): ReferralOptions => {
   const { searchParams } = req.nextUrl;
@@ -11,7 +13,20 @@ const getReferralOptions = (req: NextRequest): ReferralOptions => {
   };
 };
 
-export async function middleware(req: NextRequest) {
+function redirectTo(req: NextRequest, destination: string) {
+  const hashIndex = destination.indexOf("#");
+  const path = hashIndex >= 0 ? destination.slice(0, hashIndex) : destination;
+  const hash = hashIndex >= 0 ? destination.slice(hashIndex) : "";
+  const url = req.nextUrl.clone();
+  url.pathname = path;
+  url.hash = hash;
+  return NextResponse.redirect(url, 301);
+}
+
+export async function middleware(req: NextRequest, event: NextFetchEvent) {
+  const destination = phase3Destination(req.nextUrl.pathname);
+  if (destination) return redirectTo(req, destination);
+
   const { referralCode } = getReferralOptions(req);
 
   if (referralCode) {
@@ -31,12 +46,26 @@ export async function middleware(req: NextRequest) {
     return response;
   }
 
+  if (req.nextUrl.pathname === "/register" || req.nextUrl.pathname.startsWith("/register/")) {
+    return (nextAuthMiddleware as unknown as (request: NextRequest, event: NextFetchEvent) => ReturnType<typeof NextResponse.next>)(req, event);
+  }
+
   return NextResponse.next();
 }
 
-// match /register path and if it has params, also match
 export const config = {
-  matcher: "/register/:path*", // Matches /register and any subpaths
+  matcher: [
+    "/register",
+    "/register/:path*",
+    "/c",
+    "/c/:path*",
+    "/sochnim",
+    "/sochnim/:path*",
+    "/eilat-attractions",
+    "/eilat-attractions/:path*",
+    "/ipad",
+    "/ipad/:path*",
+    "/deeptours",
+    "/deeptours/:path*",
+  ],
 };
-
-export { default } from "next-auth/middleware";

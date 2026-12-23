@@ -51,7 +51,7 @@ async function Shell({ base, active, crumbsFor, children }: { base: string; acti
           ))}
         </nav>
         <div className="mt-auto pt-2">
-          <ShareButton token={CATALOG_SHARE_TOKEN} title="אתר סוכנים" basePath="/c" label="שיתוף האתר" className="!h-16 w-full !text-lg" />
+          <ShareButton token={CATALOG_SHARE_TOKEN} title="אתר סוכנים" sharePath="/eilat-attractions" label="שיתוף האתר" className="!h-16 w-full !text-lg" />
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-5 pb-12 pt-5 xl:px-8">

@@ -25,7 +25,6 @@ import {
   INFO,
   CATALOG as AT_CATALOG,
   HOME_SEO as AT_HOME_SEO,
-  CATALOG_SHARE_TOKEN,
 } from "@/app/(content)/sochnim/catalog";
 import { suites, centralParkStays, extraPrivateStays, diverStays, LODGING_FAQS } from "@/lib/lodgingSite";
 
@@ -113,7 +112,7 @@ function money(price: string | null | undefined): string | null {
 }
 
 function attractionUrl(path: string): string {
-  return path.startsWith("/sochnim/") ? `/c/${CATALOG_SHARE_TOKEN}${path.slice("/sochnim".length)}` : path;
+  return path.startsWith("/sochnim/") ? `/eilat-attractions${path.slice("/sochnim".length)}` : path;
 }
 
 function makeDoc(doc: Omit<KnowledgeDoc, "titleTokens" | "textTokens">): KnowledgeDoc {
@@ -197,7 +196,7 @@ function buildDocs(): KnowledgeDoc[] {
     docs.push(makeDoc({ id: "ds-home", section: "צלילה", title: clean(DS_HOME_SEO.h1 || "מועדון צלילה דיפ סיאם"), price: null, text, url: "/deepsiam" }));
   }
   for (const c of Object.values(AT_CATALOG.categories ?? {})) {
-    if (!c.title || /for-agents/.test(c.path)) continue;
+    if (!c.title || /for-agents/.test(c.path) || c.path === "/sochnim/accommodation-in-eilat") continue;
     const names = (c.products ?? []).map(id => AT_CATALOG.products[id]?.name).filter(Boolean).slice(0, 40).join(", ");
     const text = clip([c.seo?.metaDescription, blocksText(c.intro as Block[] | undefined), c.seo?.intro ? blocksText(c.seo.intro as Block[]) : "", names ? `בעמוד: ${names}` : ""].filter(Boolean).join(" "));
     if (!text) continue;
@@ -205,7 +204,7 @@ function buildDocs(): KnowledgeDoc[] {
   }
   {
     const text = clip([AT_HOME_SEO.metaDescription, AT_HOME_SEO.intro ? blocksText(AT_HOME_SEO.intro as Block[]) : ""].filter(Boolean).join(" "));
-    docs.push(makeDoc({ id: "at-home", section: "אטרקציות", title: clean(AT_HOME_SEO.h1 || "אטרקציות באילת"), price: null, text, url: `/c/${CATALOG_SHARE_TOKEN}` }));
+    docs.push(makeDoc({ id: "at-home", section: "אטרקציות", title: clean(AT_HOME_SEO.h1 || "אטרקציות באילת"), price: null, text, url: "/eilat-attractions" }));
   }
   docs.push(
     makeDoc({
@@ -214,7 +213,7 @@ function buildDocs(): KnowledgeDoc[] {
       title: "מחירון אטרקציות באילת לצרכן",
       price: null,
       text: "מחירון אטרקציות באילת, ים, מדבר ולינה, מחירים לצרכן. כאן מרוכזים המחירים לצרכן של האטרקציות בקטלוג, לפי מדורים: אטרקציות ימיות, אטרקציות מדבר ועוד. הפירוט אם המחיר הוא לאדם, לקבוצה או לחבילה נמצא בעמוד הפעילות.",
-      url: `/c/${CATALOG_SHARE_TOKEN}/more/consumer-prices`,
+      url: "/eilat-attractions/consumer-prices",
     }),
   );
   // The 054 home page (/) and the lodging booking page.

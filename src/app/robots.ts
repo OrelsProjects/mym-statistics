@@ -25,6 +25,7 @@ export default function robots(): MetadataRoute.Robots {
           "/icons/",
           "/og/",
           "/manifest.webmanifest",
+          "/eilat-attractions",
           `/c/${CATALOG_SHARE_TOKEN}`,
           `/ipad/${CATALOG_SHARE_TOKEN}`,
           "/sochnim/img/",

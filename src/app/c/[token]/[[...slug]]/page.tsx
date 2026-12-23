@@ -49,7 +49,7 @@ async function catalogJsonLd(path: string): Promise<JsonLd | null> {
     const trail = crumbs(path).map(c => ({ name: c.path === "/sochnim" ? "אטרקציות באילת" : c.title, url: catalogUrl(c.path) }));
     const cats = product.categories ?? [];
     const service = cats.some(c =>
-      (c.startsWith("/sochnim/more/") && c !== "/sochnim/more/info")
+      (c.startsWith("/sochnim/field-") || c.startsWith("/sochnim/camping-") || c.startsWith("/sochnim/eilat-camping") || c.startsWith("/sochnim/eilat-glamping") || c.startsWith("/sochnim/group-field") || c.startsWith("/sochnim/desert-cold"))
       || c === "/sochnim/food-and-beverage"
       || c.endsWith("/kisusextra"),
     );
@@ -134,7 +134,7 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
   await applyConsumerPrices();
   let view: React.ReactNode = null;
   if (params.token === CATALOG_SHARE_TOKEN) {
-    const base = `/c/${CATALOG_SHARE_TOKEN}`;
+    const base = "/eilat-attractions";
     const path = pathOf("/sochnim", params.slug);
     // /c/<token>/package is the builder (same as home, which embeds it). Do not 404 this slug.
     view = path === "/sochnim" || path === "/sochnim/package" ? await HomeView({ base }) : await PathView({ path, base });
@@ -160,7 +160,7 @@ export default async function PublicCatalogPage({ params }: { params: { token: s
       {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} /> : null}
       {params.token === CATALOG_SHARE_TOKEN && <IpadAutoRedirect token={params.token} slug={params.slug} />}
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 pb-12 pt-3 font-heebo">
-        {params.token === CATALOG_SHARE_TOKEN && <AgentCircleRow homeHref={`/c/${CATALOG_SHARE_TOKEN}`} />}
+        {params.token === CATALOG_SHARE_TOKEN && <AgentCircleRow homeHref="/eilat-attractions" />}
         {view}
       </div>
     </div>
