@@ -1,4 +1,4 @@
-import { CONSUMER_PRICES_PATH, FOR_AGENTS_PATH, PRODUCTS, getCategory, getInfoByPath, getProductByPath, allCatalogPaths } from "@/app/(content)/sochnim/catalog";
+import { CONSUMER_PRICES_PATH, FOR_AGENTS_PATH, PRODUCTS, getCategory, getInfoByPath, getProductByPath, indexableCatalogPaths } from "@/app/(content)/sochnim/catalog";
 import pricelistSlugs from "@/app/(content)/sochnim/data/pricelist-slugs.json";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { getCategory as dsCategory, getProductByPath as dsProduct, indexableDivingPaths, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
@@ -74,7 +74,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
   pages.push(entry(`${SITE_ORIGIN}/`, PHASE2, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
   pages.push(entry(agentsCanonical(), PHASE2, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
 
-  for (const catalogPath of Array.from(new Set(allCatalogPaths()))) {
+  for (const catalogPath of Array.from(new Set(indexableCatalogPaths()))) {
     if (removedPaths.has(catalogPath) || catalogPath === "/sochnim/accommodation-in-eilat") continue;
     const slug = catalogPath.split("/").filter(Boolean).slice(1);
     const product = getProductByPath(catalogPath);

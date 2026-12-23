@@ -89,8 +89,19 @@ const nextConfig = {
         { source: `/c/Ms6pVsiBslQqajdddDU0${relFrom}`, destination: `/c/Ms6pVsiBslQqajdddDU0${relTo}`, statusCode: 301 },
       ];
     });
+    const emptyAttractionCategories = [
+      ["/desert-and-sea-packages/holyday-offers", "/desert-and-sea-packages"],
+      ["/desert-and-sea-packages/packages", "/desert-and-sea-packages"],
+      ["/beach-events-and-parties/kisuski/kisusmeal", "/beach-events-and-parties/kisuski"],
+    ];
+    const emptyAttractionRedirects = emptyAttractionCategories.flatMap(([from, to]) => [
+      { source: `/sochnim${from}`, destination: `/sochnim${to}`, statusCode: 301 },
+      { source: `${publicCatalog}${from}`, destination: `${publicCatalog}${to}`, statusCode: 301 },
+      { source: `${ipadCatalog}${from}`, destination: `${ipadCatalog}${to}`, statusCode: 301 },
+    ]);
     return [
       ...(lodgingBookingEnabled ? [] : [{ source: "/deepsiam/lodging-booking", destination: "/deepsiam/promotions", permanent: false }]),
+      ...emptyAttractionRedirects,
       ...insuranceRedirects,
       { source: "/ipad", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },
       { source: "/ipad/", destination: "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4", permanent: false },

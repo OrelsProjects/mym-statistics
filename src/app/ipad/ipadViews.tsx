@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronLeft, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
-import { CATALOG, CATALOG_SHARE_TOKEN, CONSUMER_PRICES_PATH, HOME_SEO, INFO_BY_ID, countProducts, coverOf, getCategory, getInfoByPath, getProductByPath, homeTiles, infoSeo, productsOf, promotedOf, searchIndex, titleOf, type Block, type Category, type InfoPage, type Product } from "@/app/(content)/sochnim/catalog";
+import { CATALOG, CATALOG_SHARE_TOKEN, CONSUMER_PRICES_PATH, HOME_SEO, INFO_BY_ID, countProducts, coverOf, getCategory, getInfoByPath, getProductByPath, homeTiles, infoSeo, isEmptyAttractionCategory, productsOf, promotedOf, searchIndex, titleOf, type Block, type Category, type InfoPage, type Product } from "@/app/(content)/sochnim/catalog";
 import { ConsumerPriceList } from "@/app/(content)/sochnim/consumerPrices";
 import { ContentBlocks, Crumbs, L, levelOf } from "@/app/(content)/sochnim/views";
 import { packageItems } from "@/app/(content)/sochnim/packageItems";
@@ -200,7 +200,7 @@ export async function IpadPath({ path, base }: { path: string; base: string }) {
 }
 
 function CategoryPage({ c, title, base, removed }: { c: Category; title: string; base: string; removed: Set<string> }) {
-  const subs = c.subs ?? [];
+  const subs = (c.subs ?? []).filter(s => !isEmptyAttractionCategory(s.path));
   const list = productsOf(c).filter(p => !removed.has(p.id));
   const info = (c.info ?? []).map(id => INFO_BY_ID[id]).filter(Boolean);
   const pages = (c.pages ?? []).map(id => INFO_BY_ID[id]).filter(Boolean);

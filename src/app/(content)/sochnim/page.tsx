@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export function generateMetadata(): Metadata {
   const title = HOME_SEO.seoTitle;
   const description = HOME_SEO.metaDescription;
-  return { title: { absolute: title }, description, openGraph: { title, description, siteName: "הסוכנים", locale: "he_IL", images: [homeOgImage] }, twitter: { card: "summary_large_image", title, description, images: [homeOgImage] } };
+  return { title: { absolute: title }, description, openGraph: { title, description, siteName: "אטרקציות באילת", locale: "he_IL", images: [homeOgImage] }, twitter: { card: "summary_large_image", title, description, images: [homeOgImage] } };
 }
 
 /** Agents' catalog home: copied from the public sochnim.net site. */
