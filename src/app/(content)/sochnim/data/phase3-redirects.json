@@ -71,12 +71,12 @@
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/rentals",
-  "destination": "/eilat-attractions/rentals",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/schools",
-  "destination": "/eilat-attractions/schools",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
@@ -4426,52 +4426,52 @@
  },
  {
   "source": "/sochnim/workshops/WorkshopsBoutique",
-  "destination": "/sochnim/workshops/workshops-boutique",
+  "destination": "/sochnim/workshops",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/WorkshopsBoutique",
-  "destination": "/eilat-attractions/workshops/workshops-boutique",
+  "destination": "/eilat-attractions/workshops",
   "statusCode": 301
  },
  {
   "source": "/eilat-attractions/workshops/WorkshopsBoutique",
-  "destination": "/eilat-attractions/workshops/workshops-boutique",
+  "destination": "/eilat-attractions/workshops",
   "statusCode": 301
  },
  {
   "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/WorkshopsBoutique",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/workshops-boutique",
+  "destination": "/eilat-attractions/workshops",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/workshops-boutique",
-  "destination": "/eilat-attractions/workshops/workshops-boutique",
+  "destination": "/eilat-attractions/workshops",
   "statusCode": 301
  },
  {
   "source": "/sochnim/workshops/workshopfree-diving",
-  "destination": "/sochnim/workshops/freediving",
+  "destination": "/sochnim/workshops",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/workshopfree-diving",
-  "destination": "/eilat-attractions/workshops/freediving",
+  "destination": "/eilat-attractions/workshops",
   "statusCode": 301
  },
  {
   "source": "/eilat-attractions/workshops/workshopfree-diving",
-  "destination": "/eilat-attractions/workshops/freediving",
+  "destination": "/eilat-attractions/workshops",
   "statusCode": 301
  },
  {
   "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/workshopfree-diving",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/freediving",
+  "destination": "/eilat-attractions/workshops",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/freediving",
-  "destination": "/eilat-attractions/workshops/freediving",
+  "destination": "/eilat-attractions/workshops",
   "statusCode": 301
  },
  {
@@ -7307,6 +7307,66 @@
  {
   "source": "/deeptours/info/g4446",
   "destination": "/eilat-attractions/info/about-us",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/rentals",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/schools",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/rentals",
+  "destination": "/sochnim",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/schools",
+  "destination": "/sochnim",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/rentals",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/schools",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/workshops/workshops-boutique",
+  "destination": "/eilat-attractions/workshops",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/workshops/workshops-boutique",
+  "destination": "/sochnim/workshops",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/workshops-boutique",
+  "destination": "/eilat-attractions/workshops",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/workshops/freediving",
+  "destination": "/eilat-attractions/workshops",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/workshops/freediving",
+  "destination": "/sochnim/workshops",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/freediving",
+  "destination": "/eilat-attractions/workshops",
   "statusCode": 301
  },
  {

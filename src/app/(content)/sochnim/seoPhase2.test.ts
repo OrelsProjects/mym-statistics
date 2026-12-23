@@ -196,7 +196,7 @@ describe("Eilat attractions SEO phase 2", () => {
     assert.match(nextConfig, /source: `\$\{publicCatalog\}\/dt\/\$\{id\}`, destination: `\$\{publicCatalog\}\/desert-trips`, statusCode: 301/);
     assert.match(nextConfig, /source: `\$\{ipadCatalog\}\/dt\/\$\{id\}`, destination: `\$\{ipadCatalog\}\/desert-trips`, statusCode: 301/);
     assert.match(nextConfig, /source: `\/deeptours\/item\/\$\{id\}`,\s*destination: desertCategory,\s*statusCode: 301/);
-    assert.match(nextConfig, /\.\.\.retiredTomcarLegacyRedirects,\s*\.\.\.retiredFieldOpsLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
+    assert.match(nextConfig, /\.\.\.retiredTomcarLegacyRedirects,\s*\.\.\.retiredFieldOpsLegacyRedirects,\s*\.\.\.missingLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
     const shareBlock = nextConfig.match(/retiredTomcarShareTokens = \[([\s\S]*?)\];/);
     assert.ok(shareBlock);
     const shareTokens = Array.from(shareBlock[1].matchAll(/"([^"]+)"/g)).map(match => match[1]);
@@ -287,7 +287,7 @@ describe("Eilat attractions SEO phase 2", () => {
     assert.match(nextConfig, /source: `\/sochnim\/dt\/\$\{id\}`, destination: attractionsHome, statusCode: 301/);
     assert.match(nextConfig, /source: `\$\{publicCatalog\}\/dt\/\$\{id\}`, destination: publicCatalog, statusCode: 301/);
     assert.match(nextConfig, /source: `\$\{ipadCatalog\}\/dt\/\$\{id\}`, destination: publicCatalog, statusCode: 301/);
-    assert.match(nextConfig, /\.\.\.retiredFieldOpsLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
+    assert.match(nextConfig, /\.\.\.retiredFieldOpsLegacyRedirects,\s*\.\.\.missingLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
     const shareBlock = nextConfig.match(/retiredFieldOpsShareTokens = \[([\s\S]*?)\];/);
     assert.ok(shareBlock);
     const shareTokens = Array.from(shareBlock[1].matchAll(/"([^"]+)"/g)).map(match => match[1]);

@@ -37,6 +37,7 @@ export async function HomeView({ base }: { base?: string }) {
         {secs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.image} text={s.text} base={base} variant="sand" />)}
       </div>
       <p className="text-center text-sm font-extrabold"><Link href="/lodging" className="underline" style={{ color: "#c2410c" }}>לינה באילת — אתר הלינה והזמנה</Link></p>
+      <p className="text-center text-sm font-semibold"><Link href={base ? `${base}/for-agents` : "/eilat-attractions/for-agents"} className="underline" style={{ color: "#0b4f5e" }}>לסוכני תיירות</Link></p>
     </div>
   );
 }

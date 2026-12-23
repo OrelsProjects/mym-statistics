@@ -1,5 +1,4 @@
-import { CONSUMER_PRICES_PATH, FOR_AGENTS_PATH, PRODUCTS, getCategory, getInfoByPath, getProductByPath, indexableCatalogPaths, remapCatalogPath } from "@/app/(content)/sochnim/catalog";
-import pricelistSlugs from "@/app/(content)/sochnim/data/pricelist-slugs.json";
+import { PRODUCTS, getCategory, getInfoByPath, getProductByPath, indexableCatalogPaths } from "@/app/(content)/sochnim/catalog";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { getCategory as dsCategory, getProductByPath as dsProduct, indexableDivingPaths, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
 import { SITE_ORIGIN, agentsCanonical, deepsiamCanonical } from "@/lib/agentsSeo";
@@ -28,20 +27,8 @@ const GEAR_ADDED = new Date("2026-12-16T12:00:00.000Z");
 const DIVING_OPENED = new Date("2026-12-16T12:00:00.000Z");
 /** Eilat lodging SEO copy, apartment pages, addresses and sitemap entries. */
 const LODGING_SEO = new Date("2026-12-23T12:00:00.000Z");
-
-const PHASE2_PATHS = new Set<string>([
-  "/sochnim",
-  "/sochnim/marine-activity",
-  "/sochnim/desert-trips",
-  "/sochnim/accommodation-in-eilat",
-  "/sochnim/beach-events-and-parties",
-  "/sochnim/food-and-beverage",
-  "/sochnim/workshops",
-  "/sochnim/desert-and-sea-packages",
-  FOR_AGENTS_PATH,
-  CONSUMER_PRICES_PATH,
-  ...Object.values(pricelistSlugs as Record<string, string>).map(remapCatalogPath),
-]);
+/** Attractions copy, titles, alts and consumer-price wording refreshed. */
+const ATTRACTIONS_COPY = new Date("2026-12-23T15:00:00.000Z");
 
 function abs(src: string): string {
   return src.startsWith("http") ? src : `${SITE_ORIGIN}${src.startsWith("/") ? src : `/${src}`}`;
@@ -74,7 +61,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
   const pages: SitemapEntry[] = [];
 
   pages.push(entry(`${SITE_ORIGIN}/`, PHASE2, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
-  pages.push(entry(agentsCanonical(), PHASE2, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
+  pages.push(entry(agentsCanonical(), ATTRACTIONS_COPY, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
 
   for (const catalogPath of Array.from(new Set(indexableCatalogPaths()))) {
     if (removedPaths.has(catalogPath) || catalogPath === "/sochnim/accommodation-in-eilat") continue;
@@ -82,7 +69,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
     const product = getProductByPath(catalogPath);
     const info = getInfoByPath(catalogPath);
     const category = getCategory(catalogPath);
-    const lastModified = PHASE2_PATHS.has(catalogPath) ? PHASE2 : CRAWL;
+    const lastModified = ATTRACTIONS_COPY;
     const priority = slug.length <= 1 ? 0.8 : 0.6;
     const images = product
       ? imagesOf([product.thumb, ...product.images])

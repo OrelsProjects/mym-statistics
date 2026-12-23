@@ -4,6 +4,7 @@ import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
+  CONSUMER_PRICES_PATH,
   allCatalogPaths,
   crumbs,
   getCategory,
@@ -44,6 +45,18 @@ function priceNumber(price: string | null | undefined): number | null {
 
 async function catalogJsonLd(path: string): Promise<JsonLd | null> {
   if (path === "/sochnim") return homeJsonLd();
+  if (path === "/sochnim/consumer-prices") {
+    const name = "מחירון אטרקציות באילת לצרכן";
+    return categoryJsonLd({
+      name,
+      url: catalogUrl(path),
+      crumbs: [
+        { name: "אטרקציות באילת", url: catalogUrl("/sochnim") },
+        { name, url: catalogUrl(path) },
+      ],
+      items: [],
+    });
+  }
   const removedForLeaf = await removedItemIds();
   const product = getProductByPath(path);
   if (product) {
@@ -99,6 +112,14 @@ async function catalogJsonLd(path: string): Promise<JsonLd | null> {
 export function generateMetadata({ params }: { params: { slug?: string[] } }): Metadata {
   const path = pathOf(params.slug);
   const brand = "אטרקציות באילת";
+  const known = path === "/sochnim" || path === "/sochnim/package" || path === CONSUMER_PRICES_PATH || !!getProductByPath(path) || !!getInfoByPath(path) || !!getCategory(path);
+  if (!known) {
+    return {
+      applicationName: brand,
+      title: { absolute: "העמוד לא נמצא | אטרקציות באילת" },
+      robots: { index: false, follow: true },
+    };
+  }
   const t = path === "/sochnim" ? "אטרקציות באילת" : titleForPath(path);
   const seo = sochSeo(path);
   const title = seo?.title ?? `${t} | ${brand}`;
