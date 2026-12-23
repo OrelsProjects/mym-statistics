@@ -5,11 +5,6 @@
   "statusCode": 301
  },
  {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4",
-  "destination": "/eilat-attractions",
-  "statusCode": 301
- },
- {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/workshops",
   "destination": "/eilat-attractions/workshops",
   "statusCode": 301

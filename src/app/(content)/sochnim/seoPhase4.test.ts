@@ -174,5 +174,7 @@ describe("Eilat attractions SEO phase 4", () => {
     assert.equal(agentsCanonical(["garden-suite"]), "https://www.0542444505.com/lodging");
     assert.equal(agentsCanonical(["accommodation-in-eilat"]), "https://www.0542444505.com/lodging");
     assert.match(ipad, /CATALOG_SHARE_TOKEN/);
+    assert.equal(phase3Destination(`/ipad/${TOKEN}`), null);
+    assert.equal(phase3Destination(`/ipad/${TOKEN}/accommodation-in-eilat`), "/lodging");
   });
 });
