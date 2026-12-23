@@ -112,6 +112,59 @@ const nextConfig = {
       destination: desertCategory,
       statusCode: 301,
     }));
+    // Eilat Attractions cleanup: the empty holiday-offers subcategory and the
+    // field-ops category tree were removed. Exclusive products leave the catalog.
+    // Old URLs land on the parent category or the attractions home.
+    const attractionsHome = "/sochnim";
+    const retiredFieldOpsCats = ["/more/78", "/more/79", "/more/80", "/more/81", "/more/82", "/more/83", "/more/95"];
+    const retiredFieldOpsIds = ["6315", "6316", "6317", "6320", "6321", "6322", "6323", "6324", "6325", "6326", "6328", "6329", "6330", "6331", "6332", "6334", "6368", "6388"];
+    const retiredFieldOpsCatRedirects = retiredFieldOpsCats.flatMap(from => [
+      { source: `/sochnim${from}`, destination: attractionsHome, statusCode: 301 },
+      { source: `${publicCatalog}${from}`, destination: publicCatalog, statusCode: 301 },
+      { source: `${ipadCatalog}${from}`, destination: ipadCatalog, statusCode: 301 },
+    ]);
+    const retiredFieldOpsRedirects = retiredFieldOpsIds.flatMap(id => [
+      { source: `/sochnim/dt/${id}`, destination: attractionsHome, statusCode: 301 },
+      { source: `${publicCatalog}/dt/${id}`, destination: publicCatalog, statusCode: 301 },
+      { source: `${ipadCatalog}/dt/${id}`, destination: ipadCatalog, statusCode: 301 },
+    ]);
+    const retiredFieldOpsShareTokens = [
+      "_Lopb_DTJKfpL_H8ZzgD", // הקמת מתחם קמפינג
+      "GDxitI2pIM_bv1_nhXmg", // מתחם גלמפינג באילת ובערבה הדרומית
+      "uS36Ov7EM4UN3EB7hTci", // חבילת ציוד קמפינג להשכרה
+      "V2qL1CXCwujod7dCCUcE", // אוהל ל- 4 אנשים
+      "MnnUowXXNvUp8FoBb7S6", // אוהל ל- 10 אנשים
+      "_JYqkiySSJOxyPf_mcID", // צילייה
+      "HC0p0f2BokP0gx6DKInL", // מזרון שטח מפנק
+      "ECgp_Msp0zOTNBhf3lzC", // תאורת שטח בסיסית
+      "ALwhQnkB_Jff029k2AR4", // מחצלת לשטח
+      "uT6hQGVXoYdxlyjgAZ20", // כלי בישול
+      "vsb6dPG8Nmc66ESIV-tY", // סיר פויקה מס’ 6
+      "YCdMMmoDmOKp9xAA6ZR2", // מנגל לשטח
+      "m194_zKQo5MO3twmkL3R", // הקפצת ציוד לחניוני לילה
+      "NZyFikfi7RHFsnR6qCQT", // הקפצות ציוד מחניון לילה אחד לשני
+      "fyIrw0k5BnW_KyG0Xtta", // מנהלות שטח לקבוצות גדולות
+      "EzJ44xQeAETgkCblO9up", // פריסת שטח במדבר
+      "_wkZ3J_AtKpVKzDVgPIM", // מנהלות אופניים
+      "yrqW5B0Gl9biJifZ_9Lh", // טרמוקן
+    ];
+    const retiredFieldOpsShareRedirects = retiredFieldOpsShareTokens.map(token => ({
+      source: `/s/${token}`,
+      destination: publicCatalog,
+      statusCode: 301,
+    }));
+    const retiredFieldOpsLegacyRedirects = [
+      ...retiredFieldOpsIds.map(id => ({
+        source: `/deeptours/item/${id}`,
+        destination: attractionsHome,
+        statusCode: 301,
+      })),
+      ...["78", "79", "80", "81", "82", "83", "95"].map(id => ({
+        source: `/deeptours/cat/${id}`,
+        destination: attractionsHome,
+        statusCode: 301,
+      })),
+    ];
     // PricelistItem URLs -> descriptive slugs. statusCode 301 (not Next's default 308).
     const pricelistRedirects = Object.entries(pricelistSlugs).flatMap(([from, to]) => {
       const relFrom = from.replace(/^\/sochnim/, "");
@@ -157,6 +210,7 @@ const nextConfig = {
         { source: `${publicWorkshops}${sub}`, destination: publicWorkshops, permanent: false },
       ]),
       ...retiredTomcarLegacyRedirects,
+      ...retiredFieldOpsLegacyRedirects,
       ...deeptoursRedirects,
       ...pricelistRedirects,
       ...lodgingSlugRedirects,
@@ -166,6 +220,9 @@ const nextConfig = {
       ...retiredMarineShareRedirects,
       ...retiredTomcarRedirects,
       ...retiredTomcarShareRedirects,
+      ...retiredFieldOpsCatRedirects,
+      ...retiredFieldOpsRedirects,
+      ...retiredFieldOpsShareRedirects,
       // Deep Siam lodging cleanup (Itzik, 10.12.2026; see deepsiam/data/catalog-edits.json):
       // לינה משותפת was removed and its kept item moved to לינת צוללים.
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839", permanent: false },

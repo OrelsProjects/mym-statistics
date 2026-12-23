@@ -206,7 +206,7 @@ const HOME_ORDER = [
   "/sochnim/food-and-beverage", // מזומ"ש
   "/sochnim/accommodation-in-eilat", // לינה
   "/sochnim/workshops", // סדנאות ופעילויות
-  "/sochnim/desert-and-sea-packages", // מבצעי חופשה
+  "/sochnim/desert-and-sea-packages", // חבילות ים ומדבר
 ];
 
 type Tile = { path: string; title: string; text?: string; image?: string | null };
