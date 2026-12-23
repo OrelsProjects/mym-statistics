@@ -379,7 +379,7 @@ for (const path of oldCatalogPaths) {
   add(`/sochnim${r}`, staff.startsWith("/lodging") ? staff : staff);
   add(`${OLD_PUBLIC}${r}`, publicDest(path.startsWith("/sochnim") ? (EMPTY[path] ? EMPTY[path] : path) : path));
   add(`${PUBLIC}${r}`, publicDest(EMPTY[path] ? EMPTY[path] : path));
-  add(`${IPAD}${r}`, ipadDest(EMPTY[path] ? EMPTY[path] : path));
+  if (r) add(`${IPAD}${r}`, ipadDest(EMPTY[path] ? EMPTY[path] : path));
 
   // Also cover already-remapped relative paths on the old public base.
   const nextRel = rel(remapCatalogPath(path));
