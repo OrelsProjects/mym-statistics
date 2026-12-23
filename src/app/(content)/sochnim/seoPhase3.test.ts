@@ -13,6 +13,8 @@ import {
 import { buildSitemap } from "@/lib/publicSitemap";
 import { agentsCanonical } from "@/lib/agentsSeo";
 import { ATTRACTIONS_PATH, attractionHref } from "@/lib/homePage";
+import { phase3Destination, phase3RedirectCount } from "@/lib/phase3Redirects";
+import nextConfig from "../../../../next.config.mjs";
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TOKEN = CATALOG_SHARE_TOKEN;
@@ -60,14 +62,19 @@ describe("Eilat attractions SEO phase 3", () => {
     assert.equal(attractionHref("/sochnim/intro-dive-eilat"), "/eilat-attractions/intro-dive-eilat");
   });
 
-  it("301s every legacy public, staff, iPad, and deeptours URL in a single hop", () => {
+  it("301s every legacy public, staff, iPad, and deeptours URL in a single hop", async () => {
     const cases: [string, string][] = [
       [`/c/${TOKEN}`, "/eilat-attractions"],
       [`/c/${TOKEN}/marine-activity`, "/eilat-attractions/marine-activity"],
       [`/c/${TOKEN}/dt/6246`, "/eilat-attractions/red-canyon-hike"],
       [`/c/${TOKEN}/marine-activity/introductory-dive-in-eilat`, "/eilat-attractions/intro-dive-eilat"],
       [`/c/${TOKEN}/desert-trips/lawyers-two-hour-jeep-tour-in-eilat360`, "/eilat-attractions/jeep-tour-eilat-90-min"],
-      [`/c/${TOKEN}/more/78`, "/eilat-attractions/field-operations"],
+      [`/c/${TOKEN}/more/78`, "/eilat-attractions"],
+      [`/c/${TOKEN}/dt/6315`, "/eilat-attractions"],
+      ["/eilat-attractions/more/78", "/eilat-attractions"],
+      ["/eilat-attractions/field-operations", "/eilat-attractions"],
+      ["/deeptours/item/6315", "/eilat-attractions"],
+      [`/c/${TOKEN}/desert-and-sea-packages/holyday-offers`, "/eilat-attractions/desert-and-sea-packages"],
       ["/sochnim/dt/6246", "/sochnim/red-canyon-hike"],
       ["/eilat-attractions/dt/6246", "/eilat-attractions/red-canyon-hike"],
       [`/ipad/${TOKEN}/dt/6246`, `/ipad/${TOKEN}/red-canyon-hike`],
@@ -84,12 +91,23 @@ describe("Eilat attractions SEO phase 3", () => {
       assert.ok(row, source);
       assert.equal(row?.destination, destination, source);
       assert.equal(row?.statusCode, 301, source);
+      assert.equal(phase3Destination(source), destination, source);
+      assert.equal(phase3Destination(`${source}/`), destination, `${source}/`);
       const next = hop(destination.split("#")[0]);
       assert.equal(next, undefined, `${source} hops to ${destination} then ${next}`);
     }
-    const nextConfig = readFileSync("next.config.mjs", "utf8");
-    assert.match(nextConfig, /phase3Redirects/);
-    assert.match(nextConfig, /statusCode: 301/);
+    assert.equal(phase3Destination(`/c/${TOKEN}/intro-dive-eilat`), "/eilat-attractions/intro-dive-eilat");
+    assert.equal(phase3Destination("/eilat-attractions/intro-dive-eilat"), null);
+    assert.ok(phase3RedirectCount() >= 1200, `middleware map ${phase3RedirectCount()}`);
+    const nextConfigSource = readFileSync("next.config.mjs", "utf8");
+    const middlewareSource = readFileSync("src/middleware.ts", "utf8");
+    assert.equal(nextConfigSource.includes("phase3Redirects"), false);
+    assert.match(middlewareSource, /phase3Destination/);
+    assert.match(middlewareSource, /NextResponse\.redirect/);
+    assert.match(middlewareSource, /301/);
+    const staticRedirects = (await nextConfig.redirects?.()) ?? [];
+    assert.ok(staticRedirects.length < 900, `next.config redirects ${staticRedirects.length}`);
+    assert.ok(staticRedirects.length > 0);
     assert.equal(redirects.at(-1)?.source, `/c/${TOKEN}/:path*`);
     assert.equal(redirects.at(-1)?.destination, "/eilat-attractions/:path*");
   });

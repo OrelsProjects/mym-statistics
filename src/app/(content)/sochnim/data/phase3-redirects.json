@@ -5,6 +5,11 @@
   "statusCode": 301
  },
  {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/workshops",
   "destination": "/eilat-attractions/workshops",
   "statusCode": 301
@@ -22,21 +27,6 @@
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/desert-and-sea-packages",
   "destination": "/eilat-attractions/desert-and-sea-packages",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/desert-and-sea-packages/holyday-offers",
-  "destination": "/eilat-attractions/desert-and-sea-packages",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/desert-and-sea-packages/holyday-offers",
-  "destination": "/eilat-attractions/desert-and-sea-packages",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/desert-and-sea-packages/holyday-offers",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/desert-and-sea-packages",
   "statusCode": 301
  },
  {
@@ -172,181 +162,6 @@
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/beach-events-and-parties/kisuski/meals",
   "destination": "/eilat-attractions/beach-events-and-parties/kisuski/meals",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/more/78",
-  "destination": "/sochnim/field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/78",
-  "destination": "/eilat-attractions/field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/more/78",
-  "destination": "/eilat-attractions/field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/78",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-operations",
-  "destination": "/eilat-attractions/field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/more/81",
-  "destination": "/sochnim/field-equipment-transfers",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/81",
-  "destination": "/eilat-attractions/field-equipment-transfers",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/more/81",
-  "destination": "/eilat-attractions/field-equipment-transfers",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/81",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-equipment-transfers",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-equipment-transfers",
-  "destination": "/eilat-attractions/field-equipment-transfers",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/more/82",
-  "destination": "/sochnim/group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/82",
-  "destination": "/eilat-attractions/group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/more/82",
-  "destination": "/eilat-attractions/group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/82",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/group-field-operations",
-  "destination": "/eilat-attractions/group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/more/83",
-  "destination": "/sochnim/desert-cold-refreshments",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/83",
-  "destination": "/eilat-attractions/desert-cold-refreshments",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/more/83",
-  "destination": "/eilat-attractions/desert-cold-refreshments",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/83",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/desert-cold-refreshments",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/desert-cold-refreshments",
-  "destination": "/eilat-attractions/desert-cold-refreshments",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/more/95",
-  "destination": "/sochnim/eilat-glamping-site",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/95",
-  "destination": "/eilat-attractions/eilat-glamping-site",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/more/95",
-  "destination": "/eilat-attractions/eilat-glamping-site",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/95",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-glamping-site",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-glamping-site",
-  "destination": "/eilat-attractions/eilat-glamping-site",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/more/79",
-  "destination": "/sochnim/eilat-camping-site",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/79",
-  "destination": "/eilat-attractions/eilat-camping-site",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/more/79",
-  "destination": "/eilat-attractions/eilat-camping-site",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/79",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-camping-site",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-camping-site",
-  "destination": "/eilat-attractions/eilat-camping-site",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/more/80",
-  "destination": "/sochnim/camping-gear-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/80",
-  "destination": "/eilat-attractions/camping-gear-rental",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/more/80",
-  "destination": "/eilat-attractions/camping-gear-rental",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/80",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/camping-gear-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/camping-gear-rental",
-  "destination": "/eilat-attractions/camping-gear-rental",
   "statusCode": 301
  },
  {
@@ -2380,56 +2195,6 @@
   "statusCode": 301
  },
  {
-  "source": "/sochnim/dt/6388",
-  "destination": "/sochnim/thermocan-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6388",
-  "destination": "/eilat-attractions/thermocan-rental",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6388",
-  "destination": "/eilat-attractions/thermocan-rental",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6388",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/thermocan-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/thermocan-rental",
-  "destination": "/eilat-attractions/thermocan-rental",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6368",
-  "destination": "/sochnim/bike-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6368",
-  "destination": "/eilat-attractions/bike-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6368",
-  "destination": "/eilat-attractions/bike-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6368",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/bike-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/bike-field-operations",
-  "destination": "/eilat-attractions/bike-field-operations",
-  "statusCode": 301
- },
- {
   "source": "/sochnim/dt/6365",
   "destination": "/sochnim/sup-eilat-gulf",
   "statusCode": 301
@@ -2827,406 +2592,6 @@
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/red-canyon-jeep-hike",
   "destination": "/eilat-attractions/red-canyon-jeep-hike",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6334",
-  "destination": "/sochnim/desert-field-setup",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6334",
-  "destination": "/eilat-attractions/desert-field-setup",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6334",
-  "destination": "/eilat-attractions/desert-field-setup",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6334",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/desert-field-setup",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/desert-field-setup",
-  "destination": "/eilat-attractions/desert-field-setup",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6332",
-  "destination": "/sochnim/large-group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6332",
-  "destination": "/eilat-attractions/large-group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6332",
-  "destination": "/eilat-attractions/large-group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6332",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/large-group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/large-group-field-operations",
-  "destination": "/eilat-attractions/large-group-field-operations",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6331",
-  "destination": "/sochnim/camp-to-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6331",
-  "destination": "/eilat-attractions/camp-to-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6331",
-  "destination": "/eilat-attractions/camp-to-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6331",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/camp-to-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/camp-to-camp-gear-transfer",
-  "destination": "/eilat-attractions/camp-to-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6330",
-  "destination": "/sochnim/night-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6330",
-  "destination": "/eilat-attractions/night-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6330",
-  "destination": "/eilat-attractions/night-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6330",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/night-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/night-camp-gear-transfer",
-  "destination": "/eilat-attractions/night-camp-gear-transfer",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6329",
-  "destination": "/sochnim/field-bbq",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6329",
-  "destination": "/eilat-attractions/field-bbq",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6329",
-  "destination": "/eilat-attractions/field-bbq",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6329",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-bbq",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-bbq",
-  "destination": "/eilat-attractions/field-bbq",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6328",
-  "destination": "/sochnim/poike-pot-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6328",
-  "destination": "/eilat-attractions/poike-pot-rental",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6328",
-  "destination": "/eilat-attractions/poike-pot-rental",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6328",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/poike-pot-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/poike-pot-rental",
-  "destination": "/eilat-attractions/poike-pot-rental",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6326",
-  "destination": "/sochnim/cooking-utensils-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6326",
-  "destination": "/eilat-attractions/cooking-utensils-rental",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6326",
-  "destination": "/eilat-attractions/cooking-utensils-rental",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6326",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/cooking-utensils-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/cooking-utensils-rental",
-  "destination": "/eilat-attractions/cooking-utensils-rental",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6325",
-  "destination": "/sochnim/field-mat-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6325",
-  "destination": "/eilat-attractions/field-mat-rental",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6325",
-  "destination": "/eilat-attractions/field-mat-rental",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6325",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-mat-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-mat-rental",
-  "destination": "/eilat-attractions/field-mat-rental",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6324",
-  "destination": "/sochnim/field-lighting-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6324",
-  "destination": "/eilat-attractions/field-lighting-rental",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6324",
-  "destination": "/eilat-attractions/field-lighting-rental",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6324",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-lighting-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-lighting-rental",
-  "destination": "/eilat-attractions/field-lighting-rental",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6323",
-  "destination": "/sochnim/field-mattress-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6323",
-  "destination": "/eilat-attractions/field-mattress-rental",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6323",
-  "destination": "/eilat-attractions/field-mattress-rental",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6323",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-mattress-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-mattress-rental",
-  "destination": "/eilat-attractions/field-mattress-rental",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6322",
-  "destination": "/sochnim/shade-shelter-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6322",
-  "destination": "/eilat-attractions/shade-shelter-rental",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6322",
-  "destination": "/eilat-attractions/shade-shelter-rental",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6322",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/shade-shelter-rental",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/shade-shelter-rental",
-  "destination": "/eilat-attractions/shade-shelter-rental",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6321",
-  "destination": "/sochnim/tent-10-people",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6321",
-  "destination": "/eilat-attractions/tent-10-people",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6321",
-  "destination": "/eilat-attractions/tent-10-people",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6321",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/tent-10-people",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/tent-10-people",
-  "destination": "/eilat-attractions/tent-10-people",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6320",
-  "destination": "/sochnim/tent-4-people",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6320",
-  "destination": "/eilat-attractions/tent-4-people",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6320",
-  "destination": "/eilat-attractions/tent-4-people",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6320",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/tent-4-people",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/tent-4-people",
-  "destination": "/eilat-attractions/tent-4-people",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6317",
-  "destination": "/sochnim/camping-gear-package",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6317",
-  "destination": "/eilat-attractions/camping-gear-package",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6317",
-  "destination": "/eilat-attractions/camping-gear-package",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6317",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/camping-gear-package",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/camping-gear-package",
-  "destination": "/eilat-attractions/camping-gear-package",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6316",
-  "destination": "/sochnim/eilat-glamping-compound",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6316",
-  "destination": "/eilat-attractions/eilat-glamping-compound",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6316",
-  "destination": "/eilat-attractions/eilat-glamping-compound",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6316",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-glamping-compound",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-glamping-compound",
-  "destination": "/eilat-attractions/eilat-glamping-compound",
-  "statusCode": 301
- },
- {
-  "source": "/sochnim/dt/6315",
-  "destination": "/sochnim/camping-compound-setup",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6315",
-  "destination": "/eilat-attractions/camping-compound-setup",
-  "statusCode": 301
- },
- {
-  "source": "/eilat-attractions/dt/6315",
-  "destination": "/eilat-attractions/camping-compound-setup",
-  "statusCode": 301
- },
- {
-  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6315",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/camping-compound-setup",
-  "statusCode": 301
- },
- {
-  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/camping-compound-setup",
-  "destination": "/eilat-attractions/camping-compound-setup",
   "statusCode": 301
  },
  {
@@ -5395,6 +4760,1006 @@
   "statusCode": 301
  },
  {
+  "source": "/sochnim/more/78",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/78",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/more/78",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/78",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/more/79",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/79",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/more/79",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/79",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/more/80",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/80",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/more/80",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/80",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/more/81",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/81",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/more/81",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/81",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/more/82",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/82",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/more/82",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/82",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/more/83",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/83",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/more/83",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/83",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/more/95",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/more/95",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/more/95",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/more/95",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/field-equipment-transfers",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-equipment-transfers",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/field-equipment-transfers",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-equipment-transfers",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/group-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/group-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/group-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/group-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/desert-cold-refreshments",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/desert-cold-refreshments",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/desert-cold-refreshments",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/desert-cold-refreshments",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/eilat-glamping-site",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-glamping-site",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/eilat-glamping-site",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-glamping-site",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/eilat-camping-site",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-camping-site",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/eilat-camping-site",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-camping-site",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/camping-gear-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/camping-gear-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/camping-gear-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/camping-gear-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6315",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6315",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6315",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6315",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6316",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6316",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6316",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6316",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6317",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6317",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6317",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6317",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6320",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6320",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6320",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6320",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6321",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6321",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6321",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6321",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6322",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6322",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6322",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6322",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6323",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6323",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6323",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6323",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6324",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6324",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6324",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6324",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6325",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6325",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6325",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6325",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6326",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6326",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6326",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6326",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6328",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6328",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6328",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6328",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6329",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6329",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6329",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6329",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6330",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6330",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6330",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6330",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6331",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6331",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6331",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6331",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6332",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6332",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6332",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6332",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6334",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6334",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6334",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6334",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6368",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6368",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6368",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6368",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/dt/6388",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6388",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/dt/6388",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6388",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/camping-compound-setup",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/camping-compound-setup",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/camping-compound-setup",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/camping-compound-setup",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/eilat-glamping-compound",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-glamping-compound",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/eilat-glamping-compound",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/eilat-glamping-compound",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/camping-gear-package",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/camping-gear-package",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/camping-gear-package",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/camping-gear-package",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/tent-4-people",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/tent-4-people",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/tent-4-people",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/tent-4-people",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/tent-10-people",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/tent-10-people",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/tent-10-people",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/tent-10-people",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/shade-shelter-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/shade-shelter-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/shade-shelter-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/shade-shelter-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/field-mattress-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-mattress-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/field-mattress-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-mattress-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/field-lighting-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-lighting-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/field-lighting-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-lighting-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/field-mat-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-mat-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/field-mat-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-mat-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/cooking-utensils-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/cooking-utensils-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/cooking-utensils-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/cooking-utensils-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/poike-pot-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/poike-pot-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/poike-pot-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/poike-pot-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/field-bbq",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/field-bbq",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/field-bbq",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/field-bbq",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/night-camp-gear-transfer",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/night-camp-gear-transfer",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/night-camp-gear-transfer",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/night-camp-gear-transfer",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/camp-to-camp-gear-transfer",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/camp-to-camp-gear-transfer",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/camp-to-camp-gear-transfer",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/camp-to-camp-gear-transfer",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/large-group-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/large-group-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/large-group-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/large-group-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/desert-field-setup",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/desert-field-setup",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/desert-field-setup",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/desert-field-setup",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/bike-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/bike-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/bike-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/bike-field-operations",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/thermocan-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/thermocan-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/thermocan-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/thermocan-rental",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
   "source": "/sochnim/couples-studio-rakefet",
   "destination": "/lodging#studio-rakefet",
   "statusCode": 301
@@ -5472,6 +5837,21 @@
  {
   "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/sea-view-family-suite",
   "destination": "/lodging#family-rakefet",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/desert-and-sea-packages/holyday-offers",
+  "destination": "/eilat-attractions/desert-and-sea-packages",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/desert-and-sea-packages/holyday-offers",
+  "destination": "/eilat-attractions/desert-and-sea-packages",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/desert-and-sea-packages/holyday-offers",
+  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/desert-and-sea-packages",
   "statusCode": 301
  },
  {
@@ -5741,12 +6121,12 @@
  },
  {
   "source": "/deeptours/item/6388",
-  "destination": "/eilat-attractions/thermocan-rental",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6368",
-  "destination": "/eilat-attractions/bike-field-operations",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
@@ -5846,82 +6226,82 @@
  },
  {
   "source": "/deeptours/item/6334",
-  "destination": "/eilat-attractions/desert-field-setup",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6332",
-  "destination": "/eilat-attractions/large-group-field-operations",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6331",
-  "destination": "/eilat-attractions/camp-to-camp-gear-transfer",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6330",
-  "destination": "/eilat-attractions/night-camp-gear-transfer",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6329",
-  "destination": "/eilat-attractions/field-bbq",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6328",
-  "destination": "/eilat-attractions/poike-pot-rental",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6326",
-  "destination": "/eilat-attractions/cooking-utensils-rental",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6325",
-  "destination": "/eilat-attractions/field-mat-rental",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6324",
-  "destination": "/eilat-attractions/field-lighting-rental",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6323",
-  "destination": "/eilat-attractions/field-mattress-rental",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6322",
-  "destination": "/eilat-attractions/shade-shelter-rental",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6321",
-  "destination": "/eilat-attractions/tent-10-people",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6320",
-  "destination": "/eilat-attractions/tent-4-people",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6317",
-  "destination": "/eilat-attractions/camping-gear-package",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6316",
-  "destination": "/eilat-attractions/eilat-glamping-compound",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/item/6315",
-  "destination": "/eilat-attractions/camping-compound-setup",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
@@ -6151,7 +6531,7 @@
  },
  {
   "source": "/deeptours/cat/81",
-  "destination": "/eilat-attractions/field-equipment-transfers",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
@@ -6211,12 +6591,12 @@
  },
  {
   "source": "/deeptours/cat/78",
-  "destination": "/eilat-attractions/field-operations",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/cat/82",
-  "destination": "/eilat-attractions/group-field-operations",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
@@ -6226,17 +6606,17 @@
  },
  {
   "source": "/deeptours/cat/83",
-  "destination": "/eilat-attractions/desert-cold-refreshments",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/cat/95",
-  "destination": "/eilat-attractions/eilat-glamping-site",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/deeptours/cat/79",
-  "destination": "/eilat-attractions/eilat-camping-site",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
@@ -6266,7 +6646,7 @@
  },
  {
   "source": "/deeptours/cat/80",
-  "destination": "/eilat-attractions/camping-gear-rental",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {

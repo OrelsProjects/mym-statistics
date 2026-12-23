@@ -20,13 +20,6 @@ const OLD_PUBLIC = `/c/${TOKEN}`;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const CATEGORY_SLUGS = {
-  "/sochnim/more/78": "/sochnim/field-operations",
-  "/sochnim/more/81": "/sochnim/field-equipment-transfers",
-  "/sochnim/more/82": "/sochnim/group-field-operations",
-  "/sochnim/more/83": "/sochnim/desert-cold-refreshments",
-  "/sochnim/more/95": "/sochnim/eilat-glamping-site",
-  "/sochnim/more/79": "/sochnim/eilat-camping-site",
-  "/sochnim/more/80": "/sochnim/camping-gear-rental",
   "/sochnim/more/info": "/sochnim/info",
   "/sochnim/more/for-agents": "/sochnim/for-agents",
   "/sochnim/more/consumer-prices": "/sochnim/consumer-prices",
@@ -159,6 +152,56 @@ const RETIRED = {
   "/sochnim/dt/6614": "/lodging",
   "/sochnim/dt/6546": "/lodging",
   "/sochnim/dt/6545": "/lodging",
+  "/sochnim/more/78": "/eilat-attractions",
+  "/sochnim/more/79": "/eilat-attractions",
+  "/sochnim/more/80": "/eilat-attractions",
+  "/sochnim/more/81": "/eilat-attractions",
+  "/sochnim/more/82": "/eilat-attractions",
+  "/sochnim/more/83": "/eilat-attractions",
+  "/sochnim/more/95": "/eilat-attractions",
+  "/sochnim/field-operations": "/eilat-attractions",
+  "/sochnim/field-equipment-transfers": "/eilat-attractions",
+  "/sochnim/group-field-operations": "/eilat-attractions",
+  "/sochnim/desert-cold-refreshments": "/eilat-attractions",
+  "/sochnim/eilat-glamping-site": "/eilat-attractions",
+  "/sochnim/eilat-camping-site": "/eilat-attractions",
+  "/sochnim/camping-gear-rental": "/eilat-attractions",
+  "/sochnim/dt/6315": "/eilat-attractions",
+  "/sochnim/dt/6316": "/eilat-attractions",
+  "/sochnim/dt/6317": "/eilat-attractions",
+  "/sochnim/dt/6320": "/eilat-attractions",
+  "/sochnim/dt/6321": "/eilat-attractions",
+  "/sochnim/dt/6322": "/eilat-attractions",
+  "/sochnim/dt/6323": "/eilat-attractions",
+  "/sochnim/dt/6324": "/eilat-attractions",
+  "/sochnim/dt/6325": "/eilat-attractions",
+  "/sochnim/dt/6326": "/eilat-attractions",
+  "/sochnim/dt/6328": "/eilat-attractions",
+  "/sochnim/dt/6329": "/eilat-attractions",
+  "/sochnim/dt/6330": "/eilat-attractions",
+  "/sochnim/dt/6331": "/eilat-attractions",
+  "/sochnim/dt/6332": "/eilat-attractions",
+  "/sochnim/dt/6334": "/eilat-attractions",
+  "/sochnim/dt/6368": "/eilat-attractions",
+  "/sochnim/dt/6388": "/eilat-attractions",
+  "/sochnim/camping-compound-setup": "/eilat-attractions",
+  "/sochnim/eilat-glamping-compound": "/eilat-attractions",
+  "/sochnim/camping-gear-package": "/eilat-attractions",
+  "/sochnim/tent-4-people": "/eilat-attractions",
+  "/sochnim/tent-10-people": "/eilat-attractions",
+  "/sochnim/shade-shelter-rental": "/eilat-attractions",
+  "/sochnim/field-mattress-rental": "/eilat-attractions",
+  "/sochnim/field-lighting-rental": "/eilat-attractions",
+  "/sochnim/field-mat-rental": "/eilat-attractions",
+  "/sochnim/cooking-utensils-rental": "/eilat-attractions",
+  "/sochnim/poike-pot-rental": "/eilat-attractions",
+  "/sochnim/field-bbq": "/eilat-attractions",
+  "/sochnim/night-camp-gear-transfer": "/eilat-attractions",
+  "/sochnim/camp-to-camp-gear-transfer": "/eilat-attractions",
+  "/sochnim/large-group-field-operations": "/eilat-attractions",
+  "/sochnim/desert-field-setup": "/eilat-attractions",
+  "/sochnim/bike-field-operations": "/eilat-attractions",
+  "/sochnim/thermocan-rental": "/eilat-attractions",
 };
 
 const products = { ...catalog.products, ...merged.products };
@@ -218,7 +261,8 @@ function publicDest(catalogPath) {
   if (LODGING_HASH[catalogPath]) return LODGING_HASH[catalogPath];
   if (RETIRED[catalogPath]) {
     const dest = RETIRED[catalogPath];
-    return dest === "/lodging" ? "/lodging" : `${PUBLIC}${rel(dest)}`;
+    if (dest === "/lodging" || dest === PUBLIC) return dest;
+    return `${PUBLIC}${rel(dest)}`;
   }
   const next = remapCatalogPath(catalogPath);
   if (LODGING_HASH[next]) return LODGING_HASH[next];
@@ -230,14 +274,16 @@ function staffDest(catalogPath) {
   if (LODGING_HASH[catalogPath] || LODGING_HASH[remapCatalogPath(catalogPath)]) {
     return publicDest(catalogPath);
   }
-  if (RETIRED[catalogPath]) return RETIRED[catalogPath];
+  if (RETIRED[catalogPath]) {
+    const dest = RETIRED[catalogPath];
+    return dest === PUBLIC ? dest : dest;
+  }
   return remapCatalogPath(catalogPath);
 }
 
 function ipadDest(catalogPath) {
   const dest = publicDest(catalogPath);
-  if (dest.startsWith("/lodging")) return dest;
-  if (dest === PUBLIC) return IPAD;
+  if (dest.startsWith("/lodging") || dest === PUBLIC) return dest;
   return dest.replace(PUBLIC, IPAD);
 }
 

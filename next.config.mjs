@@ -1,7 +1,6 @@
 import { readFileSync } from "fs";
 
 const deeptoursRedirects = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/redirects.json", import.meta.url), "utf8"));
-const phase3Redirects = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/phase3-redirects.json", import.meta.url), "utf8"));
 // Follows LODGING_BOOKING_ENABLED in src/app/(content)/deepsiam/lodgingReference.ts. Flip that one constant to bring the module back.
 const lodgingBookingEnabled = /export const LODGING_BOOKING_ENABLED = true\b/.test(
   readFileSync(new URL("./src/app/(content)/deepsiam/lodgingReference.ts", import.meta.url), "utf8"),
@@ -116,18 +115,18 @@ const nextConfig = {
     // Eilat Attractions cleanup: the empty holiday-offers subcategory and the
     // field-ops category tree were removed. Exclusive products leave the catalog.
     // Old URLs land on the parent category or the attractions home.
-    const attractionsHome = "/sochnim";
+    const attractionsHome = "/eilat-attractions";
     const retiredFieldOpsCats = ["/more/78", "/more/79", "/more/80", "/more/81", "/more/82", "/more/83", "/more/95"];
     const retiredFieldOpsIds = ["6315", "6316", "6317", "6320", "6321", "6322", "6323", "6324", "6325", "6326", "6328", "6329", "6330", "6331", "6332", "6334", "6368", "6388"];
     const retiredFieldOpsCatRedirects = retiredFieldOpsCats.flatMap(from => [
       { source: `/sochnim${from}`, destination: attractionsHome, statusCode: 301 },
       { source: `${publicCatalog}${from}`, destination: publicCatalog, statusCode: 301 },
-      { source: `${ipadCatalog}${from}`, destination: ipadCatalog, statusCode: 301 },
+      { source: `${ipadCatalog}${from}`, destination: publicCatalog, statusCode: 301 },
     ]);
     const retiredFieldOpsRedirects = retiredFieldOpsIds.flatMap(id => [
       { source: `/sochnim/dt/${id}`, destination: attractionsHome, statusCode: 301 },
       { source: `${publicCatalog}/dt/${id}`, destination: publicCatalog, statusCode: 301 },
-      { source: `${ipadCatalog}/dt/${id}`, destination: ipadCatalog, statusCode: 301 },
+      { source: `${ipadCatalog}/dt/${id}`, destination: publicCatalog, statusCode: 301 },
     ]);
     const retiredFieldOpsShareTokens = [
       "_Lopb_DTJKfpL_H8ZzgD", // הקמת מתחם קמפינג
@@ -199,7 +198,6 @@ const nextConfig = {
       { source: `${ipadCatalog}${from}`, destination: `${ipadCatalog}${to}`, statusCode: 301 },
     ]);
     return [
-      ...phase3Redirects,
       ...(lodgingBookingEnabled ? [] : [{ source: "/deepsiam/lodging-booking", destination: "/deepsiam/promotions", permanent: false }]),
       ...emptyAttractionRedirects,
       ...insuranceRedirects,
