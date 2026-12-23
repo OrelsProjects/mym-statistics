@@ -157,14 +157,13 @@ describe("Eilat attractions SEO phase 2", () => {
 
   it("retires Tomcar trips from catalog, search, sitemap, public pages, and iPad pages", async () => {
     const retired = [
-      { id: "dt6346", dtId: "6346", path: "/sochnim/dt/6346", token: "rLSjHR-k6VY1C5a5Ab_W", title: "טיול תומקארים – 4 משתתפים" },
-      { id: "dt6345", dtId: "6345", path: "/sochnim/dt/6345", token: "HRvep4y5nOctyS86ki0u", title: "טיול תומקארים זוגי" },
+      { id: "dt6346", dtId: "6346", path: "/sochnim/dt/6346", title: "טיול תומקארים – 4 משתתפים" },
+      { id: "dt6345", dtId: "6345", path: "/sochnim/dt/6345", title: "טיול תומקארים זוגי" },
     ];
     const names = PRODUCTS.map(p => `${p.name} ${p.seo?.h1 ?? ""}`);
     for (const item of retired) {
       assert.equal(PRODUCTS.some(p => p.id === item.id), false, item.id);
       assert.equal(getProductByPath(item.path), undefined, item.path);
-      assert.equal(getProductByToken(item.token), undefined, item.token);
       assert.equal(allCatalogPaths().includes(item.path), false, item.path);
       assert.equal(indexableCatalogPaths().includes(item.path), false, item.path);
       assert.equal(searchIndex().some(row => row.id === item.id || row.path === item.path), false, item.id);
@@ -196,8 +195,15 @@ describe("Eilat attractions SEO phase 2", () => {
     assert.match(nextConfig, /source: `\$\{ipadCatalog\}\/dt\/\$\{id\}`, destination: `\$\{ipadCatalog\}\/desert-trips`, statusCode: 301/);
     assert.match(nextConfig, /source: `\/deeptours\/item\/\$\{id\}`,\s*destination: desertCategory,\s*statusCode: 301/);
     assert.match(nextConfig, /\.\.\.retiredTomcarLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
+    const shareBlock = nextConfig.match(/retiredTomcarShareTokens = \[([\s\S]*?)\];/);
+    assert.ok(shareBlock);
+    const shareTokens = Array.from(shareBlock[1].matchAll(/"([^"]+)"/g)).map(match => match[1]);
+    assert.equal(shareTokens.length, 2);
+    for (const token of shareTokens) {
+      assert.equal(getProductByToken(token), undefined, token);
+    }
+    assert.match(nextConfig, /source: `\/s\/\$\{token\}`/);
     for (const item of retired) {
-      assert.equal(nextConfig.includes(item.token), true, item.token);
       const legacy = redirects.find(row => row.source === `/deeptours/item/${item.dtId}`);
       assert.equal(legacy?.destination, "/sochnim/desert-trips", item.dtId);
       assert.equal(legacy?.permanent, true, item.dtId);
