@@ -67,6 +67,28 @@ const nextConfig = {
       destination: "/lodging",
       permanent: true,
     }));
+    // Eilat Attractions marine cleanup: nitrox, Moshe Rock, Atlantis, and the
+    // Eilat dive course were removed from אטרקציות ימיות. Old product and share
+    // URLs land on the marine-activity category. The 1+2 course package stays
+    // listed under חבילות ים ומדבר.
+    const retiredMarineIds = ["6616", "6613", "6146", "6141"];
+    const marineCategory = "/sochnim/marine-activity";
+    const retiredMarineRedirects = retiredMarineIds.flatMap(id => [
+      { source: `/sochnim/dt/${id}`, destination: marineCategory, statusCode: 301 },
+      { source: `${publicCatalog}/dt/${id}`, destination: `${publicCatalog}/marine-activity`, statusCode: 301 },
+      { source: `${ipadCatalog}/dt/${id}`, destination: `${ipadCatalog}/marine-activity`, statusCode: 301 },
+    ]);
+    const retiredMarineShareTokens = [
+      "tXTtdRJDd_3dbDclN3ya", // קורס נייטרוקס
+      "BsD9kcE59dDZw3jlEA7F", // קורס צלילה באילת
+      "HrnEtFDeAFOgyYEQfcvz", // סלע משה
+      "6QyA39H_pNY7T_GlYErW", // אטלנטיס
+    ];
+    const retiredMarineShareRedirects = retiredMarineShareTokens.map(token => ({
+      source: `/s/${token}`,
+      destination: `${publicCatalog}/marine-activity`,
+      statusCode: 301,
+    }));
     // PricelistItem URLs -> descriptive slugs. statusCode 301 (not Next's default 308).
     const pricelistRedirects = Object.entries(pricelistSlugs).flatMap(([from, to]) => {
       const relFrom = from.replace(/^\/sochnim/, "");
@@ -116,6 +138,8 @@ const nextConfig = {
       ...lodgingSlugRedirects,
       ...retiredLodgingRedirects,
       ...retiredShareRedirects,
+      ...retiredMarineRedirects,
+      ...retiredMarineShareRedirects,
       // Deep Siam lodging cleanup (Itzik, 10.12.2026; see deepsiam/data/catalog-edits.json):
       // לינה משותפת was removed and its kept item moved to לינת צוללים.
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839", permanent: false },

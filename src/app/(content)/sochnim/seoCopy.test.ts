@@ -44,7 +44,6 @@ describe("Eilat attractions SEO copy", () => {
     assert.match(products["3428"].name, /45/);
     assert.match(products.dt6343.name, /210/);
     assert.match(products.dt6341.name, /הרים/);
-    assert.equal(products.dt6141.name, "אטלנטיס");
     assert.equal(seo.products["3425"].h1.includes("35"), true);
     assert.equal(seo.products.dt6341.h1.includes("הרים"), true);
   });
@@ -56,5 +55,33 @@ describe("Eilat attractions SEO copy", () => {
     }
     const deepsiam = readFileSync("src/app/(content)/deepsiam/pages.tsx", "utf8");
     assert.equal(deepsiam.includes("התוכן הועתק מהדפים הפומביים של deepsiam.co.il"), true);
+  });
+
+  it("does not list the five retired diving products on marine-activity", () => {
+    const marineIds = [
+      ...(catalog.categories["/sochnim/marine-activity"].products ?? []),
+      ...(merged.adds["/sochnim/marine-activity"] ?? []),
+    ];
+    const retired = [
+      { id: "dt6616", title: "קורס נייטרוקס" },
+      { id: "dt6146", title: "סלע משה" },
+      { id: "dt6141", title: "אטלנטיס" },
+      { id: "dt6613", title: "קורס צלילה באילת" },
+      { id: "dt6609", title: "חבילת קורס צלילה 1+2" },
+    ];
+    for (const item of retired) {
+      assert.equal(marineIds.includes(item.id), false, item.id);
+    }
+    assert.equal("dt6616" in products, false);
+    assert.equal("dt6146" in products, false);
+    assert.equal("dt6141" in products, false);
+    assert.equal("dt6613" in products, false);
+    assert.equal(products.dt6609.name, "חבילת קורס צלילה 1+2");
+    assert.deepEqual(products.dt6609.categories, ["/sochnim/desert-and-sea-packages"]);
+    assert.equal((merged.adds["/sochnim/desert-and-sea-packages"] ?? []).includes("dt6609"), true);
+    const marineNames = marineIds.map(id => products[id as keyof typeof products]?.name);
+    for (const title of ["קורס נייטרוקס", "סלע משה", "אטלנטיס", "אטנלנטיס", "קורס צלילה באילת", "חבילת קורס צלילה", "חבילת קורס צלילה 1+2"]) {
+      assert.equal(marineNames.includes(title), false, title);
+    }
   });
 });

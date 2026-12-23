@@ -91,7 +91,7 @@
  },
  {
   "source": "/deeptours/item/6616",
-  "destination": "/sochnim/dt/6616",
+  "destination": "/sochnim/marine-activity",
   "permanent": false
  },
  {
@@ -101,7 +101,7 @@
  },
  {
   "source": "/deeptours/item/6613",
-  "destination": "/sochnim/dt/6613",
+  "destination": "/sochnim/marine-activity",
   "permanent": false
  },
  {
@@ -406,12 +406,12 @@
  },
  {
   "source": "/deeptours/item/6146",
-  "destination": "/sochnim/dt/6146",
+  "destination": "/sochnim/marine-activity",
   "permanent": false
  },
  {
   "source": "/deeptours/item/6141",
-  "destination": "/sochnim/dt/6141",
+  "destination": "/sochnim/marine-activity",
   "permanent": false
  },
  {
