@@ -89,6 +89,29 @@ const nextConfig = {
       destination: `${publicCatalog}/marine-activity`,
       statusCode: 301,
     }));
+    // Eilat Attractions desert cleanup: the two Tomcar trips were removed from
+    // אטרקציות מדבר. Old product and share URLs land on the desert-trips category.
+    const retiredTomcarIds = ["6346", "6345"];
+    const desertCategory = "/sochnim/desert-trips";
+    const retiredTomcarRedirects = retiredTomcarIds.flatMap(id => [
+      { source: `/sochnim/dt/${id}`, destination: desertCategory, statusCode: 301 },
+      { source: `${publicCatalog}/dt/${id}`, destination: `${publicCatalog}/desert-trips`, statusCode: 301 },
+      { source: `${ipadCatalog}/dt/${id}`, destination: `${ipadCatalog}/desert-trips`, statusCode: 301 },
+    ]);
+    const retiredTomcarShareTokens = [
+      "rLSjHR-k6VY1C5a5Ab_W", // טיול תומקארים – 4 משתתפים
+      "HRvep4y5nOctyS86ki0u", // טיול תומקארים זוגי
+    ];
+    const retiredTomcarShareRedirects = retiredTomcarShareTokens.map(token => ({
+      source: `/s/${token}`,
+      destination: `${publicCatalog}/desert-trips`,
+      statusCode: 301,
+    }));
+    const retiredTomcarLegacyRedirects = retiredTomcarIds.map(id => ({
+      source: `/deeptours/item/${id}`,
+      destination: desertCategory,
+      statusCode: 301,
+    }));
     // PricelistItem URLs -> descriptive slugs. statusCode 301 (not Next's default 308).
     const pricelistRedirects = Object.entries(pricelistSlugs).flatMap(([from, to]) => {
       const relFrom = from.replace(/^\/sochnim/, "");
@@ -133,6 +156,7 @@ const nextConfig = {
         { source: `${workshops}${sub}`, destination: workshops, permanent: false },
         { source: `${publicWorkshops}${sub}`, destination: publicWorkshops, permanent: false },
       ]),
+      ...retiredTomcarLegacyRedirects,
       ...deeptoursRedirects,
       ...pricelistRedirects,
       ...lodgingSlugRedirects,
@@ -140,6 +164,8 @@ const nextConfig = {
       ...retiredShareRedirects,
       ...retiredMarineRedirects,
       ...retiredMarineShareRedirects,
+      ...retiredTomcarRedirects,
+      ...retiredTomcarShareRedirects,
       // Deep Siam lodging cleanup (Itzik, 10.12.2026; see deepsiam/data/catalog-edits.json):
       // לינה משותפת was removed and its kept item moved to לינת צוללים.
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839", permanent: false },
