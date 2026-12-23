@@ -38,7 +38,7 @@ function find(token: string) {
 
 export function generateMetadata({ params }: { params: { token: string } }): Metadata {
   const f = find(params.token);
-  const brand = f?.kind === "deepsiam" ? "Deep Siam" : "הסוכנים";
+  const brand = f?.kind === "deepsiam" ? "Deep Siam" : "אטרקציות באילת";
   const name = f?.kind === "info" ? f.i.title : f?.p.name;
   const seo = f?.kind === "info" ? f.i.seo : f?.p.seo;
   const title = seo?.seoTitle ?? (name ? `${name} | ${brand}` : brand);

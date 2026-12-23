@@ -110,6 +110,12 @@ for (const p of Object.values(CATALOG.products)) {
 /** SEO copy is merged here (not in catalog.json), so a recrawl keeps it. Names, order, prices and agent prices are untouched. */
 const SEO = seoOverridesRaw as unknown as { home: Seo; categories: Record<string, Seo>; products: Record<string, Seo>; info: Record<string, Seo> };
 export const HOME_SEO: Seo = SEO.home;
+if (CATALOG.categories["/sochnim/desert-and-sea-packages"]) {
+  CATALOG.categories["/sochnim/desert-and-sea-packages"].title = "חבילות ים ומדבר";
+}
+CATALOG.footer.forEach(f => {
+  if (f.path === "/sochnim/desert-and-sea-packages") f.sub = "חבילות ים ומדבר";
+});
 for (const [path, e] of Object.entries(SEO.categories)) {
   const c = CATALOG.categories[path];
   if (c) c.seo = e;
@@ -249,7 +255,7 @@ export function titleOf(path: string): string {
   const nav = CATALOG.nav.find(n => n.path === path) ?? CATALOG.footer.find(f => f.path === path);
   if (nav) return nav.title;
   const c = getCategory(path);
-  if (c?.title) return c.title;
+  if (c?.title) return c.title === "EXTRA-MEMBERS" ? "חבילות ים ומדבר" : c.title;
   for (const cat of Object.values(CATALOG.categories)) {
     const s = cat.subs?.find(x => x.path === path);
     if (s) return s.title;
@@ -270,9 +276,17 @@ function parentOf(path: string): string | null {
   return null;
 }
 
+/** Empty leftover categories: keep the URL, 301 to the parent, and leave them out of the sitemap. */
+export const EMPTY_CATEGORY_REDIRECTS: Record<string, string> = {
+  "/sochnim/desert-and-sea-packages/holyday-offers": "/sochnim/desert-and-sea-packages",
+  "/sochnim/desert-and-sea-packages/packages": "/sochnim/desert-and-sea-packages",
+  "/sochnim/beach-events-and-parties/kisuski/kisusmeal": "/sochnim/beach-events-and-parties/kisuski",
+};
+export const isEmptyAttractionCategory = (path: string) => path in EMPTY_CATEGORY_REDIRECTS;
+
 /** Breadcrumb trail from /sochnim down to (not including) the given path. */
 export function crumbs(path: string): { path: string; title: string }[] {
-  const out: { path: string; title: string }[] = [{ path: "/sochnim", title: "סוכנים" }];
+  const out: { path: string; title: string }[] = [{ path: "/sochnim", title: "אטרקציות באילת" }];
   const product = getProductByPath(path);
   let cat: string | null = product
     ? product.categories?.[0] ?? null
@@ -305,6 +319,9 @@ export const allCatalogPaths = () => [
   ...INFO.map(i => i.path),
   CONSUMER_PRICES_PATH,
 ];
+
+/** Indexable catalog paths: empty leftover categories stay reachable by 301, not as sitemap URLs. */
+export const indexableCatalogPaths = () => allCatalogPaths().filter(path => !isEmptyAttractionCategory(path));
 
 /** <title> and meta description for a /sochnim path (home, category, product or info page); null for unknown paths. */
 export function seoForPath(path: string): { title: string; description?: string } | null {

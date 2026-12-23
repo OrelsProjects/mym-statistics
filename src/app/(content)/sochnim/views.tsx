@@ -6,7 +6,7 @@ import { AgentProductPrice } from "@/components/agent/AgentProductPrice";
 import { AgentProfitBanner } from "@/components/agent/AgentProfitBanner";
 import Gallery from "./gallery";
 import { galleryAlts, imageAlt } from "@/lib/imageAlt";
-import { INFO_BY_ID, coverOf, crumbs, getCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
+import { INFO_BY_ID, coverOf, crumbs, getCategory, isEmptyAttractionCategory, productsOf, promotedOf, type Block, type Category, type InfoPage, type Product } from "./catalog";
 import "./entryBanners.css";
 
 export const ORANGE = "#F95C19";
@@ -329,7 +329,7 @@ function InfoLists({ c, base }: { c: Category; base?: string }) {
 }
 
 export function CategoryView({ c, base, removed }: { c: Category; base?: string; removed?: Set<string> }) {
-  const subs = c.subs ?? [];
+  const subs = (c.subs ?? []).filter(s => !isEmptyAttractionCategory(s.path));
   return (
     <div className="flex flex-col gap-4">
       {subs.length > 0 && (

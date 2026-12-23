@@ -3,7 +3,7 @@ import { AgentCircleRow } from "@/components/agent/AgentCircle";
 import { applyConsumerPrices } from "@/lib/catalogPrices/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CATALOG_SHARE_TOKEN, allCatalogPaths, crumbs, getCategory, getInfoByPath, getProductByPath, productsOf, seoForPath as sochSeo, titleOf } from "@/app/(content)/sochnim/catalog";
+import { CATALOG_SHARE_TOKEN, allCatalogPaths, crumbs, getCategory, getInfoByPath, getProductByPath, isEmptyAttractionCategory, productsOf, seoForPath as sochSeo, titleOf } from "@/app/(content)/sochnim/catalog";
 import { HomeView, PathView, titleForPath } from "@/app/(content)/sochnim/pages";
 import { DEEPSIAM_CATALOG_TOKEN, seoForPath as dsSeo } from "@/app/(content)/deepsiam/catalog";
 import { getCategoryByShareToken, pathInCategoryScope } from "@/app/(content)/deepsiam/categoryShare";
@@ -47,6 +47,12 @@ async function catalogJsonLd(path: string): Promise<JsonLd | null> {
     if (removedForLeaf.has(product.id)) return null;
     const name = product.seo?.h1 || product.name;
     const trail = crumbs(path).map(c => ({ name: c.path === "/sochnim" ? "אטרקציות באילת" : c.title, url: catalogUrl(c.path) }));
+    const cats = product.categories ?? [];
+    const service = cats.some(c =>
+      (c.startsWith("/sochnim/more/") && c !== "/sochnim/more/info")
+      || c === "/sochnim/food-and-beverage"
+      || c.endsWith("/kisusextra"),
+    );
     return productJsonLd({
       name,
       url: catalogUrl(path),
@@ -54,6 +60,7 @@ async function catalogJsonLd(path: string): Promise<JsonLd | null> {
       image: product.thumb ?? product.images?.[0] ?? null,
       price: priceNumber(product.price),
       crumbs: [...trail, { name, url: catalogUrl(path) }],
+      schemaType: service ? "Service" : "TouristAttraction",
     });
   }
   const info = getInfoByPath(path);
@@ -67,14 +74,14 @@ async function catalogJsonLd(path: string): Promise<JsonLd | null> {
   const removed = await removedItemIds();
   const subs = (category.subs ?? []).filter(s => {
     const child = getCategory(s.path);
-    return !!child && !child.missing;
+    return !!child && !child.missing && !isEmptyAttractionCategory(s.path);
   });
   const products = productsOf(category).filter(p => !removed.has(p.id));
   const items = [
     ...subs.map(s => ({ name: s.title, url: catalogUrl(s.path) })),
     ...products.map(p => ({ name: p.name, url: catalogUrl(p.path) })),
   ];
-  const trail = crumbs(path).map(c => ({ name: c.path === "/sochnim" ? "הסוכנים" : c.title, url: catalogUrl(c.path) }));
+  const trail = crumbs(path).map(c => ({ name: c.path === "/sochnim" ? "אטרקציות באילת" : c.title, url: catalogUrl(c.path) }));
   const name = category.seo?.h1 || titleOf(path);
   return categoryJsonLd({ name, url: catalogUrl(path), crumbs: [...trail, { name, url: catalogUrl(path) }], items });
 }
@@ -84,8 +91,8 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
   const isDs = params.token === DEEPSIAM_CATALOG_TOKEN || !!scoped;
   const root = isDs ? "/deepsiam" : "/sochnim";
   const path = scoped && !(params.slug && params.slug.length) ? scoped.path : pathOf(root, params.slug);
-  const brand = isDs ? "Deep Siam" : "הסוכנים";
-  const t = path === root ? (isDs ? "Deep Siam" : "אתר סוכנים") : isDs ? ds.titleForPath(path) : titleForPath(path);
+  const brand = isDs ? "Deep Siam" : "אטרקציות באילת";
+  const t = path === root ? (isDs ? "Deep Siam" : "אטרקציות באילת") : isDs ? ds.titleForPath(path) : titleForPath(path);
   const seo = isDs ? dsSeo(path) : sochSeo(path);
   const rawTitle = seo?.title ?? `${t} | ${brand}`;
   const title = isDs && path === "/deepsiam" && !rawTitle.includes("מועדון צלילה דיפ סיאם")
@@ -101,7 +108,7 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
       description,
       appleWebApp: { title: t },
       // /package is the builder, a duplicate of the home page: keep it out of the index
-      robots: isPackageSlug(params.slug) ? { index: false, follow: true } : { index: true, follow: true },
+      robots: isPackageSlug(params.slug) || isEmptyAttractionCategory(path) ? { index: false, follow: true } : { index: true, follow: true },
       alternates: isPackageSlug(params.slug) ? undefined : { canonical: agentsCanonical(params.slug) },
       openGraph: { title: { absolute: title }, description, siteName: brand, locale: "he_IL", type: "website", ...(isPackageSlug(params.slug) ? {} : { url: agentsCanonical(params.slug) }), images: [image] },
       twitter: { card: "summary_large_image", title: { absolute: title }, description, images: [image] },

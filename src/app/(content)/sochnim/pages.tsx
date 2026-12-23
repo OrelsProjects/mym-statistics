@@ -30,7 +30,7 @@ export async function HomeView({ base }: { base?: string }) {
         base={base}
         packageItems={packageItems().filter(i => !removed.has(i.id))}
         shareToken={CATALOG_SHARE_TOKEN}
-        shareTitle="אתר סוכנים"
+        shareTitle="אטרקציות באילת"
         shareTone="sand"
       />
       <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -79,5 +79,5 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
 
 export function titleForPath(path: string) {
   if (path === CONSUMER_PRICES_PATH) return infoSeo("consumer-prices")?.h1 ?? "מחירון לצרכן";
-  return getProductByPath(path)?.name ?? getInfoByPath(path)?.title ?? (getCategory(path) ? titleOf(path) : "אתר סוכנים");
+  return getProductByPath(path)?.name ?? getInfoByPath(path)?.title ?? (getCategory(path) ? titleOf(path) : "אטרקציות באילת");
 }
