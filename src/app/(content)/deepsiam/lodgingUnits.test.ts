@@ -59,11 +59,14 @@ test("central park suites are bookable, indexable, and carry no numeric price", 
     assert.match(unit.buyUrl ?? "", /^https:\/\/frame1\.hotelpms\.io\//);
     assert.equal(existsSync(`public${spec.images[0]}`), true);
     const ld = lodgingJsonLd(spec.path);
-    assert.equal(ld?.["@type"], "Suite");
+    const graph = (ld?.["@graph"] ?? []) as { "@type": string }[];
+    assert.equal(graph[0]?.["@type"], "Suite");
     const json = JSON.stringify(ld);
     assert.equal(json.includes("\"price\""), false);
     assert.equal(json.includes("₪"), false);
     assert.match(json, /LodgingBusiness/);
+    assert.match(json, /BreadcrumbList/);
+    assert.match(json, /גן בנימין 20/);
     assert.equal(json.includes(CENTRAL_PARK_PRICE), false);
   }
 });

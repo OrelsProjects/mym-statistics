@@ -71,7 +71,7 @@ export function Crumbs({ path, base, root }: { path: string; base?: string; root
       {list.map((c, i) => (
         <React.Fragment key={c.path}>
           {i > 0 && <ChevronLeft className="h-4 w-4 shrink-0 text-[#8ec4d2]" />}
-          <Link href={L(c.path, base)} className="ds-crumb">{c.title}</Link>
+          <Link href={!base && c.path === "/deepsiam/promotions" ? "/lodging" : L(c.path, base)} className="ds-crumb">{c.title}</Link>
         </React.Fragment>
       ))}
     </nav>
@@ -276,7 +276,7 @@ export function ProductDetail({ p, standalone, base }: { p: Product; standalone?
         <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
           <h1 className="break-words text-2xl font-black leading-tight text-[#06485c]">{p.seo?.h1 ?? p.name}</h1>
           {LODGING_BOOKING_ENABLED && (p.categories ?? []).some(c => c.startsWith("/deepsiam/promotions")) && (
-            <Link href="/deepsiam/lodging-booking" className="text-sm font-extrabold text-[#0b7d99] underline">לאתר לינה באילת ולהזמנה</Link>
+            <Link href="/lodging" className="text-sm font-extrabold text-[#0b7d99] underline">לאתר לינה באילת ולהזמנה</Link>
           )}
           <div className="flex flex-wrap items-end justify-between gap-2">
             {!isLodging(p) && <Price p={p} big />}
@@ -331,7 +331,7 @@ export function CategoryView({ c, base }: { c: Category; base?: string }) {
     <div className="flex flex-col gap-4">
       {c.path === "/deepsiam/promotions" && <CentralParkSection base={base} />}
       {LODGING_BOOKING_ENABLED && c.path === "/deepsiam/promotions" && (
-        <Link href="/deepsiam/lodging-booking" className="ds-lodge-cta" data-testid="lodging-booking-cta">
+        <Link href="/lodging" className="ds-lodge-cta" data-testid="lodging-booking-cta">
           <span className="ds-lodge-copy">
             <b>לינה באילת</b>
             <small>הזמנת לינה ליחידות האירוח ולצוללים — בעברית, באתר</small>

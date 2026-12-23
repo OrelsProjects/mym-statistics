@@ -1,11 +1,11 @@
 {
- "address": "גן בנימין 20, מול שבעת הכוכבים",
+ "address": "גן בנימין 20, אילת",
  "complex": "סנטרל פארק רזידנס",
  "units": [
   {
    "id": "cp-garden",
    "key": "garden",
-   "name": "סוויטת גארדן סנטרל פארק",
+   "name": "סוויטת גארדן סנטרל פארק רזידנס",
    "slug": "central-park-garden",
    "path": "/deepsiam/promotions/lina-pratit/central-park-garden",
    "tab": "גארדן",
@@ -113,13 +113,13 @@
     "/deepsiam/img/central-park/central-park-garden-4.webp",
     "/deepsiam/img/central-park/central-park-garden-5.webp"
    ],
-   "source": "https://deepsiam.co.il/he/promotions/lina-pratit/central-park-residence-eilat-garden.html",
+   "source": "https://deepsiam.co.il/he/promotions/Private-Lodging/central-park-residence-eilat-garden.html",
    "guests": "עד 5 אורחים"
   },
   {
    "id": "cp-royal",
    "key": "royal",
-   "name": "סוויטת Royal סנטרל פארק",
+   "name": "סוויטת Royal סנטרל פארק רזידנס",
    "slug": "central-park-royal",
    "path": "/deepsiam/promotions/lina-pratit/central-park-royal",
    "tab": "Royal",
@@ -208,7 +208,7 @@
     {
      "h2": "מחיר וזמינות",
      "p": [
-      "מחיר ללילה אינו מוצג כאן; הזמינות והמחיר נבדקים לפי התאריכים בהזמנה מול המועדון."
+      "מחיר סוויטת Royal הוא החל מ-₪356 ללילה, לפי עמוד המקור. המחיר הסופי והזמינות מופיעים בהזמנה."
      ]
     }
    ],
@@ -233,13 +233,13 @@
     "/deepsiam/img/central-park/central-park-royal-4.webp",
     "/deepsiam/img/central-park/central-park-royal-5.webp"
    ],
-   "source": "https://deepsiam.co.il/he/promotions/lina-pratit/central-park-residence-eilat-royal.html",
+   "source": "https://deepsiam.co.il/he/promotions/Private-Lodging/central-park-residence-eilat-royal.html",
    "guests": "עד 6 אורחים"
   },
   {
    "id": "cp-tulip",
    "key": "tulip",
-   "name": "סוויטת Tulip סנטרל פארק",
+   "name": "סוויטת Tulip סנטרל פארק רזידנס",
    "slug": "central-park-tulip",
    "path": "/deepsiam/promotions/lina-pratit/central-park-tulip",
    "tab": "Tulip",
@@ -328,7 +328,7 @@
     {
      "h2": "מחיר וזמינות",
      "p": [
-      "אין כאן מחיר ללילה. הזמינות והמחיר נבדקים לפי תאריכי השהות בהזמנה מול המועדון."
+      "מחיר סוויטת Tulip הוא החל מ-₪361 ללילה, לפי עמוד המקור. המחיר הסופי והזמינות מופיעים בהזמנה."
      ]
     }
    ],
@@ -349,7 +349,7 @@
     "/deepsiam/img/central-park/central-park-tulip-4.webp",
     "/deepsiam/img/central-park/central-park-tulip-5.webp"
    ],
-   "source": "https://deepsiam.co.il/he/promotions/lina-pratit/central-park-residence-eilat-tulip.html",
+   "source": "https://deepsiam.co.il/he/promotions/Private-Lodging/central-park-residence-eilat-tulip.html",
    "guests": "עד 6 אורחים"
   },
   {
@@ -472,13 +472,13 @@
     "/deepsiam/img/central-park/central-park-royal-tulip-4.webp",
     "/deepsiam/img/central-park/central-park-royal-tulip-5.webp"
    ],
-   "source": "https://deepsiam.co.il/he/promotions/lina-pratit/central-park-residence-eilat-royal-tulip.html",
+   "source": "https://deepsiam.co.il/he/promotions/Private-Lodging/central-park-residence-eilat-royal-tulip.html",
    "guests": "עד 6 אורחים"
   },
   {
    "id": "cp-prime",
    "key": "prime",
-   "name": "סוויטת Prime סנטרל פארק",
+   "name": "סוויטת Prime סנטרל פארק רזידנס",
    "slug": "central-park-prime",
    "path": "/deepsiam/promotions/lina-pratit/central-park-prime",
    "tab": "Prime",
@@ -566,7 +566,7 @@
     {
      "h2": "מחיר וזמינות",
      "p": [
-      "אין כאן מחיר ללילה; בהזמנה מול המועדון בוחרים תאריכים ומקבלים אישור זמינות ומחיר."
+      "מחיר סוויטת Prime הוא החל מ-₪351 ללילה, לפי עמוד המקור. המחיר הסופי והזמינות מופיעים בהזמנה."
      ]
     }
    ],
@@ -587,7 +587,7 @@
     "/deepsiam/img/central-park/central-park-prime-4.webp",
     "/deepsiam/img/central-park/central-park-prime-5.webp"
    ],
-   "source": "https://deepsiam.co.il/he/promotions/lina-pratit/central-park-residence-eilat-prime.html",
+   "source": "https://deepsiam.co.il/he/promotions/Private-Lodging/central-park-residence-eilat-prime.html",
    "guests": "עד 6 אורחים"
   }
  ]

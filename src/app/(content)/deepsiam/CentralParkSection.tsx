@@ -9,6 +9,7 @@ import {
 } from "./centralPark";
 import { centralParkNightlyPrices, centralParkPriceText } from "./centralParkPrices";
 import { CpShare } from "./CpInteractive";
+import { lodgingImageAlt, lodgingImageMeta } from "@/lib/lodgingImages";
 import "./centralPark.css";
 
 const L = (path: string, base?: string) => (base && path.startsWith("/deepsiam") ? base + path.slice("/deepsiam".length) : path);
@@ -28,7 +29,16 @@ export async function CentralParkSection({ base, showHeading = true }: { base?: 
         {CENTRAL_PARK_UNITS.map(unit => (
           <article key={unit.id} className="cp-card" data-testid="central-park-unit" id={unit.slug}>
             <div className="cp-photo">
-              {unit.images[0] ? <img src={unit.images[0]} alt={unit.h1} /> : null}
+              {unit.images[0] ? (
+                <img
+                  src={unit.images[0]}
+                  alt={lodgingImageAlt(unit.images[0], unit.h1)}
+                  width={lodgingImageMeta(unit.images[0]).width}
+                  height={lodgingImageMeta(unit.images[0]).height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : null}
               <CpShare path={L(unit.path, base)} label={`שיתוף ${unit.name}`} />
             </div>
             <p className="cp-badge">חדש · {CENTRAL_PARK_COMPLEX}</p>

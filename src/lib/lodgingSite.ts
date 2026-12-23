@@ -4,30 +4,82 @@
  * Diver packages keep the prices already published on the club pages.
  */
 import { SITE_ORIGIN } from "@/lib/agentsSeo";
-import { getProductByPath, type Product } from "@/app/(content)/sochnim/catalog";
+import { getProductByPath } from "@/app/(content)/sochnim/catalog";
 import { PRIVATE_BOOKING_URL, lodgingUnitById, lodgingUnits } from "@/app/(content)/deepsiam/lodgingUnits";
 import { CENTRAL_PARK_PRICE, CENTRAL_PARK_UNITS, centralParkBookingHref } from "@/app/(content)/deepsiam/centralPark";
 import { nis } from "@/app/(content)/deepsiam/lodgingReference";
 import type { JsonLd } from "@/lib/seoJsonLd";
+import {
+  AGAS_ADDRESS,
+  CENTRAL_PARK_POSTAL,
+  CLUB_ADDRESS,
+  DIVER_GOLD,
+  DIVER_SAVINGS,
+  FAMILY_SUITE_GUESTS,
+  GOLF_ADDRESS,
+  RAKEFET_ADDRESS,
+  postalAddress,
+} from "@/lib/lodgingFacts";
+import { APARTMENT_BOOKING_URL, LODGING_APARTMENTS } from "@/lib/lodgingApartments";
 
 export const LODGING_PATH = "/lodging";
 export const LODGING_CANONICAL = `${SITE_ORIGIN}${LODGING_PATH}`;
 export const LODGING_NAME = "לינה באילת";
 export const BOOKING_FRAME_URL = PRIVATE_BOOKING_URL;
 
-export const LODGING_TITLE = "לינה באילת | יחידות אירוח, סוויטות והזמנה אונליין";
+export const LODGING_TITLE = "לינה באילת: דירות נופש, סוויטות ויחידות אירוח";
 export const LODGING_DESCRIPTION =
-  "לינה באילת: יחידות אירוח וסוויטות לזוגות, למשפחות ולצוללים. סטודיו רקפת, סוויטת גארדן, יחידת אגס וסוויטת משפחה, עם הזמנת לינה אונליין. 054-2444505.";
+  "לינה באילת: דירות נופש, סוויטות ויחידות אירוח לזוגות, למשפחות ולצוללים. 18 אפשרויות לינה, כולל סוויטת משפחה רקפת עד 12 אורחים, עם הזמנה אונליין. 054-2444505.";
 export const LODGING_OG_DESCRIPTION =
-  "יחידות אירוח וסוויטות באילת, לינה לזוגות ולמשפחות, ולינה לצוללים. ההזמנה נפתחת ממערכת ההזמנה של כל יחידה. חוף אלמוג, אילת.";
+  "דירות נופש, סוויטות ויחידות אירוח באילת, לינה לזוגות ולמשפחות עד 12 אורחים, ולינה לצוללים. ההזמנה נפתחת ממערכת ההזמנה של כל יחידה.";
 
 const PHONE = "+972-54-244-4505";
 
 const SUITES = [
-  { id: "2719", path: "/sochnim/couples-studio-rakefet", anchor: "studio-rakefet", matchId: "3005", guests: "עד 4 אורחים" },
-  { id: "2720", path: "/sochnim/garden-suite", anchor: "garden-suite", matchId: "3008", guests: "עד 6 אורחים" },
-  { id: "2721", path: "/sochnim/agas-suite-eilat", anchor: "agas", matchId: "3009", guests: "עד 3 אורחים" },
-  { id: "2722", path: "/sochnim/sea-view-family-suite", anchor: "family-rakefet", matchId: "3007", guests: "עד 10 אורחים" },
+  {
+    id: "2719",
+    path: "/sochnim/couples-studio-rakefet",
+    anchor: "studio-rakefet",
+    matchId: "3005",
+    guests: "עד 4 אורחים",
+    cardName: "סטודיו רקפת – יחידה זוגית במשעול רקפת 3",
+    detailHref: "/deepsiam/promotions/lina-pratit/couples-studio",
+    summary: "סטודיו רקפת במשעול רקפת 3 באילת: יחידת אירוח עד 4 אורחים, עם חצר משותפת ופינת ישיבה בחוץ.",
+    bullets: ["עד 4 אורחים", "חצר משותפת", "מיטה זוגית שאפשר להפריד", "Wi-Fi וחניה ציבורית"],
+  },
+  {
+    id: "2720",
+    path: "/sochnim/garden-suite",
+    anchor: "garden-suite",
+    matchId: "3008",
+    guests: "עד 6 אורחים",
+    cardName: "סוויטת גארדן רקפת – גינה פרטית במשעול רקפת 3",
+    detailHref: "/deepsiam/promotions/lina-pratit/rakefet-garden",
+    summary: "סוויטת גארדן רקפת במשעול רקפת 3 באילת: עד 6 אורחים, סלון, מטבחון וגינה פרטית הצופה למפרץ.",
+    bullets: ["עד 6 אורחים", "גינה פרטית הצופה למפרץ", "בריכת שכשוך ומקלחת חוץ", "Wi-Fi וחניה ציבורית"],
+  },
+  {
+    id: "2721",
+    path: "/sochnim/agas-suite-eilat",
+    anchor: "agas",
+    matchId: "3009",
+    guests: "עד 3 אורחים",
+    cardName: "יחידת אגס – יחידת אירוח במערב 7",
+    detailHref: "/deepsiam/promotions/lina-pratit/agas-place1",
+    summary: "יחידת אגס במערב 7 באילת: עד 3 אורחים, חצר פרטית, כחמש דקות נסיעה מהים ומהטיילת.",
+    bullets: ["עד 3 אורחים", "חצר פרטית עם פינת ישיבה", "מטבחון ומזגן", "Wi-Fi וחניה צמודה"],
+  },
+  {
+    id: "2722",
+    path: "/sochnim/sea-view-family-suite",
+    anchor: "family-rakefet",
+    matchId: "3007",
+    guests: "עד 12 אורחים",
+    cardName: "סוויטת משפחה רקפת – עד 12 אורחים במשעול רקפת 3",
+    detailHref: "/deepsiam/promotions/lina-pratit/sea-view-family-suite1",
+    summary: "סוויטת משפחה רקפת במשעול רקפת 3 באילת: עד 12 אורחים, כ-65 מ״ר, מרפסת וחלון פנורמי למפרץ.",
+    bullets: ["עד 12 אורחים", "כ-65 מ״ר ומרפסת כ-8 מטר", "חלון פנורמי למפרץ", "Wi-Fi וחניה ציבורית"],
+  },
 ] as const;
 
 const DIVER_ANCHORS: Record<string, string> = {
@@ -70,7 +122,7 @@ export type StayCard = {
 export const LODGING_FAQS: { q: string; a: string }[] = [
   {
     q: "איפה נמצאת הלינה באילת?",
-    a: "המועדון נמצא בחוף אלמוג, סמטת טורקיז 2, אילת. סוויטות רקפת והגארדן משויכות למתחם האירוח שליד המועדון. יחידת אגס, לפי תיאור היחידה, נמצאת בשכונת מערב 7, כחמש דקות נסיעה מהים והטיילת. לתיאום: 054-2444505.",
+    a: "יחידות רקפת — סטודיו, גארדן וסוויטת משפחה — נמצאות במשעול רקפת 3, אילת. יחידת אגס נמצאת במערב 7, אילת. סוויטות סנטרל פארק רזידנס נמצאות בגן בנימין 20, אילת. גולף רזידנס 3, 5 ו-8 נמצאות בגן בנימין 12, אילת. התמרים 13, אבני החושן 3, אבני החושן 38.3 ואבני החושן 38.4 נושאות את כתובת הרחוב בשם היחידה. לינת הצוללים נמצאת בחוף אלמוג, סמטת טורקיז 2. לתיאום: 054-2444505.",
   },
   {
     q: "איך בודקים זמינות ומזמינים לינה?",
@@ -78,21 +130,17 @@ export const LODGING_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "יש לינה למשפחות, לזוגות ולצוללים?",
-    a: "כן. סוויטת משפחה רקפת מתאימה למשפחות ולקבוצות, עד 10 אורחים לפי תיאור היחידה. יחידה זוגית סטודיו רקפת מתאימה לזוג ולקבוצה קטנה, עד 4 אורחים. יחידת אגס מתאימה עד 3 אורחים, וסוויטת גארדן עד 6. לינת צוללים וחניכי קורס צלילה מוצעת בנפרד, בחבילת זהב ובחבילת חיסכון.",
+    a: "כן. סוויטת משפחה רקפת מתאימה למשפחות ולקבוצות, עד 12 אורחים. סטודיו רקפת מתאים עד 4 אורחים. יחידת אגס מתאימה עד 3 אורחים, וסוויטת גארדן רקפת עד 6. יש גם דירות נופש בהתמרים, בגולף רזידנס ובאבני החושן, וסוויטות בסנטרל פארק רזידנס. לינת צוללים וחניכי קורס צלילה מוצעת בנפרד, בחבילת זהב ובחבילת חיסכון.",
   },
   {
     q: "האם מוצג מחיר ללילה?",
-    a: "ליחידות הפרטיות — סטודיו רקפת, סוויטת גארדן, יחידת אגס וסוויטת משפחה — לא מוצג כאן מחיר ללילה. המחיר והזמינות מופיעים במערכת ההזמנות של היחידה. ללינת הצוללים מופיעים מחירי האתר של חבילת זהב, חבילת חיסכון והמחירון.",
+    a: "ליחידות רקפת, לאגס ולשבע דירות הנופש לא מוצג כאן מחיר ללילה. המחיר והזמינות מופיעים במערכת ההזמנות. בסוויטות סנטרל פארק רזידנס מופיע מחיר התחלתי רק כשהוא מפורסם באתר המקור. ללינת הצוללים: חבילת זהב 196 ₪ ללילה, ובמהלך קורס צלילה 98 ₪ ללילה; חבילת חיסכון 196 ₪ ללילה, ובמהלך קורס צלילה 149 ₪ ללילה.",
+  },
+  {
+    q: "מתי נכנסים ומתי יוצאים?",
+    a: "ביחידות הפרטיות הכניסה ב-15:00 והיציאה ב-11:00, ויש Wi-Fi. החניה היא חניה ציבורית, אלא אם ליחידה צוינה חניה פרטית או מקורה. בסנטרל פארק רזידנס שעות הכניסה והיציאה המפורסמות באתר המקור הן כניסה מ-16:00 ויציאה עד 10:00.",
   },
 ];
-
-const SKIP_BULLET = /^(לינה|גודל|מטבח|סלון|חדר רחצה|מכשירים|חניה|אווירה משפחתית|מיקום|היחידות|מה תמצאו ביחידה|היתרונות של מקום האירוח|נוחיות)$/;
-
-function clip(text: string, max = 170): string {
-  const t = text.replace(/\s+/g, " ").trim();
-  if (t.length <= max) return t;
-  return `${t.slice(0, max - 1).trim()}…`;
-}
 
 function uniqueImages(urls: (string | null | undefined)[]): string[] {
   const out: string[] = [];
@@ -102,25 +150,6 @@ function uniqueImages(urls: (string | null | undefined)[]): string[] {
     if (out.length >= 5) break;
   }
   return out;
-}
-
-function bulletsOf(product: Product): string[] {
-  const out: string[] = [];
-  for (const block of product.content ?? []) {
-    if (block.t === "h") continue;
-    const text = block.text.replace(/\s+/g, " ").trim().replace(/[:：]\s*$/, "");
-    if (text.length < 8 || text.length > 80 || SKIP_BULLET.test(text)) continue;
-    out.push(text);
-    if (out.length >= 4) break;
-  }
-  return out;
-}
-
-function publicHref(path: string): string {
-  const suite = SUITES.find(item => item.path === path);
-  if (suite) return `/lodging#${suite.anchor}`;
-  if (path.startsWith("/sochnim/")) return `/eilat-attractions${path.slice("/sochnim".length)}`;
-  return path;
 }
 
 function guestsOf(label: string): number | null {
@@ -136,15 +165,16 @@ export function suites(): StayCard[] {
     const found = getProductByPath(spec.path);
     if (!found || found.id !== spec.id) continue;
     const match = lodgingUnitById(spec.matchId);
+    const clubImages = match?.images ?? [];
     cards.push({
       id: found.id,
       anchor: spec.anchor,
-      name: found.name,
+      name: spec.cardName,
       guests: spec.guests,
-      summary: clip(found.short || found.about || found.name),
-      bullets: bulletsOf(found),
-      images: uniqueImages([found.thumb, ...found.images, ...(match?.images ?? [])]),
-      detailHref: publicHref(found.path),
+      summary: spec.summary,
+      bullets: [...spec.bullets],
+      images: uniqueImages(clubImages.length ? clubImages : [found.thumb, ...found.images]),
+      detailHref: spec.detailHref,
       clubHref: match?.path ?? null,
       priceLines: [],
       priceNote: "אין מחיר ללילה שמוצג ליחידה הזו. ההזמנה נפתחת במערכת ההזמנות של היחידה.",
@@ -155,12 +185,20 @@ export function suites(): StayCard[] {
   return cards;
 }
 
+const CENTRAL_PARK_CARD_NAMES: Record<string, string> = {
+  "cp-garden": "סוויטת גארדן סנטרל פארק רזידנס – קומת קרקע",
+  "cp-royal": "סוויטת Royal סנטרל פארק רזידנס – שתי מרפסות",
+  "cp-tulip": "סוויטת Tulip סנטרל פארק רזידנס – קומה עליונה",
+  "cp-royal-tulip": "סוויטת Royal Tulip סנטרל פארק רזידנס – סוויטת הדגל",
+  "cp-prime": "סוויטת Prime סנטרל פארק רזידנס – דירת נופש",
+};
+
 /** Central Park suites. priceNote is the approval line unless a live nightly price was passed in. */
 export function centralParkStays(prices: Record<string, number> = {}): StayCard[] {
   return CENTRAL_PARK_UNITS.map(unit => ({
     id: unit.id,
     anchor: unit.slug,
-    name: unit.name,
+    name: CENTRAL_PARK_CARD_NAMES[unit.id] ?? `${unit.name} רזידנס`,
     guests: unit.guests,
     summary: unit.card,
     bullets: unit.amenities.slice(0, 4),
@@ -174,83 +212,18 @@ export function centralParkStays(prices: Record<string, number> = {}): StayCard[
   }));
 }
 
-/**
- * Private-lodging units listed in the Deep Siam "לינה פרטית" category that are not part of the
- * Rakefet, Agas or Central Park groups. Text is rewritten from the unit pages; photos are
- * resized copies in /lodging/img/private. Every one of these unit pages books through the same
- * Mini Hotel frame (the "הזמן עכשיו" button on deepsiam.co.il).
- */
-export const PRIVATE_LODGING_BOOKING_URL =
-  "https://frame1.hotelpms.io/BookingFrameClient/hotel/EB2418980DB88F00AB10AC38569A004D/3af284e6-cf5d-4356-b7d2-4250c0dc3b5a/book/rooms?currency=ILS&language=he-IL&rp=SUxT";
-
-const PRIVATE_IMG = "/lodging/img/private";
-
-function privateImages(slug: string, count = 5): string[] {
-  return Array.from({ length: count }, (_, i) => `${PRIVATE_IMG}/${slug}-${i + 1}.webp`);
-}
-
-const EXTRA_PRIVATE: { slug: string; name: string; guests: string; summary: string; bullets: string[] }[] = [
-  {
-    slug: "hatmarim-13",
-    name: "התמרים 13 (אדום) – נוף להרים",
-    guests: "עד 8 אורחים",
-    summary: "דירה של כ-100 מ״ר עם נוף להרים: שני חדרי שינה, סלון מרווח ומרפסת פרטית, עם מטבח מאובזר וחניה פרטית למי שמגיע ברכב.",
-    bullets: ["2 חדרי שינה וסלון, 2 מיטות זוגיות ו-2 ספות נפתחות", "מרפסת פרטית עם נוף להרים", "מטבח מאובזר עם מדיח ומכונת אספרסו", "חניה פרטית, מיזוג ומכונת כביסה"],
-  },
-  {
-    slug: "golf-residence-3",
-    name: "גולף רזידנס 3",
-    guests: "עד 6 אורחים",
-    summary: "דירת נופש של כ-100 מ״ר עם שני חדרי שינה, סלון ומרפסת פרטית. במתחם יש בריכה וחדר כושר, ובדירה מטבח מאובזר לשהייה עצמאית.",
-    bullets: ["2 חדרי שינה ושתי מיטות זוגיות, וספה נפתחת בסלון", "מרפסת פרטית, בריכה וחדר כושר במתחם", "מטבח מאובזר עם מדיח ומכונת אספרסו", "חניה פרטית מקורה, מיזוג ומכונת כביסה"],
-  },
-  {
-    slug: "golf-residence-5",
-    name: "גולף רזידנס 5",
-    guests: "עד 8 אורחים",
-    summary: "דירת נופש מרווחת של כ-120 מ״ר בגן בנימין 12, עם שלושה חדרי שינה וסלון. מרפסת פרטית בדירה, ובמתחם בריכה וחדר כושר.",
-    bullets: ["3 חדרי שינה עם 3 מיטות זוגיות, וספה נפתחת", "2 חדרי שירותים ומקלחת", "מרפסת פרטית, בריכה וחדר כושר במתחם", "מטבח מאובזר, מכונת כביסה ומייבש, חניה מקורה"],
-  },
-  {
-    slug: "golf-residence-8",
-    name: "גולף רזידנס 8",
-    guests: "עד 7 אורחים",
-    summary: "דירת נופש של כ-120 מ״ר עם שלושה חדרי שינה, סלון נעים ושני חדרי רחצה. יש מרפסת פרטית, ובמתחם בריכה וחדר כושר.",
-    bullets: ["3 חדרי שינה: 2 מיטות זוגיות ו-3 מיטות יחיד", "2 חדרי שירותים ומקלחות פרטיות", "מרפסת פרטית, בריכה וחדר כושר במתחם", "מטבח מאובזר, מכונת כביסה ומייבש, חניה מקורה"],
-  },
-  {
-    slug: "avnei-hahoshen-3",
-    name: "אבני החושן 3",
-    guests: "עד 9 אורחים",
-    summary: "דירת נופש מעוצבת של כ-90 מ״ר עם שני חדרי שינה, סלון מרווח ושני חדרי רחצה, ומרפסת פרטית לשבת בה בנחת.",
-    bullets: ["2 חדרי שינה, שתי מיטות זוגיות ומיטת יחיד", "2 ספות נפתחות למיטות זוגיות", "2 חדרי שירותים ומקלחת, מרפסת פרטית", "מטבח מאובזר עם מכונת אספרסו, מיזוג וחניה ציבורית בחינם"],
-  },
-  {
-    slug: "avnei-hahoshen-38-3",
-    name: "אבני החושן 38.3",
-    guests: "עד 8 אורחים",
-    summary: "דירת נופש עם שני חדרי שינה מרווחים וסלון מרכזי רחב, ושני חדרי רחצה פרטיים ששומרים על הנוחות גם כשהדירה מלאה.",
-    bullets: ["2 חדרי שינה עם מיטה זוגית בכל אחד", "2 ספות נפתחות למיטה זוגית בסלון", "2 חדרי שירותים ומקלחת פרטיים", "מיזוג בכל החדרים, מצעים ומגבות כותנה"],
-  },
-  {
-    slug: "avnei-hahoshen-38-4",
-    name: "אבני החושן 38.4",
-    guests: "עד 8 אורחים",
-    summary: "דירת נופש נעימה למשפחה או לחברים, עם שני חדרי שינה מרווחים, סלון מרכזי גדול ושני חדרי רחצה פרטיים, ומיזוג בכל החדרים.",
-    bullets: ["2 חדרי שינה עם מיטה זוגית בכל אחד", "2 ספות נפתחות למיטה זוגית בסלון", "2 חדרי שירותים ומקלחת פרטיים", "מיזוג בכל החדרים, מצעים ומגבות כותנה"],
-  },
-];
+export const PRIVATE_LODGING_BOOKING_URL = APARTMENT_BOOKING_URL;
 
 export function extraPrivateStays(): StayCard[] {
-  return EXTRA_PRIVATE.map(unit => ({
+  return LODGING_APARTMENTS.map(unit => ({
     id: unit.slug,
     anchor: unit.slug,
-    name: unit.name,
+    name: unit.cardName,
     guests: unit.guests,
     summary: unit.summary,
     bullets: unit.bullets,
-    images: privateImages(unit.slug),
-    detailHref: "",
+    images: unit.images,
+    detailHref: unit.path,
     clubHref: null,
     priceLines: [],
     priceNote: "אין מחיר ללילה שמוצג ליחידה הזו. המחיר והזמינות מופיעים במערכת ההזמנות.",
@@ -268,12 +241,15 @@ export function diverStays(): StayCard[] {
         priceLines.push({ label: `${unit.packageLabel} ללילה`, value: nis(unit.packagePrice) });
       }
       if (unit.listPrice != null) priceLines.push({ label: "מחירון ללילה", value: nis(unit.listPrice) });
+      const gold = unit.id === "10ca02d1";
       return {
         id: unit.id,
         anchor: DIVER_ANCHORS[unit.id] ?? unit.id,
-        name: unit.name.replace(/\s+/g, " ").trim(),
+        name: gold ? "לינת צוללים זהב – חבילת זהב באילת" : "לינת צוללים חיסכון – חבילת חיסכון באילת",
         guests: "לינת צוללים",
-        summary: clip(unit.note || "לינה לצוללים ולחניכי קורס צלילה באילת"),
+        summary: gold
+          ? `לינת צוללים זהב באילת: מחירון ${DIVER_GOLD.list} ₪ ללילה, ובמהלך קורס צלילה ${DIVER_GOLD.course} ₪ ללילה.`
+          : `לינת צוללים חיסכון באילת: מחירון ${DIVER_SAVINGS.list} ₪ ללילה, ובמהלך קורס צלילה ${DIVER_SAVINGS.course} ₪ ללילה.`,
         bullets: unit.amenities.slice(0, 4),
         images: uniqueImages(unit.images),
         detailHref: unit.path,
@@ -297,13 +273,13 @@ export function lodgingSearchHits(): { id: string; name: string; short: string; 
     name: stay.name,
     short: stay.summary,
     cat,
-    href: `${LODGING_PATH}#${stay.anchor}`,
+    href: stay.detailHref || `${LODGING_PATH}#${stay.anchor}`,
   }));
   return [
     {
       id: "site",
       name: LODGING_NAME,
-      short: "יחידות אירוח באילת, סוויטות למשפחות, לינה לזוגות, לינה לצוללים והזמנת לינה אונליין",
+      short: "דירות נופש, סוויטות ויחידות אירוח באילת, לינה למשפחות עד 12 אורחים, לינה לצוללים והזמנה אונליין",
       cat,
       href: LODGING_PATH,
     },
@@ -311,12 +287,24 @@ export function lodgingSearchHits(): { id: string; name: string; short: string; 
   ];
 }
 
+function stayAddress(stay: StayCard) {
+  if (stay.id === "2721") return postalAddress(AGAS_ADDRESS.streetAddress);
+  if (stay.id.startsWith("cp-")) return postalAddress(CENTRAL_PARK_POSTAL.streetAddress, CENTRAL_PARK_POSTAL.postalCode);
+  if (stay.id.startsWith("golf-residence-")) return postalAddress(GOLF_ADDRESS.streetAddress);
+  if (stay.id === "hatmarim-13") return postalAddress("התמרים 13");
+  if (stay.id === "avnei-hahoshen-3") return postalAddress("אבני החושן 3");
+  if (stay.id === "avnei-hahoshen-38-3" || stay.id === "avnei-hahoshen-38-4") return postalAddress("אבני החושן 38");
+  if (stay.id === "10ca02d1" || stay.id === "493799e2") return postalAddress(CLUB_ADDRESS.streetAddress);
+  return postalAddress(RAKEFET_ADDRESS.streetAddress);
+}
+
 function placeNode(stay: StayCard, type: "Suite" | "Room" | "Apartment"): Record<string, unknown> {
   const node: Record<string, unknown> = {
     "@type": type,
     name: stay.name,
-    url: `${LODGING_CANONICAL}#${stay.anchor}`,
+    url: stay.detailHref ? `${SITE_ORIGIN}${stay.detailHref}` : `${LODGING_CANONICAL}#${stay.anchor}`,
     description: stay.summary,
+    address: stayAddress(stay),
   };
   const guests = guestsOf(stay.guests);
   if (guests) node.occupancy = { "@type": "QuantitativeValue", maxValue: guests, unitText: "אורחים" };
@@ -326,7 +314,7 @@ function placeNode(stay: StayCard, type: "Suite" | "Room" | "Apartment"): Record
   return node;
 }
 
-/** LodgingBusiness + breadcrumbs + FAQ. A Central Park suite gets an Offer only when a live nightly price was passed in. */
+/** LodgingBusiness + breadcrumbs + FAQ. Offers only for published diver prices and live Central Park nightly prices. */
 export function lodgingJsonLd(prices: Record<string, number> = {}): JsonLd {
   return {
     "@context": "https://schema.org",
@@ -338,28 +326,33 @@ export function lodgingJsonLd(prices: Record<string, number> = {}): JsonLd {
         description: LODGING_DESCRIPTION,
         telephone: PHONE,
         image: lodgingCoverImages().map(src => (src.startsWith("http") ? src : `${SITE_ORIGIN}${src}`)),
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "חוף אלמוג, סמטת טורקיז 2",
-          addressLocality: "אילת",
-          addressCountry: "IL",
-        },
+        address: postalAddress(CLUB_ADDRESS.streetAddress),
         containsPlace: [
           ...suites().map(stay => placeNode(stay, "Suite")),
           ...centralParkStays().map(stay => {
-          const node = placeNode(stay, "Suite");
-          const shekels = prices[stay.id];
-          if (shekels != null) {
+            const node = placeNode(stay, "Suite");
+            const shekels = prices[stay.id];
+            if (shekels != null) {
+              node.offers = {
+                "@type": "Offer",
+                price: shekels,
+                priceCurrency: "ILS",
+                url: `${SITE_ORIGIN}${stay.detailHref}`,
+              };
+            }
+            return node;
+          }),
+          ...diverStays().map(stay => {
+            const node = placeNode(stay, "Room");
+            const gold = stay.id === "10ca02d1";
             node.offers = {
               "@type": "Offer",
-              price: shekels,
+              price: gold ? DIVER_GOLD.list : DIVER_SAVINGS.list,
               priceCurrency: "ILS",
               url: `${SITE_ORIGIN}${stay.detailHref}`,
             };
-          }
-          return node;
-        }),
-          ...diverStays().map(stay => placeNode(stay, "Room")),
+            return node;
+          }),
           ...extraPrivateStays().map(stay => placeNode(stay, "Apartment")),
         ],
       },
@@ -381,3 +374,5 @@ export function lodgingJsonLd(prices: Record<string, number> = {}): JsonLd {
     ],
   };
 }
+
+export { FAMILY_SUITE_GUESTS };

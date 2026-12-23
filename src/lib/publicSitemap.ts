@@ -3,7 +3,7 @@ import pricelistSlugs from "@/app/(content)/sochnim/data/pricelist-slugs.json";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { getCategory as dsCategory, getProductByPath as dsProduct, indexableDivingPaths, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
 import { SITE_ORIGIN, agentsCanonical, deepsiamCanonical } from "@/lib/agentsSeo";
-import { LODGING_PATH, lodgingCoverImages } from "@/lib/lodgingSite";
+import { LODGING_PATH, extraPrivateStays, lodgingCoverImages } from "@/lib/lodgingSite";
 import { GEAR_GROUPS, GEAR_PATH, gearCoverImages, groupImage, groupPath } from "@/lib/gearSite";
 
 /**
@@ -26,6 +26,8 @@ const PHASE2 = new Date("2026-12-13T12:00:00.000Z");
 const GEAR_ADDED = new Date("2026-12-16T12:00:00.000Z");
 /** Public diving pages under /deepsiam opened to Google. */
 const DIVING_OPENED = new Date("2026-12-16T12:00:00.000Z");
+/** Eilat lodging SEO copy, apartment pages, addresses and sitemap entries. */
+const LODGING_SEO = new Date("2026-12-23T12:00:00.000Z");
 
 const PHASE2_PATHS = new Set<string>([
   "/sochnim",
@@ -109,7 +111,10 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
   const redirectedLodging = new Set([
     "/deepsiam/promotions/jacobeilat",
   ]);
-  pages.push(entry(`${SITE_ORIGIN}${LODGING_PATH}`, PHASE2, 0.9, imagesOf(lodgingCoverImages())));
+  pages.push(entry(`${SITE_ORIGIN}${LODGING_PATH}`, LODGING_SEO, 0.9, imagesOf(lodgingCoverImages())));
+  for (const stay of extraPrivateStays()) {
+    pages.push(entry(`${SITE_ORIGIN}${stay.detailHref}`, LODGING_SEO, 0.7, imagesOf(stay.images)));
+  }
   // ציוד צלילה: the category page and one page per equipment group.
   pages.push(entry(`${SITE_ORIGIN}${GEAR_PATH}`, GEAR_ADDED, 0.9, imagesOf(gearCoverImages())));
   for (const group of GEAR_GROUPS) {
@@ -124,7 +129,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
       ? imagesOf([product.thumb, ...product.images])
       : imagesOf(category?.subs?.map(s => s.banner) ?? []);
     const priority = lodgingPath === "/deepsiam/promotions" ? 0.8 : product ? 0.6 : 0.7;
-    pages.push(entry(deepsiamCanonical(lodgingPath), PHASE2, priority, images));
+    pages.push(entry(deepsiamCanonical(lodgingPath), LODGING_SEO, priority, images));
   }
 
   // /deepsiam/lodging-booking is noindex, so it is not listed in the sitemap.
