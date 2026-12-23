@@ -224,6 +224,10 @@ CATALOG.promoted.forEach(item => {
   item.path = remapCatalogPath(item.path);
 });
 NEW_CATEGORIES = NEW_CATEGORIES.map(category => CATALOG.categories[remapCatalogPath(category.path)] ?? category);
+for (const info of Object.values(INFO_BY_ID)) {
+  info.path = remapCatalogPath(info.path);
+  remapBlocks(info.content);
+}
 
 export const PRODUCTS = Object.values(CATALOG.products);
 const byPath = new Map(PRODUCTS.map(p => [p.path, p]));

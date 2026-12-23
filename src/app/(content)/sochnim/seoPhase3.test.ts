@@ -115,7 +115,7 @@ describe("Eilat attractions SEO phase 3", () => {
   it("keeps iPad, share tokens, and live catalog lookups working on the clean paths", () => {
     assert.equal(getProductByPath("/sochnim/intro-dive-eilat")?.id, "2682");
     assert.equal(getProductByPath("/sochnim/red-canyon-hike")?.id, "dt6246");
-    assert.ok(allCatalogPaths().includes("/sochnim/info/p6577"));
+    assert.ok(allCatalogPaths().includes("/sochnim/info/shahorat-canyon-loop-trail"));
     assert.ok(allCatalogPaths().includes("/eilat-attractions") === false);
     const ipad = readFileSync("src/app/ipad/[token]/[[...slug]]/page.tsx", "utf8");
     assert.match(ipad, /\/ipad\/\$\{CATALOG_SHARE_TOKEN\}/);
