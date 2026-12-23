@@ -260,7 +260,7 @@ export default function DiaryClient({ today }: { today: string }) {
       {/* hero */}
       <header className="relative px-4 pb-5 pt-[max(env(safe-area-inset-top),0.75rem)] text-white" style={{ background: HERO }}>
         <div className="flex items-center justify-between">
-          <Link href="/c/uiMqxpklD6CyuyT6Hw6FAi_4" aria-label="חזרה לאתר" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
+          <Link href="/eilat-attractions" aria-label="חזרה לאתר" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
             <ChevronRight className="h-5 w-5" />
           </Link>
           <img src="/images/logo-360.svg" alt="אילת 360" width={900} height={900} decoding="async" className="h-11 w-11 object-contain drop-shadow-[0_0_1px_rgba(255,255,255,0.75)] sm:h-12 sm:w-12" />

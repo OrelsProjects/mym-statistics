@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   if (result.shareToken) revalidatePath(`/s/${result.shareToken}`);
   if (result.path) {
     revalidatePath(result.path);
-    revalidatePath(`/c/uiMqxpklD6CyuyT6Hw6FAi_4${result.path.replace(/^\/sochnim/, "")}`);
+    revalidatePath(`/eilat-attractions${result.path.replace(/^\/sochnim/, "")}`);
   }
   return NextResponse.json({ ok: true, itemId: result.itemId, name: result.name });
 }

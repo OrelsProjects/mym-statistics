@@ -56,7 +56,7 @@ export function homeJsonLd(): JsonLd {
       },
       {
         "@type": "CollectionPage",
-        url: `${ORIGIN}/c/uiMqxpklD6CyuyT6Hw6FAi_4`,
+        url: `${ORIGIN}/eilat-attractions`,
         name: "אטרקציות באילת לסוכנים ולקבוצות",
         isPartOf: { "@id": SITE_ID },
         about: { "@id": ORG_ID },

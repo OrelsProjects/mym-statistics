@@ -158,14 +158,14 @@ export default async function SharedPackagePage({
           <MessageCircle className="h-5 w-5" /> שליחה בוואטסאפ
         </a>
         <a
-          href={`/c/${CATALOG_SHARE_TOKEN}?${new URLSearchParams({ pkg: params.token, ...(dates ? { d: dates } : {}), ...(days ? { y: days } : {}), ...(hours ? { h: hours } : {}), ...(group ? { g: group } : {}), ...(tier ? { t: tier } : {}) }).toString()}`}
+          href={`/eilat-attractions?${new URLSearchParams({ pkg: params.token, ...(dates ? { d: dates } : {}), ...(days ? { y: days } : {}), ...(hours ? { h: hours } : {}), ...(group ? { g: group } : {}), ...(tier ? { t: tier } : {}) }).toString()}`}
           data-testid="back-to-package"
           className="flex items-center justify-center rounded-full bg-white px-4 py-3 text-base font-black text-[#F95C19] ring-1 ring-[#FED7AA]"
         >
           חזרה לעריכת החבילה
         </a>
         <a
-          href={`/c/${CATALOG_SHARE_TOKEN}`}
+          href="/eilat-attractions"
           className="text-center text-sm font-bold text-[#F95C19] underline"
         >
           לכל הקטלוג, והרכבת חבילה משלכם

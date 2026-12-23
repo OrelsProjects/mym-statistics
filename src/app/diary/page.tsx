@@ -21,7 +21,7 @@ export default async function DiaryPage() {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 bg-[#F5F7FF] p-6 text-center font-heebo" dir="rtl">
         <p className="text-lg font-black text-[#0F172A]">אין הרשאה ליומן המשימות</p>
-        <Link href="/c/uiMqxpklD6CyuyT6Hw6FAi_4" className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#0F172A] shadow ring-1 ring-[#E2E8F0]">חזרה לאתר</Link>
+        <Link href="/eilat-attractions" className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-[#0F172A] shadow ring-1 ring-[#E2E8F0]">חזרה לאתר</Link>
       </div>
     );
   }

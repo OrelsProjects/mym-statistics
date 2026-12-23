@@ -40,7 +40,7 @@ export const INTERESTS: Interest[] = [
   { key: "desert", label: "אטרקציות מדבר", icon: "🏜️", paths: ["/sochnim/desert-trips"] },
   { key: "parties", label: "מסיבות ואירועי חוף", icon: "🎉", paths: ["/sochnim/beach-events-and-parties"] },
   { key: "weather", label: "מזג אוויר", icon: "⛅", paths: [] },
-  { key: "lodging", label: "לינה", icon: "🛏️", paths: ["/sochnim/accommodation-in-eilat", "/sochnim/more/79", "/sochnim/more/95"] },
+  { key: "lodging", label: "לינה", icon: "🛏️", paths: ["/sochnim/accommodation-in-eilat", "/sochnim/eilat-camping-site", "/sochnim/eilat-glamping-site"] },
   { key: "workshops", label: "סדנאות ופעילויות", icon: "🎨", paths: ["/sochnim/workshops"] },
   { key: "deals", label: "מבצעי חופשה", icon: "🏷️", paths: ["/sochnim/desert-and-sea-packages"] },
   { key: "food", label: "אוכל ושתייה", icon: "🍽️", paths: ["/sochnim/food-and-beverage"] },

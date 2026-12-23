@@ -64,11 +64,11 @@ describe("Eilat attractions SEO phase 2", () => {
       const price = priceNumber(product.price);
       const ld = productJsonLd({
         name: product.seo?.h1 || product.name,
-        url: "https://www.0542444505.com/c/uiMqxpklD6CyuyT6Hw6FAi_4/example",
+        url: "https://www.0542444505.com/eilat-attractions/example",
         description: product.seo?.metaDescription,
         image: product.thumb,
         price,
-        crumbs: [{ name: "אטרקציות באילת", url: "https://www.0542444505.com/c/uiMqxpklD6CyuyT6Hw6FAi_4" }],
+        crumbs: [{ name: "אטרקציות באילת", url: "https://www.0542444505.com/eilat-attractions" }],
         schemaType: "TouristAttraction",
       });
       const blob = JSON.stringify(ld);
@@ -100,6 +100,7 @@ describe("Eilat attractions SEO phase 2", () => {
   it("keeps attractions titles, site name sources, and breadcrumbs free of '| הסוכנים'", () => {
     const files = [
       "src/app/c/[token]/[[...slug]]/page.tsx",
+      "src/app/eilat-attractions/[[...slug]]/page.tsx",
       "src/app/(content)/sochnim/page.tsx",
       "src/app/(content)/sochnim/[...slug]/page.tsx",
       "src/lib/seoJsonLd.ts",
@@ -220,7 +221,7 @@ describe("Eilat attractions SEO phase 2", () => {
       for (const link of links) {
         assert.equal(link.href.includes("deeptours.co.il"), false, info.id);
         assert.equal(link.href.includes("sochnim.net"), false, info.id);
-        assert.ok(link.href.startsWith("/sochnim") || link.href.startsWith("/deepsiam") || link.href === "/lodging", `${info.id} ${link.href}`);
+        assert.ok(link.href.startsWith("/sochnim") || link.href.startsWith("/deepsiam") || link.href === "/lodging" || link.href.startsWith("/lodging#"), `${info.id} ${link.href}`);
       }
     }
   });

@@ -12,7 +12,7 @@ describe("rootPathForSession", () => {
     assert.equal(rootPathForSession(null), AGENTS_CATALOG_PATH);
     assert.equal(rootPathForSession(undefined), AGENTS_CATALOG_PATH);
     assert.equal(rootPathForSession({ user: {} }), AGENTS_CATALOG_PATH);
-    assert.equal(AGENTS_CATALOG_PATH, "/c/uiMqxpklD6CyuyT6Hw6FAi_4");
+    assert.equal(AGENTS_CATALOG_PATH, "/eilat-attractions");
   });
 
   it("sends agent-code or Google-agent sessions without userId to the catalog", () => {

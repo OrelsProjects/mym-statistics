@@ -22,7 +22,7 @@ export function generateMetadata({ params }: { params: { slug: string[] } }): Me
 
 export default async function SochnimPath({ params }: { params: { slug: string[] } }) {
   // gate in the page itself: a layout redirect does not stop the page from rendering (and streaming its HTML) in parallel
-  await requireStaffPage(`/c/${CATALOG_SHARE_TOKEN}`);
+  await requireStaffPage("/eilat-attractions");
   await applyConsumerPrices();
   const path = "/sochnim/" + params.slug.map(decodeURIComponent).join("/");
   const view = await PathView({ path });

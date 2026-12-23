@@ -115,12 +115,12 @@ function gearAnswer(question: string): string | null {
     "\nכל המוצרים: " + SITE + doc.url;
 }
 
-/** Freediving questions: the freediving courses/workshops, never the desert-sea package titled "קורס צלילה חופשית" (/dt/7151). */
+/** Freediving questions: the freediving courses/workshops, never the desert-sea package titled "קורס צלילה חופשית" (freediving-course-eilat). */
 function freedivingAnswer(question: string): string | null {
   if (!/צלילה חופשית|פרידייב|freediv/i.test(question)) return null;
   if (/גלמפינג|מדבר|חבילת חופשה|נופש|סנפיר|מסכ|מסיכ|חליפ|ציוד/.test(question)) return null;
   const docs = knowledgeDocs();
-  const pick = (slug: string) => docs.find(d => d.url.endsWith("/workshopfree-diving/" + slug));
+  const pick = (slug: string) => docs.find(d => d.url.endsWith("/" + slug));
   const basic = pick("basic-freediving-course");
   const workshop = pick("freediving-workshop");
   const retreat = pick("freediving-retreat");

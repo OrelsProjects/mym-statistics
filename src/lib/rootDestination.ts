@@ -1,7 +1,5 @@
-import { CATALOG_SHARE_TOKEN } from "../app/(content)/sochnim/catalog";
-
-/** Public agents catalog — the default front door for visitors and travel agents. */
-export const AGENTS_CATALOG_PATH = `/c/${CATALOG_SHARE_TOKEN}`;
+/** Public attractions catalog — the default front door for visitors and travel agents. */
+export const AGENTS_CATALOG_PATH = "/eilat-attractions";
 
 /** Admin / management home («לאתר הניהול»). */
 export const ADMIN_HOME_PATH = "/messages";

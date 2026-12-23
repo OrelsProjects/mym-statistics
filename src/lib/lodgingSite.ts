@@ -4,7 +4,7 @@
  * Diver packages keep the prices already published on the club pages.
  */
 import { SITE_ORIGIN } from "@/lib/agentsSeo";
-import { CATALOG_SHARE_TOKEN, getProductByPath, type Product } from "@/app/(content)/sochnim/catalog";
+import { getProductByPath, type Product } from "@/app/(content)/sochnim/catalog";
 import { PRIVATE_BOOKING_URL, lodgingUnitById, lodgingUnits } from "@/app/(content)/deepsiam/lodgingUnits";
 import { CENTRAL_PARK_PRICE, CENTRAL_PARK_UNITS, centralParkBookingHref } from "@/app/(content)/deepsiam/centralPark";
 import { nis } from "@/app/(content)/deepsiam/lodgingReference";
@@ -24,10 +24,10 @@ export const LODGING_OG_DESCRIPTION =
 const PHONE = "+972-54-244-4505";
 
 const SUITES = [
-  { id: "2719", path: "/sochnim/accommodation-in-eilat/couples-studio-room-", anchor: "studio-rakefet", matchId: "3005", guests: "עד 4 אורחים" },
-  { id: "2720", path: "/sochnim/accommodation-in-eilat/garden-suite", anchor: "garden-suite", matchId: "3008", guests: "עד 6 אורחים" },
-  { id: "2721", path: "/sochnim/accommodation-in-eilat/agas", anchor: "agas", matchId: "3009", guests: "עד 3 אורחים" },
-  { id: "2722", path: "/sochnim/accommodation-in-eilat/sea-view-family-suite", anchor: "family-rakefet", matchId: "3007", guests: "עד 10 אורחים" },
+  { id: "2719", path: "/sochnim/couples-studio-rakefet", anchor: "studio-rakefet", matchId: "3005", guests: "עד 4 אורחים" },
+  { id: "2720", path: "/sochnim/garden-suite", anchor: "garden-suite", matchId: "3008", guests: "עד 6 אורחים" },
+  { id: "2721", path: "/sochnim/agas-suite-eilat", anchor: "agas", matchId: "3009", guests: "עד 3 אורחים" },
+  { id: "2722", path: "/sochnim/sea-view-family-suite", anchor: "family-rakefet", matchId: "3007", guests: "עד 10 אורחים" },
 ] as const;
 
 const DIVER_ANCHORS: Record<string, string> = {
@@ -117,7 +117,9 @@ function bulletsOf(product: Product): string[] {
 }
 
 function publicHref(path: string): string {
-  if (path.startsWith("/sochnim/")) return `/c/${CATALOG_SHARE_TOKEN}${path.slice("/sochnim".length)}`;
+  const suite = SUITES.find(item => item.path === path);
+  if (suite) return `/lodging#${suite.anchor}`;
+  if (path.startsWith("/sochnim/")) return `/eilat-attractions${path.slice("/sochnim".length)}`;
   return path;
 }
 

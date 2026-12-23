@@ -206,7 +206,7 @@ const PHONE_SENTENCE = /[^.!?\n]*(?:054-2444505|בוואטסאפ|וואטסאפ|
 /** Append "תרצו להזמין?" to replies about bookable items, dropping "call us" sentences. */
 export function withBookingOffer(reply: string, history: ChatTurn[]): string {
   // Freediving answers list the option pages, and still end with the booking offer.
-  const freedivingReply = /חופשית/.test(reply) && /workshopfree-diving|אפשרויות של צלילה חופשית|סדנת צלילה חופשית|ריטריט צלילה חופשית/.test(reply);
+  const freedivingReply = /חופשית/.test(reply) && /workshopfree-diving|basic-freediving-course|freediving-workshop|freediving-retreat|אפשרויות של צלילה חופשית|סדנת צלילה חופשית|ריטריט צלילה חופשית/.test(reply);
   if (!reply || reply.includes(BOOK_QUESTION) || (/https?:\/\//.test(reply) && !freedivingReply)) return reply;
   const lastUser = [...history].reverse().find(t => t.role === "user")?.content ?? "";
   if (NO.test(norm(lastUser)) && history.length >= 2) return reply;

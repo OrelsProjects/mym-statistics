@@ -1,6 +1,7 @@
 import { readFileSync } from "fs";
 
 const deeptoursRedirects = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/redirects.json", import.meta.url), "utf8"));
+const phase3Redirects = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/phase3-redirects.json", import.meta.url), "utf8"));
 // Follows LODGING_BOOKING_ENABLED in src/app/(content)/deepsiam/lodgingReference.ts. Flip that one constant to bring the module back.
 const lodgingBookingEnabled = /export const LODGING_BOOKING_ENABLED = true\b/.test(
   readFileSync(new URL("./src/app/(content)/deepsiam/lodgingReference.ts", import.meta.url), "utf8"),
@@ -14,7 +15,7 @@ const nextConfig = {
   // the separate /deeptours section was merged into /sochnim (Itzik, 1.12.2026)
   async redirects() {
     const workshops = "/sochnim/workshops";
-    const publicWorkshops = "/c/uiMqxpklD6CyuyT6Hw6FAi_4/workshops";
+    const publicWorkshops = "/eilat-attractions/workshops";
     // Exact subcategory roots only — do not use a wildcard, so product pages
     // under these paths keep working.
     const retiredWorkshopSubs = [
@@ -44,7 +45,7 @@ const nextConfig = {
     // Eilat Attractions lodging cleanup: Abraham Hostel, Lotus, Room 4 and Room 5
     // were removed. Old product and share URLs land on the lodging category.
     const retiredLodgingIds = ["7892", "6641", "6639", "6638", "6637", "6614", "6546", "6545"];
-    const publicCatalog = "/c/uiMqxpklD6CyuyT6Hw6FAi_4";
+    const publicCatalog = "/eilat-attractions";
     const ipadCatalog = "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4";
     const lodgingHome = "/lodging";
     const retiredLodgingRedirects = retiredLodgingIds.flatMap(id => [
@@ -145,6 +146,7 @@ const nextConfig = {
       { source: `${ipadCatalog}${from}`, destination: `${ipadCatalog}${to}`, statusCode: 301 },
     ]);
     return [
+      ...phase3Redirects,
       ...(lodgingBookingEnabled ? [] : [{ source: "/deepsiam/lodging-booking", destination: "/deepsiam/promotions", permanent: false }]),
       ...emptyAttractionRedirects,
       ...insuranceRedirects,
@@ -157,7 +159,10 @@ const nextConfig = {
         { source: `${publicWorkshops}${sub}`, destination: publicWorkshops, permanent: false },
       ]),
       ...retiredTomcarLegacyRedirects,
-      ...deeptoursRedirects,
+      ...deeptoursRedirects.map(row => {
+        const mapped = phase3Redirects.find(item => item.source === row.source);
+        return mapped ?? row;
+      }),
       ...pricelistRedirects,
       ...lodgingSlugRedirects,
       ...retiredLodgingRedirects,
@@ -176,7 +181,7 @@ const nextConfig = {
         // so the private-lodging catalog and the Central Park unit pages remain public.
         "/deepsiam/promotions/jacobeilat",
         "/sochnim/accommodation-in-eilat",
-        "/c/uiMqxpklD6CyuyT6Hw6FAi_4/accommodation-in-eilat",
+        "/eilat-attractions/accommodation-in-eilat",
         "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions",
         "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions/jacobeilat",
         "/c/Fw0rQxPXCGyD0LJofRKE1a_f/promotions/lina-pratit",

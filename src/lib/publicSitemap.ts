@@ -1,4 +1,4 @@
-import { CONSUMER_PRICES_PATH, FOR_AGENTS_PATH, PRODUCTS, getCategory, getInfoByPath, getProductByPath, indexableCatalogPaths } from "@/app/(content)/sochnim/catalog";
+import { CONSUMER_PRICES_PATH, FOR_AGENTS_PATH, PRODUCTS, getCategory, getInfoByPath, getProductByPath, indexableCatalogPaths, remapCatalogPath } from "@/app/(content)/sochnim/catalog";
 import pricelistSlugs from "@/app/(content)/sochnim/data/pricelist-slugs.json";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { getCategory as dsCategory, getProductByPath as dsProduct, indexableDivingPaths, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
@@ -38,7 +38,7 @@ const PHASE2_PATHS = new Set<string>([
   "/sochnim/desert-and-sea-packages",
   FOR_AGENTS_PATH,
   CONSUMER_PRICES_PATH,
-  ...Object.values(pricelistSlugs as Record<string, string>),
+  ...Object.values(pricelistSlugs as Record<string, string>).map(remapCatalogPath),
 ]);
 
 function abs(src: string): string {

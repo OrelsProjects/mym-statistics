@@ -1,5 +1,5 @@
 import { SITE_ORIGIN } from "@/lib/agentsSeo";
-import { CATALOG_SHARE_TOKEN, searchIndex as attractionIndex } from "@/app/(content)/sochnim/catalog";
+import { searchIndex as attractionIndex } from "@/app/(content)/sochnim/catalog";
 import { searchIndex as divingIndex } from "@/app/(content)/deepsiam/catalog";
 import { lodgingSearchHits } from "@/lib/lodgingSite";
 
@@ -17,12 +17,12 @@ export const HOME_OG_DESCRIPTION =
 export const HOME_NAME = "אטרקציות באילת 360";
 
 /**
- * The agents catalog (/c/<token>) is the public attractions site.
+ * The public attractions site lives at /eilat-attractions.
  * It has no diving category: marine-activity is "אטרקציות ימיות".
  * The dive club "מועדון צלילה דיפ סיאם" is the public Deep Siam catalog.
- * /sochnim is staff-only, so attraction links stay on the public /c/<token> copy.
+ * /sochnim is staff-only, so attraction links stay on the public /eilat-attractions copy.
  */
-export const ATTRACTIONS_PATH = `/c/${CATALOG_SHARE_TOKEN}`;
+export const ATTRACTIONS_PATH = "/eilat-attractions";
 export const DIVING_PATH = "/deepsiam";
 export const LODGING_PATH = "/lodging";
 export const AGENT_ENTRY_PATH = "/agent";
@@ -81,6 +81,10 @@ export function homeSearch(raw: string, removed: ReadonlySet<string> = new Set()
   const extractedLodging = (path: string) =>
     path === "/sochnim/accommodation-in-eilat" ||
     path.startsWith("/sochnim/accommodation-in-eilat/") ||
+    path === "/sochnim/couples-studio-rakefet" ||
+    path === "/sochnim/garden-suite" ||
+    path === "/sochnim/agas-suite-eilat" ||
+    path === "/sochnim/sea-view-family-suite" ||
     path === "/deepsiam/promotions" ||
     path.startsWith("/deepsiam/promotions/");
 

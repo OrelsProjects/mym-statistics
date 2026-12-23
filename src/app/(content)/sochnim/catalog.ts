@@ -8,6 +8,7 @@ import routeImagesRaw from "./data/routeImages.json";
 import infoShareTokensRaw from "./data/infoShareTokens.json";
 import seoOverridesRaw from "./data/seo-overrides.json";
 import pricelistSlugs from "./data/pricelist-slugs.json";
+import cleanSlugsRaw from "./data/clean-slugs.json";
 
 export type InlineLink = { text: string; href: string };
 export type Block = { t: "h" | "h3" | "p" | "li" | "a"; text: string; href?: string; links?: InlineLink[] };
@@ -124,7 +125,7 @@ for (const [id, e] of Object.entries(SEO.products)) {
   const p = CATALOG.products[id];
   if (p) p.seo = e;
 }
-export const NEW_CATEGORIES = MERGED.newCats.filter(c => !c.hidden);
+export let NEW_CATEGORIES = MERGED.newCats.filter(c => !c.hidden);
 /** Route cards that had no image on the source get an openly licensed photo or an AI illustration (data/routeImages.json, credits kept per card). */
 const ROUTE_IMAGES = routeImagesRaw as Record<string, ImageCredit & { image: string }>;
 const INFO_TOKENS = infoShareTokensRaw as Record<string, string>;
@@ -140,9 +141,9 @@ export const INFO_BY_ID: Record<string, InfoPage> = Object.fromEntries(
   }),
 );
 /** Public "for agents" page. Kept here, like the SEO file, so a recrawl of merged.json does not delete it. */
-export const FOR_AGENTS_PATH = "/sochnim/more/for-agents";
+export const FOR_AGENTS_PATH = "/sochnim/for-agents";
 /** Public consumer price list. Not an info page: prices are read from the catalog at render, never hardcoded. */
-export const CONSUMER_PRICES_PATH = "/sochnim/more/consumer-prices";
+export const CONSUMER_PRICES_PATH = "/sochnim/consumer-prices";
 const forAgentsSeo = SEO.info["for-agents"];
 if (forAgentsSeo) {
   INFO_BY_ID["for-agents"] = {
@@ -159,6 +160,71 @@ if (forAgentsSeo) {
 }
 export const INFO = Object.values(INFO_BY_ID);
 export const infoSeo = (id: string) => SEO.info[id];
+
+/** Phase 3: legacy catalog paths become unique English kebab-case slugs. Recrawls keep the old JSON paths. */
+const CLEAN_SLUGS = cleanSlugsRaw as Record<string, string>;
+export const remapCatalogPath = (path: string) => CLEAN_SLUGS[path] ?? path;
+const LODGING_HREFS: Record<string, string> = {
+  "/sochnim/accommodation-in-eilat": "/lodging",
+  "/sochnim/accommodation-in-eilat/couples-studio-room-": "/lodging#studio-rakefet",
+  "/sochnim/accommodation-in-eilat/garden-suite": "/lodging#garden-suite",
+  "/sochnim/accommodation-in-eilat/agas": "/lodging#agas",
+  "/sochnim/accommodation-in-eilat/sea-view-family-suite": "/lodging#family-rakefet",
+  "/sochnim/couples-studio-rakefet": "/lodging#studio-rakefet",
+  "/sochnim/garden-suite": "/lodging#garden-suite",
+  "/sochnim/agas-suite-eilat": "/lodging#agas",
+  "/sochnim/sea-view-family-suite": "/lodging#family-rakefet",
+};
+const remapHref = (href: string) => {
+  if (LODGING_HREFS[href]) return LODGING_HREFS[href];
+  if (!href.startsWith("/sochnim")) return href;
+  const next = remapCatalogPath(href);
+  return LODGING_HREFS[next] ?? next;
+};
+function remapBlocks(blocks?: Block[]) {
+  if (!blocks) return;
+  for (const block of blocks) {
+    if (block.href) block.href = remapHref(block.href);
+    block.links?.forEach(link => {
+      link.href = remapHref(link.href);
+    });
+  }
+}
+function remapSeo(seo?: Seo) {
+  remapBlocks(seo?.intro);
+}
+remapSeo(HOME_SEO);
+for (const seo of Object.values(SEO.categories)) remapSeo(seo);
+for (const seo of Object.values(SEO.products)) remapSeo(seo);
+for (const seo of Object.values(SEO.info)) remapSeo(seo);
+for (const product of Object.values(CATALOG.products)) {
+  product.path = remapCatalogPath(product.path);
+  if (product.categories) product.categories = product.categories.map(remapCatalogPath);
+  remapBlocks(product.content);
+  remapBlocks(product.dt?.content);
+}
+{
+  const nextCategories: Record<string, Category> = {};
+  for (const category of Object.values(CATALOG.categories)) {
+    category.path = remapCatalogPath(category.path);
+    if (category.parent) category.parent = remapCatalogPath(category.parent);
+    category.subs = category.subs?.map(sub => ({ ...sub, path: remapCatalogPath(sub.path) }));
+    remapBlocks(category.intro);
+    nextCategories[category.path] = category;
+  }
+  CATALOG.categories = nextCategories;
+}
+CATALOG.nav.forEach(item => {
+  item.path = remapCatalogPath(item.path);
+});
+CATALOG.footer.forEach(item => {
+  item.path = remapCatalogPath(item.path);
+});
+CATALOG.promoted.forEach(item => {
+  item.path = remapCatalogPath(item.path);
+});
+NEW_CATEGORIES = NEW_CATEGORIES.map(category => CATALOG.categories[remapCatalogPath(category.path)] ?? category);
+
 export const PRODUCTS = Object.values(CATALOG.products);
 const byPath = new Map(PRODUCTS.map(p => [p.path, p]));
 const byToken = new Map<string, Product>();
@@ -281,7 +347,17 @@ export const EMPTY_CATEGORY_REDIRECTS: Record<string, string> = {
   "/sochnim/desert-and-sea-packages/holyday-offers": "/sochnim/desert-and-sea-packages",
   "/sochnim/desert-and-sea-packages/packages": "/sochnim/desert-and-sea-packages",
   "/sochnim/beach-events-and-parties/kisuski/kisusmeal": "/sochnim/beach-events-and-parties/kisuski",
+  "/sochnim/beach-events-and-parties/kisuski/meals": "/sochnim/beach-events-and-parties/kisuski",
 };
+export const LODGING_ATTRACTION_PATHS = new Set([
+  "/sochnim/accommodation-in-eilat",
+  "/sochnim/couples-studio-rakefet",
+  "/sochnim/garden-suite",
+  "/sochnim/agas-suite-eilat",
+  "/sochnim/sea-view-family-suite",
+]);
+export const isLodgingAttractionPath = (path: string) =>
+  LODGING_ATTRACTION_PATHS.has(path) || path.startsWith("/sochnim/accommodation-in-eilat/");
 export const isEmptyAttractionCategory = (path: string) => path in EMPTY_CATEGORY_REDIRECTS;
 
 /** Breadcrumb trail from /sochnim down to (not including) the given path. */
@@ -293,7 +369,7 @@ export function crumbs(path: string): { path: string; title: string }[] {
     : path === FOR_AGENTS_PATH || path === CONSUMER_PRICES_PATH
       ? null
       : getInfoByPath(path)
-        ? "/sochnim/more/info"
+        ? "/sochnim/info"
         : parentOf(path);
   const chain: string[] = [];
   while (cat && !chain.includes(cat)) {
@@ -320,8 +396,9 @@ export const allCatalogPaths = () => [
   CONSUMER_PRICES_PATH,
 ];
 
-/** Indexable catalog paths: empty leftover categories stay reachable by 301, not as sitemap URLs. */
-export const indexableCatalogPaths = () => allCatalogPaths().filter(path => !isEmptyAttractionCategory(path));
+/** Indexable catalog paths: empty leftover categories and lodging pages stay reachable by 301, not as sitemap URLs. */
+export const indexableCatalogPaths = () =>
+  allCatalogPaths().filter(path => !isEmptyAttractionCategory(path) && !isLodgingAttractionPath(path));
 
 /** <title> and meta description for a /sochnim path (home, category, product or info page); null for unknown paths. */
 export function seoForPath(path: string): { title: string; description?: string } | null {

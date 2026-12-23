@@ -32,7 +32,7 @@ interface Me {
   quotes?: QuoteRow[];
 }
 
-const CATALOG = "/c/uiMqxpklD6CyuyT6Hw6FAi_4";
+const CATALOG = "/eilat-attractions";
 const LINK_ERR: Record<string, string> = {
   code: "הקוד לא מוכר לנו. כדאי לבדוק אותו מול מי שמסר לכם אותו.",
   taken: "הקוד הזה כבר מקושר לחשבון גוגל אחר. פנו אלינו ונסדר.",

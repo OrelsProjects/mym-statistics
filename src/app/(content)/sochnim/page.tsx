@@ -17,7 +17,7 @@ export function generateMetadata(): Metadata {
 /** Agents' catalog home: copied from the public sochnim.net site. */
 export default async function SochnimHome() {
   // gate in the page itself (a layout redirect does not stop the page from rendering in parallel)
-  await requireStaffPage(`/c/${CATALOG_SHARE_TOKEN}`);
+  await requireStaffPage("/eilat-attractions");
   await applyConsumerPrices();
   return <HomeView />;
 }

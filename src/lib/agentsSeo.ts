@@ -1,4 +1,4 @@
-import { CATALOG_SHARE_TOKEN, getInfoByPath, getProductByPath } from "@/app/(content)/sochnim/catalog";
+import { getInfoByPath, getProductByPath } from "@/app/(content)/sochnim/catalog";
 import { CATALOG_OG_ALT, CATALOG_OG_PATH, shareOgImage, type ShareOgImage } from "@/lib/defaultOg";
 
 /** Public origin of the agents site. Canonicals, sitemap and og:image use absolute URLs on this host. */
@@ -7,9 +7,12 @@ export const SITE_ORIGIN = "https://www.0542444505.com";
 /** Canonical URL of a Deep Siam page on this host. Insurance pages use this as their only indexable address. */
 export const deepsiamCanonical = (path: string) => `${SITE_ORIGIN}${path.startsWith("/") ? path : `/${path}`}`;
 
-/** Canonical (indexable) URL of an agents-catalog page: /c/<token>[/slug...]. `slug` is the part after the token. */
+/** Public attractions base path. Canonicals, sitemap, and share links use this instead of /c/<token>. */
+export const ATTRACTIONS_PUBLIC_PATH = "/eilat-attractions";
+
+/** Canonical (indexable) URL of an attractions page: /eilat-attractions[/slug...]. */
 export const agentsCanonical = (slug?: string[]) =>
-  `${SITE_ORIGIN}/c/${CATALOG_SHARE_TOKEN}${slug && slug.length ? "/" + slug.join("/") : ""}`;
+  `${SITE_ORIGIN}${ATTRACTIONS_PUBLIC_PATH}${slug && slug.length ? "/" + slug.join("/") : ""}`;
 
 /** The builder route (/package) duplicates the home page, so it is kept out of Google. */
 export const isPackageSlug = (slug?: string[]) => !!slug && slug.length === 1 && slug[0] === "package";

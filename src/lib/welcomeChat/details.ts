@@ -57,9 +57,9 @@ function sentences(text: string): string[] {
 function bestDoc(question: string): KnowledgeDoc | null {
   let hits: KnowledgeHit[] = searchKnowledge(question, 8).filter(h => h.titleHits > 0);
   // "קורס צלילה חופשית" names the freediving courses in the workshops section. The page titled "קורס צלילה חופשית"
-  // (/dt/7151) is a desert-sea vacation package (glamping), so it is used only when the visitor asks about that package.
+  // (freediving-course-eilat) is a desert-sea vacation package (glamping), so it is used only when the visitor asks about that package.
   if (/חופשית|חופשי/.test(question) && !/גלמפינג|מדבר|חבילת חופשה|נופש/.test(question)) {
-    hits = hits.filter(h => !/\/dt\/7151$/.test(h.doc.url));
+    hits = hits.filter(h => !/\/freediving-course-eilat$/.test(h.doc.url));
     const course = hits.find(h => /basic-freediving-course$/.test(h.doc.url));
     if (course && /^\s*(?:מה\s+)?(?:כולל|כלול)?.*קורס צלילה חופשית\s*\??\s*$/.test(question) && !/בסיסי|ריטריט|סדנ/.test(question)) return course.doc;
   }

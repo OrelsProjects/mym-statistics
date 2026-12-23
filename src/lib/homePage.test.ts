@@ -19,8 +19,8 @@ import {
 describe("public homepage routes", () => {
   it("points diving at the Deep Siam catalog and attractions at the public agents catalog", () => {
     assert.equal(DIVING_PATH, "/deepsiam");
-    assert.equal(ATTRACTIONS_PATH, "/c/uiMqxpklD6CyuyT6Hw6FAi_4");
-    assert.equal(attractionHref("/sochnim/desert-trips"), "/c/uiMqxpklD6CyuyT6Hw6FAi_4/desert-trips");
+    assert.equal(ATTRACTIONS_PATH, "/eilat-attractions");
+    assert.equal(attractionHref("/sochnim/desert-trips"), "/eilat-attractions/desert-trips");
     assert.equal(divingHref("/deepsiam/diving-school"), "/deepsiam/diving-school");
     assert.equal(absolutePublicUrl(DIVING_PATH), "https://www.0542444505.com/deepsiam");
     assert.equal(PHONE_HREF, "tel:0542444505");
@@ -45,7 +45,7 @@ describe("public homepage routes", () => {
 describe("homepage search", () => {
   it("finds a real diving product and a real attraction, and skips a removed attraction", () => {
     const dive = homeSearch("היכרות");
-    assert.ok(dive.hits.some(h => h.href.startsWith("/deepsiam/") || h.href.startsWith("/c/uiMqxpklD6CyuyT6Hw6FAi_4/")));
+    assert.ok(dive.hits.some(h => h.href.startsWith("/deepsiam/") || h.href.startsWith("/eilat-attractions/")));
     assert.ok(dive.hits.some(h => h.name.includes("היכרות")));
 
     const jeep = homeSearch("ג'יפ");
