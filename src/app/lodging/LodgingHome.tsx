@@ -13,6 +13,7 @@ import {
   type StayCard,
 } from "@/lib/lodgingSite";
 import { LodgeShare } from "./LodgeShare";
+import { LodgePhoto } from "./LodgePhoto";
 import { LivoBookButton, LivoPaidNotice } from "./LivoBooking";
 import "./lodging.css";
 
@@ -49,24 +50,51 @@ function HouseMark({ className }: { className?: string }) {
   );
 }
 
-function StayFigure({ stay }: { stay: StayCard }) {
+export function LodgeChrome({ current }: { current?: string }) {
+  return (
+    <header className="lodge-nav">
+      <Link className="lodge-brand" href="/lodging">
+        <span className="lodge-mark" aria-hidden="true"><HouseMark /></span>
+        <span className="lodge-brand-name">{LODGING_NAME}</span>
+      </Link>
+      <nav className="lodge-links" aria-label="ניווט">
+        <Link href="/">ראשי</Link>
+        <Link href={DIVING_PATH}>צלילה</Link>
+        <Link href={ATTRACTIONS_PATH}>אטרקציות</Link>
+        <Link className="on" href="/lodging">לינה</Link>
+      </nav>
+      <div className="lodge-end">
+        <div className="lodge-social">
+          <a className="ico" href={PHONE_HREF} aria-label="התקשר 054-244-4505" title="054-244-4505"><PhoneIcon /></a>
+          <a className="ico wa" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ" title="וואטסאפ"><WhatsAppIcon /></a>
+        </div>
+        <div className="lodge-auth">
+          <AccessControls tone="olive" />
+        </div>
+      </div>
+      {current ? <span className="sr-only">{current}</span> : null}
+    </header>
+  );
+}
+
+function StayFigure({ stay, eager }: { stay: StayCard; eager?: boolean }) {
   const [main, ...rest] = stay.images;
   return (
     <div className="stay-photos">
-      {main ? <img src={main} alt={stay.name} /> : <span className="stay-ph" />}
+      {main ? <LodgePhoto src={main} fallback={`${stay.name} באילת`} eager={eager} /> : <span className="stay-ph" />}
       {rest.length > 0 && (
         <div className="stay-thumbs">
-          {rest.map(src => <img key={src} src={src} alt="" />)}
+          {rest.map(src => <LodgePhoto key={src} src={src} fallback={`${stay.name} באילת`} />)}
         </div>
       )}
     </div>
   );
 }
 
-function StayArticle({ stay, bookLabel }: { stay: StayCard; bookLabel: string }) {
+function StayArticle({ stay, bookLabel, eager }: { stay: StayCard; bookLabel: string; eager?: boolean }) {
   return (
     <article className="stay" id={stay.anchor} data-testid="lodging-unit">
-      <StayFigure stay={stay} />
+      <StayFigure stay={stay} eager={eager} />
       <div className="stay-body">
         <p className="stay-guests">{stay.guests}</p>
         <h3>{stay.name}</h3>
@@ -104,34 +132,15 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
   return (
     <div className={`lodge ${rubik.variable}`} dir="rtl">
       <LivoPaidNotice />
-      <header className="lodge-nav">
-        <Link className="lodge-brand" href="/lodging">
-          <span className="lodge-mark" aria-hidden="true"><HouseMark /></span>
-          <span className="lodge-brand-name">{LODGING_NAME}</span>
-        </Link>
-        <nav className="lodge-links" aria-label="ניווט">
-          <Link href="/">ראשי</Link>
-          <Link href={DIVING_PATH}>צלילה</Link>
-          <Link href={ATTRACTIONS_PATH}>אטרקציות</Link>
-          <Link className="on" href="/lodging">לינה</Link>
-        </nav>
-        <div className="lodge-end">
-          <div className="lodge-social">
-            <a className="ico" href={PHONE_HREF} aria-label="התקשר 054-244-4505" title="054-244-4505"><PhoneIcon /></a>
-            <a className="ico wa" href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ" title="וואטסאפ"><WhatsAppIcon /></a>
-          </div>
-          <div className="lodge-auth">
-            <AccessControls tone="olive" />
-          </div>
-        </div>
-      </header>
+      <LodgeChrome />
 
       <section className="lodge-hero">
         <LodgeShare url={LODGING_CANONICAL} title={LODGING_NAME} />
         <p className="kicker"><HouseMark className="mast-ico" /> אתר הלינה</p>
-        <h1>לינה באילת</h1>
+        <h1>לינה באילת: דירות נופש, סוויטות ויחידות אירוח</h1>
         <p className="lead">
-          יחידות אירוח באילת לזוגות, למשפחות ולצוללים: סוויטות, חדרים ודירות נופש, עם הזמנת לינה אונליין בעמוד הזה.
+          באתר 18 אפשרויות לינה באילת: יחידות אירוח וסוויטות ברקפת ובאגס, חמש סוויטות בסנטרל פארק רזידנס, שבע דירות נופש, ושתי חבילות לינה לצוללים.
+          סוויטת משפחה רקפת מתאימה עד 12 אורחים. ההזמנה אונליין נפתחת מכל כרטיס.
           לתיאום אפשר גם להתקשר ל־<a href={PHONE_HREF}>054-2444505</a>.
         </p>
         <div className="hero-acts">
@@ -143,17 +152,17 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
         <section className="band alt" id="units">
           <div className="wrap">
             <h2>יחידות אירוח וסוויטות באילת</h2>
-            <p>ארבע יחידות האירוח: סטודיו לזוגות, סוויטת גארדן, יחידת אגס וסוויטת משפחה. לכל יחידה התמונות והפרטים מהקטלוג, בלי מחיר ללילה קבוע.</p>
+            <p>סטודיו רקפת, סוויטת גארדן רקפת וסוויטת משפחה רקפת נמצאות במשעול רקפת 3. יחידת אגס נמצאת במערב 7. לכל יחידה עמוד פרטים, בלי מחיר ללילה קבוע באתר.</p>
             <div className="stays">
-              {rooms.map(stay => <StayArticle key={stay.id} stay={stay} bookLabel="הזמינו עכשיו" />)}
+              {rooms.map((stay, i) => <StayArticle key={stay.id} stay={stay} bookLabel="הזמינו עכשיו" eager={i === 0} />)}
             </div>
           </div>
         </section>
 
         <section className="band" id="central-park">
           <div className="wrap">
-            <h2>סנטרל פארק רזידנס – 5 סוויטות חדשות</h2>
-            <p>גן בנימין 20, מול שבעת הכוכבים. המחיר ללילה, כשהוא מפורסם, מופיע על כל סוויטה.</p>
+            <h2>סנטרל פארק רזידנס – 5 סוויטות בגן בנימין 20</h2>
+            <p>גן בנימין 20, אילת, מיקוד 8801428, מול שבעת הכוכבים. המחיר ללילה, כשהוא מפורסם באתר המקור, מופיע על הסוויטה.</p>
             <div className="stays">
               {park.map(stay => (
                 <article className="stay" id={stay.anchor} key={stay.id} data-testid="central-park-unit">
@@ -182,7 +191,7 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
         <section className="band alt" id="private-apartments">
           <div className="wrap">
             <h2>דירות נופש באילת</h2>
-            <p>דירות נופש בהתמרים, בגולף רזידנס ובאבני החושן. כפתור ההזמנה פותח את מערכת ההזמנות של היחידות האלה.</p>
+            <p>שבע דירות נופש של דיפ תיירות מדבר: התמרים 13, גולף רזידנס 3, 5 ו-8 בגן בנימין 12, ואבני החושן 3, 38.3 ו-38.4. אבני החושן 38.3 ו-38.4 הן אותו סוג יחידה באותו בניין, עם מספר דירה שונה.</p>
             <div className="stays">
               {extra.map(stay => <StayArticle key={stay.id} stay={stay} bookLabel="הזמן עכשיו" />)}
             </div>
@@ -192,7 +201,7 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
         <section className="band" id="divers">
           <div className="wrap">
             <h2>לינה לצוללים וחניכי קורס צלילה באילת</h2>
-            <p>לינת הצוללים נפרדת מהיחידות הפרטיות. מחירי החבילות הם מחירי האתר, והרכישה נפתחת בקופה של המועדון.</p>
+            <p>לינת הצוללים נפרדת מהיחידות הפרטיות. חבילת זהב: 196 ₪ ללילה, ובמהלך קורס צלילה 98 ₪ ללילה. חבילת חיסכון: 196 ₪ ללילה, ובמהלך קורס צלילה 149 ₪ ללילה. הרכישה נפתחת בקופה של המועדון.</p>
             <div className="stays">
               {divers.map(stay => <StayArticle key={stay.id} stay={stay} bookLabel="לרכישה" />)}
             </div>
@@ -203,13 +212,13 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
           <div className="wrap prose">
             <h2>למי מתאימה הלינה באילת</h2>
             <h3>לינה למשפחות באילת</h3>
-            <p>סוויטת משפחה רקפת מתאימה למשפחות ולקבוצות קטנות, עד 10 אורחים לפי תיאור היחידה, עם סלון ומבט למפרץ. סוויטת גארדן מתאימה עד 6 אורחים, עם גינה פרטית.</p>
+            <p>סוויטת משפחה רקפת מתאימה למשפחות ולקבוצות, עד 12 אורחים, עם סלון ומבט למפרץ. סוויטת גארדן רקפת מתאימה עד 6 אורחים, עם גינה פרטית. לדירות גדולות יותר יש את גולף רזידנס 5 ו-8 ואת אבני החושן 3.</p>
             <h3>לינה לזוגות באילת</h3>
-            <p>יחידה זוגית סטודיו רקפת מתאימה לזוג ולקבוצה קטנה, עד 4 אורחים. יחידת אגס היא יחידה שקטה עד 3 אורחים בשכונת מערב 7, כחמש דקות נסיעה מהים והטיילת.</p>
-            <h3>דירות נופש וחדרים באילת</h3>
-            <p>מי שמחפש חדרים באילת או דירות נופש באילת ימצא כאן יחידות אירוח פרטיות, לא מלון גדול: מסטודיו ועד סוויטת משפחה. חופשה באילת יכולה להתחיל בלינה ולהמשיך ל<Link href={DIVING_PATH}>צלילה באילת</Link> או ל<Link href={ATTRACTIONS_PATH}>אטרקציות באילת</Link>.</p>
+            <p>סטודיו רקפת מתאים לזוג ולקבוצה קטנה, עד 4 אורחים, עם חצר משותפת. יחידת אגס היא יחידה שקטה עד 3 אורחים במערב 7, עם חצר פרטית, כחמש דקות נסיעה מהים והטיילת.</p>
+            <h3>דירות נופש וסוויטות באילת</h3>
+            <p>מי שמחפש דירות נופש באילת, סוויטות או יחידות אירוח ימצא כאן 18 אפשרויות, לא מלון גדול. סוויטות סנטרל פארק רזידנס נמצאות בגן בנימין 20. חופשה באילת יכולה להתחיל בלינה ולהמשיך ל<Link href={DIVING_PATH}>צלילה באילת</Link> או ל<Link href={ATTRACTIONS_PATH}>אטרקציות באילת</Link>.</p>
             <h3>לינה לצוללים באילת</h3>
-            <p>חניכי קורס צלילה וצוללים שמגיעים לסוף שבוע של צלילות יכולים לבחור בלינת הצוללים, בחבילת זהב או בחבילת חיסכון. זו לינה נפרדת מהסוויטות הפרטיות.</p>
+            <p>חניכי קורס צלילה וצוללים יכולים לבחור בלינת צוללים זהב או בלינת צוללים חיסכון. המחירון הוא 196 ₪ ללילה. במהלך קורס צלילה חבילת זהב היא 98 ₪ ללילה וחבילת חיסכון היא 149 ₪ ללילה.</p>
           </div>
         </section>
 
@@ -237,7 +246,7 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
       <footer className="lodge-foot">
         <span>לינה באילת</span>
         <span><a href={PHONE_HREF}>054-2444505</a></span>
-        <span>חוף אלמוג, אילת</span>
+        <span>אילת</span>
       </footer>
     </div>
   );

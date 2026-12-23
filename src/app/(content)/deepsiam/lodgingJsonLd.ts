@@ -2,17 +2,21 @@ import { deepsiamCanonical, SITE_ORIGIN } from "@/lib/agentsSeo";
 import type { JsonLd } from "@/lib/seoJsonLd";
 import { PRIVATE_LODGING_IDS, getCategory, getProductByPath, isIndexableDeepSiamPath, productsOf, type Category, type Product } from "./catalog";
 import { centralParkByPath } from "./centralPark";
+import {
+  AGAS_ADDRESS,
+  CENTRAL_PARK_POSTAL,
+  CLUB_ADDRESS,
+  DIVER_GOLD,
+  DIVER_SAVINGS,
+  RAKEFET_ADDRESS,
+  postalAddress,
+} from "@/lib/lodgingFacts";
 
 const BUSINESS = {
   "@type": "LodgingBusiness",
   name: "Deep Siam – לינה באילת",
   telephone: "+972-54-244-4505",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "חוף אלמוג, סמטת טורקיז 2",
-    addressLocality: "אילת",
-    addressCountry: "IL",
-  },
+  address: postalAddress(CLUB_ADDRESS.streetAddress),
 };
 
 function abs(src: string): string {
@@ -32,12 +36,20 @@ function unitType(p: Product): "Suite" | "Room" {
   return p.path.includes("/lina-pratit/") ? "Suite" : "Room";
 }
 
+function unitAddress(p: Product) {
+  if (centralParkByPath(p.path)) return postalAddress(CENTRAL_PARK_POSTAL.streetAddress, CENTRAL_PARK_POSTAL.postalCode);
+  if (p.id === "3009") return postalAddress(AGAS_ADDRESS.streetAddress);
+  if (p.path.includes("/lina-pratit/")) return postalAddress(RAKEFET_ADDRESS.streetAddress);
+  return postalAddress(CLUB_ADDRESS.streetAddress);
+}
+
 function place(p: Product, nestBusiness: boolean): Record<string, unknown> {
   const node: Record<string, unknown> = {
     "@type": unitType(p),
     name: p.seo?.h1 || p.name,
     url: deepsiamCanonical(p.path),
     description: p.seo?.metaDescription || p.short,
+    address: unitAddress(p),
   };
   const n = guests(p);
   if (n) node.occupancy = { "@type": "QuantitativeValue", maxValue: n, unitText: "אורחים" };
@@ -56,7 +68,17 @@ function unitsOf(c: Category): Product[] {
   return [...direct, ...nested];
 }
 
-/** Suite (private units) or Room (diver lodging) inside LodgingBusiness. Offer only for a live Central Park nightly price. */
+function breadcrumbs(path: string, name: string): Record<string, unknown> {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "לינה באילת", item: `${SITE_ORIGIN}/lodging` },
+      { "@type": "ListItem", position: 2, name, item: deepsiamCanonical(path) },
+    ],
+  };
+}
+
+/** Suite (private units) or Room (diver lodging) inside LodgingBusiness. Offer only for a live Central Park nightly price or a published diver price. */
 export function lodgingJsonLd(path: string, prices: Record<string, number> = {}): JsonLd | null {
   if (!path.startsWith("/deepsiam/promotions") || !isIndexableDeepSiamPath(path)) return null;
   const product = getProductByPath(path);
@@ -72,17 +94,32 @@ export function lodgingJsonLd(path: string, prices: Record<string, number> = {})
         priceCurrency: "ILS",
         url: deepsiamCanonical(product.path),
       };
+    } else if (product.id === "10ca02d1" || product.id === "493799e2") {
+      node.offers = {
+        "@type": "Offer",
+        price: product.id === "10ca02d1" ? DIVER_GOLD.list : DIVER_SAVINGS.list,
+        priceCurrency: "ILS",
+        url: deepsiamCanonical(product.path),
+      };
     }
-    return { "@context": "https://schema.org", ...node };
+    return {
+      "@context": "https://schema.org",
+      "@graph": [node, breadcrumbs(product.path, product.seo?.h1 || product.name)],
+    };
   }
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const units = unitsOf(category);
   return {
     "@context": "https://schema.org",
-    ...BUSINESS,
-    url: deepsiamCanonical(path),
-    description: category.seo?.metaDescription,
-    containsPlace: units.map(p => place(p, false)),
+    "@graph": [
+      {
+        ...BUSINESS,
+        url: deepsiamCanonical(path),
+        description: category.seo?.metaDescription,
+        containsPlace: units.map(p => place(p, false)),
+      },
+      breadcrumbs(path, category.seo?.h1 || category.title || "לינה באילת"),
+    ],
   };
 }

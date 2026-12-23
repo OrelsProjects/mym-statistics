@@ -167,7 +167,7 @@ const centralParkIntro: Block[] = [
   { t: "h", text: "סנטרל פארק רזידנס" },
   {
     t: "p",
-    text: "חמש סוויטות חדשות בגן בנימין 20, מול שבעת הכוכבים: גארדן, Royal, Tulip, Royal Tulip ו-Prime. מחיר באישור מול המועדון, ובקשת ההזמנה נשלחת מהאתר.",
+    text: "חמש סוויטות חדשות בסנטרל פארק רזידנס, גן בנימין 20, אילת: גארדן, Royal, Tulip, Royal Tulip ו-Prime. מחיר ללילה מופיע רק כשהוא מפורסם באתר המקור, ובקשת ההזמנה נשלחת מהאתר.",
     links: CENTRAL_PARK_UNITS.map(unit => ({ text: unit.tab, href: unit.path })),
   },
 ];

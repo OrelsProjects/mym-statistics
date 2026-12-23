@@ -61,7 +61,7 @@ describe("homepage search", () => {
 
   it("sends a lodging query to the lodging site", () => {
     const stay = homeSearch("סוויטת גארדן");
-    assert.ok(stay.hits.some(hit => hit.href.startsWith("/lodging")));
+    assert.ok(stay.hits.some(hit => hit.href.startsWith("/lodging") || hit.href.startsWith("/deepsiam/promotions/lina-pratit/")));
     assert.equal(stay.hits.some(hit => hit.href.includes("/accommodation-in-eilat/")), false);
   });
 

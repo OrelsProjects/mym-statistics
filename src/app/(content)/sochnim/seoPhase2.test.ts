@@ -328,7 +328,7 @@ describe("Eilat attractions SEO phase 2", () => {
       for (const link of links) {
         assert.equal(link.href.includes("deeptours.co.il"), false, info.id);
         assert.equal(link.href.includes("sochnim.net"), false, info.id);
-        assert.ok(link.href.startsWith("/sochnim") || link.href.startsWith("/deepsiam") || link.href === "/lodging" || link.href.startsWith("/lodging#"), `${info.id} ${link.href}`);
+        assert.ok(link.href.startsWith("/sochnim") || link.href.startsWith("/deepsiam") || link.href === "/lodging" || link.href.startsWith("/lodging#") || link.href.startsWith("/lodging/"), `${info.id} ${link.href}`);
       }
     }
   });

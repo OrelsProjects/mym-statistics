@@ -47,7 +47,7 @@ function Chrome() {
 function Trail({ base, current }: { base?: string; current?: string }) {
   const items = [
     { href: "/deepsiam", label: "מועדון צלילה דיפ סיאם" },
-    { href: "/deepsiam/promotions", label: "לינה באילת" },
+    { href: "/lodging", label: "לינה באילת" },
     { href: CENTRAL_PARK_CATEGORY, label: "לינה פרטית" },
   ];
   return (
@@ -140,6 +140,7 @@ export async function CentralParkDetail({ path, base }: { path: string; base?: s
             <BookActions id={unit.id} />
             <p className="cp-fine">{prices[unit.id] != null ? "החל מהמחיר ללילה באתר המקור. הסכום הסופי לפי התאריכים." : "הזמינות והמחיר נבדקים מול המועדון לפי התאריכים. אין כאן מחיר ללילה."}</p>
             <p className="cp-fine">{CENTRAL_PARK_ADDRESS}.</p>
+            <p className="cp-fine"><a href={unit.source} target="_blank" rel="noopener noreferrer">המקור באתר deepsiam.co.il</a></p>
           </aside>
           <div className="cp-story">
             <h2>מה יש בדירה</h2>
