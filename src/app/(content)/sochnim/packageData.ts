@@ -40,9 +40,9 @@ export const INTERESTS: Interest[] = [
   { key: "desert", label: "אטרקציות מדבר", icon: "🏜️", paths: ["/sochnim/desert-trips"] },
   { key: "parties", label: "מסיבות ואירועי חוף", icon: "🎉", paths: ["/sochnim/beach-events-and-parties"] },
   { key: "weather", label: "מזג אוויר", icon: "⛅", paths: [] },
-  { key: "lodging", label: "לינה", icon: "🛏️", paths: ["/sochnim/accommodation-in-eilat", "/sochnim/eilat-camping-site", "/sochnim/eilat-glamping-site"] },
+  { key: "lodging", label: "לינה", icon: "🛏️", paths: ["/sochnim/accommodation-in-eilat"] },
   { key: "workshops", label: "סדנאות ופעילויות", icon: "🎨", paths: ["/sochnim/workshops"] },
-  { key: "deals", label: "מבצעי חופשה", icon: "🏷️", paths: ["/sochnim/desert-and-sea-packages"] },
+  { key: "deals", label: "חבילות ים ומדבר", icon: "🏷️", paths: ["/sochnim/desert-and-sea-packages"] },
   { key: "food", label: "אוכל ושתייה", icon: "🍽️", paths: ["/sochnim/food-and-beverage"] },
 ];
 export const INTEREST_LABEL: Record<string, string> = Object.fromEntries(INTERESTS.map(i => [i.key, i.label]));
@@ -275,7 +275,7 @@ export function summaryText(items: PackageItem[], opts: { people?: string | null
 /* ================= package engine extras (all rule-based over the copied public catalog) ================= */
 
 export const isAddon = (i: PackageItem) => /שוברים|תוספות/.test(i.cat) || /^שובר|גלידה|קרטיב|בקבוק|צ'ייסר|כוס בירה/.test(i.name);
-const CAMPING = /ציוד קמפינג|מנהלות שטח|הקפצות ציוד|משהו קר/;
+const CAMPING = /ציוד קמפינג|הקפצות ציוד|משהו קר/;
 /** one coarse "kind" per product, used for pairing and swaps */
 export const kindOf = (i: PackageItem): string => i.interests.find(k => k !== "deals") ?? i.interests[0] ?? (CAMPING.test(i.cat) ? "camping" : "other");
 

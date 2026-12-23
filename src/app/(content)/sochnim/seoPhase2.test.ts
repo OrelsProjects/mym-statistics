@@ -11,6 +11,7 @@ import {
   getCategory,
   getProductByPath,
   getProductByToken,
+  homeTiles,
   indexableCatalogPaths,
   isEmptyAttractionCategory,
   searchIndex,
@@ -94,7 +95,7 @@ describe("Eilat attractions SEO phase 2", () => {
       }
     }
     assert.equal(priced + unpriced, PRODUCTS.length);
-    assert.ok(unpriced >= 80, `expected many unpriced items, got ${unpriced}`);
+    assert.ok(unpriced >= 60, `expected many unpriced items, got ${unpriced}`);
   });
 
   it("keeps attractions titles, site name sources, and breadcrumbs free of '| הסוכנים'", () => {
@@ -195,7 +196,7 @@ describe("Eilat attractions SEO phase 2", () => {
     assert.match(nextConfig, /source: `\$\{publicCatalog\}\/dt\/\$\{id\}`, destination: `\$\{publicCatalog\}\/desert-trips`, statusCode: 301/);
     assert.match(nextConfig, /source: `\$\{ipadCatalog\}\/dt\/\$\{id\}`, destination: `\$\{ipadCatalog\}\/desert-trips`, statusCode: 301/);
     assert.match(nextConfig, /source: `\/deeptours\/item\/\$\{id\}`,\s*destination: desertCategory,\s*statusCode: 301/);
-    assert.match(nextConfig, /\.\.\.retiredTomcarLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
+    assert.match(nextConfig, /\.\.\.retiredTomcarLegacyRedirects,\s*\.\.\.retiredFieldOpsLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
     const shareBlock = nextConfig.match(/retiredTomcarShareTokens = \[([\s\S]*?)\];/);
     assert.ok(shareBlock);
     const shareTokens = Array.from(shareBlock[1].matchAll(/"([^"]+)"/g)).map(match => match[1]);
@@ -210,6 +211,112 @@ describe("Eilat attractions SEO phase 2", () => {
       assert.equal(legacy?.permanent, true, item.dtId);
     }
     assert.match(nextConfig, /destination: `\$\{publicCatalog\}\/desert-trips`,\s*statusCode: 301/);
+  });
+
+  it("retires מבצעי חופשה and מנהלות שטח from public pages, iPad pages, and the sitemap", async () => {
+    const banned = ["מבצעי חופשה", "מנהלות שטח"];
+    const holiday = "/sochnim/desert-and-sea-packages/holyday-offers";
+    const fieldOps = ["/sochnim/more/78", "/sochnim/more/79", "/sochnim/more/80", "/sochnim/more/81", "/sochnim/more/82", "/sochnim/more/83", "/sochnim/more/95"];
+    const retired = [
+      { id: "dt6315", dtId: "6315", path: "/sochnim/dt/6315" },
+      { id: "dt6316", dtId: "6316", path: "/sochnim/dt/6316" },
+      { id: "dt6317", dtId: "6317", path: "/sochnim/dt/6317" },
+      { id: "dt6320", dtId: "6320", path: "/sochnim/dt/6320" },
+      { id: "dt6321", dtId: "6321", path: "/sochnim/dt/6321" },
+      { id: "dt6322", dtId: "6322", path: "/sochnim/dt/6322" },
+      { id: "dt6323", dtId: "6323", path: "/sochnim/dt/6323" },
+      { id: "dt6324", dtId: "6324", path: "/sochnim/dt/6324" },
+      { id: "dt6325", dtId: "6325", path: "/sochnim/dt/6325" },
+      { id: "dt6326", dtId: "6326", path: "/sochnim/dt/6326" },
+      { id: "dt6328", dtId: "6328", path: "/sochnim/dt/6328" },
+      { id: "dt6329", dtId: "6329", path: "/sochnim/dt/6329" },
+      { id: "dt6330", dtId: "6330", path: "/sochnim/dt/6330" },
+      { id: "dt6331", dtId: "6331", path: "/sochnim/dt/6331" },
+      { id: "dt6332", dtId: "6332", path: "/sochnim/dt/6332" },
+      { id: "dt6334", dtId: "6334", path: "/sochnim/dt/6334" },
+      { id: "dt6368", dtId: "6368", path: "/sochnim/dt/6368" },
+      { id: "dt6388", dtId: "6388", path: "/sochnim/dt/6388" },
+    ];
+    const publicSurfaces = [
+      JSON.stringify(CATALOG.nav),
+      JSON.stringify(CATALOG.footer),
+      JSON.stringify(CATALOG.promoted),
+      JSON.stringify(homeTiles()),
+      JSON.stringify(searchIndex()),
+      JSON.stringify(PRODUCTS.map(p => ({ name: p.name, h1: p.seo?.h1, cats: p.categories }))),
+      JSON.stringify(Object.values(CATALOG.categories).map(c => ({ path: c.path, title: c.title, seo: c.seo, subs: c.subs }))),
+      JSON.stringify(INFO.map(i => ({ title: i.title, seo: i.seo, content: i.content }))),
+    ];
+    for (const blob of publicSurfaces) {
+      for (const phrase of banned) assert.equal(blob.includes(phrase), false, phrase);
+    }
+    assert.equal(getCategory(holiday), undefined);
+    assert.equal(allCatalogPaths().includes(holiday), false);
+    assert.equal(indexableCatalogPaths().includes(holiday), false);
+    for (const path of fieldOps) {
+      assert.equal(getCategory(path), undefined, path);
+      assert.equal(allCatalogPaths().includes(path), false, path);
+      assert.equal(indexableCatalogPaths().includes(path), false, path);
+    }
+    for (const item of retired) {
+      assert.equal(PRODUCTS.some(p => p.id === item.id), false, item.id);
+      assert.equal(getProductByPath(item.path), undefined, item.path);
+      assert.equal(allCatalogPaths().includes(item.path), false, item.path);
+      assert.equal(searchIndex().some(row => row.id === item.id || row.path === item.path), false, item.id);
+    }
+    const sitemap = await buildSitemap();
+    const urls = sitemap.map(e => e.url);
+    const retiredUrls = [holiday, ...fieldOps, ...retired.map(item => item.path)];
+    for (const path of retiredUrls) {
+      const slug = path.split("/").filter(Boolean).slice(1);
+      assert.equal(urls.includes(agentsCanonical(slug)), false, path);
+      assert.equal(urls.some(url => url.includes(path.replace("/sochnim", ""))), false, path);
+    }
+    const nextConfig = readFileSync("next.config.mjs", "utf8");
+    const redirects = JSON.parse(readFileSync("src/app/(content)/sochnim/data/redirects.json", "utf8")) as {
+      source: string;
+      destination: string;
+      permanent: boolean;
+    }[];
+    assert.match(nextConfig, /holyday-offers/);
+    assert.match(nextConfig, /\["\/desert-and-sea-packages\/holyday-offers", "\/desert-and-sea-packages"\]/);
+    assert.match(nextConfig, /retiredFieldOpsCats = \["\/more\/78", "\/more\/79", "\/more\/80", "\/more\/81", "\/more\/82", "\/more\/83", "\/more\/95"\]/);
+    assert.match(nextConfig, /source: `\/sochnim\$\{from\}`, destination: attractionsHome, statusCode: 301/);
+    assert.match(nextConfig, /source: `\$\{publicCatalog\}\$\{from\}`, destination: publicCatalog, statusCode: 301/);
+    assert.match(nextConfig, /source: `\$\{ipadCatalog\}\$\{from\}`, destination: ipadCatalog, statusCode: 301/);
+    assert.match(nextConfig, /source: `\/sochnim\/dt\/\$\{id\}`, destination: attractionsHome, statusCode: 301/);
+    assert.match(nextConfig, /source: `\$\{publicCatalog\}\/dt\/\$\{id\}`, destination: publicCatalog, statusCode: 301/);
+    assert.match(nextConfig, /source: `\$\{ipadCatalog\}\/dt\/\$\{id\}`, destination: ipadCatalog, statusCode: 301/);
+    assert.match(nextConfig, /\.\.\.retiredFieldOpsLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
+    const shareBlock = nextConfig.match(/retiredFieldOpsShareTokens = \[([\s\S]*?)\];/);
+    assert.ok(shareBlock);
+    const shareTokens = Array.from(shareBlock[1].matchAll(/"([^"]+)"/g)).map(match => match[1]);
+    assert.equal(shareTokens.length, retired.length);
+    for (const token of shareTokens) {
+      assert.equal(getProductByToken(token), undefined, token);
+    }
+    assert.match(nextConfig, /retiredFieldOpsShareRedirects = retiredFieldOpsShareTokens\.map/);
+    assert.match(nextConfig, /destination: publicCatalog,\s*statusCode: 301/);
+    for (const item of retired) {
+      const legacy = redirects.find(row => row.source === `/deeptours/item/${item.dtId}`);
+      assert.equal(legacy?.destination, "/sochnim", item.dtId);
+      assert.equal(legacy?.permanent, true, item.dtId);
+    }
+    for (const id of ["78", "79", "80", "81", "82", "83", "95"]) {
+      const legacy = redirects.find(row => row.source === `/deeptours/cat/${id}`);
+      assert.equal(legacy?.destination, "/sochnim", id);
+      assert.equal(legacy?.permanent, true, id);
+    }
+    const pageFiles = [
+      "src/app/(content)/sochnim/pages.tsx",
+      "src/app/(content)/sochnim/views.tsx",
+      "src/app/ipad/ipadViews.tsx",
+      "src/app/c/[token]/[[...slug]]/page.tsx",
+    ];
+    for (const file of pageFiles) {
+      const source = readFileSync(file, "utf8");
+      for (const phrase of banned) assert.equal(source.includes(phrase), false, `${file}: ${phrase}`);
+    }
   });
 
   it("adds internal bookable links on all 26 info guides without external credit hosts", () => {

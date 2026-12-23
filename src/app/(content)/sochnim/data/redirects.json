@@ -131,13 +131,13 @@
  },
  {
   "source": "/deeptours/item/6388",
-  "destination": "/sochnim/dt/6388",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6368",
-  "destination": "/sochnim/dt/6368",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6365",
@@ -236,83 +236,83 @@
  },
  {
   "source": "/deeptours/item/6334",
-  "destination": "/sochnim/dt/6334",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6332",
-  "destination": "/sochnim/dt/6332",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6331",
-  "destination": "/sochnim/dt/6331",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6330",
-  "destination": "/sochnim/dt/6330",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6329",
-  "destination": "/sochnim/dt/6329",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6328",
-  "destination": "/sochnim/dt/6328",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6326",
-  "destination": "/sochnim/dt/6326",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6325",
-  "destination": "/sochnim/dt/6325",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6324",
-  "destination": "/sochnim/dt/6324",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6323",
-  "destination": "/sochnim/dt/6323",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6322",
-  "destination": "/sochnim/dt/6322",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6321",
-  "destination": "/sochnim/dt/6321",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6320",
-  "destination": "/sochnim/dt/6320",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6317",
-  "destination": "/sochnim/dt/6317",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6316",
-  "destination": "/sochnim/dt/6316",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6315",
-  "destination": "/sochnim/dt/6315",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6254",
@@ -541,8 +541,8 @@
  },
  {
   "source": "/deeptours/cat/81",
-  "destination": "/sochnim/more/81",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/cat/64",
@@ -601,13 +601,13 @@
  },
  {
   "source": "/deeptours/cat/78",
-  "destination": "/sochnim/more/78",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/cat/82",
-  "destination": "/sochnim/more/82",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/cat/88",
@@ -616,18 +616,18 @@
  },
  {
   "source": "/deeptours/cat/83",
-  "destination": "/sochnim/more/83",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/cat/95",
-  "destination": "/sochnim/more/95",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/cat/79",
-  "destination": "/sochnim/more/79",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/cat/69",
@@ -656,8 +656,8 @@
  },
  {
   "source": "/deeptours/cat/80",
-  "destination": "/sochnim/more/80",
-  "permanent": false
+  "destination": "/sochnim",
+  "permanent": true
  },
  {
   "source": "/deeptours/cat/90",
