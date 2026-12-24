@@ -2,7 +2,7 @@ import "server-only";
 import prisma from "@/app/api/_db/db";
 import { PRODUCTS } from "@/app/(content)/sochnim/catalog";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
-import { isRetiredCatalogItem, SNORKEL_GEAR_SET_CONSUMER, SNORKEL_GEAR_SET_ID } from "@/lib/retiredCatalogItems";
+import { isRetiredCatalogItem, RED_CANYON_JEEP_HIKE_CONSUMER, RED_CANYON_JEEP_HIKE_ID, SNORKEL_GEAR_SET_CONSUMER, SNORKEL_GEAR_SET_ID } from "@/lib/retiredCatalogItems";
 
 /**
  * Itzik's price lists for the agents' catalog (table item_prices). SERVER ONLY.
@@ -42,6 +42,9 @@ export async function consumerPrices(): Promise<Record<string, number>> {
     if (ORIGINAL.has(SNORKEL_GEAR_SET_ID) && !removed.has(SNORKEL_GEAR_SET_ID)) {
       map[SNORKEL_GEAR_SET_ID] = SNORKEL_GEAR_SET_CONSUMER;
     }
+    if (ORIGINAL.has(RED_CANYON_JEEP_HIKE_ID) && !removed.has(RED_CANYON_JEEP_HIKE_ID)) {
+      map[RED_CANYON_JEEP_HIKE_ID] = RED_CANYON_JEEP_HIKE_CONSUMER;
+    }
     cache = { at: Date.now(), map };
     return map;
   } catch {
@@ -58,6 +61,8 @@ export async function applyConsumerPrices() {
   });
   const snorkel = PRODUCTS.find(p => p.id === SNORKEL_GEAR_SET_ID);
   if (snorkel) snorkel.price = fmtPrice(SNORKEL_GEAR_SET_CONSUMER);
+  const redCanyonJeep = PRODUCTS.find(p => p.id === RED_CANYON_JEEP_HIKE_ID);
+  if (redCanyonJeep) redCanyonJeep.price = fmtPrice(RED_CANYON_JEEP_HIKE_CONSUMER);
 }
 
 /** Prices of one list for the given items, falling back per item to list 1 (the caller's items already carry list 1 / catalog). */
@@ -89,6 +94,10 @@ export async function agentViewPrices(): Promise<Record<string, { consumer: numb
   if (ORIGINAL.has(SNORKEL_GEAR_SET_ID) && !removed.has(SNORKEL_GEAR_SET_ID)) {
     const current = out[SNORKEL_GEAR_SET_ID] ?? { consumer: null, agent: null };
     out[SNORKEL_GEAR_SET_ID] = { ...current, consumer: SNORKEL_GEAR_SET_CONSUMER };
+  }
+  if (ORIGINAL.has(RED_CANYON_JEEP_HIKE_ID) && !removed.has(RED_CANYON_JEEP_HIKE_ID)) {
+    const current = out[RED_CANYON_JEEP_HIKE_ID] ?? { consumer: null, agent: null };
+    out[RED_CANYON_JEEP_HIKE_ID] = { ...current, consumer: RED_CANYON_JEEP_HIKE_CONSUMER };
   }
   return out;
 }

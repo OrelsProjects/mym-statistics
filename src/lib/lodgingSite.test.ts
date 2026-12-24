@@ -50,7 +50,7 @@ describe("eilat lodging site", () => {
   it("publishes lodging JSON-LD with confirmed addresses and diver offers", () => {
     const ld = lodgingJsonLd({ "cp-royal": 356, "cp-tulip": 361, "cp-prime": 351 });
     const graph = ld["@graph"] as { "@type": string }[];
-    assert.deepEqual(graph.map(node => node["@type"]), ["LodgingBusiness", "BreadcrumbList", "FAQPage"]);
+    assert.deepEqual(graph.map(node => node["@type"]), ["CollectionPage", "LodgingBusiness", "BreadcrumbList", "FAQPage"]);
     assert.equal(LODGING_CANONICAL, "https://www.0542444505.com/lodging");
     assert.match(LODGING_DESCRIPTION, /054-2444505/);
     const json = JSON.stringify(ld);
@@ -61,9 +61,19 @@ describe("eilat lodging site", () => {
     assert.match(json, /8801428/);
     assert.equal(json.includes("\"price\":356"), true);
     assert.equal(json.includes("\"price\":196"), true);
-    const business = graph[0] as unknown as { containsPlace: unknown[]; telephone: string };
-    assert.equal(business.telephone, "+972-54-244-4505");
-    assert.equal(business.containsPlace.length, 18);
+    assert.equal(json.includes("\"price\":98"), true);
+    assert.equal(json.includes("\"price\":149"), true);
+    const page = graph[0] as unknown as { mainEntity: { itemListElement: unknown[] }; publisher: { name: string } };
+    assert.equal(page.publisher.name, "דיפ תיירות מדבר");
+    assert.equal(page.mainEntity.itemListElement.length, 18);
+    const divers = graph[1] as unknown as { address: { streetAddress: string }; containsPlace: { address: { streetAddress: string } }[] };
+    assert.equal(divers.address.streetAddress, "חוף אלמוג, סמטת טורקיז 2");
+    const apartments = (page.mainEntity.itemListElement as { item: { "@type": string; address: { streetAddress: string } } }[])
+      .filter(row => row.item["@type"] === "Apartment");
+    assert.equal(apartments.length, 7);
+    for (const row of apartments) {
+      assert.notEqual(row.item.address.streetAddress, "חוף אלמוג, סמטת טורקיז 2");
+    }
     const park = centralParkStays();
     assert.equal(park.length, 5);
     for (const stay of park) {
@@ -133,11 +143,11 @@ describe("lodging images and sitemap", () => {
     assert.ok(Object.keys(LODGING_IMAGES).length >= 80);
   });
 
-  it("lists /lodging and the seven apartment URLs with the 23 Dec 2026 lastmod", async () => {
+  it("lists /lodging and the seven apartment URLs with the 24 Dec 2026 lastmod", async () => {
     const sitemap = await buildSitemap();
     const lodging = sitemap.find(entry => entry.url === "https://www.0542444505.com/lodging");
     assert.ok(lodging);
-    assert.equal(lodging.lastModified.toISOString(), "2026-12-23T12:00:00.000Z");
+    assert.equal(lodging.lastModified.toISOString(), "2026-12-24T12:00:00.000Z");
     for (const slug of ["hatmarim-13", "golf-residence-3", "golf-residence-5", "golf-residence-8", "avnei-hahoshen-3", "avnei-hahoshen-38-3", "avnei-hahoshen-38-4"]) {
       assert.ok(sitemap.some(entry => entry.url === `https://www.0542444505.com/lodging/${slug}`), slug);
     }

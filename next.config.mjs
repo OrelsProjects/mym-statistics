@@ -248,6 +248,16 @@ const nextConfig = {
       destination: phase3BySource.get(row.source) ?? row.destination,
       statusCode: 301,
     }));
+    const bareLegacyRedirects = [
+      { source: "/accommodation-in-eilat", destination: lodgingHome, statusCode: 301 },
+      { source: "/rentals", destination: publicCatalog, statusCode: 301 },
+      { source: "/schools", destination: publicCatalog, statusCode: 301 },
+      ...retiredLodgingIds.map(id => ({
+        source: `/dt/${id}`,
+        destination: lodgingHome,
+        statusCode: 301,
+      })),
+    ];
     const missingLegacyRedirects = [
       ["/rentals", publicCatalog, "/sochnim"],
       ["/schools", publicCatalog, "/sochnim"],
@@ -297,6 +307,7 @@ const nextConfig = {
       ]),
       ...retiredTomcarLegacyRedirects,
       ...retiredFieldOpsLegacyRedirects,
+      ...bareLegacyRedirects,
       ...missingLegacyRedirects,
       ...deeptoursRedirects,
       ...pricelistRedirects,

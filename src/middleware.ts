@@ -2,6 +2,7 @@ import { ReferralOptions } from "global";
 import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
 import nextAuthMiddleware from "next-auth/middleware";
 import { phase3Destination } from "@/lib/phase3Redirects";
+import { attractionsNotFoundHtml, isUnknownAttractionsPath, isUnknownLodgingPath, lodgingNotFoundHtml } from "@/lib/publicNotFound";
 
 const getReferralOptions = (req: NextRequest): ReferralOptions => {
   const { searchParams } = req.nextUrl;
@@ -26,6 +27,19 @@ function redirectTo(req: NextRequest, destination: string) {
 export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const destination = phase3Destination(req.nextUrl.pathname);
   if (destination) return redirectTo(req, destination);
+
+  if (isUnknownAttractionsPath(req.nextUrl.pathname)) {
+    return new NextResponse(attractionsNotFoundHtml(), {
+      status: 404,
+      headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex, follow" },
+    });
+  }
+  if (isUnknownLodgingPath(req.nextUrl.pathname)) {
+    return new NextResponse(lodgingNotFoundHtml(), {
+      status: 404,
+      headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex, follow" },
+    });
+  }
 
   const { referralCode } = getReferralOptions(req);
 
@@ -63,6 +77,8 @@ export const config = {
     "/sochnim/:path*",
     "/eilat-attractions",
     "/eilat-attractions/:path*",
+    "/lodging",
+    "/lodging/:path*",
     "/ipad",
     "/ipad/:path*",
     "/deeptours",

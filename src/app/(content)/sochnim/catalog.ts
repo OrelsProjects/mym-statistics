@@ -9,7 +9,7 @@ import infoShareTokensRaw from "./data/infoShareTokens.json";
 import seoOverridesRaw from "./data/seo-overrides.json";
 import pricelistSlugs from "./data/pricelist-slugs.json";
 import cleanSlugsRaw from "./data/clean-slugs.json";
-import { RETIRED_CATALOG_ITEM_IDS, RETIRED_CATALOG_ITEM_ID_SET, SNORKEL_GEAR_SET_ID, SNORKEL_GEAR_SET_PRICE } from "@/lib/retiredCatalogItems";
+import { RETIRED_CATALOG_ITEM_IDS, RETIRED_CATALOG_ITEM_ID_SET, RED_CANYON_JEEP_HIKE_ID, RED_CANYON_JEEP_HIKE_PRICE, SNORKEL_GEAR_SET_ID, SNORKEL_GEAR_SET_PRICE } from "@/lib/retiredCatalogItems";
 
 export type InlineLink = { text: string; href: string };
 export type Block = { t: "h" | "h3" | "p" | "li" | "a"; text: string; href?: string; links?: InlineLink[] };
@@ -110,6 +110,9 @@ for (const category of Object.values(CATALOG.categories)) {
 if (CATALOG.products[SNORKEL_GEAR_SET_ID]) {
   CATALOG.products[SNORKEL_GEAR_SET_ID].price = SNORKEL_GEAR_SET_PRICE;
 }
+if (CATALOG.products[RED_CANYON_JEEP_HIKE_ID]) {
+  CATALOG.products[RED_CANYON_JEEP_HIKE_ID].price = RED_CANYON_JEEP_HIKE_PRICE;
+}
 /** PricelistItem paths become descriptive slugs here (not in catalog.json), so a recrawl keeps the old path and the 301 still matches. */
 const PRICELIST_SLUGS = pricelistSlugs as Record<string, string>;
 for (const p of Object.values(CATALOG.products)) {
@@ -165,6 +168,9 @@ if (forAgentsSeo) {
     shareToken: "kR7mQ2pL9xVw4nHs8YdA",
     seo: forAgentsSeo,
   };
+}
+if (INFO_BY_ID.g7954) {
+  INFO_BY_ID.g7954.title = INFO_BY_ID.g7954.seo?.h1 ?? "לינה באילת לצוללים ולמטיילים";
 }
 export const INFO = Object.values(INFO_BY_ID);
 export const infoSeo = (id: string) => SEO.info[id];

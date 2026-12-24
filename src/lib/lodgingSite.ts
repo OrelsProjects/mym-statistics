@@ -18,6 +18,7 @@ import {
   FAMILY_SUITE_GUESTS,
   GOLF_ADDRESS,
   RAKEFET_ADDRESS,
+  APARTMENT_OPERATOR,
   postalAddress,
 } from "@/lib/lodgingFacts";
 import { APARTMENT_BOOKING_URL, LODGING_APARTMENTS } from "@/lib/lodgingApartments";
@@ -30,8 +31,7 @@ export const BOOKING_FRAME_URL = PRIVATE_BOOKING_URL;
 export const LODGING_TITLE = "לינה באילת: דירות נופש, סוויטות ויחידות אירוח";
 export const LODGING_DESCRIPTION =
   "לינה באילת: דירות נופש, סוויטות ויחידות אירוח לזוגות, למשפחות ולצוללים. 18 אפשרויות לינה, כולל סוויטת משפחה רקפת עד 12 אורחים, עם הזמנה אונליין. 054-2444505.";
-export const LODGING_OG_DESCRIPTION =
-  "דירות נופש, סוויטות ויחידות אירוח באילת, לינה לזוגות ולמשפחות עד 12 אורחים, ולינה לצוללים. ההזמנה נפתחת ממערכת ההזמנה של כל יחידה.";
+export const LODGING_OG_DESCRIPTION = LODGING_DESCRIPTION;
 
 const PHONE = "+972-54-244-4505";
 
@@ -67,7 +67,7 @@ const SUITES = [
     cardName: "יחידת אגס – יחידת אירוח במערב 7",
     detailHref: "/deepsiam/promotions/lina-pratit/agas-place1",
     summary: "יחידת אגס במערב 7 באילת: עד 3 אורחים, חצר פרטית, כחמש דקות נסיעה מהים ומהטיילת.",
-    bullets: ["עד 3 אורחים", "חצר פרטית עם פינת ישיבה", "מטבחון ומזגן", "Wi-Fi וחניה צמודה"],
+    bullets: ["עד 3 אורחים", "חצר פרטית עם פינת ישיבה", "מטבחון ומזגן", "Wi-Fi וחניה ציבורית"],
   },
   {
     id: "2722",
@@ -134,11 +134,11 @@ export const LODGING_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "האם מוצג מחיר ללילה?",
-    a: "ליחידות רקפת, לאגס ולשבע דירות הנופש לא מוצג כאן מחיר ללילה. המחיר והזמינות מופיעים במערכת ההזמנות. בסוויטות סנטרל פארק רזידנס מופיע מחיר התחלתי רק כשהוא מפורסם באתר המקור. ללינת הצוללים: חבילת זהב 196 ₪ ללילה, ובמהלך קורס צלילה 98 ₪ ללילה; חבילת חיסכון 196 ₪ ללילה, ובמהלך קורס צלילה 149 ₪ ללילה.",
+    a: "ליחידות רקפת, לאגס ולשבע דירות הנופש המחיר ללילה משתנה לפי התאריך ומופיע בקישור ההזמנה. בסוויטות סנטרל פארק רזידנס מופיע מחיר התחלתי כשהוא זמין. ללינת הצוללים: חבילת זהב 196 ₪ ללילה, ובמהלך קורס צלילה 98 ₪ ללילה; חבילת חיסכון 196 ₪ ללילה, ובמהלך קורס צלילה 149 ₪ ללילה.",
   },
   {
     q: "מתי נכנסים ומתי יוצאים?",
-    a: "ביחידות הפרטיות הכניסה ב-15:00 והיציאה ב-11:00, ויש Wi-Fi. החניה היא חניה ציבורית, אלא אם ליחידה צוינה חניה פרטית או מקורה. בסנטרל פארק רזידנס שעות הכניסה והיציאה המפורסמות באתר המקור הן כניסה מ-16:00 ויציאה עד 10:00.",
+    a: "הכניסה ב-15:00 והיציאה ב-11:00, כולל סוויטות סנטרל פארק רזידנס, ויש Wi-Fi. החניה היא חניה ציבורית, אלא אם ליחידה צוינה חניה פרטית או מקורה.",
   },
 ];
 
@@ -177,7 +177,7 @@ export function suites(): StayCard[] {
       detailHref: spec.detailHref,
       clubHref: match?.path ?? null,
       priceLines: [],
-      priceNote: "אין מחיר ללילה שמוצג ליחידה הזו. ההזמנה נפתחת במערכת ההזמנות של היחידה.",
+      priceNote: "המחיר ללילה משתנה לפי התאריך ומופיע בקישור ההזמנה.",
       buyHref: miniHotelHref(MINI_HOTEL_ROOM[spec.id]),
       buyLabel: "הזמינו עכשיו",
     });
@@ -226,7 +226,7 @@ export function extraPrivateStays(): StayCard[] {
     detailHref: unit.path,
     clubHref: null,
     priceLines: [],
-    priceNote: "אין מחיר ללילה שמוצג ליחידה הזו. המחיר והזמינות מופיעים במערכת ההזמנות.",
+    priceNote: "המחיר ללילה משתנה לפי התאריך ומופיע בקישור ההזמנה.",
     buyHref: PRIVATE_LODGING_BOOKING_URL,
     buyLabel: "הזמן עכשיו",
   }));
@@ -255,7 +255,7 @@ export function diverStays(): StayCard[] {
         detailHref: unit.path,
         clubHref: null,
         priceLines,
-        priceNote: "מחיר ללילה מהאתר. הסכום הסופי והזמינות יאושרו מול המועדון.",
+        priceNote: "המחיר ללילה מופיע כאן. הסכום הסופי והזמינות יאושרו מול המועדון.",
         buyHref: unit.buyUrl,
         buyLabel: unit.buyLabel,
       };
@@ -306,6 +306,10 @@ function placeNode(stay: StayCard, type: "Suite" | "Room" | "Apartment"): Record
     description: stay.summary,
     address: stayAddress(stay),
   };
+  if (stay.id !== "10ca02d1" && stay.id !== "493799e2") {
+    node.checkinTime = "15:00";
+    node.checkoutTime = "11:00";
+  }
   const guests = guestsOf(stay.guests);
   if (guests) node.occupancy = { "@type": "QuantitativeValue", maxValue: guests, unitText: "אורחים" };
   if (stay.images[0]) {
@@ -314,47 +318,85 @@ function placeNode(stay: StayCard, type: "Suite" | "Room" | "Apartment"): Record
   return node;
 }
 
-/** LodgingBusiness + breadcrumbs + FAQ. Offers only for published diver prices and live Central Park nightly prices. */
+function diverOffers(stay: StayCard) {
+  const gold = stay.id === "10ca02d1";
+  const url = `${SITE_ORIGIN}${stay.detailHref}`;
+  return [
+    {
+      "@type": "Offer",
+      name: "מחירון ללילה",
+      price: gold ? DIVER_GOLD.list : DIVER_SAVINGS.list,
+      priceCurrency: "ILS",
+      url,
+    },
+    {
+      "@type": "Offer",
+      name: "במהלך קורס צלילה",
+      price: gold ? DIVER_GOLD.course : DIVER_SAVINGS.course,
+      priceCurrency: "ILS",
+      url,
+    },
+  ];
+}
+
+/** CollectionPage + ItemList. Club street address stays on divers' lodging only. No date-level availability. */
 export function lodgingJsonLd(prices: Record<string, number> = {}): JsonLd {
+  const places = [
+    ...suites().map(stay => placeNode(stay, "Suite")),
+    ...centralParkStays().map(stay => {
+      const node = placeNode(stay, "Suite");
+      const shekels = prices[stay.id];
+      if (shekels != null) {
+        node.offers = {
+          "@type": "Offer",
+          price: shekels,
+          priceCurrency: "ILS",
+          url: `${SITE_ORIGIN}${stay.detailHref}`,
+        };
+      }
+      return node;
+    }),
+    ...diverStays().map(stay => {
+      const node = placeNode(stay, "Room");
+      node.offers = diverOffers(stay);
+      return node;
+    }),
+    ...extraPrivateStays().map(stay => placeNode(stay, "Apartment")),
+  ];
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "LodgingBusiness",
+        "@type": "CollectionPage",
         name: LODGING_NAME,
         url: LODGING_CANONICAL,
         description: LODGING_DESCRIPTION,
+        publisher: {
+          "@type": "Organization",
+          name: APARTMENT_OPERATOR,
+          telephone: PHONE,
+        },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: places.length,
+          itemListElement: places.map((place, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            item: place,
+          })),
+        },
+      },
+      {
+        "@type": "LodgingBusiness",
+        name: "לינת צוללים",
+        url: `${LODGING_CANONICAL}#divers`,
         telephone: PHONE,
-        image: lodgingCoverImages().map(src => (src.startsWith("http") ? src : `${SITE_ORIGIN}${src}`)),
         address: postalAddress(CLUB_ADDRESS.streetAddress),
-        containsPlace: [
-          ...suites().map(stay => placeNode(stay, "Suite")),
-          ...centralParkStays().map(stay => {
-            const node = placeNode(stay, "Suite");
-            const shekels = prices[stay.id];
-            if (shekels != null) {
-              node.offers = {
-                "@type": "Offer",
-                price: shekels,
-                priceCurrency: "ILS",
-                url: `${SITE_ORIGIN}${stay.detailHref}`,
-              };
-            }
-            return node;
-          }),
-          ...diverStays().map(stay => {
-            const node = placeNode(stay, "Room");
-            const gold = stay.id === "10ca02d1";
-            node.offers = {
-              "@type": "Offer",
-              price: gold ? DIVER_GOLD.list : DIVER_SAVINGS.list,
-              priceCurrency: "ILS",
-              url: `${SITE_ORIGIN}${stay.detailHref}`,
-            };
-            return node;
-          }),
-          ...extraPrivateStays().map(stay => placeNode(stay, "Apartment")),
-        ],
+        containsPlace: diverStays().map(stay => {
+          const node = placeNode(stay, "Room");
+          node.offers = diverOffers(stay);
+          return node;
+        }),
       },
       {
         "@type": "BreadcrumbList",

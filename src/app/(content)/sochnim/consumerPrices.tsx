@@ -58,7 +58,7 @@ export function ConsumerPriceList({ base, removed }: { base?: string; removed: S
           </ul>
         </section>
       ))}
-      <p className="px-1 text-center text-xs font-semibold text-[#94A3B8]">מחיר לצרכן כפי שמופיע בכרטיס הפעילות. מחירי סוכן אינם מוצגים כאן.</p>
+      <p className="px-1 text-center text-xs font-semibold text-[#94A3B8]">המחירים המוצגים בעמוד הם מחירי צרכן.</p>
     </div>
   );
 }

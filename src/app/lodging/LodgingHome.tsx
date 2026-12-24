@@ -152,7 +152,7 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
         <section className="band alt" id="units">
           <div className="wrap">
             <h2>יחידות אירוח וסוויטות באילת</h2>
-            <p>סטודיו רקפת, סוויטת גארדן רקפת וסוויטת משפחה רקפת נמצאות במשעול רקפת 3. יחידת אגס נמצאת במערב 7. לכל יחידה עמוד פרטים, בלי מחיר ללילה קבוע באתר.</p>
+            <p>סטודיו רקפת, סוויטת גארדן רקפת וסוויטת משפחה רקפת נמצאות במשעול רקפת 3. יחידת אגס נמצאת במערב 7. לכל יחידה עמוד פרטים. המחיר ללילה משתנה לפי התאריך ומופיע בקישור ההזמנה.</p>
             <div className="stays">
               {rooms.map((stay, i) => <StayArticle key={stay.id} stay={stay} bookLabel="הזמינו עכשיו" eager={i === 0} />)}
             </div>
@@ -162,7 +162,7 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
         <section className="band" id="central-park">
           <div className="wrap">
             <h2>סנטרל פארק רזידנס – 5 סוויטות בגן בנימין 20</h2>
-            <p>גן בנימין 20, אילת, מיקוד 8801428, מול שבעת הכוכבים. המחיר ללילה, כשהוא מפורסם באתר המקור, מופיע על הסוויטה.</p>
+            <p>גן בנימין 20, אילת, מיקוד 8801428, מול שבעת הכוכבים. המחיר ללילה משתנה לפי התאריך ומופיע בקישור ההזמנה.</p>
             <div className="stays">
               {park.map(stay => (
                 <article className="stay" id={stay.anchor} key={stay.id} data-testid="central-park-unit">
