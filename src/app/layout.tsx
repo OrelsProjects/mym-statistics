@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import StoreProvider from "../providers/StoreProvider";
@@ -13,6 +14,7 @@ import { cn } from "../lib/utils";
 import { Poppins } from "../lib/utils/fontUtils";
 import { SITE_ORIGIN } from "../lib/agentsSeo";
 import { ASSET_VERSION, homeOgImage } from "../lib/defaultOg";
+import { getGaMeasurementId } from "../lib/analytics/ga";
 import HomeReturnLink from "../components/homeReturn/HomeReturnLink";
 import SiteChatLauncher from "../components/siteChat/SiteChatLauncher";
 
@@ -82,6 +84,8 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: RootLayoutProps) {
+  const gaMeasurementId = getGaMeasurementId();
+
   return (
     <html lang="he" className="font-montserrat light" dir="rtl" suppressHydrationWarning>
       <head>
@@ -105,6 +109,17 @@ export default function Layout({ children }: RootLayoutProps) {
             </ThemeProvider>
           </SessionWrapper>
         </StoreProvider>
+        {gaMeasurementId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaMeasurementId}');`}
+            </Script>
+          </>
+        ) : null}
       </body>
     </html>
   );
