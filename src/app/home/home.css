@@ -1036,7 +1036,55 @@ body:has(.eilat360) {
   outline-offset: 2px;
 }
 .eilat360 .wc-wait {
-  opacity: 0.7;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 92%;
+  background: #f4fbfa;
+  color: #0b4f5e;
+  border-color: #cbeae8;
+  opacity: 1;
+}
+.eilat360 .wc-wait-label {
+  font-weight: 500;
+}
+.eilat360 .wc-wait-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.eilat360 .wc-wait-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #0b4f5e;
+  opacity: 0.38;
+  animation: eilat-wc-think-dot 1.25s ease-in-out infinite;
+}
+.eilat360 .wc-wait-dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.eilat360 .wc-wait-dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes eilat-wc-think-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 0.82;
+    transform: translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eilat360 .wc-wait-dots span {
+    animation: none;
+    opacity: 0.55;
+    transform: none;
+  }
 }
 .eilat360 .wc-chips {
   display: flex;

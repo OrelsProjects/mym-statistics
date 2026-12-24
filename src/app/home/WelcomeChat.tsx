@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PRIVACY_NOTE, READY_QUESTIONS, WELCOME_TEXT } from "@/lib/welcomeChat/copy";
+import { PRIVACY_NOTE, READY_QUESTIONS, THINKING_TEXT, WELCOME_TEXT } from "@/lib/welcomeChat/copy";
 import {
   loadSharedChat,
   loadSharedChatOpen,
@@ -11,6 +11,9 @@ import {
   publishSharedChatOpen,
   type ChatTurn,
 } from "@/lib/welcomeChat/sharedState";
+import { waitUntilThinkingDone } from "@/lib/welcomeChat/thinking";
+
+const FALLBACK_REPLY = "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.";
 
 /** Turns URLs in a chat message into clickable links that open the booking page in a new tab. */
 function linkify(text: string) {
@@ -35,6 +38,10 @@ const isReadyQuestion = (text: string) => (READY_QUESTIONS as readonly string[])
 
 const initialTurns = (): Turn[] => [{ id: 0, role: "assistant", content: WELCOME_TEXT }];
 
+function isAbortError(error: unknown) {
+  return error instanceof DOMException && error.name === "AbortError";
+}
+
 /**
  * `launcher`: closed state drawn by the site-wide floating button (SiteChatLauncher) instead of the home "איציק" pill.
  * `shared`: keep the conversation and draft in the tab's session storage, shared with the
@@ -53,6 +60,10 @@ export function WelcomeChat({
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const hydrated = useRef(!shared);
+  const busyRef = useRef(false);
+  const requestSeq = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const mounted = useRef(true);
   // Latest values, for updates that come from another instance.
   const turnsRef = useRef(turns);
   turnsRef.current = turns;
@@ -62,6 +73,14 @@ export function WelcomeChat({
   const setOpen = (value: boolean) => {
     setOpenState(value);
     if (rememberOpen) publishSharedChatOpen(value);
+  };
+
+  const stopPending = () => {
+    requestSeq.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    busyRef.current = false;
+    if (mounted.current) setBusy(false);
   };
 
   // Shared conversation: restore it after mount (session storage is not available on the server).
@@ -90,6 +109,17 @@ export function WelcomeChat({
     };
   }, [shared, rememberOpen]);
 
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      requestSeq.current += 1;
+      abortRef.current?.abort();
+      abortRef.current = null;
+      busyRef.current = false;
+    };
+  }, []);
+
   const save = (nextTurns: Turn[], nextDraft: string) => {
     if (shared && hydrated.current) publishSharedChat({ turns: nextTurns, nextId: nextId.current, draft: nextDraft });
   };
@@ -101,25 +131,45 @@ export function WelcomeChat({
 
   async function send(text: string) {
     const content = text.trim();
-    if (!content || busy) return;
+    if (!content || busyRef.current) return;
+    busyRef.current = true;
     const fromBanner = isReadyQuestion(content);
-    const next = [...turns, { id: nextId.current++, role: "user" as const, content }];
+    const next = [...turnsRef.current, { id: nextId.current++, role: "user" as const, content }];
     setTurns(next);
     setDraft("");
     save(next, "");
     setBusy(true);
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const requestId = ++requestSeq.current;
+    const startedAt = Date.now();
+
     let reply: string;
     try {
       const response = await fetch("/api/welcome-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next }),
+        signal: controller.signal,
       });
       const payload = (await response.json()) as { reply?: string };
-      reply = payload.reply?.trim() || "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.";
-    } catch {
-      reply = "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.";
+      reply = payload.reply?.trim() || FALLBACK_REPLY;
+    } catch (error) {
+      if (controller.signal.aborted || isAbortError(error) || requestId !== requestSeq.current) return;
+      reply = FALLBACK_REPLY;
     }
+
+    try {
+      await waitUntilThinkingDone(startedAt, controller.signal);
+    } catch (error) {
+      if (controller.signal.aborted || isAbortError(error) || requestId !== requestSeq.current) return;
+      reply = FALLBACK_REPLY;
+    }
+
+    if (!mounted.current || controller.signal.aborted || requestId !== requestSeq.current) return;
+
     // Continue from the conversation as it is now (it may have been restored or changed meanwhile).
     const current = shared ? turnsRef.current : next;
     const asked = next[next.length - 1];
@@ -127,7 +177,9 @@ export function WelcomeChat({
     const result = [...base, { id: nextId.current++, role: "assistant" as const, content: reply, dismissible: fromBanner }];
     setTurns(result);
     save(result, draftRef.current);
+    busyRef.current = false;
     setBusy(false);
+    if (abortRef.current === controller) abortRef.current = null;
   }
 
   function dismissAnswer(id: number) {
@@ -148,6 +200,11 @@ export function WelcomeChat({
     save(turnsRef.current, value);
   }
 
+  function closeChat() {
+    stopPending();
+    setOpen(false);
+  }
+
   if (!open) {
     if (launcher) return <>{launcher(() => setOpen(true))}</>;
     return (
@@ -161,14 +218,14 @@ export function WelcomeChat({
   }
 
   return (
-    <section className="wc is-open" role="dialog" aria-label="שיחה עם איציק" data-testid="welcome-chat">
+    <section className="wc is-open" role="dialog" aria-label="שיחה עם איציק" data-testid="welcome-chat" aria-busy={busy}>
       <header className="wc-head">
         <img className="wc-ava" src="/images/itzik-avatar.jpg" alt="" width={36} height={36} />
         <span className="wc-who">
           <strong>איציק</strong>
           <small>אטרקציות באילת 360</small>
         </span>
-        <button type="button" className="wc-x" onClick={() => setOpen(false)} aria-label="סגירת השיחה" data-testid="welcome-chat-close">
+        <button type="button" className="wc-x" onClick={closeChat} aria-label="סגירת השיחה" data-testid="welcome-chat-close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
@@ -198,11 +255,20 @@ export function WelcomeChat({
             </p>
           ),
         )}
-        {busy ? <p className="wc-msg wc-wait">איציק כותב…</p> : null}
+        {busy ? (
+          <p className="wc-msg wc-wait" data-testid="welcome-chat-thinking" role="status" aria-live="polite">
+            <span className="wc-wait-label">{THINKING_TEXT}</span>
+            <span className="wc-wait-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+          </p>
+        ) : null}
         {showBannersOf(turns, busy) ? (
           <div className="wc-chips">
             {READY_QUESTIONS.map(suggestion => (
-              <button key={suggestion} type="button" className="wc-chip" onClick={() => send(suggestion)}>
+              <button key={suggestion} type="button" className="wc-chip" disabled={busy} onClick={() => send(suggestion)}>
                 {suggestion}
               </button>
             ))}
@@ -235,9 +301,9 @@ export function WelcomeChat({
   );
 }
 
-/** Banners hide while a banner question and its answer are on screen, and come back once that answer is closed. */
+/** Banners hide while a reply is pending, and while a banner question and its answer are on screen. */
 function showBannersOf(turns: Turn[], busy: boolean) {
+  if (busy) return false;
   const bannerAnswerShown = turns.some(turn => turn.dismissible);
-  const bannerPending = busy && turns.at(-1)?.role === "user" && isReadyQuestion(turns.at(-1)?.content ?? "");
-  return !bannerAnswerShown && !bannerPending;
+  return !bannerAnswerShown;
 }
