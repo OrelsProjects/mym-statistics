@@ -226,7 +226,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 4px;
+  flex: none;
+  padding: 8px 12px 4px;
 }
 .site-chat-launcher .wc-chip {
   padding: 6px 10px;
@@ -324,6 +325,10 @@
     height: calc(100dvh - var(--scl-bar) - 72px - env(safe-area-inset-top, 0px));
     max-height: none;
     border-radius: 20px;
+  }
+  .site-chat-launcher .wc-chips {
+    gap: 5px;
+    padding: 6px 10px 2px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
