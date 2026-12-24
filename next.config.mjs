@@ -330,7 +330,7 @@ const nextConfig = {
       ...retiredFieldOpsShareRedirects,
       // Deep Siam lodging cleanup (Itzik, 10.12.2026; see deepsiam/data/catalog-edits.json):
       // לינה משותפת was removed and its kept item moved to לינת צוללים.
-      { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: clubLodgingCanonical, permanent: false },
+      { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: clubLodgingCanonical, statusCode: 301 },
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/:rest*", destination: "/lodging", statusCode: 301 },
       { source: "/deepsiam/promotions/jacobeilat/students-lodging", destination: "/lodging", statusCode: 301 },
       ...[

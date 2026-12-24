@@ -17,8 +17,8 @@ export type SitemapEntry = {
   images?: string[];
 };
 
-/** Phase 2 copy: section texts, for-agents, consumer prices, lodging, and renamed PricelistItem URLs. */
-const PHASE2 = new Date("2026-12-13T12:00:00.000Z");
+/** Public homepage lastmod, aligned with the 24.12.2026 attractions/lodging/Deep Siam pass. */
+const HOME_PAGE = new Date("2026-12-24T12:00:00.000Z");
 /** Deep Siam catalog, SEO, lodging JSON-LD and gear pages updated on 24.12.2026 (PRs #28, #29 and this pass). */
 const DEEPSIAM_SEO = new Date("2026-12-24T12:00:00.000Z");
 /** Eilat lodging SEO copy, apartment pages, addresses and sitemap entries. */
@@ -56,7 +56,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
   const removedPaths = new Set(PRODUCTS.filter(p => removed.has(p.id)).map(p => p.path));
   const pages: SitemapEntry[] = [];
 
-  pages.push(entry(`${SITE_ORIGIN}/`, PHASE2, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
+  pages.push(entry(`${SITE_ORIGIN}/`, HOME_PAGE, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
   pages.push(entry(agentsCanonical(), ATTRACTIONS_COPY, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
 
   for (const catalogPath of Array.from(new Set(indexableCatalogPaths()))) {

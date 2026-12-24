@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { LODGING_APARTMENTS, lodgingApartmentBySlug } from "./lodgingApartments";
 
@@ -12,5 +13,11 @@ describe("lodging apartment pages", () => {
     assert.equal(lodgingApartmentBySlug("avnei-hahoshen-3")?.streetAddress, "אבני החושן 3");
     assert.match(lodgingApartmentBySlug("avnei-hahoshen-38-3")?.h1 ?? "", /38\.3/);
     assert.match(lodgingApartmentBySlug("avnei-hahoshen-38-4")?.h1 ?? "", /38\.4/);
+  });
+
+  it("aligns apartment twitter titles with the absolute document title", () => {
+    const source = readFileSync("src/app/lodging/[slug]/page.tsx", "utf8");
+    assert.match(source, /title: \{ absolute: unit\.title \}/);
+    assert.match(source, /twitter: \{[\s\S]*title: \{ absolute: unit\.title \}/);
   });
 });

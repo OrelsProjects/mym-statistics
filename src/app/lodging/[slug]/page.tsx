@@ -45,6 +45,12 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       description: unit.meta,
       images: [lodgingOgImage],
     },
+    twitter: {
+      card: "summary_large_image",
+      title: { absolute: unit.title },
+      description: unit.meta,
+      images: [lodgingOgImage],
+    },
   };
 }
 
