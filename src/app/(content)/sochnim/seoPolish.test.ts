@@ -269,6 +269,17 @@ describe("Eilat attractions and lodging SEO polish", () => {
   it("keeps lodging OG description aligned and omits fabricated availability", () => {
     assert.equal(LODGING_OG_DESCRIPTION, LODGING_DESCRIPTION);
     const json = JSON.stringify(lodgingJsonLd());
+    assert.equal(json.includes("סמטת טורקיז"), false);
+    assert.equal(json.includes("טורקיז 2"), false);
+    assert.match(json, /"streetAddress":"משעול רקפת 3"/);
+    const guide = JSON.stringify(INFO.find(info => info.id === "g7954")?.seo ?? {});
+    const lodgingGuide = JSON.stringify(INFO.find(info => info.id === "g7548")?.seo ?? {});
+    for (const blob of [guide, lodgingGuide, JSON.stringify(LODGING_FAQS)]) {
+      assert.equal(blob.includes("סמטת טורקיז"), false);
+      assert.equal(blob.includes("טורקיז 2"), false);
+    }
+    assert.match(guide, /משעול רקפת 3/);
+    assert.match(lodgingGuide, /משעול רקפת 3/);
     assert.equal(json.includes("InStock"), false);
     assert.match(json, /CollectionPage/);
     assert.match(json, /ItemList/);
@@ -276,6 +287,10 @@ describe("Eilat attractions and lodging SEO polish", () => {
     assert.match(json, /"checkoutTime":"11:00"/);
     assert.equal(json.includes("16:00"), false);
     assert.equal(json.includes("חניה צמודה"), false);
+    const lodgingHome = readFileSync("src/app/lodging/LodgingHome.tsx", "utf8");
+    assert.equal(lodgingHome.includes("סמטת טורקיז"), false);
+    assert.equal(lodgingHome.includes("טורקיז 2"), false);
+    assert.match(lodgingHome, /משעול רקפת 3/);
     const unitPage = readFileSync("src/app/lodging/[slug]/page.tsx", "utf8");
     assert.match(unitPage, /siteName: "לינה באילת"/);
     const lodgingNotFound = readFileSync("src/app/lodging/not-found.tsx", "utf8");

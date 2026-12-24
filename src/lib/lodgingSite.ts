@@ -12,7 +12,6 @@ import type { JsonLd } from "@/lib/seoJsonLd";
 import {
   AGAS_ADDRESS,
   CENTRAL_PARK_POSTAL,
-  CLUB_ADDRESS,
   DIVER_GOLD,
   DIVER_SAVINGS,
   FAMILY_SUITE_GUESTS,
@@ -122,7 +121,7 @@ export type StayCard = {
 export const LODGING_FAQS: { q: string; a: string }[] = [
   {
     q: "איפה נמצאת הלינה באילת?",
-    a: "יחידות רקפת — סטודיו, גארדן וסוויטת משפחה — נמצאות במשעול רקפת 3, אילת. יחידת אגס נמצאת במערב 7, אילת. סוויטות סנטרל פארק רזידנס נמצאות בגן בנימין 20, אילת. גולף רזידנס 3, 5 ו-8 נמצאות בגן בנימין 12, אילת. התמרים 13, אבני החושן 3, אבני החושן 38.3 ואבני החושן 38.4 נושאות את כתובת הרחוב בשם היחידה. לינת הצוללים נמצאת בחוף אלמוג, סמטת טורקיז 2. לתיאום: 054-2444505.",
+    a: "יחידות רקפת — סטודיו, גארדן וסוויטת משפחה — נמצאות במשעול רקפת 3, אילת. יחידת אגס נמצאת במערב 7, אילת. סוויטות סנטרל פארק רזידנס נמצאות בגן בנימין 20, אילת. גולף רזידנס 3, 5 ו-8 נמצאות בגן בנימין 12, אילת. התמרים 13, אבני החושן 3, אבני החושן 38.3 ואבני החושן 38.4 נושאות את כתובת הרחוב בשם היחידה. לינת הצוללים נמצאת במשעול רקפת 3, אילת. לתיאום: 054-2444505.",
   },
   {
     q: "איך בודקים זמינות ומזמינים לינה?",
@@ -248,8 +247,8 @@ export function diverStays(): StayCard[] {
         name: gold ? "לינת צוללים זהב – חבילת זהב באילת" : "לינת צוללים חיסכון – חבילת חיסכון באילת",
         guests: "לינת צוללים",
         summary: gold
-          ? `לינת צוללים זהב באילת: מחירון ${DIVER_GOLD.list} ₪ ללילה, ובמהלך קורס צלילה ${DIVER_GOLD.course} ₪ ללילה.`
-          : `לינת צוללים חיסכון באילת: מחירון ${DIVER_SAVINGS.list} ₪ ללילה, ובמהלך קורס צלילה ${DIVER_SAVINGS.course} ₪ ללילה.`,
+          ? `לינת צוללים זהב במשעול רקפת 3, אילת: מחירון ${DIVER_GOLD.list} ₪ ללילה, ובמהלך קורס צלילה ${DIVER_GOLD.course} ₪ ללילה.`
+          : `לינת צוללים חיסכון במשעול רקפת 3, אילת: מחירון ${DIVER_SAVINGS.list} ₪ ללילה, ובמהלך קורס צלילה ${DIVER_SAVINGS.course} ₪ ללילה.`,
         bullets: unit.amenities.slice(0, 4),
         images: uniqueImages(unit.images),
         detailHref: unit.path,
@@ -294,7 +293,7 @@ function stayAddress(stay: StayCard) {
   if (stay.id === "hatmarim-13") return postalAddress("התמרים 13");
   if (stay.id === "avnei-hahoshen-3") return postalAddress("אבני החושן 3");
   if (stay.id === "avnei-hahoshen-38-3" || stay.id === "avnei-hahoshen-38-4") return postalAddress("אבני החושן 38");
-  if (stay.id === "10ca02d1" || stay.id === "493799e2") return postalAddress(CLUB_ADDRESS.streetAddress);
+  if (stay.id === "10ca02d1" || stay.id === "493799e2") return postalAddress(RAKEFET_ADDRESS.streetAddress);
   return postalAddress(RAKEFET_ADDRESS.streetAddress);
 }
 
@@ -391,7 +390,7 @@ export function lodgingJsonLd(prices: Record<string, number> = {}): JsonLd {
         name: "לינת צוללים",
         url: `${LODGING_CANONICAL}#divers`,
         telephone: PHONE,
-        address: postalAddress(CLUB_ADDRESS.streetAddress),
+        address: postalAddress(RAKEFET_ADDRESS.streetAddress),
         containsPlace: diverStays().map(stay => {
           const node = placeNode(stay, "Room");
           node.offers = diverOffers(stay);

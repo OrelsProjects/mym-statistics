@@ -4,6 +4,7 @@ import {
   BOOKING_FRAME_URL,
   LODGING_CANONICAL,
   LODGING_DESCRIPTION,
+  LODGING_FAQS,
   LODGING_TITLE,
   centralParkStays,
   diverStays,
@@ -67,13 +68,20 @@ describe("eilat lodging site", () => {
     assert.equal(page.publisher.name, "דיפ תיירות מדבר");
     assert.equal(page.mainEntity.itemListElement.length, 18);
     const divers = graph[1] as unknown as { address: { streetAddress: string }; containsPlace: { address: { streetAddress: string } }[] };
-    assert.equal(divers.address.streetAddress, "חוף אלמוג, סמטת טורקיז 2");
+    assert.equal(divers.address.streetAddress, "משעול רקפת 3");
+    for (const room of divers.containsPlace) {
+      assert.equal(room.address.streetAddress, "משעול רקפת 3");
+    }
     const apartments = (page.mainEntity.itemListElement as { item: { "@type": string; address: { streetAddress: string } } }[])
       .filter(row => row.item["@type"] === "Apartment");
     assert.equal(apartments.length, 7);
     for (const row of apartments) {
       assert.notEqual(row.item.address.streetAddress, "חוף אלמוג, סמטת טורקיז 2");
     }
+    assert.equal(json.includes("סמטת טורקיז"), false);
+    assert.equal(json.includes("טורקיז 2"), false);
+    assert.equal(LODGING_FAQS.some(item => item.a.includes("סמטת טורקיז") || item.a.includes("טורקיז 2")), false);
+    assert.match(LODGING_FAQS[0].a, /לינת הצוללים נמצאת במשעול רקפת 3, אילת/);
     const park = centralParkStays();
     assert.equal(park.length, 5);
     for (const stay of park) {

@@ -28,6 +28,12 @@ test("diver lodging shows the published list and package prices", () => {
   assert.equal(saving.packagePrice, 149);
   assert.equal(saving.packageLabel, "חבילת חיסכון");
   assert.match(saving.buyUrl ?? "", /^https:\/\/deepsiam\.co\.il\//);
+  for (const path of [gold.path, saving.path, "/deepsiam/promotions/jacobeilat"]) {
+    const json = JSON.stringify(lodgingJsonLd(path));
+    assert.match(json, /"streetAddress":"משעול רקפת 3"/, path);
+    assert.equal(json.includes("סמטת טורקיז"), false, path);
+    assert.equal(json.includes("טורקיז 2"), false, path);
+  }
 });
 
 test("private lodging has no invented nightly rate and keeps the promotions booking link", () => {
