@@ -68,7 +68,6 @@ const PRODUCT_SLUGS = {
   dt6358: "kayak-eilat",
   dt6356: "banana-boat-eilat",
   dt6354: "tube-ride-eilat",
-  dt6352: "speedboat-cruise-eilat",
   dt6351: "self-drive-boats-eilat",
   dt6344: "mount-tzfahot-jeep-climb",
   dt6343: "nahal-gesheron-hike",
@@ -122,7 +121,6 @@ const PRODUCT_SLUGS = {
   dt6067: "sea-land-attractions",
   dt5375: "eilat-arava-lookout-tour",
   dt5371: "eilat-daily-adventure",
-  dt4991: "underwater-observatory-eilat",
 };
 
 const INFO_SLUGS = {
@@ -173,6 +171,10 @@ const RETIRED = {
   "/sochnim/dt/6613": "/sochnim/marine-activity",
   "/sochnim/dt/6146": "/sochnim/marine-activity",
   "/sochnim/dt/6141": "/sochnim/marine-activity",
+  "/sochnim/dt/6352": "/eilat-attractions/marine-activity",
+  "/sochnim/speedboat-cruise-eilat": "/eilat-attractions/marine-activity",
+  "/sochnim/dt/4991": "/eilat-attractions",
+  "/sochnim/underwater-observatory-eilat": "/eilat-attractions",
   "/sochnim/dt/7892": "/lodging",
   "/sochnim/dt/6641": "/lodging",
   "/sochnim/dt/6639": "/lodging",
@@ -306,7 +308,7 @@ function publicDest(catalogPath) {
   if (LODGING_HASH[catalogPath]) return LODGING_HASH[catalogPath];
   if (RETIRED[catalogPath]) {
     const dest = RETIRED[catalogPath];
-    if (dest === "/lodging" || dest === PUBLIC) return dest;
+    if (dest === "/lodging" || dest === PUBLIC || dest.startsWith(`${PUBLIC}/`)) return dest;
     return `${PUBLIC}${rel(dest)}`;
   }
   const next = remapCatalogPath(catalogPath);
@@ -321,14 +323,14 @@ function staffDest(catalogPath) {
   }
   if (RETIRED[catalogPath]) {
     const dest = RETIRED[catalogPath];
-    return dest === PUBLIC ? dest : dest;
+    return dest;
   }
   return remapCatalogPath(catalogPath);
 }
 
 function ipadDest(catalogPath) {
   const dest = publicDest(catalogPath);
-  if (dest.startsWith("/lodging") || dest === PUBLIC) return dest;
+  if (dest.startsWith("/lodging") || dest === PUBLIC || dest.startsWith(`${PUBLIC}/`)) return dest;
   return dest.replace(PUBLIC, IPAD);
 }
 

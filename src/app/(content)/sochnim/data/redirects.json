@@ -191,8 +191,8 @@
  },
  {
   "source": "/deeptours/item/6352",
-  "destination": "/sochnim/dt/6352",
-  "permanent": false
+  "destination": "/eilat-attractions/marine-activity",
+  "permanent": true
  },
  {
   "source": "/deeptours/item/6351",
@@ -511,8 +511,8 @@
  },
  {
   "source": "/deeptours/item/4991",
-  "destination": "/sochnim/dt/4991",
-  "permanent": false
+  "destination": "/eilat-attractions",
+  "permanent": true
  },
  {
   "source": "/deeptours/cat/77",
