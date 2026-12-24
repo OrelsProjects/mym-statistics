@@ -46,6 +46,12 @@ export type ReceivablesColumnMap = {
   gross: number;
   discounts: number;
   balance: number;
+  arrived: number;
+  agent: number;
+  updated: number;
+  vat: number;
+  paid: number;
+  notes: number;
 };
 
 export type ParsedReceivableRow = DeepDesertInvoice & {
@@ -128,6 +134,12 @@ export function receivablesColumnsFromHeader(html: string): ReceivablesColumnMap
     gross: findHeader(labels, "ברוטו"),
     discounts: findHeader(labels, "הנחות"),
     balance: findHeader(labels, "יתרה"),
+    arrived: findHeader(labels, "הלקוח הגיע"),
+    agent: findHeader(labels, "סוכן"),
+    updated: findHeader(labels, "עדכון אחרון"),
+    vat: findHeader(labels, 'מע"מ'),
+    paid: findHeader(labels, "שולם"),
+    notes: findHeader(labels, "הערות"),
   };
   if (columns.name < 0 || columns.gross < 0 || columns.items < 0) return null;
   return columns;

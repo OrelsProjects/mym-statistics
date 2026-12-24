@@ -119,6 +119,51 @@ export type DeepDesertDebtorsResponse = {
   fetchedAt: string;
 };
 
+export type DeepDesertInvoiceLineItem = {
+  description: string;
+  quantity?: string | null;
+  unitPrice?: string | null;
+  amount?: string | null;
+};
+
+export type DeepDesertInvoiceField = {
+  label: string;
+  value: string;
+};
+
+/** Read-only details for one open Deep Desert invoice / receivable. */
+export type DeepDesertDebtorDetails = {
+  id: string;
+  customerName: string;
+  invoiceDate: string;
+  amountToPay: number;
+  invoiceNumber: string | null;
+  accountNumber: string | null;
+  items: string | null;
+  customerArrived: string | null;
+  agent: string | null;
+  lastUpdated: string | null;
+  gross: string | null;
+  discounts: string | null;
+  vat: string | null;
+  paid: string | null;
+  notes: string | null;
+  balance: string | null;
+  status: string | null;
+  lineItems: DeepDesertInvoiceLineItem[];
+  extraFields: DeepDesertInvoiceField[];
+  /** Authenticated app URL for a CMS PDF/view, when the source provided one. */
+  documentUrl: string | null;
+  documentLabel: string | null;
+  source: "receivables-row" | "receivables-row+modal";
+};
+
+export type DeepDesertDebtorDetailsResponse = {
+  details: DeepDesertDebtorDetails | null;
+  error?: string;
+  fetchedAt: string;
+};
+
 export type ScubacloudDashboard = {
   todayRevenue: TodayRevenue;
   period: PeriodRevenue;
