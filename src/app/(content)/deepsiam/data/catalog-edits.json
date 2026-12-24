@@ -1,5 +1,5 @@
 {
-  "_note": "Itzik's edits on top of the crawled catalog, kept outside catalog.json so a recrawl does not undo them. Applied in order: move, then remove. 24.12.2026: removed 64 standalone + 7 category-only broken 404 Deep Siam equipment products, and the emptied softdrinks and finder categories.",
+  "_note": "Itzik's edits on top of the crawled catalog, kept outside catalog.json so a recrawl does not undo them. Applied in order: move, then remove. 24.12.2026: removed 64 standalone + 7 category-only broken 404 Deep Siam equipment products, the emptied softdrinks and finder categories, and the symbolic-price high-pressure-hose (1094).",
   "moveProducts": [
     {
       "id": "94aa7e70",
@@ -81,7 +81,8 @@
     "2294",
     "1824",
     "1073",
-    "1052"
+    "1052",
+    "1094"
   ],
   "removeCategories": [
     "/deepsiam/promotions/Accommodation-in-Eilat",

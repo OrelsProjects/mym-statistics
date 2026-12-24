@@ -239,7 +239,7 @@ export const COURSE_META: Record<string, CourseMeta> = {
     ch: [],
     p: "₪2,560.00",
     buy: "https://deepsiam.co.il/he/diving-school/technical/PricelistItem1484148332226.html",
-    details: "/deepsiam/diving-school/technical/PricelistItem1484148332226",
+    details: "/deepsiam/diving-school/technical/knyst-tsvll-tkny-tdi",
   },
 };
 

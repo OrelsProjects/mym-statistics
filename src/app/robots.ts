@@ -52,6 +52,7 @@ export default function robots(): MetadataRoute.Robots {
           "/deepsiam",
           // Club lodging (מיטל איזנברג). Longer than Allow: /deepsiam/promotions, so it stays closed.
           "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839",
+          "/deepsiam/promotions/jacobeilat/lynh-mytl-ayznbrg",
           "/deepsiam/promotions/Accommodation-in-Eilat",
           // Old shop items: duplicate source text, kept out of Google.
           "/deepsiam/equipment/old_shop_stuff",

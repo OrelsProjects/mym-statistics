@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { COURSE_META, DIVE_META, FALLBACK_META } from "./courseMeta";
-import catalog from "../data/catalog.json";
-
-type CatalogProduct = { path: string; thumb: string | null };
-const PRODUCTS = Object.values((catalog as { products: Record<string, CatalogProduct> }).products);
+import { PRODUCTS } from "../catalog";
 
 /** Public "זכאי הנחה" prices read from the matching deepsiam.co.il product pages. */
 const ELIGIBLE: Record<string, string> = {
