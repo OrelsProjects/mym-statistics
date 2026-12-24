@@ -17,6 +17,7 @@ import {
 } from "@/app/(content)/deepsiam/catalog";
 import seoOverrides from "@/app/(content)/deepsiam/data/seo-overrides.json";
 import type { JsonLd } from "@/lib/seoJsonLd";
+import { productBrandName } from "@/lib/productBrand";
 
 export const GEAR_PATH = "/diving-equipment";
 export const GEAR_CANONICAL = `${SITE_ORIGIN}${GEAR_PATH}`;
@@ -390,6 +391,7 @@ export function groupJsonLd(group: GearGroup): JsonLd {
           "@type": "ItemList",
           numberOfItems: cards.length,
           itemListElement: cards.map((c, i) => {
+            const product = groupProducts(group).find(row => row.id === c.id);
             const price = priceNumber(c.price);
             const item: Record<string, unknown> = {
               "@type": "Product",
@@ -397,9 +399,13 @@ export function groupJsonLd(group: GearGroup): JsonLd {
               description: c.short,
               url: `${SITE_ORIGIN}${c.detailHref}`,
             };
+            if (product?.sku) item.sku = product.sku;
+            const brand = product ? productBrandName(product) : null;
+            if (brand) item.brand = { "@type": "Brand", name: brand };
             if (c.image) item.image = abs(c.image);
-            if (price != null) {
-              item.offers = { "@type": "Offer", price, priceCurrency: "ILS", url: c.buyHref };
+            // Placeholder club prices of ₪1 or less are not a real offer.
+            if (price != null && price > 1) {
+              item.offers = { "@type": "Offer", price, priceCurrency: "ILS", url: `${SITE_ORIGIN}${c.detailHref}` };
             }
             return { "@type": "ListItem", position: i + 1, item };
           }),

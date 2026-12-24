@@ -10,6 +10,8 @@ const lodgingBookingEnabled = /export const LODGING_BOOKING_ENABLED = true\b/.te
 );
 const pricelistSlugs = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/pricelist-slugs.json", import.meta.url), "utf8"));
 const deepsiam404Redirects = JSON.parse(readFileSync(new URL("./src/app/(content)/deepsiam/data/removed-404-redirects.json", import.meta.url), "utf8"));
+const deepsiamReadableSlugs = JSON.parse(readFileSync(new URL("./src/app/(content)/deepsiam/data/readable-slugs.json", import.meta.url), "utf8"));
+const clubLodgingCanonical = deepsiamReadableSlugs["/deepsiam/promotions/jacobeilat/PricelistItem19244169342839"];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -328,7 +330,7 @@ const nextConfig = {
       ...retiredFieldOpsShareRedirects,
       // Deep Siam lodging cleanup (Itzik, 10.12.2026; see deepsiam/data/catalog-edits.json):
       // לינה משותפת was removed and its kept item moved to לינת צוללים.
-      { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: "/deepsiam/promotions/jacobeilat/PricelistItem19244169342839", permanent: false },
+      { source: "/deepsiam/promotions/Accommodation-in-Eilat/PricelistItem19244169342839", destination: clubLodgingCanonical, permanent: false },
       { source: "/deepsiam/promotions/Accommodation-in-Eilat/:rest*", destination: "/lodging", statusCode: 301 },
       { source: "/deepsiam/promotions/jacobeilat/students-lodging", destination: "/lodging", statusCode: 301 },
       ...[
@@ -352,6 +354,10 @@ const nextConfig = {
       // Deep Siam equipment 404 cleanup (Itzik, 24.12.2026): 64 standalone + 7 category-only broken products,
       // plus the emptied softdrinks and finder categories. statusCode 301 (permanent:true would emit 308).
       ...deepsiam404Redirects,
+      // Symbolic ₪0.10 hose removed completely (Itzik, 24.12.2026). Parent hoses category stays live.
+      { source: "/deepsiam/equipment/instruments/hoses/high-pressure-hose", destination: "/deepsiam/equipment/instruments/hoses", statusCode: 301 },
+      { source: "/c/:token/equipment/instruments/hoses/high-pressure-hose", destination: "/c/:token/equipment/instruments/hoses", statusCode: 301 },
+      { source: "/s/oU4MBnOvNdTI6W7n3fNh", destination: "/deepsiam/equipment/instruments/hoses", statusCode: 301 },
     ];
   },
   async headers() {

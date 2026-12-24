@@ -4,7 +4,7 @@ import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import { galleryAlts, imageAlt } from "@/lib/imageAlt";
 import Gallery from "../sochnim/gallery";
-import { DISCOUNT_LABEL, PRIVATE_LODGING_IDS, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, productsOf, type Block, type Category, type Product } from "./catalog";
+import { DISCOUNT_LABEL, PRIVATE_LODGING_IDS, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, isClosedDivingPath, isDivingIndexPath, listedProductsOf, productsOf, type Block, type Category, type Product } from "./catalog";
 import { isCentralParkId } from "./centralPark";
 import { LODGING_BOOKING_ENABLED } from "./lodgingReference";
 import { CentralParkSection } from "./CentralParkSection";
@@ -325,8 +325,8 @@ function InsuranceLinks({ current }: { current: Product }) {
 }
 
 export function CategoryView({ c, base }: { c: Category; base?: string }) {
-  const list = productsOf(c).filter(p => !PRIVATE_LODGING_IDS.has(p.id) && !isCentralParkId(p.id));
-  const subs = c.subs.filter(s => getCategory(s.path) && !getCategory(s.path).missing);
+  const list = listedProductsOf(c).filter(p => !PRIVATE_LODGING_IDS.has(p.id) && !isCentralParkId(p.id));
+  const subs = c.subs.filter(s => getCategory(s.path) && !getCategory(s.path).missing && !(isDivingIndexPath(c.path) && isClosedDivingPath(s.path)));
   return (
     <div className="flex flex-col gap-4">
       {c.path === "/deepsiam/promotions" && <CentralParkSection base={base} />}

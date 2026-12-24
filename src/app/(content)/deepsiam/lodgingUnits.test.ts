@@ -73,6 +73,7 @@ test("central park suites are bookable, indexable, and carry no numeric price", 
     assert.match(json, /LodgingBusiness/);
     assert.match(json, /BreadcrumbList/);
     assert.match(json, /גן בנימין 20/);
+    assert.equal(json.includes("סמטת טורקיז"), false);
     assert.equal(json.includes(CENTRAL_PARK_PRICE), false);
   }
 });

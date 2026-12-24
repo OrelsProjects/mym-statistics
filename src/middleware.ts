@@ -2,6 +2,7 @@ import { ReferralOptions } from "global";
 import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
 import nextAuthMiddleware from "next-auth/middleware";
 import { phase3Destination } from "@/lib/phase3Redirects";
+import { deepsiamSlugDestination } from "@/lib/deepsiamSlugRedirects";
 import { attractionsNotFoundHtml, isUnknownAttractionsPath, isUnknownLodgingPath, lodgingNotFoundHtml } from "@/lib/publicNotFound";
 
 const getReferralOptions = (req: NextRequest): ReferralOptions => {
@@ -27,6 +28,9 @@ function redirectTo(req: NextRequest, destination: string) {
 export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const destination = phase3Destination(req.nextUrl.pathname);
   if (destination) return redirectTo(req, destination);
+
+  const deepsiamSlug = deepsiamSlugDestination(req.nextUrl.pathname);
+  if (deepsiamSlug) return redirectTo(req, deepsiamSlug);
 
   if (isUnknownAttractionsPath(req.nextUrl.pathname)) {
     return new NextResponse(attractionsNotFoundHtml(), {
@@ -83,5 +87,7 @@ export const config = {
     "/ipad/:path*",
     "/deeptours",
     "/deeptours/:path*",
+    "/deepsiam",
+    "/deepsiam/:path*",
   ],
 };

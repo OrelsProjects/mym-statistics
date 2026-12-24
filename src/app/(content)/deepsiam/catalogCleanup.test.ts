@@ -27,9 +27,9 @@ const STANDALONE = removed.products.filter(item => item.standalone);
 const CATEGORY_ONLY = removed.products.filter(item => !item.standalone);
 const EMPTY = Object.entries(removed.emptyCategories);
 const HEALTHY_KEEP = [
-  { id: "3139", path: "/deepsiam/equipment/KIT/PricelistItem1549081433139" },
-  { id: "2284", path: "/deepsiam/equipment/BOOK/PricelistItem16213981282284" },
-  { id: "2726", path: "/deepsiam/equipment/fins/PricelistItem20624629862726" },
+  { id: "3139" },
+  { id: "2284" },
+  { id: "2726" },
   { id: "1049", path: "/deepsiam/equipment/instruments/accessories/micro-squeeze" },
 ];
 
@@ -103,7 +103,10 @@ describe("Deep Siam broken 404 equipment cleanup", () => {
 
   it("keeps healthy equipment products and drops removed cards from /diving-equipment listings", () => {
     for (const item of HEALTHY_KEEP) {
-      assert.equal(getProductByPath(item.path)?.id, item.id, item.path);
+      const product = PRODUCTS.find(row => row.id === item.id);
+      assert.ok(product, item.id);
+      if ("path" in item && item.path) assert.equal(product.path, item.path, item.id);
+      assert.equal(getProductByPath(product.path)?.id, item.id, product.path);
     }
     const accessories = GEAR_GROUPS.find(group => group.slug === "accessories");
     const kits = GEAR_GROUPS.find(group => group.slug === "regulator-service-kits");

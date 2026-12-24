@@ -5,7 +5,6 @@ import { centralParkByPath } from "./centralPark";
 import {
   AGAS_ADDRESS,
   CENTRAL_PARK_POSTAL,
-  CLUB_ADDRESS,
   DIVER_GOLD,
   DIVER_SAVINGS,
   RAKEFET_ADDRESS,
@@ -16,8 +15,11 @@ const BUSINESS = {
   "@type": "LodgingBusiness",
   name: "Deep Siam – לינה באילת",
   telephone: "+972-54-244-4505",
-  address: postalAddress(CLUB_ADDRESS.streetAddress),
 };
+
+function lodgingBusiness(address?: ReturnType<typeof postalAddress>) {
+  return address ? { ...BUSINESS, address } : { ...BUSINESS };
+}
 
 function abs(src: string): string {
   return src.startsWith("http") ? src : `${SITE_ORIGIN}${src.startsWith("/") ? src : `/${src}`}`;
@@ -41,7 +43,7 @@ function unitAddress(p: Product) {
   if (p.id === "3009") return postalAddress(AGAS_ADDRESS.streetAddress);
   if (p.path.includes("/lina-pratit/")) return postalAddress(RAKEFET_ADDRESS.streetAddress);
   if (p.id === "10ca02d1" || p.id === "493799e2") return postalAddress(RAKEFET_ADDRESS.streetAddress);
-  return postalAddress(CLUB_ADDRESS.streetAddress);
+  return postalAddress(RAKEFET_ADDRESS.streetAddress);
 }
 
 function place(p: Product, nestBusiness: boolean): Record<string, unknown> {
@@ -56,11 +58,7 @@ function place(p: Product, nestBusiness: boolean): Record<string, unknown> {
   if (n) node.occupancy = { "@type": "QuantitativeValue", maxValue: n, unitText: "אורחים" };
   const img = p.images[0] || p.thumb;
   if (img) node.image = abs(img);
-  if (nestBusiness) {
-    node.containedInPlace = p.id === "10ca02d1" || p.id === "493799e2"
-      ? { ...BUSINESS, address: postalAddress(RAKEFET_ADDRESS.streetAddress) }
-      : BUSINESS;
-  }
+  if (nestBusiness) node.containedInPlace = lodgingBusiness(unitAddress(p));
   return node;
 }
 
@@ -119,8 +117,7 @@ export function lodgingJsonLd(path: string, prices: Record<string, number> = {})
     "@context": "https://schema.org",
     "@graph": [
       {
-        ...BUSINESS,
-        address: path.includes("jacobeilat") ? postalAddress(RAKEFET_ADDRESS.streetAddress) : BUSINESS.address,
+        ...lodgingBusiness(path.includes("jacobeilat") ? postalAddress(RAKEFET_ADDRESS.streetAddress) : undefined),
         url: deepsiamCanonical(path),
         description: category.seo?.metaDescription,
         containsPlace: units.map(p => place(p, false)),

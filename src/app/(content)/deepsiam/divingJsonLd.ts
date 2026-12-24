@@ -1,6 +1,7 @@
 import { SITE_ORIGIN, deepsiamCanonical } from "@/lib/agentsSeo";
 import type { JsonLd } from "@/lib/seoJsonLd";
-import { ROOT, crumbs, getCategory, getProductByPath, isDivingIndexPath, isIndexableDeepSiamPath, priceValue, productsOf, titleOf, type Category } from "./catalog";
+import { ROOT, crumbs, getCategory, getProductByPath, isDivingIndexPath, isIndexableDeepSiamPath, listedProductsOf, priceValue, titleOf, type Category, type Product } from "./catalog";
+import { productBrandName } from "@/lib/productBrand";
 
 const CLUB_ID = `${SITE_ORIGIN}/deepsiam#club`;
 
@@ -35,7 +36,7 @@ function breadcrumb(path: string, leafName?: string) {
 
 function categoryItems(c: Category) {
   const subs = (c.subs ?? []).filter(s => isDivingIndexPath(s.path)).map(s => ({ name: s.title, url: deepsiamCanonical(s.path) }));
-  const products = productsOf(c).filter(p => isDivingIndexPath(p.path)).map(p => ({ name: p.seo?.h1 || p.name, url: deepsiamCanonical(p.path) }));
+  const products = listedProductsOf(c).filter(p => isDivingIndexPath(p.path)).map(p => ({ name: p.seo?.h1 || p.name, url: deepsiamCanonical(p.path) }));
   return [...subs, ...products];
 }
 
@@ -57,8 +58,10 @@ export function divingJsonLd(path: string): JsonLd | null {
       name,
       url: deepsiamCanonical(path),
       description: product.seo?.metaDescription || product.short || undefined,
-      brand: { "@type": "Brand", name: "Deep Siam" },
     };
+    const brand = productBrandName(product);
+    if (brand) node.brand = { "@type": "Brand", name: brand };
+    if (product.sku) node.sku = product.sku;
     const images = [product.thumb, ...product.images].filter((x): x is string => !!x).slice(0, 3).map(abs);
     if (images.length) node.image = Array.from(new Set(images));
     const price = priceValue(product.price);
@@ -94,12 +97,62 @@ export function divingJsonLd(path: string): JsonLd | null {
   return { "@context": "https://schema.org", "@graph": [breadcrumb(path, name), page, CLUB] };
 }
 
-/** BreadcrumbList for the diving-insurance pages, which were already open to Google without structured data. */
+function insuranceProductNode(product: Product): Record<string, unknown> {
+  const name = product.seo?.h1 || product.name;
+  const node: Record<string, unknown> = {
+    "@type": "Product",
+    name,
+    url: deepsiamCanonical(product.path),
+    description: product.seo?.metaDescription || product.short || undefined,
+    brand: { "@type": "Brand", name: "Deep Siam" },
+  };
+  if (product.sku) node.sku = product.sku;
+  const images = [product.thumb, ...product.images].filter((x): x is string => !!x).slice(0, 3).map(abs);
+  if (images.length) node.image = Array.from(new Set(images));
+  const price = priceValue(product.price);
+  if (price && price > 1) {
+    node.offers = {
+      "@type": "Offer",
+      price,
+      priceCurrency: "ILS",
+      url: deepsiamCanonical(product.path),
+      seller: { "@id": CLUB_ID },
+    };
+  }
+  return node;
+}
+
+/** Product/Offer JSON-LD for the public diving-insurance pages. Buy links stay on the page, not in this graph. */
 export function insuranceJsonLd(path: string): JsonLd | null {
   if (!(path === "/deepsiam/insurance" || path.startsWith("/deepsiam/insurance/"))) return null;
   if (!isIndexableDeepSiamPath(path)) return null;
   const product = getProductByPath(path);
+  if (product) {
+    const name = product.seo?.h1 || product.name;
+    return { "@context": "https://schema.org", "@graph": [breadcrumb(path, name), insuranceProductNode(product), CLUB] };
+  }
   const category = getCategory(path);
-  const name = product ? product.seo?.h1 || product.name : category?.seo?.h1 || titleOf(path);
-  return { "@context": "https://schema.org", "@graph": [breadcrumb(path, name)] };
+  if (!category || category.missing) return null;
+  const name = category.seo?.h1 || titleOf(path);
+  const items = listedProductsOf(category);
+  const page: Record<string, unknown> = {
+    "@type": "CollectionPage",
+    name,
+    url: deepsiamCanonical(path),
+    description: category.seo?.metaDescription,
+    about: { "@id": CLUB_ID },
+  };
+  if (items.length) {
+    page.mainEntity = {
+      "@type": "ItemList",
+      itemListElement: items.map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: item.seo?.h1 || item.name,
+        url: deepsiamCanonical(item.path),
+        item: insuranceProductNode(item),
+      })),
+    };
+  }
+  return { "@context": "https://schema.org", "@graph": [breadcrumb(path, name), page, CLUB] };
 }

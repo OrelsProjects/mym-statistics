@@ -8,6 +8,7 @@ import imageOverrides from "./data/image-overrides.json";
 import seoOverrides from "./data/seo-overrides.json";
 import catalogEdits from "./data/catalog-edits.json";
 import bannerOverrides from "./data/category-banner-overrides.json";
+import readableSlugs from "./data/readable-slugs.json";
 import { CENTRAL_PARK_CATEGORY, CENTRAL_PARK_UNITS, centralParkProducts } from "./centralPark";
 
 export type Block = { t: "h" | "h3" | "p" | "li"; text: string; links?: { text: string; href: string }[] };
@@ -30,6 +31,8 @@ export interface Product {
   thumb: string | null;
   shareToken: string;
   seo?: Seo;
+  /** Original catalog / PricelistItem identifier kept after the readable-slug rename. */
+  sku?: string;
 }
 interface Catalog {
   source: string;
@@ -97,6 +100,14 @@ const LODGING_CANONICAL_PATHS: Record<string, string> = {
 for (const [id, path] of Object.entries(LODGING_CANONICAL_PATHS)) {
   const p = CATALOG.products[id];
   if (p) p.path = path;
+}
+/** Readable product URLs. Old PricelistItem / asdfgh paths stay in catalog.json so the 301 map still matches. */
+const READABLE_SLUGS = readableSlugs as Record<string, string>;
+for (const p of Object.values(CATALOG.products)) {
+  const priced = p.path.match(/PricelistItem(\d+)/);
+  p.sku = priced?.[1] ?? p.id;
+  const next = READABLE_SLUGS[p.path];
+  if (next) p.path = next;
 }
 /** Club lodging (מיטל איזנברג). The URL stays for old links, but it is not indexed and not listed on lodging pages. */
 export const PRIVATE_LODGING_IDS = new Set(["94aa7e70"]);
@@ -238,7 +249,7 @@ const HIDDEN_DEEPSIAM_HOME_TILES = new Set(["/deepsiam/promotions", "/deepsiam/e
 export const deepsiamHomeTiles = () => homeTiles().filter(tile => !HIDDEN_DEEPSIAM_HOME_TILES.has(tile.path));
 
 export function coverOf(c: Category): string | null {
-  const first = productsOf(c)[0]?.thumb;
+  const first = listedProductsOf(c)[0]?.thumb;
   if (first) return first;
   for (const s of c.subs) {
     if (s.banner) return s.banner;
@@ -281,7 +292,7 @@ export function crumbs(path: string): { path: string; title: string }[] {
 const noPublicPrice = (p: Product) => (p.categories ?? []).includes("/deepsiam/promotions/lina-pratit");
 
 export const searchIndex = () =>
-  PRODUCTS.map(p => ({ id: p.id, name: p.name, short: p.short.slice(0, 90), path: p.path, price: noPublicPrice(p) ? null : p.price, discount: noPublicPrice(p) ? null : discountPriceOf(p.price, p.id), thumb: p.thumb, cat: titleOf(p.categories[0] ?? "") }));
+  PRODUCTS.filter(p => !isCancelledProduct(p) && !(p.categories ?? []).some(cat => cat === "/deepsiam/equipment/old_shop_stuff" || cat.startsWith("/deepsiam/equipment/old_shop_stuff/"))).map(p => ({ id: p.id, name: p.name, short: p.short.slice(0, 90), path: p.path, price: noPublicPrice(p) ? null : p.price, discount: noPublicPrice(p) ? null : discountPriceOf(p.price, p.id), thumb: p.thumb, cat: titleOf(p.categories[0] ?? "") }));
 
 export const allCatalogPaths = () => [...Object.values(CATALOG.categories).filter(c => !c.missing).map(c => c.path), ...PRODUCTS.map(p => p.path)];
 
@@ -300,6 +311,9 @@ const DIVING_CLOSED_PREFIXES = ["/deepsiam/equipment/old_shop_stuff"];
 
 /** Products whose name marks them as cancelled on the source site. */
 export const isCancelledProduct = (p: Product) => /^(לבטל|בוטל|בטל)$/.test((p.name ?? "").trim());
+/** Cards shown on a category page: cancelled placeholders stay off every listing. */
+export const listedProductsOf = (c: Category) => productsOf(c).filter(p => !isCancelledProduct(p));
+export const isClosedDivingPath = (path: string) => DIVING_CLOSED_PREFIXES.some(prefix => path === prefix || path.startsWith(prefix + "/"));
 
 const underPrefix = (path: string, prefix: string) => path === prefix || path.startsWith(prefix + "/");
 
