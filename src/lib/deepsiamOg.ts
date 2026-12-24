@@ -59,8 +59,8 @@ export function deepsiamShare(path: string, title: string, description?: string)
   return {
     url,
     meta: {
-      openGraph: { title, description, siteName: "Deep Siam", locale: "he_IL", type: "website", images: [image] },
-      twitter: { card: "summary_large_image", title, description, images: [image] },
+      openGraph: { title: { absolute: title }, description, siteName: "Deep Siam", locale: "he_IL", type: "website", images: [image] },
+      twitter: { card: "summary_large_image", title: { absolute: title }, description, images: [image] },
     },
   };
 }

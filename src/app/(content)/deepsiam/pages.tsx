@@ -23,7 +23,15 @@ export function HomeView({ base }: { base?: string }) {
         shareToken={DEEPSIAM_CATALOG_TOKEN}
         tiles={tiles.map(t => {
           const category = getCategory(t.path);
-          return { path: t.path, title: t.title, image: t.image ?? (category ? coverOf(category) : null) };
+          const image = t.image ?? (category ? coverOf(category) : null);
+          const alts: Record<string, string> = {
+            "/deepsiam/diving-school": "איור של מדוזה מחייכת בין אלמוגים ורודים ואורות",
+            "/deepsiam/scuba-diving/diving-with-instructor": "איור של סוסוני ים סגולים על רקע כהה",
+            "/deepsiam/scuba-diving/equipment-for-rent": "איור של שני סרטנים קטנים על אלמוג לבן",
+            "/deepsiam/insurance": "איור של מדוזות מעל שונית אלמוגים במים כחולים",
+            "/deepsiam/cosumer-clubs": "איור של כוכב ים צהוב על קרקעית חולית עם דגים קטנים",
+          };
+          return { path: t.path, title: t.title, image, alt: alts[t.path] || t.title };
         })}
         hits={searchIndex().map(i => ({ id: i.id, name: i.name, short: i.short, path: i.path, thumb: i.thumb, cat: i.cat }))}
       />
@@ -39,7 +47,7 @@ export function HomeView({ base }: { base?: string }) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {tiles.map(t => <CategoryTile key={t.path} path={t.path} title={t.title} banner={t.image} base={base} />)}
       </div>
-      <p className="text-center text-sm font-extrabold"><a href="/lodging" className="text-[#0b7d99] underline">לינה באילת — אתר הלינה והזמנה</a></p>
+      <p className="text-center text-sm font-extrabold"><a href="/deepsiam/promotions" className="text-[#0b7d99] underline">לינה באילת של Deep Siam</a></p>
       <p className="pt-1 text-center text-xs font-semibold text-[#94A3B8]">התוכן הועתק מהדפים הפומביים של deepsiam.co.il ({CATALOG.fetchedAt.split("-").reverse().join("/")}). מחירים רגילים בלבד, ללא מחירי סוכן.</p>
     </div>
   );

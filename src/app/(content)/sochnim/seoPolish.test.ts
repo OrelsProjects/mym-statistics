@@ -244,7 +244,7 @@ describe("Eilat attractions and lodging SEO polish", () => {
     assert.equal(attractions?.lastModified.toISOString(), "2026-12-24T12:00:00.000Z");
     assert.equal(lodging?.lastModified.toISOString(), "2026-12-24T12:00:00.000Z");
     const gear = sitemap.find(entry => entry.url === "https://www.0542444505.com/diving-equipment");
-    assert.equal(gear?.lastModified.toISOString(), "2026-12-16T12:00:00.000Z");
+    assert.equal(gear?.lastModified.toISOString(), "2026-12-24T12:00:00.000Z");
   });
 
   it("301s safe bare legacy lodging and catalog URLs in one hop", async () => {

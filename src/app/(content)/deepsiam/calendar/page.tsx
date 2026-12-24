@@ -16,8 +16,8 @@ export function generateMetadata(): Metadata {
     description: DESCRIPTION,
     robots: { index: true, follow: true },
     alternates: { canonical },
-    openGraph: { title: TITLE, description: DESCRIPTION, url: canonical, locale: "he_IL", siteName: "Deep Siam", type: "website", images: [homeOgImage] },
-    twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [homeOgImage] },
+    openGraph: { title: { absolute: TITLE }, description: DESCRIPTION, url: canonical, locale: "he_IL", siteName: "Deep Siam", type: "website", images: [homeOgImage] },
+    twitter: { card: "summary_large_image", title: { absolute: TITLE }, description: DESCRIPTION, images: [homeOgImage] },
   };
 }
 

@@ -21,6 +21,7 @@ export function generateMetadata(): Metadata {
     robots: { index: true, follow: true },
     alternates: { canonical },
     openGraph: { ...meta.openGraph, title: { absolute: title }, url: canonical },
+    twitter: { ...meta.twitter, title: { absolute: title } },
   };
 }
 

@@ -103,6 +103,25 @@
   aspect-ratio: 16 / 10;
 }
 
+.ds-lodge-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ds-lodge-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #e3f5f4;
+  border: 1px solid #cbeae8;
+  color: #0b4f5e;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 /* Promotions entry into the internal lodging request. Stays on this site. */
 .ds-lodge-cta {
   display: flex;

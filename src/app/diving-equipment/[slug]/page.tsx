@@ -42,7 +42,7 @@ export function generateMetadata({ params }: Props): Metadata {
     openGraph: {
       type: "website",
       url,
-      siteName: "אטרקציות באילת 360",
+      siteName: "Deep Siam",
       locale: "he_IL",
       title: { absolute: title },
       description,
@@ -81,7 +81,7 @@ export default function GearGroupPage({ params }: Props) {
             <div className="wrap">
               <h2>{group.rental ? "מחירון השכרת ציוד צלילה" : `${group.title} – מוצרים ומחירים`}</h2>
               <div className="gps">
-                {cards.map(c => <GearProduct key={c.id} card={c} />)}
+                {cards.map((c, i) => <GearProduct key={c.id} card={c} eager={cards.findIndex(row => row.image) === i} />)}
               </div>
             </div>
           </section>

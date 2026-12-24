@@ -128,7 +128,9 @@ export function generateMetadata({ params }: { params: { token: string; slug?: s
     openGraph: dsShare?.openGraph
       ? { ...dsShare.openGraph, url: deepsiamCanonical(path) }
       : { title: { absolute: title }, description, siteName: brand, locale: "he_IL", images: [homeOgImage] },
-    twitter: dsShare?.twitter ?? { card: "summary_large_image", title: { absolute: title }, description, images: [homeOgImage] },
+    twitter: dsShare?.twitter
+      ? { ...dsShare.twitter, title: { absolute: title } }
+      : { card: "summary_large_image", title: { absolute: title }, description, images: [homeOgImage] },
   };
 }
 

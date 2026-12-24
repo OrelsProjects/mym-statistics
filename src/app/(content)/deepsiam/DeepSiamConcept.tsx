@@ -8,7 +8,7 @@ import { AccessControls } from "@/components/agent/AgentCircle";
 import "./deepsiam.css";
 import "./seaTiles.css";
 
-export type ConceptTile = { path: string; title: string; image: string | null };
+export type ConceptTile = { path: string; title: string; image: string | null; alt?: string };
 export type ConceptHit = { id: string; name: string; short: string; path: string; thumb: string | null; cat: string };
 
 const norm = (t: string) => t.toLowerCase().replace(/['"`׳״’‘”“]/g, "");
@@ -148,7 +148,7 @@ export default function DeepSiamConcept({
           <p className="ds-count">{found.length ? `נמצאו ${found.length} מוצרים` : "לא נמצאו מוצרים"}</p>
           {found.map(h => (
             <Link key={h.id} href={h.path} className="ds-hit">
-              {h.thumb ? <img src={h.thumb} alt="" /> : <i />}
+              {h.thumb ? <img src={h.thumb} alt={h.name} /> : <i />}
               <span>
                 <b>{h.name}</b>
                 <small>{h.cat}</small>
@@ -174,13 +174,18 @@ export default function DeepSiamConcept({
             </span>
             <span className="ds-tile-body">
               <span className="ds-tile-plate">
-                {t.image ? <img src={t.image} alt="" /> : <i />}
+                {t.image ? <img src={t.image} alt={t.alt || t.title} /> : <i />}
               </span>
             </span>
           </Link>
         ))}
       </div>
-      <p className="ds-count"><Link href="/lodging" className="ds-back">לינה באילת — אתר הלינה והזמנה</Link></p>
+      <nav className="ds-lodge-links" aria-label="לינה של Deep Siam">
+        <Link href="/deepsiam/promotions" className="ds-lodge-link">לינה באילת של Deep Siam</Link>
+        <Link href="/deepsiam/promotions/jacobeilat/divers-lodging-gold" className="ds-lodge-link">לינת צוללים זהב</Link>
+        <Link href="/deepsiam/promotions/jacobeilat/divers-lodging-savings" className="ds-lodge-link">לינת צוללים חיסכון</Link>
+        <Link href="/lodging" className="ds-lodge-link">אתר הלינה והזמנה</Link>
+      </nav>
       <div className="ds-floats" aria-label="יצירת קשר">
         <a className="phone" href="tel:0542444505" aria-label="טלפון">
           <Phone className="h-6 w-6" aria-hidden />

@@ -17,14 +17,10 @@ export type SitemapEntry = {
   images?: string[];
 };
 
-/** Catalog crawl date (catalog.json fetchedAt). Not the deploy clock. */
-const CRAWL = new Date("2026-12-01T12:00:00.000Z");
 /** Phase 2 copy: section texts, for-agents, consumer prices, lodging, and renamed PricelistItem URLs. */
 const PHASE2 = new Date("2026-12-13T12:00:00.000Z");
-/** ציוד צלילה category added. */
-const GEAR_ADDED = new Date("2026-12-16T12:00:00.000Z");
-/** Public diving pages under /deepsiam opened to Google. */
-const DIVING_OPENED = new Date("2026-12-16T12:00:00.000Z");
+/** Deep Siam catalog, SEO, lodging JSON-LD and gear pages updated on 24.12.2026 (PRs #28, #29 and this pass). */
+const DEEPSIAM_SEO = new Date("2026-12-24T12:00:00.000Z");
 /** Eilat lodging SEO copy, apartment pages, addresses and sitemap entries. */
 const LODGING_SEO = new Date("2026-12-24T12:00:00.000Z");
 /** Attractions copy, titles, alts and consumer-price wording refreshed. */
@@ -88,7 +84,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
       const product = dsProduct(insurancePath);
       pages.push(entry(
         deepsiamCanonical(insurancePath),
-        CRAWL,
+        DEEPSIAM_SEO,
         i === 0 ? 0.7 : 0.6,
         product ? imagesOf([product.thumb, ...product.images]) : undefined,
       ));
@@ -103,9 +99,9 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
     pages.push(entry(`${SITE_ORIGIN}${stay.detailHref}`, LODGING_SEO, 0.7, imagesOf(stay.images)));
   }
   // ציוד צלילה: the category page and one page per equipment group.
-  pages.push(entry(`${SITE_ORIGIN}${GEAR_PATH}`, GEAR_ADDED, 0.9, imagesOf(gearCoverImages())));
+  pages.push(entry(`${SITE_ORIGIN}${GEAR_PATH}`, DEEPSIAM_SEO, 0.9, imagesOf(gearCoverImages())));
   for (const group of GEAR_GROUPS) {
-    pages.push(entry(`${SITE_ORIGIN}${groupPath(group)}`, GEAR_ADDED, 0.7, imagesOf([groupImage(group)])));
+    pages.push(entry(`${SITE_ORIGIN}${groupPath(group)}`, DEEPSIAM_SEO, 0.7, imagesOf([groupImage(group)])));
   }
 
   for (const lodgingPath of indexableLodgingPaths()) {
@@ -131,7 +127,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
         ? imagesOf([category.subs?.find(sub => sub.banner)?.banner ?? null])
         : undefined;
     const depth = divingPath.split("/").filter(Boolean).length;
-    pages.push(entry(deepsiamCanonical(divingPath), DIVING_OPENED, divingPath === "/deepsiam" ? 0.9 : product ? 0.6 : depth <= 3 ? 0.8 : 0.7, images));
+    pages.push(entry(deepsiamCanonical(divingPath), DEEPSIAM_SEO, divingPath === "/deepsiam" ? 0.9 : product ? 0.6 : depth <= 3 ? 0.8 : 0.7, images));
   }
 
   return pages.filter(e => e.url.startsWith(SITE_ORIGIN));
