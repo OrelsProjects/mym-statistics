@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, ExternalLink, Pencil, Phone, Search, Share2, Users, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { parseShekelPrice, supplierLineId } from "@/lib/supplierPriceOverrides";
 import { agentPriceLineId, parseListPrice, setAgentPriceOnList } from "@/lib/agentPriceListOverrides";
 import { cn } from "@/lib/utils";
 import type { PriceCategory, PriceItem, PriceList, SimpleGroup, SimplePriceList } from "./priceLists";
+import { suppliersSharePath, supplierPricelistHash } from "@/lib/pricelistShare";
+import { PricelistShareButton } from "@/components/pricelists/PricelistShareButton";
 
 export const ACCENTS = ["#00C2FF", "#FF2D55", "#FF8A00", "#00D97E", "#7C3AED", "#FFB300", "#2563FF"];
 
@@ -444,6 +446,12 @@ export function SimpleListView({ list, color, shareToken, canEdit }: { list: Sim
   const clusters = clusterSupplierGroups(local.groups);
   const hasNamedSupplier = local.groups.some(g => g.supplier);
   const fallbackSupplier = local.subtitle?.replace(/^שם ספק:\s*/, "") ?? null;
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash) return;
+    const t = window.setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    return () => window.clearTimeout(t);
+  }, [list.id]);
   return (
     <div className="flex flex-col gap-3">
       <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-[#E2E8F0]">
@@ -467,8 +475,16 @@ export function SimpleListView({ list, color, shareToken, canEdit }: { list: Sim
         return (
           <div key={cluster.name ?? `cluster-${ci}`} className="flex flex-col gap-3">
             {heading && (
-              <section className="px-1 pt-1">
-                <h2 className="text-lg font-black leading-tight text-[#0F172A]">{heading}</h2>
+              <section id={supplierPricelistHash(heading)} className="scroll-mt-24 px-1 pt-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="min-w-0 text-lg font-black leading-tight text-[#0F172A]">{heading}</h2>
+                  {shareToken && supplierPricelistHash(heading) && (
+                    <PricelistShareButton
+                      compact
+                      target={{ name: heading, path: suppliersSharePath(supplierPricelistHash(heading)) }}
+                    />
+                  )}
+                </div>
                 {contact.length > 0 && (
                   <div className="mt-1.5 flex flex-col gap-1 text-sm font-semibold text-[#334155]">
                     {contact.map((line, i) => {
