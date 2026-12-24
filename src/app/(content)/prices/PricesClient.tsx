@@ -6,6 +6,13 @@ import { Tags } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isSimple, type AnyPriceList } from "./priceLists";
 import { ACCENTS, PriceListView, SimpleListView } from "./priceViews";
+import { ALL_PRICELIST_SHARE_TARGETS } from "@/lib/pricelistShare";
+import { PricelistShareButton } from "@/components/pricelists/PricelistShareButton";
+import { AGENTS_LIST_ID } from "@/lib/agentPriceListOverrides";
+import { SUPPLIERS_LIST_ID } from "@/lib/supplierPriceOverrides";
+
+const shareTargetForList = (id: string) =>
+  ALL_PRICELIST_SHARE_TARGETS.find(t => (id === AGENTS_LIST_ID ? t.id === "agents" : id === SUPPLIERS_LIST_ID ? t.id === "suppliers" : false));
 
 const tabToId = (tab: string | null, lists: AnyPriceList[]): string | undefined => {
   if (!tab) return undefined;
@@ -31,6 +38,13 @@ function PricesPageInner({ lists, canEdit }: { lists: AnyPriceList[]; canEdit: b
   useEffect(() => {
     if (fromUrl && fromUrl !== active) setActive(fromUrl);
   }, [fromUrl, active]);
+
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash) return;
+    const t = window.setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    return () => window.clearTimeout(t);
+  }, [active]);
 
   const select = (id: string) => {
     setActive(id);
@@ -63,20 +77,28 @@ function PricesPageInner({ lists, canEdit }: { lists: AnyPriceList[]; canEdit: b
         </section>
       ) : (
         <>
+          {lists.length === 1 && shareTargetForList(current.id) && (
+            <div className="flex justify-start">
+              <PricelistShareButton target={{ name: current.tab ? `מחירון ${current.tab}` : current.title, path: shareTargetForList(current.id)!.path }} />
+            </div>
+          )}
           {lists.length > 1 && (
             <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide" aria-label="בחירת מחירון">
               {lists.map(l => {
                 const c = color(l);
                 const on = l.id === current.id;
+                const share = shareTargetForList(l.id);
                 return (
-                  <button
-                    key={l.id}
-                    onClick={() => select(l.id)}
-                    className={cn("shrink-0 rounded-full px-4 py-2 text-sm font-extrabold transition", on ? "text-white" : "bg-white text-[#334155] ring-1 ring-[#E2E8F0]")}
-                    style={on ? { background: c, boxShadow: `0 4px 14px ${c}66` } : undefined}
-                  >
-                    {l.tab ?? l.title}
-                  </button>
+                  <div key={l.id} className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      onClick={() => select(l.id)}
+                      className={cn("shrink-0 rounded-full px-4 py-2 text-sm font-extrabold transition", on ? "text-white" : "bg-white text-[#334155] ring-1 ring-[#E2E8F0]")}
+                      style={on ? { background: c, boxShadow: `0 4px 14px ${c}66` } : undefined}
+                    >
+                      {l.tab ?? l.title}
+                    </button>
+                    {share && <PricelistShareButton target={{ name: l.tab ? `מחירון ${l.tab}` : share.name, path: share.path }} compact />}
+                  </div>
                 );
               })}
             </nav>

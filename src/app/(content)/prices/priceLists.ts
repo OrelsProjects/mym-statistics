@@ -5,6 +5,7 @@
  */
 import sochnim from "./data/sochnim-2026-11-23.json";
 import suppliers from "./data/suppliers-2026.json";
+import { AGENTS_SHARE_TOKEN, SUPPLIERS_SHARE_TOKEN } from "@/lib/pricelistShareTokens";
 
 export interface PriceItem {
   name: string;
@@ -81,8 +82,8 @@ export type AnyPriceList = PriceList | SimplePriceList;
 export const isSimple = (l: AnyPriceList): l is SimplePriceList => l.kind === "simple";
 
 export const PRICE_LISTS: AnyPriceList[] = [
-  { ...(sochnim as Omit<PriceList, "tab" | "color">), kind: "catalog", tab: "סוכנים", shareToken: "s7zvotctOw7rgf01T_HT_9Z4", color: "#00C2FF" },
-  { ...(suppliers as Omit<SimplePriceList, "tab" | "color" | "kind">), kind: "simple", tab: "ספקים", shareToken: "Sd5lH6c19vGS-z9oEBHV5MxB", color: "#FF2D55" },
+  { ...(sochnim as Omit<PriceList, "tab" | "color">), kind: "catalog", tab: "סוכנים", shareToken: AGENTS_SHARE_TOKEN, color: "#00C2FF" },
+  { ...(suppliers as Omit<SimplePriceList, "tab" | "color" | "kind">), kind: "simple", tab: "ספקים", shareToken: SUPPLIERS_SHARE_TOKEN, color: "#FF2D55" },
 ];
 
 export const findListByToken = (token: string) => PRICE_LISTS.find(l => l.shareToken && l.shareToken === token);

@@ -1,7 +1,7 @@
 import type { PriceItem, PriceList } from "@/app/(content)/prices/priceLists";
 
 export const AGENTS_LIST_ID = "sochnim-2026-11-23";
-export const AGENTS_SHARE_TOKEN = "s7zvotctOw7rgf01T_HT_9Z4";
+export { AGENTS_SHARE_TOKEN } from "@/lib/pricelistShareTokens";
 
 /** Stable id for one price cell: unique product link + column + line. */
 export function agentPriceLineId(item: Pick<PriceItem, "link" | "name">, col: number, line: number): string {

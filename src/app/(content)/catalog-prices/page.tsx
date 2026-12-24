@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Search } from "lucide-react";
+import { PricelistShareButton } from "@/components/pricelists/PricelistShareButton";
+import { ALL_PRICELIST_SHARE_TARGETS } from "@/lib/pricelistShare";
 
 interface Row {
   id: string;
@@ -111,6 +113,18 @@ export default function CatalogPricesPage() {
           </p>
         </div>
         <a href="/agent-codes" className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold text-[#C2410C] ring-1 ring-[#FED7AA]">🔑 קוד סוכן</a>
+      </div>
+      <div className="flex flex-col gap-2 rounded-2xl bg-white p-3 ring-1 ring-[#cbeae8]" data-testid="catalog-pricelist-share">
+        <p className="text-sm font-extrabold text-[#0b4f5e]">שיתוף מחירונים</p>
+        <div className="flex flex-wrap gap-2">
+          {ALL_PRICELIST_SHARE_TARGETS.filter(t => t.id === "consumer" || t.id === "agents").map(t => (
+            <div key={t.id} className="flex items-center gap-1.5 rounded-full bg-[#F8FAFC] py-1 pl-1 pr-3 ring-1 ring-[#cbeae8]">
+              <span className="text-sm font-extrabold text-[#0b4f5e]">{t.name}</span>
+              <PricelistShareButton target={t} compact />
+            </div>
+          ))}
+        </div>
+        <p className="text-xs font-semibold text-[#64748B]">מחירון לקוח נשאר פנימי ואין לו עמוד לשיתוף. מחירון ספקים משותף ממסך המחירונים.</p>
       </div>
       {error === "forbidden" && <p className="rounded-xl bg-[#FEF2F2] p-3 text-sm font-bold text-[#B91C1C]">המסך הזה זמין רק לבעל האתר.</p>}
       {error === "load" && <p className="text-sm font-bold text-[#DC2626]">לא הצלחתי לטעון את המחירונים.</p>}

@@ -8,6 +8,7 @@ import { cn } from "../../lib/utils";
 import Link from "next/link";
 import { useAppSelector } from "../../lib/hooks/redux";
 import { NEW_MESSAGE_EVENT } from "@/app/(content)/messages/newMessageEvent";
+import { PricelistsSharePanel } from "@/components/pricelists/PricelistsSharePanel";
 
 interface NavigationBar {
   ref?: React.RefObject<HTMLDivElement>;
@@ -87,6 +88,10 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
   const [activeItem, setActiveItem] = useState<NavigationBarItem | undefined>(
     items[0],
   );
+  const [pricelistsOpen, setPricelistsOpen] = useState(false);
+  const onMessages = ((pathname || "").replace(/\/+$/, "") || "/") === "/messages";
+  const isPricelistsNav = (item: NavigationBarItem) =>
+    item.label === "מחירונים" || item.href === "/prices" || item.href === "/catalog-prices";
 
   const searchParams = useSearchParams();
   const tab = searchParams?.get("tab");
@@ -116,22 +121,16 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
       </span>
     ) : null;
 
-  const Item = ({ item, id }: { item: NavigationBarItem; id: string }) => (
-    <Link
-      href={item.href}
-      className={cn(
-        "flex shrink-0 items-center justify-center lg:justify-start lg:hover:bg-muted-foreground/20 lg:rounded-lg lg:px-5 lg:py-5 cursor-pointer",
-        {
-          "lg:bg-muted-foreground/20": isItemActive(item) && !quotesAlert(item),
-          "lg:bg-[#7C3AED]/15 lg:hover:bg-[#7C3AED]/20": quotesAlert(item),
-          "lg:mx-4 lg:rounded-full lg:border lg:border-[#cbeae8] lg:!bg-[#e3f5f4] lg:hover:!bg-[#d6efee] lg:py-3": !!item.aqua,
-        },
-      )}
-      data-www={item.aqua ? "1" : undefined}
-      key={item.href}
-      data-onboarding-id={id}
-      data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined}
-    >
+  const Item = ({ item, id }: { item: NavigationBarItem; id: string }) => {
+    const className = cn(
+      "flex shrink-0 items-center justify-center lg:justify-start lg:hover:bg-muted-foreground/20 lg:rounded-lg lg:px-5 lg:py-5 cursor-pointer",
+      {
+        "lg:bg-muted-foreground/20": isItemActive(item) && !quotesAlert(item),
+        "lg:bg-[#7C3AED]/15 lg:hover:bg-[#7C3AED]/20": quotesAlert(item),
+        "lg:mx-4 lg:rounded-full lg:border lg:border-[#cbeae8] lg:!bg-[#e3f5f4] lg:hover:!bg-[#d6efee] lg:py-3": !!item.aqua,
+      },
+    );
+    const inner = (
       <div className="flex flex-col lg:flex-row gap-3 4k:gap-5 justify-center items-center">
         <span className="indicator relative">
           {isItemActive(item) ? (
@@ -154,8 +153,38 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
           {item.label}
         </span>
       </div>
-    </Link>
-  );
+    );
+    const testId = isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined;
+    if (onMessages && isPricelistsNav(item)) {
+      return (
+        <button
+          type="button"
+          className={className}
+          data-www={item.aqua ? "1" : undefined}
+          data-onboarding-id={id}
+          data-testid="prices-nav"
+          aria-label="מחירונים"
+          aria-haspopup="dialog"
+          aria-expanded={pricelistsOpen}
+          onClick={() => setPricelistsOpen(true)}
+        >
+          {inner}
+        </button>
+      );
+    }
+    return (
+      <Link
+        href={item.href}
+        className={className}
+        data-www={item.aqua ? "1" : undefined}
+        key={item.href}
+        data-onboarding-id={id}
+        data-testid={testId}
+      >
+        {inner}
+      </Link>
+    );
+  };
 
   const SideNavigationBar = () => (
     <div
@@ -182,26 +211,14 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
   const MobileItem = ({ item }: { item: NavigationBarItem }) => {
     const active = isItemActive(item);
     const alert = quotesAlert(item);
-    return (
-      <Link
-        href={item.href}
-        className={cn(
-          "flex min-h-[5.5rem] shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl px-0.5 transition-colors",
-          active && !alert && "bg-muted-foreground/15",
-          alert && "bg-[#7C3AED]/15",
-          item.aqua && "mx-1 border border-[#cbeae8] !bg-[#e3f5f4]",
-        )}
-        data-www={item.aqua ? "1" : undefined}
-        data-onboarding-id={`navigation-bar-item-${item.label}-mobile`}
-        data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined}
-        aria-label={
-          isQuotes(item)
-            ? alert
-              ? `בקשות הצעת מחיר, ${unread} חדשות`
-              : "בקשות הצעת מחיר"
-            : undefined
-        }
-      >
+    const className = cn(
+      "flex min-h-[5.5rem] shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl px-0.5 transition-colors",
+      active && !alert && "bg-muted-foreground/15",
+      alert && "bg-[#7C3AED]/15",
+      item.aqua && "mx-1 border border-[#cbeae8] !bg-[#e3f5f4]",
+    );
+    const inner = (
+      <>
         <span className="indicator relative">
           {active ? (
             <item.iconActive className={alert ? PURPLE : undefined} />
@@ -219,6 +236,40 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
         >
           {item.shortLabel ?? item.label}
         </span>
+      </>
+    );
+    const testId = isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined;
+    const aria = isQuotes(item)
+      ? alert
+        ? `בקשות הצעת מחיר, ${unread} חדשות`
+        : "בקשות הצעת מחיר"
+      : undefined;
+    if (onMessages && isPricelistsNav(item)) {
+      return (
+        <button
+          type="button"
+          className={className}
+          data-onboarding-id={`navigation-bar-item-${item.label}-mobile`}
+          data-testid="prices-nav"
+          aria-label="מחירונים"
+          aria-haspopup="dialog"
+          aria-expanded={pricelistsOpen}
+          onClick={() => setPricelistsOpen(true)}
+        >
+          {inner}
+        </button>
+      );
+    }
+    return (
+      <Link
+        href={item.href}
+        className={className}
+        data-www={item.aqua ? "1" : undefined}
+        data-onboarding-id={`navigation-bar-item-${item.label}-mobile`}
+        data-testid={testId}
+        aria-label={aria}
+      >
+        {inner}
       </Link>
     );
   };
@@ -240,27 +291,14 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
   const FooterItem = ({ item }: { item: NavigationBarItem }) => {
     const active = isItemActive(item);
     const alert = quotesAlert(item);
-    return (
-      <Link
-        href={item.href}
-        className={cn(
-          "flex h-14 min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 px-2",
-          active && !alert && "bg-muted-foreground/15",
-          alert && "bg-[#7C3AED]/15",
-          item.aqua && "mx-1 my-1.5 !h-11 rounded-full border border-[#cbeae8] !bg-[#e3f5f4] px-3",
-        )}
-        data-www={item.aqua ? "1" : undefined}
-        data-onboarding-id={`navigation-bar-item-${item.label}-mobile-footer`}
-        data-testid={isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined}
-        aria-label={
-          isQuotes(item)
-            ? alert
-              ? `בקשות הצעת מחיר, ${unread} חדשות`
-              : "בקשות הצעת מחיר"
-            : item.label
-        }
-        title={item.label}
-      >
+    const className = cn(
+      "flex h-14 min-h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 px-2",
+      active && !alert && "bg-muted-foreground/15",
+      alert && "bg-[#7C3AED]/15",
+      item.aqua && "mx-1 my-1.5 !h-11 rounded-full border border-[#cbeae8] !bg-[#e3f5f4] px-3",
+    );
+    const inner = (
+      <>
         <span className="indicator relative">
           {active ? (
             <item.iconActive className={cn("h-6 w-6", alert && PURPLE)} />
@@ -278,6 +316,42 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
         >
           {item.shortLabel ?? item.label}
         </span>
+      </>
+    );
+    const testId = isQuotes(item) ? "quotes-nav" : item.href === "/catalog-prices" || item.href === "/prices" ? "prices-nav" : item.href === "/agent-codes" ? "agent-code-nav" : item.href === "/messages-access" ? "messages-access-nav" : item.href === "/prices?tab=suppliers" ? "suppliers-nav" : undefined;
+    const aria = isQuotes(item)
+      ? alert
+        ? `בקשות הצעת מחיר, ${unread} חדשות`
+        : "בקשות הצעת מחיר"
+      : item.label;
+    if (onMessages && isPricelistsNav(item)) {
+      return (
+        <button
+          type="button"
+          className={className}
+          data-onboarding-id={`navigation-bar-item-${item.label}-mobile-footer`}
+          data-testid="prices-nav"
+          aria-label="מחירונים"
+          aria-haspopup="dialog"
+          aria-expanded={pricelistsOpen}
+          title={item.label}
+          onClick={() => setPricelistsOpen(true)}
+        >
+          {inner}
+        </button>
+      );
+    }
+    return (
+      <Link
+        href={item.href}
+        className={className}
+        data-www={item.aqua ? "1" : undefined}
+        data-onboarding-id={`navigation-bar-item-${item.label}-mobile-footer`}
+        data-testid={testId}
+        aria-label={aria}
+        title={item.label}
+      >
+        {inner}
       </Link>
     );
   };
@@ -319,6 +393,7 @@ const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
       <SideNavigationBar />
       <MobileNavigationBar />
       <MessagesPhoneFooter />
+      {onMessages && <PricelistsSharePanel open={pricelistsOpen} onOpenChange={setPricelistsOpen} owner={owner} />}
     </>
   );
 };
