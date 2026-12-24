@@ -22,6 +22,7 @@ import { homeJsonLd, productJsonLd } from "@/lib/seoJsonLd";
 import { imageAlt } from "@/lib/imageAlt";
 import { buildSitemap } from "@/lib/publicSitemap";
 import { agentsCanonical } from "@/lib/agentsSeo";
+import nextConfigModule from "../../../../next.config.mjs";
 
 const HEBREW = /[\u0590-\u05FF]/;
 const BRAND_OLD = "| הסוכנים";
@@ -195,7 +196,7 @@ describe("Eilat attractions SEO phase 2", () => {
     assert.match(nextConfig, /source: `\/sochnim\/dt\/\$\{id\}`, destination: desertCategory, statusCode: 301/);
     assert.match(nextConfig, /source: `\$\{publicCatalog\}\/dt\/\$\{id\}`, destination: `\$\{publicCatalog\}\/desert-trips`, statusCode: 301/);
     assert.match(nextConfig, /source: `\$\{ipadCatalog\}\/dt\/\$\{id\}`, destination: `\$\{ipadCatalog\}\/desert-trips`, statusCode: 301/);
-    assert.match(nextConfig, /source: `\/deeptours\/item\/\$\{id\}`,\s*destination: desertCategory,\s*statusCode: 301/);
+    assert.match(nextConfig, /source: `\/deeptours\/item\/\$\{id\}`,\s*destination: `\$\{publicCatalog\}\/desert-trips`,\s*statusCode: 301/);
     assert.match(nextConfig, /\.\.\.retiredTomcarLegacyRedirects,\s*\.\.\.retiredFieldOpsLegacyRedirects,\s*\.\.\.missingLegacyRedirects,\s*\.\.\.deeptoursRedirects/);
     const shareBlock = nextConfig.match(/retiredTomcarShareTokens = \[([\s\S]*?)\];/);
     assert.ok(shareBlock);
@@ -211,6 +212,13 @@ describe("Eilat attractions SEO phase 2", () => {
       assert.equal(legacy?.permanent, true, item.dtId);
     }
     assert.match(nextConfig, /destination: `\$\{publicCatalog\}\/desert-trips`,\s*statusCode: 301/);
+    const staticRedirects = (await nextConfigModule.redirects?.()) ?? [];
+    const bySource = new Map(staticRedirects.map(row => [row.source, row]));
+    for (const item of retired) {
+      const row = bySource.get(`/deeptours/item/${item.dtId}`);
+      assert.equal(row?.destination, "/eilat-attractions/desert-trips", item.dtId);
+      assert.equal(row?.statusCode, 301, item.dtId);
+    }
   });
 
   it("retires מבצעי חופשה and מנהלות שטח from public pages, iPad pages, and the sitemap", async () => {

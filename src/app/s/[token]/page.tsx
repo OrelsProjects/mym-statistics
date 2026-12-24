@@ -83,7 +83,7 @@ export default async function SharedProductPage({ params }: { params: { token: s
               <img src="/images/logo-deep-tours.svg" alt="דיפ תיירות מדבר וים" width={209} height={116} decoding="async" className="h-auto w-[min(100%,13.5rem)] object-contain sm:w-[15rem]" />
               <span data-testid="site-title" className="max-w-full text-center text-[clamp(1.2rem,5vw,1.6rem)] font-black leading-tight text-[#0F172A]">אטרקציות באילת</span>
             </div>
-            {f.kind === "info" ? <InfoView i={f.i} /> : <ProductDetail p={f.p} />}
+            {f.kind === "info" ? <InfoView i={f.i} base="/eilat-attractions" /> : <ProductDetail p={f.p} base="/eilat-attractions" />}
           </>
         )}
       </div>

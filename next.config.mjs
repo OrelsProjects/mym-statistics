@@ -51,8 +51,8 @@ const nextConfig = {
     const ipadCatalog = "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4";
     const lodgingHome = "/lodging";
     const retiredLodgingRedirects = retiredLodgingIds.flatMap(id => [
-      { source: `/sochnim/dt/${id}`, destination: lodgingHome, permanent: true },
-      { source: `${publicCatalog}/dt/${id}`, destination: lodgingHome, permanent: true },
+      { source: `/sochnim/dt/${id}`, destination: lodgingHome, statusCode: 301 },
+      { source: `${publicCatalog}/dt/${id}`, destination: lodgingHome, statusCode: 301 },
       { source: `${ipadCatalog}/dt/${id}`, destination: `${ipadCatalog}/accommodation-in-eilat`, permanent: true },
     ]);
     const retiredShareTokens = [
@@ -68,7 +68,7 @@ const nextConfig = {
     const retiredShareRedirects = retiredShareTokens.map(token => ({
       source: `/s/${token}`,
       destination: "/lodging",
-      permanent: true,
+      statusCode: 301,
     }));
     // Eilat Attractions marine cleanup: nitrox, Moshe Rock, Atlantis, and the
     // Eilat dive course were removed from אטרקציות ימיות. Old product and share
@@ -155,7 +155,7 @@ const nextConfig = {
     }));
     const retiredTomcarLegacyRedirects = retiredTomcarIds.map(id => ({
       source: `/deeptours/item/${id}`,
-      destination: desertCategory,
+      destination: `${publicCatalog}/desert-trips`,
       statusCode: 301,
     }));
     // Eilat Attractions cleanup: the empty holiday-offers subcategory and the
