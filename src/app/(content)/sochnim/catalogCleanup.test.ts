@@ -147,4 +147,44 @@ describe("Eilat attractions catalog cleanup", () => {
     assert.match(nextConfigSource, /retiredSpeedboatIds = \["6352"\]/);
     assert.match(nextConfigSource, /retiredObservatoryIds = \["4991"\]/);
   });
+
+  it("301s retired lodging product URLs to /lodging in one hop, leaving iPad lodging hops unchanged", async () => {
+    const lodgingIds = ["7892", "6641", "6639", "6638", "6637", "6614", "6546", "6545"];
+    const staticRedirects = (await nextConfig.redirects?.()) ?? [];
+    const bySource = new Map(staticRedirects.map(row => [row.source, row]));
+    for (const id of lodgingIds) {
+      for (const source of [`/sochnim/dt/${id}`, `/eilat-attractions/dt/${id}`]) {
+        const row = bySource.get(source);
+        assert.ok(row, source);
+        assert.equal(row?.destination, "/lodging", source);
+        assert.equal(row?.statusCode, 301, source);
+        assert.equal(row?.permanent, undefined, source);
+      }
+    }
+    const nextConfigSource = readFileSync("next.config.mjs", "utf8");
+    assert.match(nextConfigSource, /source: `\$\{ipadCatalog\}\/dt\/\$\{id\}`, destination: `\$\{ipadCatalog\}\/accommodation-in-eilat`, permanent: true/);
+  });
+
+  it("rewrites public product trail-guide links onto /eilat-attractions", () => {
+    const pages = readFileSync("src/app/(content)/sochnim/pages.tsx", "utf8");
+    const views = readFileSync("src/app/(content)/sochnim/views.tsx", "utf8");
+    const share = readFileSync("src/app/s/[token]/page.tsx", "utf8");
+    assert.match(pages, /<ProductDetail p=\{product\} base=\{base\} \/>/);
+    assert.match(views, /export function ProductDetail\(\{ p, base \}: \{ p: Product; base\?: string \}\)/);
+    assert.match(views, /<ContentBlocks blocks=\{rewritten\} base=\{base\} \/>/);
+    assert.match(share, /<ProductDetail p=\{f\.p\} base="\/eilat-attractions" \/>/);
+    assert.match(share, /<InfoView i=\{f\.i\} base="\/eilat-attractions" \/>/);
+    const trails = [
+      ["/sochnim/mount-amir-nahal-amir", "/sochnim/info/mount-amir-nahal-amir-trail"],
+      ["/sochnim/mount-shahmon-nahal-yael", "/sochnim/info/mount-shahmon-nahal-yael-trail"],
+      ["/sochnim/nahal-gesheron-loop", "/sochnim/info/nahal-gesheron-loop-trail"],
+      ["/sochnim/shahorat-canyon-loop", "/sochnim/info/shahorat-canyon-loop-trail"],
+    ] as const;
+    for (const [productPath, trailPath] of trails) {
+      const product = getProductByPath(productPath);
+      assert.ok(product, productPath);
+      const hrefs = (product?.seo?.intro ?? []).flatMap(block => (block.links ?? []).map(link => link.href));
+      assert.ok(hrefs.includes(trailPath), `${productPath} -> ${trailPath}`);
+    }
+  });
 });

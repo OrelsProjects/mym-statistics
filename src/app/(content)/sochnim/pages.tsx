@@ -54,7 +54,7 @@ export async function PathView({ path, base }: { path: string; base?: string }) 
   const product = getProductByPath(path);
   if (product) {
     if (removed.has(product.id)) return null;
-    return wrap(<><Crumbs path={path} base={base} /><ProductDetail p={product} /></>);
+    return wrap(<><Crumbs path={path} base={base} /><ProductDetail p={product} base={base} /></>);
   }
   if (path === CONSUMER_PRICES_PATH) {
     const seo = infoSeo("consumer-prices");
