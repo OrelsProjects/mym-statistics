@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: GEAR_CANONICAL,
-    siteName: "אטרקציות באילת 360",
+    siteName: "Deep Siam",
     locale: "he_IL",
     title: { absolute: GEAR_TITLE },
     description: GEAR_OG_DESCRIPTION,
@@ -67,7 +67,7 @@ export default function GearPage() {
               <h2>קטגוריות בחנות ציוד הצלילה</h2>
               <p className="band-lead">בחרו קטגוריה כדי לראות את המוצרים, התמונות והמחירים.</p>
               <div className="gts">
-                {shop.map(g => <GroupTile key={g.slug} group={g} image={groupImage(g)} count={groupProducts(g).length} />)}
+                {shop.map((g, i) => <GroupTile key={g.slug} group={g} image={groupImage(g)} count={groupProducts(g).length} eager={i === 0} />)}
               </div>
             </div>
           </section>

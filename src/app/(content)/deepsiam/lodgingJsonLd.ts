@@ -1,6 +1,6 @@
 import { deepsiamCanonical, SITE_ORIGIN } from "@/lib/agentsSeo";
 import type { JsonLd } from "@/lib/seoJsonLd";
-import { PRIVATE_LODGING_IDS, getCategory, getProductByPath, isIndexableDeepSiamPath, productsOf, type Category, type Product } from "./catalog";
+import { PRIVATE_LODGING_IDS, getCategory, getProductByPath, isIndexableDeepSiamPath, productsOf, type Block, type Category, type Product } from "./catalog";
 import { centralParkByPath } from "./centralPark";
 import {
   AGAS_ADDRESS,
@@ -71,6 +71,35 @@ function unitsOf(c: Category): Product[] {
   return [...direct, ...nested];
 }
 
+/** Visible Q&A only: a "שאלות נפוצות" heading followed by h3/p pairs. */
+export function lodgingFaqs(blocks: Block[] | undefined): { q: string; a: string }[] {
+  if (!blocks?.length) return [];
+  const start = blocks.findIndex(block => block.t === "h" && block.text.trim() === "שאלות נפוצות");
+  if (start < 0) return [];
+  const faqs: { q: string; a: string }[] = [];
+  for (let i = start + 1; i < blocks.length; i++) {
+    const block = blocks[i];
+    if (block.t === "h") break;
+    if (block.t !== "h3") continue;
+    const answer = blocks[i + 1];
+    if (!answer || answer.t !== "p" || !block.text.trim() || !answer.text.trim()) continue;
+    faqs.push({ q: block.text.trim(), a: answer.text.trim() });
+  }
+  return faqs;
+}
+
+function faqNode(faqs: { q: string; a: string }[]): Record<string, unknown> | null {
+  if (!faqs.length) return null;
+  return {
+    "@type": "FAQPage",
+    mainEntity: faqs.map(faq => ({
+      "@type": "Question",
+      name: faq.q,
+      acceptedAnswer: { "@type": "Answer", text: faq.a },
+    })),
+  };
+}
+
 function breadcrumbs(path: string, name: string): Record<string, unknown> {
   return {
     "@type": "BreadcrumbList",
@@ -105,24 +134,28 @@ export function lodgingJsonLd(path: string, prices: Record<string, number> = {})
         url: deepsiamCanonical(product.path),
       };
     }
+    const faq = faqNode(lodgingFaqs(product.content));
     return {
       "@context": "https://schema.org",
-      "@graph": [node, breadcrumbs(product.path, product.seo?.h1 || product.name)],
+      "@graph": faq ? [node, breadcrumbs(product.path, product.seo?.h1 || product.name), faq] : [node, breadcrumbs(product.path, product.seo?.h1 || product.name)],
     };
   }
   const category = getCategory(path);
   if (!category || category.missing) return null;
   const units = unitsOf(category);
+  const faq = faqNode(lodgingFaqs(category.intro));
+  const graph: Record<string, unknown>[] = [
+    {
+      ...lodgingBusiness(path.includes("jacobeilat") ? postalAddress(RAKEFET_ADDRESS.streetAddress) : undefined),
+      url: deepsiamCanonical(path),
+      description: category.seo?.metaDescription,
+      containsPlace: units.map(p => place(p, false)),
+    },
+    breadcrumbs(path, category.seo?.h1 || category.title || "לינה באילת"),
+  ];
+  if (faq) graph.push(faq);
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        ...lodgingBusiness(path.includes("jacobeilat") ? postalAddress(RAKEFET_ADDRESS.streetAddress) : undefined),
-        url: deepsiamCanonical(path),
-        description: category.seo?.metaDescription,
-        containsPlace: units.map(p => place(p, false)),
-      },
-      breadcrumbs(path, category.seo?.h1 || category.title || "לינה באילת"),
-    ],
+    "@graph": graph,
   };
 }

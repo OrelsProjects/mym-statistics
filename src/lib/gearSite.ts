@@ -24,7 +24,7 @@ export const GEAR_CANONICAL = `${SITE_ORIGIN}${GEAR_PATH}`;
 export const GEAR_NAME = "ציוד צלילה";
 export const GEAR_TITLE = "ציוד צלילה באילת | חנות ציוד צלילה, מחירים והשכרת ציוד";
 export const GEAR_DESCRIPTION =
-  "ציוד צלילה באילת בחנות של מועדון דיפ סיאם: מסכות, סנפירים, חליפות, מאזני ציפה, ווסתים, מחשבי צלילה ואביזרים, עם מחיר וזכאי הנחה לכל מוצר, וגם השכרת ציוד צלילה. 054-2444505.";
+  "ציוד צלילה באילת בחנות דיפ סיאם: מסכות, סנפירים, חליפות, מאזנים, ווסתים, מחשבים ואביזרים, עם מחיר וזכאי הנחה, וגם השכרת ציוד. 054-2444505.";
 export const GEAR_OG_DESCRIPTION =
   "חנות ציוד צלילה באילת: מסכות, סנפירים, חליפות, מאזנים, ווסתים ומחשבים של מותגים מובילים, לצד השכרת ציוד צלילה. חוף אלמוג, אילת.";
 
@@ -48,14 +48,14 @@ export const GEAR_GROUPS: GearGroup[] = [
   {
     slug: "masks",
     title: "מסכות צלילה ושנורקלים",
-    blurb: "מסכות צלילה, שנורקלים, סטים לשנירקול, אביזרים למסכות ומשקפי שחייה.",
+    blurb: "מסכות צלילה, שנורקלים, סטים לשנרקול, אביזרים למסכות ומשקפי שחייה.",
     sources: ["/deepsiam/equipment/masks"],
     image: "/deepsiam/img/6039683854b666.webp",
   },
   {
     slug: "fins",
     title: "סנפירים",
-    blurb: "סנפירים לצלילה ולשנירקול, מדגמי פנאי ועד סנפירים לצלילה טכנית.",
+    blurb: "סנפירים לצלילה ולשנרקול, מדגמי פנאי ועד סנפירים לצלילה טכנית.",
     sources: ["/deepsiam/equipment/fins"],
     image: "/deepsiam/img/1c300400b0d4c2.webp",
   },
@@ -370,8 +370,8 @@ export function groupTitle(group: GearGroup): string {
 export function groupDescription(group: GearGroup): string {
   const n = groupProducts(group).length;
   return group.rental
-    ? `השכרת ציוד צלילה באילת במועדון דיפ סיאם: ${group.blurb} ${n} אפשרויות השכרה עם מחיר ומחיר זכאי הנחה. 054-2444505.`
-    : `${group.title} באילת: ${group.blurb} ${n} מוצרים עם מחיר, מחיר זכאי הנחה ותמונה, בחנות ציוד הצלילה של דיפ סיאם. 054-2444505.`;
+    ? `השכרת ציוד צלילה באילת בדיפ סיאם: ${group.blurb} ${n} אפשרויות עם מחיר וזכאי הנחה. 054-2444505.`
+    : `${group.title} באילת: ${group.blurb} ${n} מוצרים עם מחיר וזכאי הנחה בחנות דיפ סיאם. 054-2444505.`;
 }
 
 /** Group page: ItemList of products with their regular price, breadcrumbs. */

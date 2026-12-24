@@ -188,6 +188,20 @@ for (const introPath of ["/deepsiam/promotions", CENTRAL_PARK_CATEGORY]) {
   category.intro = [...(category.intro ?? []), ...centralParkIntro];
 }
 
+/** Catalog crawl still uses the misspelling שנירקול; public copy uses שנרקול. */
+const fixSnorkelSpelling = (text: string) => text.replaceAll("שנירקול", "שנרקול");
+for (const tile of CATALOG.tiles) tile.title = fixSnorkelSpelling(tile.title);
+for (const category of Object.values(CATALOG.categories)) {
+  if (category.title) category.title = fixSnorkelSpelling(category.title);
+  for (const sub of category.subs) sub.title = fixSnorkelSpelling(sub.title);
+  if (category.intro) category.intro = category.intro.map(block => ({ ...block, text: fixSnorkelSpelling(block.text) }));
+}
+for (const product of Object.values(CATALOG.products)) {
+  product.name = fixSnorkelSpelling(product.name);
+  product.short = fixSnorkelSpelling(product.short);
+  product.content = product.content.map(block => ({ ...block, text: fixSnorkelSpelling(block.text) }));
+}
+
 export const ROOT = "/deepsiam";
 export const PRODUCTS = Object.values(CATALOG.products);
 const byPath = new Map(PRODUCTS.map(p => [p.path, p]));

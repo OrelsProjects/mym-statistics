@@ -31,6 +31,7 @@ export function generateMetadata({ params }: { params: { slug: string[] } }): Me
     robots,
     alternates: { canonical },
     openGraph: { ...meta.openGraph, title: { absolute: seo.title }, url: canonical },
+    twitter: { ...meta.twitter, title: { absolute: seo.title } },
   };
 }
 

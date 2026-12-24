@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { ShareButton } from "../prices/priceViews";
 import { galleryAlts, imageAlt } from "@/lib/imageAlt";
+import { imageDims } from "@/lib/imageDims";
 import Gallery from "../sochnim/gallery";
 import { DISCOUNT_LABEL, PRIVATE_LODGING_IDS, ROOT, coverOf, discountPriceOf, fmtDiscountPrice, getCategory, isClosedDivingPath, isDivingIndexPath, listedProductsOf, productsOf, type Block, type Category, type Product } from "./catalog";
 import { isCentralParkId } from "./centralPark";
@@ -71,7 +72,7 @@ export function Crumbs({ path, base, root }: { path: string; base?: string; root
       {list.map((c, i) => (
         <React.Fragment key={c.path}>
           {i > 0 && <ChevronLeft className="h-4 w-4 shrink-0 text-[#8ec4d2]" />}
-          <Link href={!base && c.path === "/deepsiam/promotions" ? "/lodging" : L(c.path, base)} className="ds-crumb">{c.title}</Link>
+          <Link href={L(c.path, base)} className="ds-crumb">{c.title}</Link>
         </React.Fragment>
       ))}
     </nav>
@@ -98,7 +99,7 @@ export function CategoryTile({ path, title, banner, base, alt = "" }: { path: st
       </span>
       <span className="ds-tile-body">
         <span className="ds-tile-plate">
-          {img ? <img src={img} alt={(alt || imageAlt(img, title)).trim()} loading="lazy" /> : <i />}
+          {img ? <img src={img} alt={(alt || imageAlt(img, title)).trim()} width={imageDims(img)?.width} height={imageDims(img)?.height} loading="lazy" /> : <i />}
         </span>
       </span>
     </Link>
@@ -204,7 +205,7 @@ export function ProductCard({ p, base }: { p: Product; base?: string }) {
   return (
     <article className="ds-product">
       <Link href={L(p.path, base)} className="block">
-        {p.thumb ? <img src={p.thumb} alt={imageAlt(p.thumb, p.seo?.h1 || p.name)} loading="lazy" /> : <span className="ds-product-ph" />}
+        {p.thumb ? <img src={p.thumb} alt={imageAlt(p.thumb, p.seo?.h1 || p.name)} width={imageDims(p.thumb)?.width} height={imageDims(p.thumb)?.height} loading="lazy" /> : <span className="ds-product-ph" />}
         <div className="ds-product-body">
           <h3 className="break-words">{p.name}</h3>
           {p.short && <p className="line-clamp-3 break-words">{p.short}</p>}
@@ -345,6 +346,12 @@ export function CategoryView({ c, base }: { c: Category; base?: string }) {
         </div>
       )}
       {c.intro && c.intro.length > 0 && <section className="ds-note"><ContentBlocks blocks={c.intro} base={base} /></section>}
+      {c.path === "/deepsiam/promotions" && !base && (
+        <nav className="ds-lodge-links" aria-label="לינת צוללים">
+          <Link href="/deepsiam/promotions/jacobeilat/divers-lodging-gold" className="ds-lodge-link">לינת צוללים זהב — משעול רקפת 3</Link>
+          <Link href="/deepsiam/promotions/jacobeilat/divers-lodging-savings" className="ds-lodge-link">לינת צוללים חיסכון — משעול רקפת 3</Link>
+        </nav>
+      )}
       {list.length > 0 && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{list.map(p => <ProductCard key={p.id} p={p} base={base} />)}</div>}
       {!subs.length && !list.length && !(c.intro && c.intro.length) && (
         <p className="ds-note text-center text-sm font-semibold text-[#3d7384]">אין כרגע מוצרים בקטגוריה הזו באתר המקורי.</p>

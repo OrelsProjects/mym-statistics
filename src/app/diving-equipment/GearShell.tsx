@@ -90,13 +90,13 @@ export function GearShell({ children, current }: { children: React.ReactNode; cu
   );
 }
 
-export function GearProduct({ card }: { card: GearCard }) {
+export function GearProduct({ card, eager }: { card: GearCard; eager?: boolean }) {
   return (
     <article className="gp" data-testid="gear-product">
       <Link className="gp-link" href={card.detailHref}>
         <span className="gp-photo">
           {card.image ? (
-            <img src={card.image} alt={`${card.name} – ציוד צלילה`} loading="lazy" decoding="async" width={640} height={360} />
+            <img src={card.image} alt={`${card.name} – ציוד צלילה`} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : "auto"} />
           ) : (
             <span className="gp-ph" aria-hidden="true"><MaskIcon /></span>
           )}
@@ -138,11 +138,11 @@ export function GearProduct({ card }: { card: GearCard }) {
   );
 }
 
-export function GroupTile({ group, image, count }: { group: GearGroup; image: string | null; count: number }) {
+export function GroupTile({ group, image, count, eager }: { group: GearGroup; image: string | null; count: number; eager?: boolean }) {
   return (
     <Link className={`gt${group.rental ? " gt-rent" : ""}`} href={groupPath(group)} data-testid="gear-group">
       <span className="gt-photo">
-        {image ? <img src={image} alt={`${group.title} – ציוד צלילה באילת`} loading="lazy" decoding="async" width={480} height={300} /> : <span className="gp-ph" aria-hidden="true"><MaskIcon /></span>}
+        {image ? <img src={image} alt={`${group.title} – ציוד צלילה באילת`} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : "auto"} /> : <span className="gp-ph" aria-hidden="true"><MaskIcon /></span>}
       </span>
       <span className="gt-body">
         <span className="gt-title">{group.title}</span>

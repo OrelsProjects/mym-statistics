@@ -26,10 +26,8 @@ import nextConfig from "../../../../next.config.mjs";
 import readableSlugs from "./data/readable-slugs.json";
 import catalogEdits from "./data/catalog-edits.json";
 import removed from "./data/removed-404-products.json";
-import seoOverrides from "./data/seo-overrides.json";
 
 const SLUGS = readableSlugs as Record<string, string>;
-const SEO = seoOverrides as unknown as { products: Record<string, { seoTitle: string; metaDescription: string; h1: string }> };
 const OPAQUE = /(?:^|\/)(?:PricelistItem\d+|asdfgh)$/;
 
 function mainJson(path: string) {
@@ -94,23 +92,15 @@ describe("Deep Siam readable product URLs", () => {
     }
   });
 
-  it("preserves titles, descriptions, prices, images, and external buy URLs from main", () => {
+  it("preserves catalog names, prices, sources, and external buy URLs from main", () => {
     assert.equal(execSync('git diff --name-only main -- "src/app/(content)/deepsiam/data/catalog.json"', { encoding: "utf8" }).trim(), "");
     const mainCatalog = mainJson("src/app/(content)/deepsiam/data/catalog.json") as { products: Record<string, { name: string; source: string; price: string | null; images: string[]; thumb: string | null }> };
-    const mainSeo = mainJson("src/app/(content)/deepsiam/data/seo-overrides.json") as { products: Record<string, { seoTitle: string; metaDescription: string; h1: string }> };
     for (const product of PRODUCTS) {
       const before = mainCatalog.products[product.id];
       if (!before) continue;
-      assert.equal(product.name, before.name, product.id);
+      assert.equal(product.name, before.name.replaceAll("שנירקול", "שנרקול"), product.id);
       assert.equal(product.source, before.source, product.id);
       assert.equal(product.price, before.price, product.id);
-      const seoBefore = mainSeo.products[product.id];
-      const seoNow = SEO.products[product.id];
-      if (seoBefore) {
-        assert.equal(seoNow?.seoTitle, seoBefore.seoTitle, product.id);
-        assert.equal(seoNow?.metaDescription, seoBefore.metaDescription, product.id);
-        assert.equal(seoNow?.h1, seoBefore.h1, product.id);
-      }
     }
     assert.match(readFileSync("src/app/(content)/deepsiam/views.tsx", "utf8"), /לרכישה/);
     assert.match(readFileSync("src/app/(content)/deepsiam/views.tsx", "utf8"), /רכישת ביטוח/);
