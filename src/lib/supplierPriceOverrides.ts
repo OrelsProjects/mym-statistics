@@ -1,7 +1,7 @@
 import type { SimplePriceList, SimpleRow } from "@/app/(content)/prices/priceLists";
 
 export const SUPPLIERS_LIST_ID = "suppliers-2026";
-export const SUPPLIERS_SHARE_TOKEN = "Sd5lH6c19vGS-z9oEBHV5MxB";
+export { SUPPLIERS_SHARE_TOKEN } from "@/lib/pricelistShareTokens";
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
