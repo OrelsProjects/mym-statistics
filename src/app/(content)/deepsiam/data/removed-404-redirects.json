@@ -1,0 +1,1502 @@
+[
+  {
+    "source": "/deepsiam/equipment/BOOK/PricelistItem1127598352433",
+    "destination": "/deepsiam/equipment/BOOK",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/BOOK/PricelistItem1127598352433",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/BOOK",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/BOOK/PricelistItem1127598352433",
+    "destination": "/c/:token/equipment/BOOK",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/eHkTYOJ6Yiy6kHEOjWMz",
+    "destination": "/deepsiam/equipment/BOOK",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/BOOK/PricelistItem4567791602434",
+    "destination": "/deepsiam/equipment/BOOK",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/BOOK/PricelistItem4567791602434",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/BOOK",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/BOOK/PricelistItem4567791602434",
+    "destination": "/c/:token/equipment/BOOK",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/G8RH0qL9PuLhrwy7wipT",
+    "destination": "/deepsiam/equipment/BOOK",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/GoPlus/PHONE/PricelistItem13979362211676",
+    "destination": "/deepsiam/equipment/GoPlus/PHONE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus/PHONE/PricelistItem13979362211676",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus/PHONE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/GoPlus/PHONE/PricelistItem13979362211676",
+    "destination": "/c/:token/equipment/GoPlus/PHONE",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/gKOoKsonQ8uZckDpTjzX",
+    "destination": "/deepsiam/equipment/GoPlus/PHONE",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/GoPlus/PHONE/PricelistItem4538976721672",
+    "destination": "/deepsiam/equipment/GoPlus/PHONE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus/PHONE/PricelistItem4538976721672",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus/PHONE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/GoPlus/PHONE/PricelistItem4538976721672",
+    "destination": "/c/:token/equipment/GoPlus/PHONE",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/tLPWC1AslWqm6wYqaUnu",
+    "destination": "/deepsiam/equipment/GoPlus/PHONE",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/GoPlus/PricelistItem11405178571856",
+    "destination": "/deepsiam/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus/PricelistItem11405178571856",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/GoPlus/PricelistItem11405178571856",
+    "destination": "/c/:token/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/SO2_gXqO_vth-emlfHmN",
+    "destination": "/deepsiam/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/GoPlus/PricelistItem7962069301820",
+    "destination": "/deepsiam/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus/PricelistItem7962069301820",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/GoPlus/PricelistItem7962069301820",
+    "destination": "/c/:token/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/CbN5dK-usIXwK-76Z0bE",
+    "destination": "/deepsiam/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/GoPlus/PricelistItem9150336551680",
+    "destination": "/deepsiam/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus/PricelistItem9150336551680",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/GoPlus/PricelistItem9150336551680",
+    "destination": "/c/:token/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/ROtYwaCgG1IH5rwI5Mct",
+    "destination": "/deepsiam/equipment/GoPlus",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/KIT/PricelistItem10729418092025",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT/PricelistItem10729418092025",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/KIT/PricelistItem10729418092025",
+    "destination": "/c/:token/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/vMAwDZ7sJMmIM07PKoB4",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/KIT/PricelistItem15600872362039",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT/PricelistItem15600872362039",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/KIT/PricelistItem15600872362039",
+    "destination": "/c/:token/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/3j6AKhwuzzLrRleQe1sO",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/KIT/PricelistItem1571934292018",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT/PricelistItem1571934292018",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/KIT/PricelistItem1571934292018",
+    "destination": "/c/:token/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/fTYFNHKFUoLheLDaz3T9",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/KIT/PricelistItem18988552942029",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT/PricelistItem18988552942029",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/KIT/PricelistItem18988552942029",
+    "destination": "/c/:token/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Z8ZkMIrG2tEtcW8PMKVB",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/KIT/PricelistItem20932060092026",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT/PricelistItem20932060092026",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/KIT/PricelistItem20932060092026",
+    "destination": "/c/:token/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/WnS72QvUSthNDjxHY7ia",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/KIT/PricelistItem21300042752028",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT/PricelistItem21300042752028",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/KIT/PricelistItem21300042752028",
+    "destination": "/c/:token/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/cBWZPOI8rJGgZgtUg-nB",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/KIT/PricelistItem3453333252030",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT/PricelistItem3453333252030",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/KIT/PricelistItem3453333252030",
+    "destination": "/c/:token/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/OF9MIYM36TxgZjdeXvWc",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/KIT/PricelistItem4301376612019",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT/PricelistItem4301376612019",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/KIT/PricelistItem4301376612019",
+    "destination": "/c/:token/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Co5dzV8dELygnXESXFtc",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/KIT/PricelistItem9497561462034",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT/PricelistItem9497561462034",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/KIT/PricelistItem9497561462034",
+    "destination": "/c/:token/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Xhrho8kvH97Hb6aqORLS",
+    "destination": "/deepsiam/equipment/KIT",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/MERCHANDIZE/PricelistItem17962823321793",
+    "destination": "/deepsiam/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/MERCHANDIZE/PricelistItem17962823321793",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/MERCHANDIZE/PricelistItem17962823321793",
+    "destination": "/c/:token/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/N5idBajOXHz4wb2hZDvF",
+    "destination": "/deepsiam/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/MERCHANDIZE/PricelistItem4129157302223",
+    "destination": "/deepsiam/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/MERCHANDIZE/PricelistItem4129157302223",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/MERCHANDIZE/PricelistItem4129157302223",
+    "destination": "/c/:token/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Et5iWCUf7Oq8sAsVarYo",
+    "destination": "/deepsiam/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/MERCHANDIZE/PricelistItem5572773382224",
+    "destination": "/deepsiam/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/MERCHANDIZE/PricelistItem5572773382224",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/MERCHANDIZE/PricelistItem5572773382224",
+    "destination": "/c/:token/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/CmAdX_SsJY_dCLkbmRWR",
+    "destination": "/deepsiam/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/PricelistItem14958187552698",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/PricelistItem14958187552698",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/PricelistItem14958187552698",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/O2e2fvZYinDGtaJxtLUo",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/bcd/PricelistItem16764857741740",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd/PricelistItem16764857741740",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/bcd/PricelistItem16764857741740",
+    "destination": "/c/:token/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/ENU5FHHPM-RPHw_HNP4I",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/bcd/PricelistItem20013880061741",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd/PricelistItem20013880061741",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/bcd/PricelistItem20013880061741",
+    "destination": "/c/:token/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/aC4lc5ZOcxHtgL-pIS6I",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/bcd/PricelistItem431072172097",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd/PricelistItem431072172097",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/bcd/PricelistItem431072172097",
+    "destination": "/c/:token/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/0T5kGJqpOPkPHCpsbJaA",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/bcd/PricelistItem5964489791746",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd/PricelistItem5964489791746",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/bcd/PricelistItem5964489791746",
+    "destination": "/c/:token/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/2zFKN7-ASJgNV534TFA0",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/bcd/cummerbund-pad",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd/cummerbund-pad",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/bcd/cummerbund-pad",
+    "destination": "/c/:token/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/RKa93lBoL-Zz4trBsi82",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/clothing/PricelistItem19219523292512",
+    "destination": "/deepsiam/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/clothing/PricelistItem19219523292512",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/clothing/PricelistItem19219523292512",
+    "destination": "/c/:token/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/w7RsB9whIEzdlxSzk6SP",
+    "destination": "/deepsiam/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/clothing/PricelistItem5298934411686",
+    "destination": "/deepsiam/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/clothing/PricelistItem5298934411686",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/clothing/PricelistItem5298934411686",
+    "destination": "/c/:token/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/U4iGEKRW4mEffr3d18JO",
+    "destination": "/deepsiam/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/clothing/hair-band",
+    "destination": "/deepsiam/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/clothing/hair-band",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/clothing/hair-band",
+    "destination": "/c/:token/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/XAlXkuzyCFQrGJ85PuQM",
+    "destination": "/deepsiam/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/clothing/shearwater-hat",
+    "destination": "/deepsiam/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/clothing/shearwater-hat",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/clothing/shearwater-hat",
+    "destination": "/c/:token/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Vh0fH9wRWALakh5yhP_l",
+    "destination": "/deepsiam/equipment/clothing",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/computers/PricelistItem12857601363190",
+    "destination": "/deepsiam/equipment/computers",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/computers/PricelistItem12857601363190",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/computers",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/computers/PricelistItem12857601363190",
+    "destination": "/c/:token/equipment/computers",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/8s4cLZf1nB-sVY4gIZBG",
+    "destination": "/deepsiam/equipment/computers",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/computers/PricelistItem7071413521650",
+    "destination": "/deepsiam/equipment/computers",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/computers/PricelistItem7071413521650",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/computers",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/computers/PricelistItem7071413521650",
+    "destination": "/c/:token/equipment/computers",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/zxA2CPlmlyzbk_HzbFcB",
+    "destination": "/deepsiam/equipment/computers",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/finder/PricelistItem15654697632281",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/finder/PricelistItem15654697632281",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/finder/PricelistItem15654697632281",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/RghbteJpFGOyZU4YYNaL",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/fins/PricelistItem16646392902917",
+    "destination": "/deepsiam/equipment/fins",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/fins/PricelistItem16646392902917",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/fins",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/fins/PricelistItem16646392902917",
+    "destination": "/c/:token/equipment/fins",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/-t68ONTvHpvDaPwS_qpu",
+    "destination": "/deepsiam/equipment/fins",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/fins/PricelistItem2492696702472",
+    "destination": "/deepsiam/equipment/fins",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/fins/PricelistItem2492696702472",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/fins",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/fins/PricelistItem2492696702472",
+    "destination": "/c/:token/equipment/fins",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Zp5D44jJMZluLKVyKVKR",
+    "destination": "/deepsiam/equipment/fins",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem10690073231687",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem10690073231687",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem10690073231687",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/WzcEXQ1-WO9GEBOcML5b",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem11403986872872",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem11403986872872",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem11403986872872",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/y4JUuByUrJq9xUm4Wp67",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem15594595831642",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem15594595831642",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem15594595831642",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Fo3Ta0wf2UaLrIRj381v",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem20452859502597",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem20452859502597",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem20452859502597",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/zapoqpvLrlddCKMHW7RH",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem20737646492064",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem20737646492064",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem20737646492064",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/c0M2UbFvNeMUMyJNPRiP",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem6964933241823",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem6964933241823",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem6964933241823",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/vKqThjUzRdkmBrN2tKgY",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem7300393411841",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem7300393411841",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem7300393411841",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/EVDO4eInx1yr-CXAY5W_",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem7875411322068",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem7875411322068",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem7875411322068",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/FSmhky5cJUj8ebLjVmJ3",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem793773012096",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem793773012096",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem793773012096",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/lWAfWOBjfmJEkbpi53Gn",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem8872354331822",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem8872354331822",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem8872354331822",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/wcKFclCJxBw5xbvLW0OS",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/accessories/HARDWARE/PricelistItem9670129802256",
+    "destination": "/deepsiam/equipment/instruments/accessories/HARDWARE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/accessories/HARDWARE/PricelistItem9670129802256",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/accessories/HARDWARE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/accessories/HARDWARE/PricelistItem9670129802256",
+    "destination": "/c/:token/equipment/instruments/accessories/HARDWARE",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/bttswKkzMqhGOkgGzn6c",
+    "destination": "/deepsiam/equipment/instruments/accessories/HARDWARE",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/accessories/HARDWARE/PricelistItem9868963272312",
+    "destination": "/deepsiam/equipment/instruments/accessories/HARDWARE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/accessories/HARDWARE/PricelistItem9868963272312",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/accessories/HARDWARE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/accessories/HARDWARE/PricelistItem9868963272312",
+    "destination": "/c/:token/equipment/instruments/accessories/HARDWARE",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/a5l0XTPlKpjpXJakHB0T",
+    "destination": "/deepsiam/equipment/instruments/accessories/HARDWARE",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/accessories/PricelistItem11989490142373",
+    "destination": "/deepsiam/equipment/instruments/accessories",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/accessories/PricelistItem11989490142373",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/accessories",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/accessories/PricelistItem11989490142373",
+    "destination": "/c/:token/equipment/instruments/accessories",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/P4pRiRomXQeRhZDAtWCj",
+    "destination": "/deepsiam/equipment/instruments/accessories",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/flashlights/PricelistItem9772717221755",
+    "destination": "/deepsiam/equipment/instruments/flashlights",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/flashlights/PricelistItem9772717221755",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/flashlights",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/flashlights/PricelistItem9772717221755",
+    "destination": "/c/:token/equipment/instruments/flashlights",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/vC59ZMHtKBVQZ3JVNjEi",
+    "destination": "/deepsiam/equipment/instruments/flashlights",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/medium-pressure-gauge",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/medium-pressure-gauge",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/medium-pressure-gauge",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/3hMfD7LXViFxc3XtRhEt",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/pocket-weights-12lb",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/pocket-weights-12lb",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/pocket-weights-12lb",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/1HNfwdAeQoYHjYHfk425",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/sealed-bag-for-keys",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/sealed-bag-for-keys",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/sealed-bag-for-keys",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/imQDYsJA6vHHslnypNL6",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/swim-gloves",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/swim-gloves",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/swim-gloves",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/wxaplQ0BEd_VLLZ-wBYj",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/zeagle-trim-pockets",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/zeagle-trim-pockets",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/zeagle-trim-pockets",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/OmYKWkM0wv8VFhnftBVy",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/PricelistItem11782473292145",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/PricelistItem11782473292145",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/PricelistItem11782473292145",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/p-ZXzVI99PRIeZpVFc0P",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/PricelistItem11954697662144",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/PricelistItem11954697662144",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/PricelistItem11954697662144",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/WsWxBOPF_RBP01ou-fde",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/PricelistItem12809872882139",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/PricelistItem12809872882139",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/PricelistItem12809872882139",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/GeY9r-32WZUHK-ZXVjZ3",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/PricelistItem18011578522141",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/PricelistItem18011578522141",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/PricelistItem18011578522141",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/WVOHa1yti2hQjemV4smC",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/PricelistItem19669954502155",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/PricelistItem19669954502155",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/PricelistItem19669954502155",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/dhfUiW3CPDVf_w-oPgXt",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/PricelistItem20201540182140",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/PricelistItem20201540182140",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/PricelistItem20201540182140",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/iGpV1QZtaAUoyBJXn6bs",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/PricelistItem2799724612154",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/PricelistItem2799724612154",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/PricelistItem2799724612154",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/fWuMdQvVnsNkVRN2qvML",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/PricelistItem6643963642142",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/PricelistItem6643963642142",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/PricelistItem6643963642142",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/LSez-ceeCtTe-j8aTKOZ",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/PricelistItem6964836712143",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/PricelistItem6964836712143",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/PricelistItem6964836712143",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/zxFE2uNOHUrz-g95JPlz",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/weights/PricelistItem7303265991704",
+    "destination": "/deepsiam/equipment/weights",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/weights/PricelistItem7303265991704",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/weights",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/weights/PricelistItem7303265991704",
+    "destination": "/c/:token/equipment/weights",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Zm3XSr5x9n_GfXkhWMYJ",
+    "destination": "/deepsiam/equipment/weights",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/weights/PricelistItem9917735701734",
+    "destination": "/deepsiam/equipment/weights",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/weights/PricelistItem9917735701734",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/weights",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/weights/PricelistItem9917735701734",
+    "destination": "/c/:token/equipment/weights",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/-7TDRdghDe2sJEpFEmGI",
+    "destination": "/deepsiam/equipment/weights",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/MERCHANDIZE/deep-siam-shirt",
+    "destination": "/deepsiam/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/MERCHANDIZE/deep-siam-shirt",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/MERCHANDIZE/deep-siam-shirt",
+    "destination": "/c/:token/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/mNu2Y0xI0ZeqnL3y0G44",
+    "destination": "/deepsiam/equipment/MERCHANDIZE",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/bags/molokini-regulator-bag",
+    "destination": "/deepsiam/equipment/bags",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bags/molokini-regulator-bag",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bags",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/bags/molokini-regulator-bag",
+    "destination": "/c/:token/equipment/bags",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Jwpz52ZLkoX8Rjp5wQHT",
+    "destination": "/deepsiam/equipment/bags",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/bcd/PricelistItem17777702162293",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd/PricelistItem17777702162293",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/bcd/PricelistItem17777702162293",
+    "destination": "/c/:token/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/PZAYINc-qTBAysptT4sq",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/bcd/PricelistItem9605610312294",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd/PricelistItem9605610312294",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/bcd/PricelistItem9605610312294",
+    "destination": "/c/:token/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/-zQHcGceMPq9_HBJ2Vuy",
+    "destination": "/deepsiam/equipment/bcd",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/PricelistItem15998150761824",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/PricelistItem15998150761824",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/PricelistItem15998150761824",
+    "destination": "/c/:token/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/Bg5Zn7d6AhSorItC2OgV",
+    "destination": "/deepsiam/equipment/instruments",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/accessories/c",
+    "destination": "/deepsiam/equipment/instruments/accessories",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/accessories/c",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/accessories",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/accessories/c",
+    "destination": "/c/:token/equipment/instruments/accessories",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/R2VduL0vgEerEo-7hir2",
+    "destination": "/deepsiam/equipment/instruments/accessories",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/instruments/notebooks/underwater-notebook-refill",
+    "destination": "/deepsiam/equipment/instruments/notebooks",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/notebooks/underwater-notebook-refill",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/instruments/notebooks",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/instruments/notebooks/underwater-notebook-refill",
+    "destination": "/c/:token/equipment/instruments/notebooks",
+    "statusCode": 301
+  },
+  {
+    "source": "/s/bqHoavfhyjZ2EaXBXURj",
+    "destination": "/deepsiam/equipment/instruments/notebooks",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/softdrinks/:path*",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/softdrinks/:path*",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/softdrinks/:path*",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/finder",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/deepsiam/equipment/finder/:path*",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/finder",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment/finder/:path*",
+    "destination": "/c/Fw0rQxPXCGyD0LJofRKE1a_f/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/finder",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/:token/equipment/finder/:path*",
+    "destination": "/c/:token/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/imbUxu0yXH5LAauqpuL8",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/imbUxu0yXH5LAauqpuL8/:path*",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/SDGZd7UZNVM5MZIFApD9",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  },
+  {
+    "source": "/c/SDGZd7UZNVM5MZIFApD9/:path*",
+    "destination": "/deepsiam/equipment",
+    "statusCode": 301
+  }
+]
