@@ -62,7 +62,7 @@ export function Crumbs({ path, base }: { path: string; base?: string }) {
   );
 }
 
-export function CategoryTile({ path, title, banner, base, variant = "plain" }: { path: string; title: string; banner?: string | null; text?: string; base?: string; variant?: "plain" | "sand" }) {
+export function CategoryTile({ path, title, banner, base, variant = "plain", eager = false }: { path: string; title: string; banner?: string | null; text?: string; base?: string; variant?: "plain" | "sand"; eager?: boolean }) {
   const c = getCategory(path);
   const img = banner ?? promotedOf(path)?.image ?? (c ? coverOf(c) : null);
   if (variant === "sand") {
@@ -83,7 +83,7 @@ export function CategoryTile({ path, title, banner, base, variant = "plain" }: {
         <span className="cat-banner-body">
           <span className="cat-banner-plate">
             {img ? (
-              <img src={img} alt={imageAlt(img, title)} width={imageDims(img)?.width} height={imageDims(img)?.height} loading="lazy" decoding="async" />
+              <img src={img} alt={imageAlt(img, title)} width={imageDims(img)?.width} height={imageDims(img)?.height} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : "auto"} />
             ) : (
               <i />
             )}
@@ -108,19 +108,19 @@ export function CategoryTile({ path, title, banner, base, variant = "plain" }: {
       </span>
       <span className="cat-banner-body">
         <span className="cat-banner-plate">
-          {img ? <img src={img} alt={imageAlt(img, title)} width={imageDims(img)?.width} height={imageDims(img)?.height} loading="lazy" decoding="async" /> : <i />}
+          {img ? <img src={img} alt={imageAlt(img, title)} width={imageDims(img)?.width} height={imageDims(img)?.height} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : "auto"} /> : <i />}
         </span>
       </span>
     </Link>
   );
 }
 
-export function ProductCard({ p, base }: { p: Product; base?: string }) {
+export function ProductCard({ p, base, eager = false }: { p: Product; base?: string; eager?: boolean }) {
   return (
     <article className="ea-product">
       <Link href={L(p.path, base)} className="block">
         {p.thumb ? (
-          <img src={p.thumb} alt={imageAlt(p.thumb, p.name)} width={imageDims(p.thumb)?.width} height={imageDims(p.thumb)?.height} loading="lazy" decoding="async" />
+          <img src={p.thumb} alt={imageAlt(p.thumb, p.name)} width={imageDims(p.thumb)?.width} height={imageDims(p.thumb)?.height} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : "auto"} />
         ) : (
           <span className="ea-product-ph" />
         )}
@@ -283,11 +283,11 @@ export function ProductDetail({ p, base }: { p: Product; base?: string }) {
   );
 }
 
-function InfoLink({ i, base }: { i: InfoPage; base?: string }) {
+function InfoLink({ i, base, eager = false }: { i: InfoPage; base?: string; eager?: boolean }) {
   return (
     <div className="ea-hit">
       <Link href={L(i.path, base)} className="flex min-w-0 flex-1 items-center gap-3">
-        {i.images[0] ? <img src={i.images[0]} alt={imageAlt(i.images[0], i.title)} width={imageDims(i.images[0])?.width ?? 56} height={imageDims(i.images[0])?.height ?? 56} loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#fff1e4]" />}
+        {i.images[0] ? <img src={i.images[0]} alt={imageAlt(i.images[0], i.title)} width={imageDims(i.images[0])?.width ?? 56} height={imageDims(i.images[0])?.height ?? 56} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : "auto"} className="h-14 w-14 shrink-0 rounded-xl object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-xl bg-[#fff1e4]" />}
         <span className="min-w-0 flex-1 break-words text-sm font-extrabold text-[#7c2d12]">{i.title}</span>
         <ChevronLeft className="h-4 w-4 shrink-0 text-[#e2b48a]" />
       </Link>
@@ -327,17 +327,17 @@ export function InfoView({ i, base }: { i: InfoPage; base?: string }) {
   );
 }
 
-function InfoLists({ c, base }: { c: Category; base?: string }) {
+function InfoLists({ c, base, eagerFirst = false }: { c: Category; base?: string; eagerFirst?: boolean }) {
   const info = (c.info ?? []).map(id => INFO_BY_ID[id]).filter(Boolean);
   const pages = (c.pages ?? []).map(id => INFO_BY_ID[id]).filter(Boolean);
   if (!info.length && !pages.length) return null;
   return (
     <div className="flex flex-col gap-4">
-      {info.length > 0 && <div className="flex flex-col gap-2">{info.map(i => <InfoLink key={i.id} i={i} base={base} />)}</div>}
+      {info.length > 0 && <div className="flex flex-col gap-2">{info.map((i, n) => <InfoLink key={i.id} i={i} base={base} eager={eagerFirst && n === 0} />)}</div>}
       {pages.length > 0 && (
         <div className="flex flex-col gap-2">
           <h2 className="px-1 pt-1 text-lg font-black text-[#7c2d12]">עוד מידע על אילת</h2>
-          {pages.map(i => <InfoLink key={i.id} i={i} base={base} />)}
+          {pages.map((i, n) => <InfoLink key={i.id} i={i} base={base} eager={eagerFirst && info.length === 0 && n === 0} />)}
         </div>
       )}
     </div>
@@ -350,7 +350,7 @@ export function CategoryView({ c, base, removed }: { c: Category; base?: string;
     <div className="flex flex-col gap-4">
       {subs.length > 0 && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {subs.map(s => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.banner} base={base} />)}
+          {subs.map((s, i) => <CategoryTile key={s.path} path={s.path} title={s.title} banner={s.banner} base={base} eager={i === 0} />)}
         </div>
       )}
       {c.seo?.intro?.length ? (
@@ -358,8 +358,8 @@ export function CategoryView({ c, base, removed }: { c: Category; base?: string;
       ) : c.intro && c.intro.length > 0 ? (
         <section className="ea-note"><ContentBlocks blocks={c.intro} base={base} /></section>
       ) : null}
-      <ProductsGrid c={c} base={base} removed={removed} />
-      <InfoLists c={c} base={base} />
+      <ProductsGrid c={c} base={base} removed={removed} eagerFirst={!subs.length} />
+      <InfoLists c={c} base={base} eagerFirst={!subs.length && productsOf(c).filter(p => !removed?.has(p.id)).length === 0} />
       {!subs.length && !c.products.length && !c.iframe && !(c.intro && c.intro.length) && !(c.info ?? []).length && (
         <p className="ea-note text-center text-sm font-semibold text-[#9a3412]">אין כרגע מוצרים בקטגוריה הזו באתר המקורי.</p>
       )}
@@ -367,8 +367,8 @@ export function CategoryView({ c, base, removed }: { c: Category; base?: string;
   );
 }
 
-function ProductsGrid({ c, base, removed }: { c: Category; base?: string; removed?: Set<string> }) {
+function ProductsGrid({ c, base, removed, eagerFirst = false }: { c: Category; base?: string; removed?: Set<string>; eagerFirst?: boolean }) {
   const list = productsOf(c).filter(p => !removed?.has(p.id));
   if (!list.length) return null;
-  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{list.map(p => <ProductCard key={p.id} p={p} base={base} />)}</div>;
+  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{list.map((p, i) => <ProductCard key={p.id} p={p} base={base} eager={eagerFirst && i === 0} />)}</div>;
 }

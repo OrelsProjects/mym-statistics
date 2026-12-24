@@ -40,6 +40,7 @@ function unitAddress(p: Product) {
   if (centralParkByPath(p.path)) return postalAddress(CENTRAL_PARK_POSTAL.streetAddress, CENTRAL_PARK_POSTAL.postalCode);
   if (p.id === "3009") return postalAddress(AGAS_ADDRESS.streetAddress);
   if (p.path.includes("/lina-pratit/")) return postalAddress(RAKEFET_ADDRESS.streetAddress);
+  if (p.id === "10ca02d1" || p.id === "493799e2") return postalAddress(RAKEFET_ADDRESS.streetAddress);
   return postalAddress(CLUB_ADDRESS.streetAddress);
 }
 
@@ -55,7 +56,11 @@ function place(p: Product, nestBusiness: boolean): Record<string, unknown> {
   if (n) node.occupancy = { "@type": "QuantitativeValue", maxValue: n, unitText: "אורחים" };
   const img = p.images[0] || p.thumb;
   if (img) node.image = abs(img);
-  if (nestBusiness) node.containedInPlace = BUSINESS;
+  if (nestBusiness) {
+    node.containedInPlace = p.id === "10ca02d1" || p.id === "493799e2"
+      ? { ...BUSINESS, address: postalAddress(RAKEFET_ADDRESS.streetAddress) }
+      : BUSINESS;
+  }
   return node;
 }
 
@@ -115,6 +120,7 @@ export function lodgingJsonLd(path: string, prices: Record<string, number> = {})
     "@graph": [
       {
         ...BUSINESS,
+        address: path.includes("jacobeilat") ? postalAddress(RAKEFET_ADDRESS.streetAddress) : BUSINESS.address,
         url: deepsiamCanonical(path),
         description: category.seo?.metaDescription,
         containsPlace: units.map(p => place(p, false)),

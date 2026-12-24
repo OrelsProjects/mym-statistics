@@ -26,9 +26,9 @@ const GEAR_ADDED = new Date("2026-12-16T12:00:00.000Z");
 /** Public diving pages under /deepsiam opened to Google. */
 const DIVING_OPENED = new Date("2026-12-16T12:00:00.000Z");
 /** Eilat lodging SEO copy, apartment pages, addresses and sitemap entries. */
-const LODGING_SEO = new Date("2026-12-23T12:00:00.000Z");
+const LODGING_SEO = new Date("2026-12-24T12:00:00.000Z");
 /** Attractions copy, titles, alts and consumer-price wording refreshed. */
-const ATTRACTIONS_COPY = new Date("2026-12-23T15:00:00.000Z");
+const ATTRACTIONS_COPY = new Date("2026-12-24T12:00:00.000Z");
 
 function abs(src: string): string {
   return src.startsWith("http") ? src : `${SITE_ORIGIN}${src.startsWith("/") ? src : `/${src}`}`;

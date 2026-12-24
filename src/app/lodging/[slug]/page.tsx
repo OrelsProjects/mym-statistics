@@ -20,7 +20,7 @@ const rubik = Rubik({
   variable: "--font-rubik",
 });
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return LODGING_APARTMENT_SLUGS.map(slug => ({ slug }));
@@ -28,9 +28,10 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const unit = lodgingApartmentBySlug(params.slug);
-  if (!unit) return { robots: { index: false, follow: false } };
+  if (!unit) notFound();
   const canonical = `${SITE_ORIGIN}${unit.path}`;
   return {
+    applicationName: "לינה באילת",
     title: { absolute: unit.title },
     description: unit.meta,
     robots: { index: true, follow: true },
@@ -38,6 +39,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     openGraph: {
       type: "website",
       url: canonical,
+      siteName: "לינה באילת",
       locale: "he_IL",
       title: { absolute: unit.title },
       description: unit.meta,
