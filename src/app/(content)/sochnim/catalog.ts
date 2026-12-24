@@ -9,6 +9,7 @@ import infoShareTokensRaw from "./data/infoShareTokens.json";
 import seoOverridesRaw from "./data/seo-overrides.json";
 import pricelistSlugs from "./data/pricelist-slugs.json";
 import cleanSlugsRaw from "./data/clean-slugs.json";
+import { RETIRED_CATALOG_ITEM_IDS, RETIRED_CATALOG_ITEM_ID_SET, SNORKEL_GEAR_SET_ID, SNORKEL_GEAR_SET_PRICE } from "@/lib/retiredCatalogItems";
 
 export type InlineLink = { text: string; href: string };
 export type Block = { t: "h" | "h3" | "p" | "li" | "a"; text: string; href?: string; links?: InlineLink[] };
@@ -102,6 +103,13 @@ export const CATALOG: Catalog = {
     ...MERGED.products,
   },
 };
+for (const id of RETIRED_CATALOG_ITEM_IDS) delete CATALOG.products[id];
+for (const category of Object.values(CATALOG.categories)) {
+  category.products = category.products.filter(id => !RETIRED_CATALOG_ITEM_ID_SET.has(id));
+}
+if (CATALOG.products[SNORKEL_GEAR_SET_ID]) {
+  CATALOG.products[SNORKEL_GEAR_SET_ID].price = SNORKEL_GEAR_SET_PRICE;
+}
 /** PricelistItem paths become descriptive slugs here (not in catalog.json), so a recrawl keeps the old path and the 301 still matches. */
 const PRICELIST_SLUGS = pricelistSlugs as Record<string, string>;
 for (const p of Object.values(CATALOG.products)) {

@@ -130,4 +130,22 @@ describe("Eilat attractions SEO copy", () => {
     assert.equal(blob.includes("מבצעי חופשה"), false);
     assert.equal(blob.includes("מנהלות שטח"), false);
   });
+
+  it("lists snorkel-gear-set at 45 and omits the retired speedboat and observatory products", () => {
+    assert.equal(products.dt6541.price, "₪45.00");
+    assert.equal(JSON.stringify(products.dt6541).includes("50 ש"), false);
+    assert.match(seo.products.dt6541.seoTitle, /45/);
+    assert.equal(seo.products.dt6541.seoTitle.includes("50"), false);
+    assert.equal("dt6352" in products, false);
+    assert.equal("dt4991" in products, false);
+    assert.equal("dt6352" in seo.products, false);
+    assert.equal("dt4991" in seo.products, false);
+    const marineIds = [
+      ...(catalog.categories["/sochnim/marine-activity"].products ?? []),
+      ...(merged.adds["/sochnim/marine-activity"] ?? []),
+    ];
+    assert.equal(marineIds.includes("dt6352"), false);
+    assert.equal(marineIds.includes("dt4991"), false);
+    assert.equal(marineIds.includes("dt6541"), true);
+  });
 });

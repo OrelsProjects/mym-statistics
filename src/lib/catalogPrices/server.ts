@@ -2,6 +2,7 @@ import "server-only";
 import prisma from "@/app/api/_db/db";
 import { PRODUCTS } from "@/app/(content)/sochnim/catalog";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
+import { isRetiredCatalogItem, SNORKEL_GEAR_SET_CONSUMER, SNORKEL_GEAR_SET_ID } from "@/lib/retiredCatalogItems";
 
 /**
  * Itzik's price lists for the agents' catalog (table item_prices). SERVER ONLY.
@@ -35,8 +36,12 @@ export async function consumerPrices(): Promise<Record<string, number>> {
     const map: Record<string, number> = {};
     const removed = await removedItemIds();
     rows.forEach(r => {
+      if (isRetiredCatalogItem(r.itemId)) return;
       if (r.consumer != null && ORIGINAL.has(r.itemId) && !removed.has(r.itemId)) map[r.itemId] = r.consumer;
     });
+    if (ORIGINAL.has(SNORKEL_GEAR_SET_ID) && !removed.has(SNORKEL_GEAR_SET_ID)) {
+      map[SNORKEL_GEAR_SET_ID] = SNORKEL_GEAR_SET_CONSUMER;
+    }
     cache = { at: Date.now(), map };
     return map;
   } catch {
@@ -51,6 +56,8 @@ export async function applyConsumerPrices() {
     const c = map[p.id];
     p.price = c != null ? fmtPrice(c) : ORIGINAL.get(p.id) ?? null;
   });
+  const snorkel = PRODUCTS.find(p => p.id === SNORKEL_GEAR_SET_ID);
+  if (snorkel) snorkel.price = fmtPrice(SNORKEL_GEAR_SET_CONSUMER);
 }
 
 /** Prices of one list for the given items, falling back per item to list 1 (the caller's items already carry list 1 / catalog). */
@@ -59,6 +66,7 @@ export async function listPrices(list: ListNo, ids: string[]): Promise<Record<st
   const rows = await prisma.itemPrice.findMany({ where: { itemId: { in: ids } }, select: { itemId: true, client: true, agent: true } });
   const out: Record<string, number> = {};
   rows.forEach(r => {
+    if (isRetiredCatalogItem(r.itemId)) return;
     const v = list === 2 ? r.client : r.agent;
     if (v != null) out[r.itemId] = v;
   });
@@ -75,9 +83,13 @@ export async function agentViewPrices(): Promise<Record<string, { consumer: numb
   const out: Record<string, { consumer: number | null; agent: number | null }> = {};
   const removed = await removedItemIds();
   rows.forEach(r => {
-    if (!ORIGINAL.has(r.itemId) || removed.has(r.itemId)) return;
+    if (isRetiredCatalogItem(r.itemId) || !ORIGINAL.has(r.itemId) || removed.has(r.itemId)) return;
     out[r.itemId] = { consumer: r.consumer, agent: r.agent };
   });
+  if (ORIGINAL.has(SNORKEL_GEAR_SET_ID) && !removed.has(SNORKEL_GEAR_SET_ID)) {
+    const current = out[SNORKEL_GEAR_SET_ID] ?? { consumer: null, agent: null };
+    out[SNORKEL_GEAR_SET_ID] = { ...current, consumer: SNORKEL_GEAR_SET_CONSUMER };
+  }
   return out;
 }
 

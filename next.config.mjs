@@ -92,6 +92,49 @@ const nextConfig = {
       destination: `${publicCatalog}/marine-activity`,
       statusCode: 301,
     }));
+    // Speedboat cruise (6352) retired: every legacy URL lands on marine-activity in one hop.
+    const retiredSpeedboatIds = ["6352"];
+    const retiredSpeedboatSlugs = ["speedboat-cruise-eilat"];
+    const marinePublic = `${publicCatalog}/marine-activity`;
+    const retiredSpeedboatRedirects = [
+      ...retiredSpeedboatIds.flatMap(id => [
+        { source: `/sochnim/dt/${id}`, destination: marinePublic, statusCode: 301 },
+        { source: `${publicCatalog}/dt/${id}`, destination: marinePublic, statusCode: 301 },
+        { source: `${ipadCatalog}/dt/${id}`, destination: marinePublic, statusCode: 301 },
+        { source: `/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/${id}`, destination: marinePublic, statusCode: 301 },
+        { source: `/deeptours/item/${id}`, destination: marinePublic, statusCode: 301 },
+      ]),
+      ...retiredSpeedboatSlugs.flatMap(slug => [
+        { source: `/sochnim/${slug}`, destination: marinePublic, statusCode: 301 },
+        { source: `${publicCatalog}/${slug}`, destination: marinePublic, statusCode: 301 },
+        { source: `${ipadCatalog}/${slug}`, destination: marinePublic, statusCode: 301 },
+        { source: `/c/uiMqxpklD6CyuyT6Hw6FAi_4/${slug}`, destination: marinePublic, statusCode: 301 },
+      ]),
+    ];
+    const retiredSpeedboatShareRedirects = [
+      { source: "/s/N3plxNPpjz5EIUBXMOZG", destination: marinePublic, statusCode: 301 },
+    ];
+    // Underwater observatory (4991) retired: every legacy URL lands on the attractions home in one hop.
+    const retiredObservatoryIds = ["4991"];
+    const retiredObservatorySlugs = ["underwater-observatory-eilat"];
+    const retiredObservatoryRedirects = [
+      ...retiredObservatoryIds.flatMap(id => [
+        { source: `/sochnim/dt/${id}`, destination: publicCatalog, statusCode: 301 },
+        { source: `${publicCatalog}/dt/${id}`, destination: publicCatalog, statusCode: 301 },
+        { source: `${ipadCatalog}/dt/${id}`, destination: publicCatalog, statusCode: 301 },
+        { source: `/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/${id}`, destination: publicCatalog, statusCode: 301 },
+        { source: `/deeptours/item/${id}`, destination: publicCatalog, statusCode: 301 },
+      ]),
+      ...retiredObservatorySlugs.flatMap(slug => [
+        { source: `/sochnim/${slug}`, destination: publicCatalog, statusCode: 301 },
+        { source: `${publicCatalog}/${slug}`, destination: publicCatalog, statusCode: 301 },
+        { source: `${ipadCatalog}/${slug}`, destination: publicCatalog, statusCode: 301 },
+        { source: `/c/uiMqxpklD6CyuyT6Hw6FAi_4/${slug}`, destination: publicCatalog, statusCode: 301 },
+      ]),
+    ];
+    const retiredObservatoryShareRedirects = [
+      { source: "/s/pVP5pmqins3vuAoEYa9O", destination: publicCatalog, statusCode: 301 },
+    ];
     // Eilat Attractions desert cleanup: the two Tomcar trips were removed from
     // אטרקציות מדבר. Old product and share URLs land on the desert-trips category.
     const retiredTomcarIds = ["6346", "6345"];
@@ -262,6 +305,10 @@ const nextConfig = {
       ...retiredShareRedirects,
       ...retiredMarineRedirects,
       ...retiredMarineShareRedirects,
+      ...retiredSpeedboatRedirects,
+      ...retiredSpeedboatShareRedirects,
+      ...retiredObservatoryRedirects,
+      ...retiredObservatoryShareRedirects,
       ...retiredTomcarRedirects,
       ...retiredTomcarShareRedirects,
       ...retiredFieldOpsCatRedirects,

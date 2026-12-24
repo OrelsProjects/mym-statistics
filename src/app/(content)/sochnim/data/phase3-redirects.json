@@ -2416,27 +2416,27 @@
  },
  {
   "source": "/sochnim/dt/6352",
-  "destination": "/sochnim/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6352",
-  "destination": "/eilat-attractions/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
   "statusCode": 301
  },
  {
   "source": "/eilat-attractions/dt/6352",
-  "destination": "/eilat-attractions/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
   "statusCode": 301
  },
  {
   "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/6352",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/speedboat-cruise-eilat",
-  "destination": "/eilat-attractions/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
   "statusCode": 301
  },
  {
@@ -3366,27 +3366,27 @@
  },
  {
   "source": "/sochnim/dt/4991",
-  "destination": "/sochnim/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/dt/4991",
-  "destination": "/eilat-attractions/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/eilat-attractions/dt/4991",
-  "destination": "/eilat-attractions/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/dt/4991",
-  "destination": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
   "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/underwater-observatory-eilat",
-  "destination": "/eilat-attractions/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
@@ -6696,7 +6696,7 @@
  },
  {
   "source": "/deeptours/item/6352",
-  "destination": "/eilat-attractions/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
   "statusCode": 301
  },
  {
@@ -7016,7 +7016,7 @@
  },
  {
   "source": "/deeptours/item/4991",
-  "destination": "/eilat-attractions/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {
@@ -7367,6 +7367,66 @@
  {
   "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/workshops/freediving",
   "destination": "/eilat-attractions/workshops",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/marine-activity/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/marine-activity/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/marine-activity/speedboat-cruise-eilat",
+  "destination": "/eilat-attractions/marine-activity",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/ipad/uiMqxpklD6CyuyT6Hw6FAi_4/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/sochnim/marine-activity/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/eilat-attractions/marine-activity/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
+  "statusCode": 301
+ },
+ {
+  "source": "/c/uiMqxpklD6CyuyT6Hw6FAi_4/marine-activity/underwater-observatory-eilat",
+  "destination": "/eilat-attractions",
   "statusCode": 301
  },
  {

@@ -1,6 +1,13 @@
 import prisma from "@/app/api/_db/db";
 import { PRODUCTS } from "@/app/(content)/sochnim/catalog";
 import { packageItems } from "@/app/(content)/sochnim/packageItems";
+import { RETIRED_CATALOG_ITEM_IDS } from "@/lib/retiredCatalogItems";
+
+function withRetiredIds(ids: Iterable<string>): Set<string> {
+  const out = new Set(ids);
+  for (const id of RETIRED_CATALOG_ITEM_IDS) out.add(id);
+  return out;
+}
 
 /**
  * Soft-removed agents'-catalog products (removed_catalog_items).
@@ -26,11 +33,11 @@ export async function removedItemIds(): Promise<Set<string>> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.ids;
   try {
     const rows = await prisma.removedCatalogItem.findMany({ select: { itemId: true } });
-    const ids = new Set(rows.map(r => r.itemId));
+    const ids = withRetiredIds(rows.map(r => r.itemId));
     cache = { at: Date.now(), ids };
     return ids;
   } catch {
-    return cache?.ids ?? new Set();
+    return withRetiredIds(cache?.ids ?? []);
   }
 }
 

@@ -1,7 +1,6 @@
 {
  "adds": {
   "/sochnim/marine-activity": [
-   "dt4991",
    "dt6242",
    "dt6241",
    "dt6541",
@@ -14,7 +13,6 @@
    "dt6358",
    "dt6356",
    "dt6354",
-   "dt6352",
    "dt6351"
   ],
   "/sochnim/desert-trips": [
@@ -268,7 +266,7 @@
     },
     {
      "t": "p",
-     "text": "סיור מודרך במצפה התת ימי – הרצאה חווייתית בנושא דגים ואלמוגים במפרץ אילת"
+     "text": "הרצאה חווייתית בנושא דגים ואלמוגים במפרץ אילת"
     },
     {
      "t": "p",
@@ -598,7 +596,7 @@
     },
     {
      "t": "p",
-     "text": "סיור מודרך במצפה התת ימי – הרצאה חווייתית בנושא דגים ואלמוגים במפרץ אילת"
+     "text": "הרצאה חווייתית בנושא דגים ואלמוגים במפרץ אילת"
     },
     {
      "t": "p",
@@ -1834,7 +1832,7 @@
     },
     {
      "t": "p",
-     "text": "סיור במצפה התת ימי הכולל הדרכה מעמיקה בנושא העולם הימי במפרץ אילת."
+     "text": "הדרכה בנושא העולם הימי במפרץ אילת."
     },
     {
      "t": "p",
@@ -1914,7 +1912,7 @@
     },
     {
      "t": "p",
-     "text": "16:00-17:00- סיור מודרך במצפה התת ימי – הרצאת דגים ואלמוגים."
+     "text": "16:00-17:00- הרצאת דגים ואלמוגים."
     },
     {
      "t": "p",
@@ -1978,7 +1976,7 @@
     },
     {
      "t": "p",
-     "text": "17:00-18:30- שייט בסירה מהירה במפרץ אילת."
+     "text": "17:00-18:30- שייט במפרץ אילת."
     },
     {
      "t": "p",
@@ -2044,7 +2042,7 @@
    "name": "סט ציוד שנירקול",
    "source": "https://deeptours.co.il/attractions/סט-ציוד-שנירקול/",
    "path": "/sochnim/dt/6541",
-   "price": null,
+   "price": "₪45.00",
    "priceLevel": null,
    "about": "",
    "short": "מסיכה שנורקל וסנפירים מותאמים לכל משתתף למשך יום שלם.",
@@ -2059,7 +2057,7 @@
     },
     {
      "t": "p",
-     "text": "עלות לאדם: 50 ש”ח"
+     "text": "עלות לאדם: 45 ש”ח"
     }
    ],
    "specs": [
@@ -2551,60 +2549,6 @@
    ],
    "thumb": "/sochnim/dt-img/973502c54e2bc8.webp",
    "shareToken": "oLxWXEMS1AygN-AgmG1q"
-  },
-  "dt6352": {
-   "id": "dt6352",
-   "dtId": "6352",
-   "origin": "deeptours",
-   "name": "שייט בסירה מהירה",
-   "source": "https://deeptours.co.il/attractions/שייט-בסירה-מהירה/",
-   "path": "/sochnim/dt/6352",
-   "price": null,
-   "priceLevel": null,
-   "about": "",
-   "short": "חצי שעה / שעה של שייט בסירה מהירה במפרץ אילת.",
-   "content": [
-    {
-     "t": "p",
-     "text": "חצי שעה / שעה של שייט בסירה מהירה במפרץ אילת."
-    },
-    {
-     "t": "p",
-     "text": "עד 10 איש."
-    },
-    {
-     "t": "p",
-     "text": "ניתן להוסיף אבוב לסירה."
-    },
-    {
-     "t": "p",
-     "text": "עלות לחצי שעה: 400 ש”ח"
-    },
-    {
-     "t": "p",
-     "text": "עלות לשעה: 700 ש”ח"
-    },
-    {
-     "t": "p",
-     "text": "תוספת אבוב לשייט: 100 ש”ח"
-    }
-   ],
-   "specs": [
-    {
-     "label": "סוג אטרקציה",
-     "value": "שייט במפרץ אילת"
-    }
-   ],
-   "qa": [],
-   "map": null,
-   "categories": [
-    "/sochnim/marine-activity"
-   ],
-   "images": [
-    "/sochnim/dt-img/aca1d555866307.webp"
-   ],
-   "thumb": "/sochnim/dt-img/aca1d555866307.webp",
-   "shareToken": "N3plxNPpjz5EIUBXMOZG"
   },
   "dt6351": {
    "id": "dt6351",
@@ -5589,76 +5533,6 @@
    ],
    "thumb": "/sochnim/dt-img/e3bc180aedb472.webp",
    "shareToken": "kCnCuyRm6tp6YqP2wHmm"
-  },
-  "dt4991": {
-   "id": "dt4991",
-   "dtId": "4991",
-   "origin": "deeptours",
-   "name": "המצפה התת ימי",
-   "source": "https://deeptours.co.il/attractions/מצפה-התת-ימי/",
-   "path": "/sochnim/dt/4991",
-   "price": null,
-   "priceLevel": "$ $",
-   "about": "",
-   "short": "ימי שני, רביעי, שישי – יציאה מאילת",
-   "content": [
-    {
-     "t": "p",
-     "text": "ימי שני, רביעי, שישי – יציאה מאילת"
-    },
-    {
-     "t": "p",
-     "text": "ביקור במצפה התת ימי באילת."
-    },
-    {
-     "t": "p",
-     "text": "הזדמנות לחקור וללמוד את העולם התת ימי של מפרץ אילת – על היבשה."
-    },
-    {
-     "t": "p",
-     "text": "עולם המעמקים / דגים נדירים / מצפה תת ימי במרכז שונית האלמוגים של מפרץ אילת ועוד.."
-    },
-    {
-     "t": "h",
-     "text": "מפה"
-    }
-   ],
-   "specs": [
-    {
-     "label": "סוג אטרקציה",
-     "value": "אטרקציות ימיות באילת"
-    },
-    {
-     "label": "מתאים לילדים",
-     "value": "כן"
-    },
-    {
-     "label": "פעילות פיזית",
-     "value": "קלה, ללא מאמץ"
-    },
-    {
-     "label": "WIFI",
-     "value": "לא"
-    },
-    {
-     "label": "הזמנה מראש",
-     "value": "כן"
-    }
-   ],
-   "qa": [],
-   "map": "coral brach, eilat",
-   "categories": [
-    "/sochnim/marine-activity"
-   ],
-   "images": [
-    "/sochnim/dt-img/b57b03a4af33a3.webp",
-    "/sochnim/dt-img/8cb0a685cec11f.webp",
-    "/sochnim/dt-img/d97abdffebea90.webp",
-    "/sochnim/dt-img/28e7483bd8d672.webp",
-    "/sochnim/dt-img/acf718529f9093.webp"
-   ],
-   "thumb": "/sochnim/dt-img/b57b03a4af33a3.webp",
-   "shareToken": "pVP5pmqins3vuAoEYa9O"
   },
   "sane-cigars": {
    "id": "sane-cigars",
