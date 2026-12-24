@@ -48,6 +48,12 @@ test("receivablesColumnsFromHeader maps the verified 14-column AccountsData tabl
   assert.equal(columns?.gross, 8);
   assert.equal(columns?.discounts, 9);
   assert.equal(columns?.balance, 13);
+  assert.equal(columns?.arrived, 4);
+  assert.equal(columns?.agent, 6);
+  assert.equal(columns?.updated, 7);
+  assert.equal(columns?.vat, 10);
+  assert.equal(columns?.paid, 11);
+  assert.equal(columns?.notes, 12);
 });
 
 test("parseReceivablesTableHtml maps name, items, and ברוטו minus הנחות", () => {

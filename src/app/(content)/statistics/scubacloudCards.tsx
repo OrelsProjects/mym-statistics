@@ -11,6 +11,7 @@ import type {
   ScubacloudStatisticsResponse,
 } from "@/lib/scubacloud/types";
 import { cn } from "@/lib/utils";
+import { OpenInvoiceDetailsDialog } from "@/app/(content)/statistics/openInvoiceDetails";
 
 const cardClass =
   "w-full rounded-2xl border border-[#E2E8F0] bg-white shadow-sm";
@@ -475,7 +476,13 @@ function DeepDesertUnpaidInvoicesList({
   );
 }
 
+function debtorOpenLabel(debtor: DeepDesertDebtor): string {
+  return `פרטי החשבונית של ${debtor.customerName}`;
+}
+
 function DeepDesertDebtorsTable({ debtors }: { debtors: DeepDesertDebtor[] }) {
+  const [selected, setSelected] = useState<DeepDesertDebtor | null>(null);
+
   return (
     <>
       <div className="hidden overflow-hidden rounded-2xl border border-[#F1DDBF] bg-white md:block">
@@ -489,7 +496,20 @@ function DeepDesertDebtorsTable({ debtors }: { debtors: DeepDesertDebtor[] }) {
           </thead>
           <tbody>
             {debtors.map(debtor => (
-              <tr key={debtor.id} className="border-b border-[#F1DDBF] last:border-0">
+              <tr
+                key={debtor.id}
+                role="button"
+                tabIndex={0}
+                aria-label={debtorOpenLabel(debtor)}
+                className="cursor-pointer border-b border-[#F1DDBF] last:border-0 transition hover:bg-[#FFF7ED] active:bg-[#FDF1DC] focus-visible:bg-[#FFF7ED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]"
+                onClick={() => setSelected(debtor)}
+                onKeyDown={event => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setSelected(debtor);
+                  }
+                }}
+              >
                 <td className="px-3 py-2 align-top">
                   <p className="break-words text-sm font-extrabold text-[#0F172A]">{debtor.customerName}</p>
                 </td>
@@ -506,9 +526,12 @@ function DeepDesertDebtorsTable({ debtors }: { debtors: DeepDesertDebtor[] }) {
       </div>
       <div className="space-y-2 md:hidden">
         {debtors.map(debtor => (
-          <article
+          <button
             key={debtor.id}
-            className="min-w-0 rounded-2xl border border-[#F1DDBF] bg-white p-3"
+            type="button"
+            aria-label={debtorOpenLabel(debtor)}
+            onClick={() => setSelected(debtor)}
+            className="min-w-0 w-full cursor-pointer rounded-2xl border border-[#F1DDBF] bg-white p-3 text-right transition hover:border-[#E9C38F] hover:bg-[#FFF7ED] active:bg-[#FDF1DC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
           >
             <p className="text-xs font-bold text-[#8A6A4F]">שם מלא</p>
             <p className="break-words text-sm font-extrabold text-[#0F172A]">{debtor.customerName}</p>
@@ -524,9 +547,16 @@ function DeepDesertDebtorsTable({ debtors }: { debtors: DeepDesertDebtor[] }) {
                 </p>
               </div>
             </div>
-          </article>
+          </button>
         ))}
       </div>
+      <OpenInvoiceDetailsDialog
+        debtor={selected}
+        open={selected != null}
+        onOpenChange={open => {
+          if (!open) setSelected(null);
+        }}
+      />
     </>
   );
 }

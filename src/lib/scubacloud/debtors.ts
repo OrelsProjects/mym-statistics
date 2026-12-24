@@ -4,7 +4,8 @@
  *
  * Read-only: GET the Receivables page, SelectNode for site deep_desert, then
  * the session-only "חוב" ToggleCheck (data-id 1|150000) plus LoadMore.
- * Never call saveFilters, never open invoice modals, never create/edit/pay.
+ * Never call saveFilters, never create/edit/pay. Invoice modal HTML may be
+ * read later by the details endpoint; the list load itself never opens modals.
  * Deep Siam debtors are not loaded.
  *
  * Uses a dedicated SCUBACLOUD login jar so a concurrent Deep Siam SelectNode
@@ -38,6 +39,18 @@ import { excludeHiddenDeepDesertOpenDebtors } from "./deepDesertOpenDebtExclusio
 import { parseCmsNumber, stripTags } from "./parseSummary";
 import { withReceivablesSession } from "./receivablesLock";
 import type { DeepDesertDebtor } from "./types";
+import {
+  detailsFromRow,
+  findInvoiceModalTarget,
+  loadInvoiceModalHtml,
+  mergeModalDetails,
+  parseDebtorDetailsRowsHtml,
+  parseInvoiceModalHtml,
+  readReceivablesPageHtml,
+  selectOpenDebtorDetails,
+  type ParsedDebtorDetailsRow,
+} from "./debtorDetails";
+import type { DeepDesertDebtorDetails } from "./types";
 
 const CACHE_MS = 2 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -58,10 +71,18 @@ export type DeepDesertDebtorsData = {
 
 let cache: { at: number; data: DeepDesertDebtorsData } | null = null;
 let inflight: Promise<DeepDesertDebtorsData> | null = null;
+let detailsCache: { at: number; rows: ParsedDebtorDetailsRow[]; pageHtml: string } | null = null;
+const documentHrefById = new Map<string, string>();
 
 export function clearDeepDesertDebtorCacheForTests(): void {
   cache = null;
   inflight = null;
+  detailsCache = null;
+  documentHrefById.clear();
+}
+
+export function getCachedDebtorDocumentHref(id: string): string | null {
+  return documentHrefById.get(id) || null;
 }
 
 export function formatDebtorInvoiceDate(raw: string | null | undefined): string {
@@ -106,6 +127,12 @@ const FALLBACK_COLUMNS = {
   gross: 8,
   discounts: 9,
   balance: 13,
+  arrived: 4,
+  agent: 6,
+  updated: 7,
+  vat: 10,
+  paid: 11,
+  notes: 12,
 };
 
 export function parseDebtorRowsHtml(html: string): ParsedDebtorRow[] {
@@ -201,8 +228,10 @@ async function loadMoreRows(
   customVars: string,
   rows: ParsedDebtorRow[],
   total: number,
-): Promise<ParsedDebtorRow[]> {
+  tableHtml: string,
+): Promise<{ rows: ParsedDebtorRow[]; html: string }> {
   const collected = rows.slice();
+  let html = tableHtml;
   let pages = 0;
   while (collected.length < total && pages < MAX_LOAD_MORE) {
     pages += 1;
@@ -232,8 +261,9 @@ async function loadMoreRows(
     const next = parseDebtorRowsHtml(`<table>${body}</table>`);
     if (!next.length) break;
     collected.push(...next);
+    html += `<table>${body}</table>`;
   }
-  return collected;
+  return { rows: collected, html };
 }
 
 async function loadDeepDesertDebtors(): Promise<DeepDesertDebtorsData> {
@@ -301,19 +331,27 @@ async function loadDeepDesertDebtors(): Promise<DeepDesertDebtorsData> {
     if (!rows.length && !receivablesColumnsFromHeader(tableHtml)) {
       throw new Error("SCUBACLOUD Receivables table columns were not found");
     }
-    rows = await loadMoreRows(
+    const loaded = await loadMoreRows(
       target.view,
       target.display,
       target.customVars,
       rows,
       totalRecords(payload, verifiedHtml),
+      tableHtml,
     );
+    rows = loaded.rows;
     const finalHtml = await verifyDeepDesertReceivablesSession(payload);
     const finalSite = receivablesActiveSite(finalHtml);
     if (finalSite && finalSite !== DEEP_DESERT_SITE) {
       throw new Error(
         `SCUBACLOUD Receivables left deep_desert before debtors were cached (active site: ${finalSite})`,
       );
+    }
+    const openDetails = selectOpenDebtorDetails(parseDebtorDetailsRowsHtml(loaded.html));
+    detailsCache = { at: Date.now(), rows: openDetails, pageHtml: `${verifiedHtml}\n${finalHtml}` };
+    documentHrefById.clear();
+    for (const row of openDetails) {
+      if (row.documentHref) documentHrefById.set(row.id, row.documentHref);
     }
     return summarizeDebtors(selectOpenDebtors(rows));
   } finally {
@@ -344,4 +382,48 @@ export async function fetchDeepDesertDebtors(): Promise<DeepDesertDebtorsData> {
       });
   }
   return inflight;
+}
+
+const DETAILS_ID = /^[\w.-]{1,80}$/;
+
+export function isDebtorDetailsId(id: string): boolean {
+  return DETAILS_ID.test(id);
+}
+
+/**
+ * Read-only details for one open Deep Desert invoice.
+ * Uses the cached Receivables row, then a CMS modal render only when the
+ * page HTML exposes a modalInitiator. Never submits or mutates the invoice.
+ */
+export async function fetchDeepDesertDebtorDetails(
+  id: string,
+): Promise<DeepDesertDebtorDetails | null> {
+  if (!isDebtorDetailsId(id)) return null;
+  await fetchDeepDesertDebtors();
+  if (!detailsCache) {
+    cache = null;
+    await fetchDeepDesertDebtors();
+  }
+  const row = detailsCache?.rows.find(item => item.id === id) || null;
+  if (!row) return null;
+  let details = detailsFromRow(row);
+  try {
+    const pageHtml = detailsCache?.pageHtml || (await readReceivablesPageHtml());
+    const target = findInvoiceModalTarget(pageHtml, row.rowHtml, row.id);
+    if (target) {
+      const modalHtml = await withReceivablesSession(() => loadInvoiceModalHtml(target));
+      details = mergeModalDetails(details, modalHtml);
+      const modalDoc = parseInvoiceModalHtml(modalHtml).documentHref;
+      if (modalDoc) documentHrefById.set(id, modalDoc);
+    }
+  } catch {
+    // Keep the Receivables row details when the modal render is unavailable.
+  }
+  if (details.documentUrl && !documentHrefById.get(id) && row.documentHref) {
+    documentHrefById.set(id, row.documentHref);
+  }
+  if (!documentHrefById.get(id)) {
+    details = { ...details, documentUrl: null, documentLabel: null };
+  }
+  return details;
 }

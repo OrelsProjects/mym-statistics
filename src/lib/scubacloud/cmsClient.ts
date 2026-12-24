@@ -798,6 +798,8 @@ export async function fetchCmsModalHtml(
     modalId: string;
     fields?: Record<string, string>;
     referer?: string;
+    timeoutMs?: number;
+    jarKey?: string;
   },
   allowRetry = true,
 ): Promise<string> {
@@ -809,7 +811,8 @@ export async function fetchCmsModalHtml(
       throw new Error(`SCUBACLOUD field ${key} is not allowed (read-only)`);
     }
   }
-  const cookies = await getSession();
+  const jarKey = params.jarKey || DEFAULT_SESSION_JAR;
+  const cookies = await getSession(jarKey);
   const requestIdentifier = Math.random().toString(36).substring(2, 12);
   const form: Record<string, string> = {
     View: params.view,
@@ -825,6 +828,7 @@ export async function fetchCmsModalHtml(
       form,
       referer: params.referer,
       accept: "application/json, text/javascript, */*; q=0.01",
+      timeoutMs: params.timeoutMs,
     });
     if (posted.status >= 400) {
       throw new Error(`SCUBACLOUD ${params.display} failed with status ${posted.status}`);
@@ -842,8 +846,77 @@ export async function fetchCmsModalHtml(
     return html;
   } catch (error) {
     if (!allowRetry || !isSessionError(error)) throw error;
-    clearSessionJar(DEFAULT_SESSION_JAR);
+    clearSessionJar(jarKey);
     return fetchCmsModalHtml(params, false);
+  }
+}
+
+function cmsOrigin(): string {
+  return baseUrl();
+}
+
+/** Resolve a CMS href to a same-origin path. Rejects other hosts. */
+export function cmsSameOriginPath(href: string): string | null {
+  const raw = (href || "").trim();
+  if (!raw || raw.startsWith("javascript:") || raw.startsWith("data:")) return null;
+  try {
+    const resolved = new URL(raw, `${cmsOrigin()}/`);
+    if (resolved.origin !== new URL(cmsOrigin()).origin) return null;
+    return `${resolved.pathname}${resolved.search}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Read-only GET of a CMS document (PDF or invoice view). Never posts a form.
+ * Only same-origin SCUBACLOUD URLs are allowed.
+ */
+export async function fetchCmsDocument(
+  href: string,
+  jarKey: string = DEFAULT_SESSION_JAR,
+  timeoutMs?: number,
+  allowRetry = true,
+): Promise<{ contentType: string; body: Buffer; fileName: string | null }> {
+  const path = cmsSameOriginPath(href);
+  if (!path) {
+    throw new Error("SCUBACLOUD document URL is not on the CMS origin");
+  }
+  const cookies = await getSession(jarKey);
+  try {
+    const url = `${cmsOrigin()}${path.startsWith("/") ? path : `/${path}`}`;
+    const headers: Record<string, string> = {
+      "User-Agent": UA,
+      Accept: "application/pdf,application/octet-stream,text/html;q=0.8,*/*;q=0.5",
+      Origin: cmsOrigin(),
+      Referer: `${cmsOrigin()}/he/CMS/`,
+    };
+    const cookie = cookieHeader(cookies);
+    if (cookie) headers.Cookie = cookie;
+    const response = await fetch(url, {
+      method: "GET",
+      headers,
+      cache: "no-store",
+      redirect: "follow",
+      signal: AbortSignal.timeout(timeoutMs || REQUEST_TIMEOUT_MS),
+    });
+    storeSetCookies(cookies, response.headers);
+    if (response.status >= 400) {
+      throw new Error(`SCUBACLOUD document failed with status ${response.status}`);
+    }
+    const contentType = response.headers.get("content-type") || "application/octet-stream";
+    const body = Buffer.from(await response.arrayBuffer());
+    const asText = contentType.includes("text/html") ? body.toString("utf8") : "";
+    if (/id="StaticLoginForm"/i.test(asText) || /userLoggedIn["']?\s*:\s*false/.test(asText)) {
+      throw new Error("SCUBACLOUD page required a login (session)");
+    }
+    const disposition = response.headers.get("content-disposition") || "";
+    const fileName = disposition.match(/filename\*?=(?:UTF-8''|"?)([^";]+)/i)?.[1] || null;
+    return { contentType, body, fileName };
+  } catch (error) {
+    if (!allowRetry || !isSessionError(error)) throw error;
+    clearSessionJar(jarKey);
+    return fetchCmsDocument(href, jarKey, timeoutMs, false);
   }
 }
 
