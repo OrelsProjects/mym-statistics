@@ -9,6 +9,7 @@ const lodgingBookingEnabled = /export const LODGING_BOOKING_ENABLED = true\b/.te
   readFileSync(new URL("./src/app/(content)/deepsiam/lodgingReference.ts", import.meta.url), "utf8"),
 );
 const pricelistSlugs = JSON.parse(readFileSync(new URL("./src/app/(content)/sochnim/data/pricelist-slugs.json", import.meta.url), "utf8"));
+const deepsiam404Redirects = JSON.parse(readFileSync(new URL("./src/app/(content)/deepsiam/data/removed-404-redirects.json", import.meta.url), "utf8"));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -348,6 +349,9 @@ const nextConfig = {
       { source: "/deepsiam/diving-school/specialisations/PricelistItem17199112982233", destination: "/deepsiam/diving-school/specialisations", permanent: true },
       { source: "/c/:token/diving-school/specialisations/PricelistItem17199112982233", destination: "/c/:token/diving-school/specialisations", permanent: true },
       { source: "/s/Gqzx0SqEzllOxsE-ibAY", destination: "/deepsiam/diving-school/specialisations", permanent: true },
+      // Deep Siam equipment 404 cleanup (Itzik, 24.12.2026): 64 standalone + 7 category-only broken products,
+      // plus the emptied softdrinks and finder categories. statusCode 301 (permanent:true would emit 308).
+      ...deepsiam404Redirects,
     ];
   },
   async headers() {
