@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { AccessControls } from "@/components/agent/AgentCircle";
 import "./deepsiam.css";
 import "./seaTiles.css";
+import { LanguageSwitch } from "./LanguageSwitch";
 
 export type ConceptTile = { path: string; title: string; image: string | null; alt?: string };
 export type ConceptHit = { id: string; name: string; short: string; path: string; thumb: string | null; cat: string };
@@ -97,6 +98,7 @@ export default function DeepSiamConcept({
                 <WhatsAppIcon />
               </a>
             </span>
+            <LanguageSwitch path="/deepsiam" locale="he" />
             <div className="ds-auth-slot">
               <AccessControls tone="pills" />
             </div>
