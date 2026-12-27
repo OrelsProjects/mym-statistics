@@ -1,0 +1,158 @@
+/**
+ * Render Hebrew-only chat source text in English without changing prices, times or links.
+ * Names come from the published English Deep Siam copy when it exists; other labels are direct equivalents.
+ */
+
+const HEBREW = /[\u0590-\u05FF]/;
+
+export function hasHebrew(text: string): boolean {
+  return HEBREW.test(text);
+}
+
+/** Longest phrases first so a full lodging card name wins over a shorter fragment. */
+const PHRASES: Array<[string, string]> = [
+  ["סוויטת גארדן סנטרל פארק רזידנס – קומת קרקע", "Central Park Garden Suite – ground floor"],
+  ["סוויטת Royal סנטרל פארק רזידנס – שתי מרפסות", "Central Park Royal Suite – two terraces"],
+  ["סוויטת Tulip סנטרל פארק רזידנס – קומה עליונה", "Central Park Tulip Suite – upper floor"],
+  ["סוויטת Royal Tulip סנטרל פארק רזידנס – סוויטת הדגל", "Central Park Royal Tulip Suite – flagship suite"],
+  ["סוויטת Prime סנטרל פארק רזידנס – דירת נופש", "Central Park Prime Suite – holiday apartment"],
+  ["סטודיו רקפת – יחידה זוגית במשעול רקפת 3", "Rakefet Studio Unit – couples unit at Rakefet Lane 3"],
+  ["סוויטת גארדן רקפת – גינה פרטית במשעול רקפת 3", "Rakefet Garden Suite – private garden at Rakefet Lane 3"],
+  ["סוויטת משפחה רקפת – עד 12 אורחים במשעול רקפת 3", "Rakefet Family Suite – up to 12 guests at Rakefet Lane 3"],
+  ["יחידת אגס – יחידת אירוח במערב 7", "Agas Unit – guest unit at Maarav 7"],
+  ["לינת צוללים זהב – חבילת זהב באילת", "Gold Diver Lodging – Gold stay package in Eilat"],
+  ["לינת צוללים חיסכון – חבילת חיסכון באילת", "Savings Diver Lodging – Savings stay package in Eilat"],
+  ["התמרים 13 – דירת נופש עם נוף להרים", "Hatmarim 13 – holiday apartment with a mountain view"],
+  ["גולף רזידנס 3 – דירת נופש בגן בנימין 12", "Golf Residence 3 – holiday apartment at Gan Binyamin 12"],
+  ["גולף רזידנס 5 – דירת נופש בגן בנימין 12", "Golf Residence 5 – holiday apartment at Gan Binyamin 12"],
+  ["גולף רזידנס 8 – דירת נופש בגן בנימין 12", "Golf Residence 8 – holiday apartment at Gan Binyamin 12"],
+  ["אבני החושן 3 – דירת נופש עד 9 אורחים", "Avnei Hahoshen 3 – holiday apartment for up to 9 guests"],
+  ["אבני החושן 38.3 – דירה 3 בבניין 38", "Avnei Hahoshen 38.3 – apartment 3 in building 38"],
+  ["אבני החושן 38.4 – דירה 4 בבניין 38", "Avnei Hahoshen 38.4 – apartment 4 in building 38"],
+  ["יחידה זוגית סטודיו רקפת", "Rakefet Studio Unit"],
+  ["סוויטת גארדן רקפת", "Rakefet Garden Suite"],
+  ["סוויטת משפחה רקפת", "Rakefet Family Suite"],
+  ["יחידת אגס", "Agas Unit"],
+  ["טיול ג'יפים באילת 4 שעות", "Jeep tour in Eilat, 4 hours"],
+  ["טיול ג'יפים יום שלם באילת", "Full-day jeep tour in Eilat"],
+  ["טיול ג'יפים לבריכות הפלמינגו", "Jeep tour to the flamingo pools"],
+  ["טיול ג׳יפים לפארק תמנע", "Jeep tour to Timna Park"],
+  ["טיול ג'יפים לפארק תמנע", "Jeep tour to Timna Park"],
+  ["קורס צלילה חופשית בסיסי", "Basic freediving course"],
+  ["סדנת צלילה חופשית", "Freediving workshop"],
+  ["ריטריט צלילה חופשית", "Freediving retreat"],
+  ["ציוד לצלילה בודדת (עד שעתיים)", "Kit for a single dive (up to two hours)"],
+  ["המשך השכרת ציוד אחרי רענון", "Continue equipment rental after a refresher"],
+  ["ציוד צלילה ליום", "Scuba kit for a day"],
+  ["מסכה אופטית לקריאה", "Optical reading mask"],
+  ["מסכות צלילה ושנורקלים", "Diving masks and snorkels"],
+  ["נעלי צלילה וביגוד תרמי", "Dive boots and thermal clothing"],
+  ["מצלמות ומארזי סמארטפון", "Cameras and smartphone housings"],
+  ["תיקים לציוד צלילה", "Bags for scuba equipment"],
+  ["קיטים לטיפול בווסתים", "Regulator service kits"],
+  ["סקוטרים תת־ימיים", "Underwater scooters"],
+  ["סקוטרים תת-ימיים", "Underwater scooters"],
+  ["השכרת ציוד צלילה", "Scuba equipment rental"],
+  ["מחשב צלילה חופשית / מד עומק", "Freediving computer / depth gauge"],
+  ["מחשב צלילה", "Dive computer"],
+  ["מחשבי צלילה", "Dive computers"],
+  ["ושנורקל", "and snorkel"],
+  ["שנורקל", "snorkel"],
+  ["גמיש", "flexible"],
+  ["סט ", "set "],
+  ["חליפות צלילה", "Diving suits"],
+  ["מאזני ציפה", "BCDs"],
+  ["ווסתי צלילה", "Diving regulators"],
+  ["מכלים וברזים", "Tanks and valves"],
+  ["ציוד סיידמאונט", "Sidemount equipment"],
+  ["מערכות סגורות", "Closed-circuit systems"],
+  ["אביזרי צלילה", "Diving accessories"],
+  ["מחיר ללילה מהאתר, לא מחיר לשהייה", "nightly price from the site, not a stay price"],
+  ["חבילת זהב ללילה", "Gold package a night"],
+  ["חבילת חיסכון ללילה", "Savings package a night"],
+  ["מחירון ללילה", "list price a night"],
+  ["זכאי הנחה", "Discount eligible"],
+  ["לינת צוללים", "diver lodging"],
+  ["עד 12 אורחים", "up to 12 guests"],
+  ["עד 9 אורחים", "up to 9 guests"],
+  ["עד 8 אורחים", "up to 8 guests"],
+  ["עד 7 אורחים", "up to 7 guests"],
+  ["עד 6 אורחים", "up to 6 guests"],
+  ["עד 5 אורחים", "up to 5 guests"],
+  ["עד 4 אורחים", "up to 4 guests"],
+  ["עד 3 אורחים", "up to 3 guests"],
+  ["פריימלס", "Frameless"],
+  ["מסכה", "Mask"],
+  ["מסיכה", "Mask"],
+  ["סנפירים", "Fins"],
+  ["משקולות", "Weights"],
+  ["מאזן", "BCD"],
+  ["ווסת דרגה שנייה", "second-stage regulator"],
+  ["ווסת דרגה שניה", "second-stage regulator"],
+  ["ווסת דרגה ראשונה", "first-stage regulator"],
+  ["וסת דרגה שנייה", "second-stage regulator"],
+  ["וסת דרגה שניה", "second-stage regulator"],
+  ["וסת דרגה ראשונה", "first-stage regulator"],
+  ["אוקטופוס", "octopus"],
+  ["ווסת", "Regulator"],
+  ["וסת", "Regulator"],
+  ["נעלי צלילה", "dive boots"],
+  ["חוף", "beach"],
+  ["סוליה רכה", "soft sole"],
+  ["מיכל", "Tank"],
+  ["לוקר", "Locker"],
+  ["מצפן", "Compass"],
+  ["פנס", "Torch"],
+  ["סנפיר", "Fins"],
+  ["מחשב", "computer"],
+  ["חליפה", "suit"],
+  ["קצר", "short"],
+  ["מלאה", "full"],
+  ["ילדים", "kids"],
+  ["חצי יבשה", "semi-dry"],
+  ["יבשה", "dry"],
+  ["בלאדר", "bladder"],
+  ["דגם ישן", "older model"],
+  ["שנרקול", "snorkel"],
+  ["עדשה אופטית", "optical lens"],
+  ["למסכות", "for masks"],
+  ["יחידה", "unit"],
+  ["שמאל", "left"],
+  ["ימין", "right"],
+  ["אדומה", "red"],
+  ["גומי", "rubber"],
+  ["צר", "narrow"],
+  ["מבוגר", "adult"],
+  ["דגם", "model"],
+  ["תיק", "bag"],
+  ["נעל", "boot"],
+  ["רצועה", "strap"],
+  ["רצועת", "strap"],
+  ["כיסוי", "cover"],
+  ["מתאם", "adapter"],
+  ["סיליקון", "silicone"],
+  ["ניאופרן", "neoprene"],
+  ["שחור", "black"],
+  ["כחול", "blue"],
+  ["צהוב", "yellow"],
+  ["כתום", "orange"],
+  ["זוג", "pair"],
+  ["כולל", "including"],
+  ["עם", "with"],
+];
+
+const SORTED = [...PHRASES].sort((a, b) => b[0].length - a[0].length);
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Replace known Hebrew source labels with English equivalents. Prices, times and URLs stay as they are. */
+export function renderEnglishReply(text: string): string {
+  let out = text.replace(/[\u2066-\u2069]/g, "");
+  for (const [hebrew, english] of SORTED) {
+    const pattern = new RegExp(`(?<![\\u0590-\\u05FF])${escapeRegExp(hebrew)}(?![\\u0590-\\u05FF])`, "g");
+    out = out.replace(pattern, english);
+  }
+  return out;
+}

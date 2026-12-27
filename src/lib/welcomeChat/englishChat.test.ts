@@ -142,6 +142,39 @@ test("English query expansion keeps retrieval on the existing Hebrew site facts"
   assert.match(expandEnglishQuery("Central Park suite"), /סנטרל פארק/);
 });
 
+test("English canned answers for Hebrew-only sources do not keep Hebrew labels", async () => {
+  const { renderEnglishReply, hasHebrew } = await import("./englishRender");
+  const rental = renderEnglishReply("Scuba equipment rental prices on the site:\n• ציוד צלילה ליום: ₪220 (זכאי הנחה ₪176)\n• מיכל: ₪40 (זכאי הנחה ₪32)");
+  assert.match(rental, /Scuba kit for a day/);
+  assert.match(rental, /Tank/);
+  assert.match(rental, /Discount eligible/);
+  assert.match(rental, /220/);
+  assert.equal(hasHebrew(rental), false);
+
+  const lodging = renderEnglishReply("• סטודיו רקפת – יחידה זוגית במשעול רקפת 3 (עד 4 אורחים)\n• לינת צוללים זהב – חבילת זהב באילת (לינת צוללים): חבילת זהב ללילה ₪98");
+  assert.match(lodging, /Rakefet Studio Unit/);
+  assert.match(lodging, /Gold Diver Lodging/);
+  assert.match(lodging, /up to 4 guests/);
+  assert.match(lodging, /₪98/);
+  assert.equal(hasHebrew(lodging), false);
+
+  const freediving = renderEnglishReply("• קורס צלילה חופשית בסיסי: ₪2500");
+  assert.match(freediving, /Basic freediving course/);
+  assert.match(freediving, /2500/);
+  assert.equal(hasHebrew(freediving), false);
+});
+
+test("English gear sample answers render catalog names without Hebrew", async () => {
+  const { focusedSiteAnswer } = await import("./siteAnswer");
+  const { renderEnglishReply, hasHebrew } = await import("./englishRender");
+  for (const question of ["What diving masks do you sell?", "What regulators do you sell?", "What dive boots do you sell?"]) {
+    const reply = renderEnglishReply(focusedSiteAnswer(question, "en") || "");
+    assert.ok(reply, question);
+    assert.equal(hasHebrew(reply), false, reply);
+    assert.match(reply, /₪/);
+  }
+});
+
 test("the chat model stays gemini-2.5-flash-lite and the English prompt asks for English answers", () => {
   assert.match(llm, /google\/gemini-2\.5-flash-lite/);
   assert.match(llm, /Speak English/);

@@ -312,6 +312,7 @@ export function searchKnowledge(question: string, limit = 6, locale: ChatLocale 
         const enCount = new Map<string, number>();
         for (const t of enText) enCount.set(t, (enCount.get(t) ?? 0) + 1);
         for (const term of tokenize(question).map(stem)) {
+          if (/^(eilat|deep|siam|the|and|for|with|from)$/.test(term)) continue;
           if (enTitle.has(term)) {
             score += 6;
             titleHits += 1;

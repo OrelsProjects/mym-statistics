@@ -84,19 +84,19 @@ const GEAR_WORDS: Array<[string, RegExp, RegExp]> = [
   ["scooters", /סקוטר/, /סקוטר|Seacraft/i],
   ["accessories", /אביזר/, /./],
 ];
-const BUY_WORDS = /קנ(?:ות|ייה|יה)|לקנות|קונים|למכיר|נמכר|בחנות|מחיר|עולה|עולים|כמה|איזה|אילו|יש/;
+const BUY_WORDS = /קנ(?:ות|ייה|יה)|לקנות|קונים|למכיר|נמכר|בחנות|מחיר|עולה|עולים|כמה|איזה|אילו|יש|\b(?:buy|sell|shop|price|cost|how much|which|what)\b/i;
 const SHORT_NOUN = /^\s*(?:ו|ה)?(?:נעלי צלילה|תיק ציוד|משקולות|סנפירים|מסכות צלילה|חליפות צלילה|מחשבי צלילה|מאזני ציפה|וו?סתים)\s*\??\s*$/;
 const COURSE_WORDS = /קורס|התמחו|כוכב|היכרות|מודרכת|רענון|דייבמאסטר|מדריך|סיור|מודרכ/;
 
 /** Questions about buying diving equipment: answer from the /diving-equipment category and group pages. */
 function gearAnswer(question: string, locale: ChatLocale = "he"): string | null {
   if (RENT_WORDS.test(question) || CLUBS.test(question) || COURSE_WORDS.test(question)) return null;
-  if (/איפה|היכן|כתובת|שעות|פתוח|זכאי|הנחה/.test(question)) return null;
+  if (/איפה|היכן|כתובת|שעות|פתוח|זכאי|הנחה|\b(?:where|address|hours|open)\b/i.test(question)) return null;
   const docs = knowledgeDocs();
   const home = docs.find(d => d.id === "gear-home");
   if (!home) return null;
   const hit = GEAR_WORDS.find(([, re]) => re.test(question));
-  const aboutGear = /ציוד/.test(question) || /בחנות/.test(question);
+  const aboutGear = /ציוד/.test(question) || /בחנות/.test(question) || /\b(?:equipment|gear|shop)\b/i.test(question);
   if (!hit) {
     if (!aboutGear || !BUY_WORDS.test(question)) return null;
     const groups = home.text.split("\n").find(l => l.startsWith("קבוצות: "))?.slice("קבוצות: ".length) ?? "";

@@ -225,6 +225,34 @@ export function stripInternalContext(text: string): string {
 
 export type LlmResult = { text: string; usedTool: boolean; toolFailed: boolean };
 
+/**
+ * Translate leftover Hebrew in an English chat reply.
+ * Prices, times, URLs and facts must stay unchanged; the model only rewrites the language.
+ */
+export async function translateReplyToEnglish(reply: string, oidcToken?: string | null): Promise<string | null> {
+  const target = endpoint(oidcToken);
+  if (!target) return null;
+  try {
+    const message = await postCompletion(target, [
+      {
+        role: "system",
+        content: [
+          "Translate the chat reply into English.",
+          "Keep every price, number, time, date, phone number and URL exactly as written.",
+          "Do not add facts, prices, availability or links.",
+          "Do not mention supplier, agent or customer price lists.",
+          "Write plain text only.",
+        ].join(" "),
+      },
+      { role: "user", content: reply.slice(0, 1500) },
+    ]);
+    const text = stripInternalContext(message?.content?.trim() || "");
+    return text || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function completeWithLlm(
   history: ChatTurn[],
   now: Date = new Date(),

@@ -41,6 +41,7 @@ const PAIRS: Array<[RegExp, string]> = [
   [/\bdiver lodging\b|\bdivers'? lodging\b/i, "לינת צוללים"],
   [/\blodging\b|\baccommodation\b|\bstay\b/i, "לינה"],
   [/\binsurance\b/i, "ביטוח"],
+  [/\bjeep\b|\bjee?p tour\b/i, "טיול ג'יפים"],
   [/\bwhere\b|\baddress\b|\blocation\b/i, "איפה כתובת"],
   [/\bhow much\b|\bprice\b|\bcost\b/i, "כמה מחיר עולה"],
   [/\bwhen\b|\bdates?\b|\bschedule\b/i, "מתי מועד"],
