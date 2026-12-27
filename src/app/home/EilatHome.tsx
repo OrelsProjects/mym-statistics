@@ -16,6 +16,7 @@ import {
 import { ShareButton } from "./ShareButton";
 import { ScrollToResults } from "./ScrollToResults";
 import { WelcomeChat } from "./WelcomeChat";
+import SiteThemeToggle from "@/components/theme/SiteThemeToggle";
 import "./home.css";
 
 const GEAR_PATH = "/diving-equipment";
@@ -151,6 +152,7 @@ export function EilatHome({ query, hits, total, tooShort }: { query: string; hit
           <a href={PHONE_HREF}>צור קשר</a>
         </nav>
         <div className="nav-end">
+          <SiteThemeToggle variant="inline" />
           <div className="social">
             <a className="ico" href={PHONE_HREF} aria-label="התקשר 054-244-4505" title="054-244-4505">
               <PhoneIcon />

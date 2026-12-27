@@ -1,0 +1,88 @@
+.site-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid #cbeae8;
+  background: #e3f5f4;
+  color: #0b4f5e;
+  cursor: pointer;
+  flex: none;
+  box-shadow: 0 4px 12px rgba(11, 79, 94, 0.1);
+}
+.site-theme-toggle:hover {
+  background: #d6efee;
+  border-color: #b9e1df;
+}
+.site-theme-toggle:focus-visible {
+  outline: 2px solid #0b7d99;
+  outline-offset: 2px;
+}
+.site-theme-toggle-ico {
+  width: 18px;
+  height: 18px;
+}
+
+.site-theme-toggle-float {
+  position: fixed;
+  z-index: 76;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 12px;
+}
+
+/* Inner pages already have the home-return bar: sit in that row, opposite the link. */
+body:has(> .home-return) > .site-theme-toggle-float {
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  left: 14px;
+}
+
+/* Homepage header owns the control. */
+body:has(.eilat360) > .site-theme-toggle-float {
+  display: none;
+}
+
+/* Deep Siam phone home hides the home-return bar; the mobile header owns the control. */
+@media (max-width: 820px) {
+  body:has(.ds-concept) > .site-theme-toggle-float,
+  body:has(.ds-en-home) > .site-theme-toggle-float {
+    display: none;
+  }
+}
+
+.eilat360 .site-theme-toggle-inline,
+.ds-concept .site-theme-toggle-inline {
+  width: 36px;
+  height: 36px;
+  box-shadow: none;
+}
+@media (max-width: 820px) {
+  .eilat360 .nav .site-theme-toggle-inline {
+    order: 2;
+    width: 34px;
+    height: 34px;
+  }
+}
+.ds-concept .ds-mtools .site-theme-toggle-inline {
+  width: 42px;
+  height: 42px;
+}
+
+html.dark .site-theme-toggle {
+  background: #1b2a3a;
+  border-color: #334155;
+  color: #e2e8f0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+html.dark .site-theme-toggle:hover {
+  background: #243447;
+  border-color: #475569;
+}
+
+@media (min-width: 768px) {
+  body:has(> .home-return) > .site-theme-toggle-float {
+    left: 24px;
+  }
+}

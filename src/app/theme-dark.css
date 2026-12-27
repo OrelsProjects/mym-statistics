@@ -1,0 +1,624 @@
+/* Site-wide Dark Mode. Light Mode rules stay in the original stylesheets.
+   Surfaces, type, borders, inputs and badges adapt. Photos stay at full brightness. */
+
+html.dark {
+  color-scheme: dark;
+  --background: 222 32% 8%;
+  --foreground: 210 30% 96%;
+  --card: 220 26% 12%;
+  --card-foreground: 210 30% 96%;
+  --popover: 220 26% 12%;
+  --popover-foreground: 210 30% 96%;
+  --muted: 218 22% 16%;
+  --muted-foreground: 215 16% 72%;
+  --border: 217 19% 22%;
+  --input: 217 19% 22%;
+  --site-paper: #0f1724;
+  --site-surface: #172233;
+  --site-raised: #1c2b3d;
+  --site-ink: #e8eef4;
+  --site-mute: #b7c4d1;
+  --site-line: #314155;
+  --site-teal: #9ee0df;
+  --site-teal-ink: #d7f6f5;
+}
+
+html.dark,
+html.dark body {
+  background: var(--site-paper);
+  color: var(--site-ink);
+}
+
+/* Photos, logos and gallery frames stay at the original brightness. */
+html.dark img,
+html.dark picture,
+html.dark video,
+html.dark svg image {
+  filter: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+}
+
+html.dark .logo-plate,
+html.dark .ds-brand img,
+html.dark .ds-page-logo,
+html.dark .ea-page-logo,
+html.dark .lodge-mark,
+html.dark .gear-mark {
+  background: #fff;
+}
+
+/* Shared chrome */
+html.dark .home-return {
+  background: #121b29;
+  border-bottom-color: rgba(158, 224, 223, 0.12);
+}
+html.dark .home-return-link {
+  background: #1b2a3a;
+  border-color: #334155;
+  color: #d7f6f5;
+}
+html.dark .home-return-link:hover {
+  background: #243447;
+  border-color: #475569;
+}
+
+html.dark .app-shell,
+html.dark .app-shell > .overflow-auto {
+  background: var(--site-paper);
+  color: var(--site-ink);
+}
+
+/* Homepage */
+html.dark:has(.eilat360),
+html.dark body:has(.eilat360) {
+  background: #101826;
+}
+html.dark .eilat360 {
+  --teal-d: #d7f6f5;
+  --mute: #b7c4d1;
+  background: #101826;
+  color: #e8eef4;
+}
+html.dark .eilat360 .nav {
+  background: #152033;
+  border-bottom-color: #2a3b50;
+}
+html.dark .eilat360 .brand-name,
+html.dark .eilat360 .links a.on,
+html.dark .eilat360 .contact .cn,
+html.dark .eilat360 .results h2,
+html.dark .eilat360 .results .rn {
+  color: #e8eef4;
+}
+html.dark .eilat360 .links a { color: #b7c4d1; }
+html.dark .eilat360 .ico {
+  background: #1b2a3a;
+  border-color: #334155;
+  color: #d7f6f5;
+}
+html.dark .eilat360 .auth {
+  background: #1f4f55;
+  border-color: #3d7a80;
+  color: #e8fffe;
+}
+html.dark .eilat360 .card-sea {
+  background: linear-gradient(180deg, #163044 0%, #172233 140px, #172233 240px);
+}
+html.dark .eilat360 .card-sand {
+  background: linear-gradient(180deg, #3a2418 0%, #1c2430 140px, #172233 240px);
+}
+html.dark .eilat360 .card-olive {
+  background: linear-gradient(180deg, #1d2c22 0%, #172233 140px, #172233 240px);
+}
+html.dark .eilat360 .card-gear {
+  background: linear-gradient(180deg, #163033 0%, #172233 140px, #172233 240px);
+}
+html.dark .eilat360 .card-sea .card-wave { color: #163044; }
+html.dark .eilat360 .card-sand .card-wave { color: #3a2418; }
+html.dark .eilat360 .card-olive .card-wave { color: #1d2c22; }
+html.dark .eilat360 .card-gear .card-wave { color: #163033; }
+html.dark .eilat360 .card h3,
+html.dark .eilat360 .card-sea h3,
+html.dark .eilat360 .card-sand h3,
+html.dark .eilat360 .card-olive h3,
+html.dark .eilat360 .card-gear h3,
+html.dark .eilat360 .emblem {
+  color: #e8eef4;
+}
+html.dark .eilat360 .kw li,
+html.dark .eilat360 .card-sand .kw li,
+html.dark .eilat360 .card-olive .kw li,
+html.dark .eilat360 .card-gear .kw li {
+  background: #1b2a3a;
+  border-color: #334155;
+  color: #d7e4ee;
+}
+html.dark .eilat360 .share,
+html.dark .eilat360 .logo-plate {
+  background: #fff;
+}
+html.dark .eilat360 .hero-search {
+  background: rgba(18, 27, 41, 0.94);
+  border-color: #334155;
+}
+html.dark .eilat360 .hero-search input { color: #e8eef4; }
+html.dark .eilat360 .hero-search input::placeholder { color: #93a4b5; }
+html.dark .eilat360 .results a {
+  background: #172233;
+  border-color: #314155;
+}
+html.dark .eilat360 .results .rc,
+html.dark .eilat360 .contact { color: #b7c4d1; }
+html.dark .eilat360 .toast {
+  background: #1b2a3a;
+  color: #d7f6f5;
+  border-color: #334155;
+}
+html.dark .eilat360 .wc.is-open {
+  background: #172233;
+  color: #e8eef4;
+  border-color: #3d5a4a;
+}
+html.dark .eilat360 .wc-msg {
+  background: #1c2b3d;
+  color: #e8eef4;
+  border-color: #314155;
+}
+html.dark .eilat360 .wc-input {
+  background: #121b29;
+  color: #e8eef4;
+  border-color: #334155;
+}
+html.dark .eilat360 .wc-note { color: #b7c4d1; }
+html.dark .eilat360 .wc-wait {
+  background: #1b2a3a;
+  color: #d7f6f5;
+  border-color: #334155;
+}
+
+/* Deep Siam home + shared sea tokens */
+html.dark .ds-concept,
+html.dark .lb,
+html.dark .cp {
+  --teal-d: #d7f6f5;
+  --ink: #e8eef4;
+  --mute: #b7c4d1;
+  --aqua: #1b3340;
+  --aqua2: #244854;
+  --cream: #101826;
+  --line: #314155;
+  background: #101826;
+  color: #e8eef4;
+}
+html.dark .ds-nav,
+html.dark .ds-concept .ds-mhead,
+html.dark .lb-nav,
+html.dark .cp-nav,
+html.dark .cal-top {
+  background: #152033;
+  border-bottom-color: #2a3b50;
+}
+html.dark .ds-brand,
+html.dark .ds-brand-name,
+html.dark .ds-back,
+html.dark .ds-heading,
+html.dark .lb-brand,
+html.dark .lb-brand-name,
+html.dark .cp-brand,
+html.dark .cal-brand,
+html.dark .cal-back {
+  color: #d7f6f5;
+}
+html.dark .ds-dot.phone,
+html.dark .ds-iconbtn,
+html.dark .lb-ico.ph,
+html.dark .cp-ico,
+html.dark .cal-dot.phone {
+  background: #1b2a3a;
+  border-color: #334155;
+  color: #d7f6f5;
+}
+html.dark .ds-auth-login,
+html.dark .ds-auth-link,
+html.dark .ds-chip,
+html.dark .ds-menu-pop,
+html.dark .ds-search,
+html.dark .ds-hit,
+html.dark .ds-share,
+html.dark .ds-pill.white {
+  background: #172233;
+  border-color: #314155;
+  color: #e8eef4;
+}
+html.dark .ds-chip-label,
+html.dark .ds-search input,
+html.dark .ds-hit b { color: #e8eef4; }
+html.dark .ds-search input::placeholder,
+html.dark .ds-count,
+html.dark .ds-hit small { color: #b7c4d1; }
+html.dark .ds-auth-agent { color: #d7f6f5; }
+html.dark .ds-crumb {
+  background: #1b3340;
+  border-color: #334155;
+  color: #d7f6f5;
+}
+html.dark .ds-gear-pop,
+html.dark .ds-gear-item { color: #e8eef4; }
+
+/* Deep Siam / English / future locale catalog pages */
+html.dark .app-shell:has(.ds-site) .overflow-auto,
+html.dark .app-shell:has(.ea-site) .overflow-auto {
+  background: #101826;
+}
+html.dark .ds-page-head,
+html.dark .ds-note,
+html.dark .ds-product,
+html.dark .ds-detail,
+html.dark .ds-tile,
+html.dark .ea-page-head,
+html.dark .ea-note,
+html.dark .ea-hit,
+html.dark .ea-product,
+html.dark .ea-detail,
+html.dark .cat-banner-sand {
+  background: #172233;
+  border-color: #3a5168;
+  color: #e8eef4;
+}
+html.dark .ds-page-mast,
+html.dark .ds-tile-mast,
+html.dark .ds-help {
+  background: linear-gradient(165deg, #1b3340 0%, #17303c 100%);
+  color: #d7f6f5;
+}
+html.dark .ea-page-mast,
+html.dark .cat-banner-sand .cat-banner-mast,
+html.dark .ea-help {
+  background: linear-gradient(165deg, #3a2418 0%, #2a221c 100%);
+  color: #f3e0d2;
+}
+html.dark .ds-page-brand,
+html.dark .ds-page-title,
+html.dark .ds-page-sub,
+html.dark .ds-tile,
+html.dark .ds-tile-mast,
+html.dark .ds-product h3,
+html.dark .ds-crumb,
+html.dark .ea-page-brand,
+html.dark .ea-page-title,
+html.dark .ea-page-sub,
+html.dark .ea-product h3,
+html.dark .ea-crumb {
+  color: #e8eef4;
+}
+html.dark .ds-product-body p,
+html.dark .ea-product-body p { color: #b7c4d1; }
+html.dark .ds-page-wave { color: #101826; }
+html.dark .ea-page-wave,
+html.dark .cat-banner-sand .cat-banner-wave { color: #101826; }
+html.dark .ds-tile-wave { color: #1b3340; }
+html.dark .ds-tile-plate,
+html.dark .cat-banner-plate,
+html.dark .cat-banner-sand .cat-banner-plate {
+  background: #121b29;
+  border-color: #314155;
+}
+html.dark .ds-lodge-link,
+html.dark .ds-lodge-cta {
+  background: #1b3340;
+  border-color: #334155;
+  color: #d7f6f5;
+}
+html.dark .ds-lodge-copy b { color: #e8eef4; }
+html.dark .ds-lodge-copy small { color: #b7c4d1; }
+html.dark .ea-crumb,
+html.dark .ds-crumb {
+  background: #1b2a3a;
+}
+
+/* Attractions catalog Tailwind leftovers */
+html.dark .ea-site,
+html.dark .ds-site { color: #e8eef4; }
+html.dark .bg-white { background-color: #172233 !important; }
+html.dark .bg-\[\#fbf6f1\],
+html.dark .bg-\[\#fbf6f1\]\/95,
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#fff7f0\],
+html.dark .bg-\[\#ffe4cc\],
+html.dark .bg-\[\#FFEDD5\] {
+  background-color: #172233 !important;
+}
+html.dark .text-\[\#7c2d12\],
+html.dark .text-\[\#9a3412\] { color: #f3e0d2 !important; }
+html.dark .text-\[\#0F172A\],
+html.dark .text-\[\#334155\],
+html.dark .text-\[\#06485c\],
+html.dark .text-\[\#7c2d12\],
+html.dark .text-\[\#0b4f5e\] { color: #e8eef4 !important; }
+html.dark .text-\[\#64748B\],
+html.dark .text-\[\#94A3B8\],
+html.dark .text-\[\#9a3412\],
+html.dark .text-\[\#3d7384\] { color: #b7c4d1 !important; }
+html.dark .text-\[\#c2410c\],
+html.dark .text-\[\#C2410C\],
+html.dark .text-\[\#0b7d99\],
+html.dark .text-\[\#0369A1\] { color: #9ee0df !important; }
+html.dark .bg-\[\#fff6ee\],
+html.dark .bg-\[\#fff1e4\],
+html.dark .bg-\[\#e5f4f8\],
+html.dark .bg-\[\#F1F5F9\],
+html.dark .bg-\[\#FFF7ED\] { background-color: #1b2a3a !important; }
+html.dark .ring-\[\#E2E8F0\],
+html.dark .ring-\[rgba\(8\,132\,168\,0\.28\)\],
+html.dark .ring-\[rgba\(194\,90\,20\,0\.22\)\] { --tw-ring-color: #314155; }
+
+/* Lodging */
+html.dark:has(.lodge),
+html.dark body:has(.lodge) { background: #101826; }
+html.dark .lodge {
+  --ink: #e8eef4;
+  --mute: #b7c4d1;
+  --line: #314155;
+  --paper: #101826;
+  --sage: #c5ddb8;
+  --sage-soft: #1d2c22;
+  background: #101826;
+  color: #e8eef4;
+}
+html.dark .lodge-nav { background: #152033; }
+html.dark .lodge-brand-name,
+html.dark .lodge-hero h1,
+html.dark .wrap h2,
+html.dark .stay-body h3,
+html.dark .lodge-unit h1 { color: #e8eef4; }
+html.dark .lodge-hero,
+html.dark .lodge-module,
+html.dark .stay,
+html.dark .faqs article,
+html.dark .unit-gallery,
+html.dark .lodge .ds-chip,
+html.dark .lodge .ds-menu-pop,
+html.dark .lodge-share,
+html.dark .cross a {
+  background: #172233;
+  border-color: #314155;
+  color: #e8eef4;
+}
+html.dark .lodge-hero {
+  background: linear-gradient(165deg, #1d2c22 0%, #172233 100%);
+}
+html.dark .lodge-hero .lead,
+html.dark .wrap > p,
+html.dark .stay-sum,
+html.dark .stay-note,
+html.dark .stay-points,
+html.dark .faqs p,
+html.dark .lodge-unit .lead,
+html.dark .lodge-foot { color: #b7c4d1; }
+html.dark .stay-prices li { background: #1b2a3a; border-color: #314155; color: #e8eef4; }
+html.dark .lodge .ico { background: #1d2c22; border-color: #334155; color: #c5ddb8; }
+html.dark .btn.solid,
+html.dark .btn.ghost { background: #1b3340; color: #d7f6f5; border-color: #334155; }
+
+/* Gear store */
+html.dark:has(.gear),
+html.dark body:has(.gear) { background: #101826; }
+html.dark .gear {
+  --ink: #e8eef4;
+  --teal-d: #d7f6f5;
+  --mute: #b7c4d1;
+  --line: #314155;
+  --paper: #101826;
+  background: #101826;
+  color: #e8eef4;
+}
+html.dark .gear-nav { background: #152033; }
+html.dark .gear-hero {
+  background: linear-gradient(180deg, #163033 0%, #152033 70%, #172233 100%);
+  border-color: #314155;
+}
+html.dark .gear-hero h1,
+html.dark .band h2,
+html.dark .gt-title,
+html.dark .gp h3,
+html.dark .gp-main,
+html.dark .prose h3,
+html.dark .faqs h3 { color: #e8eef4; }
+html.dark .gt,
+html.dark .gp,
+html.dark .faqs article,
+html.dark .gear .btn.ghost,
+html.dark .gear-hero .kicker {
+  background: #172233;
+  border-color: #314155;
+  color: #e8eef4;
+}
+html.dark .gear .ico { background: #1b2a3a; border-color: #334155; color: #d7f6f5; }
+html.dark .gp-price { background: #1b3340; }
+html.dark .gear-chips a { background: #1b3340; border-color: #334155; color: #d7f6f5; }
+
+/* Lodging booking + date picker */
+html.dark body:has(.lb) .app-shell,
+html.dark body:has(.lb) .app-shell > .overflow-auto { background: #101826; }
+html.dark .lb-head,
+html.dark .lb-steps,
+html.dark .lb-sbar-in,
+html.dark .lb-gpop,
+html.dark .lb-cal,
+html.dark .lb-unit,
+html.dark .lb-sum,
+html.dark .lb-form,
+html.dark .lb-tab,
+html.dark .lb-cbtn,
+html.dark .lb-back,
+html.dark .lb-am,
+html.dark .lb-h-ph,
+html.dark .lb-call-go,
+html.dark .lb-bbar {
+  background: #172233;
+  border-color: #314155;
+  color: #e8eef4;
+}
+html.dark .lb-sbar { background: linear-gradient(#101826 82%, transparent); }
+html.dark .lb-fld:hover { background: #1b2a3a; }
+html.dark .lb-d { background: #1b3340; color: #e8eef4; }
+html.dark .lb-d.past { color: #64748b; }
+html.dark .lb-fgrid input,
+html.dark .lb-fgrid select,
+html.dark .lb-fgrid textarea {
+  background: #121b29;
+  color: #e8eef4;
+  border-color: #334155;
+}
+html.dark .lb-empty { background: #121b29; border-color: #334155; }
+
+/* Calendar */
+html.dark .ddc-page,
+html.dark .ddc,
+html.dark .ddc-body { background: #101826; color: #e8eef4; }
+html.dark .ddc {
+  --n: #e8eef4;
+  --ink: #e8eef4;
+  --sl: #b7c4d1;
+  --ice: #172233;
+  --ln: #314155;
+  --ab: #1b3340;
+}
+html.dark .ddc-cal,
+html.dark .ddc-side,
+html.dark .ddc-dr,
+html.dark .ddc-f,
+html.dark .ddc-nav,
+html.dark .ddc-sd {
+  background: #172233 !important;
+  border-color: #314155;
+  color: #e8eef4 !important;
+}
+html.dark .ddc-d { background: #1b2a3a; color: #e8eef4; }
+html.dark .ddc-d.out { background: #121b29; }
+html.dark .ddc-hero:after {
+  background: linear-gradient(270deg, rgba(16,24,38,.92) 18%, rgba(16,24,38,.45) 72%), linear-gradient(0deg, #101826, rgba(16,24,38,0) 58%);
+}
+html.dark .ddc-hero h1,
+html.dark .ddc-mt h2,
+html.dark .ddc-n,
+html.dark .ddc-d,
+html.dark .ddc-d.out .ddc-n,
+html.dark .ddc-sh strong,
+html.dark .ddc-row .t b,
+html.dark .ddc-dr-b h3,
+html.dark .ddc-price b,
+html.dark .ddc-se b { color: #e8eef4 !important; }
+html.dark .ddc-hero p,
+html.dark .ddc-dow span,
+html.dark .ddc-mt span,
+html.dark .ddc-leg,
+html.dark .ddc-row .t small,
+html.dark .ddc-desc,
+html.dark .ddc-note { color: #c5d2de !important; }
+html.dark .ddc-card,
+html.dark .ddc-se div,
+html.dark .ddc-help,
+html.dark .ddc-past { background: #1b2a3a; }
+html.dark .ddc-strip { background: #152033; }
+
+/* Central Park lodging */
+html.dark body:has(.cp) .app-shell { background: #101826; }
+html.dark .cp-head,
+html.dark .cp-note,
+html.dark .cp-card,
+html.dark .cp-aside,
+html.dark .cp-story,
+html.dark .cp-lead,
+html.dark .cp-tabs a,
+html.dark .cp-btn.ghost,
+html.dark .cp-share {
+  background: #172233;
+  border-color: #314155;
+  color: #e8eef4;
+}
+html.dark .cp-sum,
+html.dark .cp-story p,
+html.dark .cp-aside .cp-fine,
+html.dark .cp-head p,
+html.dark .cp-lead .cp-sub { color: #b7c4d1; }
+
+/* Deep Siam phone contact bar */
+html.dark .ds-contact-bar {
+  background: #152033 !important;
+  border-top-color: #2a3b50 !important;
+}
+html.dark .ds-cbtn {
+  background: #1b2a3a;
+  border-color: #334155;
+  color: #d7f6f5;
+}
+html.dark .ds-cbtn.wa {
+  background: #25d366;
+  border-color: #25d366;
+  color: #fff;
+}
+html.dark .ds-concept .ds-pill,
+html.dark .ds-concept .ds-pill.tq,
+html.dark .ds-concept .ds-pill.peach,
+html.dark .ds-concept .ds-pill.white {
+  background: #1b3340;
+  border-color: #334155;
+  color: #d7f6f5;
+}
+html.dark .ds-attr-link { color: #9ee0df; border-bottom-color: #3d7a80; }
+
+/* Site chat */
+html.dark .site-chat-launcher .scl-btn {
+  background: #1b2a3a;
+  color: #d7f6f5;
+  border-color: #334155;
+}
+html.dark .site-chat-launcher .wc.is-open {
+  background: #172233;
+  color: #e8eef4;
+  border-color: #314155;
+}
+html.dark .site-chat-launcher .wc-head {
+  background: #1b3340;
+  color: #d7f6f5;
+  border-bottom-color: #314155;
+}
+html.dark .site-chat-launcher .wc-msg {
+  background: #1c2b3d;
+  color: #e8eef4;
+  border-color: #314155;
+}
+html.dark .site-chat-launcher .wc-input {
+  background: #121b29;
+  color: #e8eef4;
+  border-color: #334155;
+}
+html.dark .site-chat-launcher .wc-note,
+html.dark .site-chat-launcher .wc-x { color: #b7c4d1; }
+html.dark .site-chat-launcher .wc-wait {
+  background: #1b2a3a;
+  color: #d7f6f5;
+  border-color: #334155;
+}
+
+/* Search, package builder, dialogs, date widgets */
+html.dark input,
+html.dark textarea,
+html.dark select {
+  color-scheme: dark;
+}
+html.dark .rdp {
+  --rdp-background-color: #1b3340;
+  color: #e8eef4;
+}
+
+/* /ipad stays a light presentation even if the visitor saved Dark Mode. */
+html.dark:has(.ipad-root),
+html.dark:has(.ipad-root) body {
+  color-scheme: light;
+  background: #fff;
+  color: #0f172a;
+}
+html.dark:has(.ipad-root) .site-theme-toggle { display: none !important; }

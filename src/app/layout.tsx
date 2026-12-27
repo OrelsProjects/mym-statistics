@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import Script from "next/script";
 import "./globals.css";
+import "./theme-dark.css";
 import "react-toastify/dist/ReactToastify.css";
 import StoreProvider from "../providers/StoreProvider";
 import { ThemeProvider } from "../providers/ThemeProvider";
@@ -18,6 +19,8 @@ import { ASSET_VERSION, homeOgImage } from "../lib/defaultOg";
 import { getGaMeasurementId } from "../lib/analytics/ga";
 import HomeReturnLink from "../components/homeReturn/HomeReturnLink";
 import SiteChatLauncher from "../components/siteChat/SiteChatLauncher";
+import SiteThemeToggle from "../components/theme/SiteThemeToggle";
+import { THEME_BOOT_SCRIPT } from "../lib/theme";
 
 /** Installed-app name and the site name in titles are English "Deep Siam". */
 const APP_NAME = "Deep Siam";
@@ -94,26 +97,28 @@ export default function Layout({ children }: RootLayoutProps) {
   return (
     <html lang={english ? "en" : "he"} className="font-montserrat light" dir={english ? "ltr" : "rtl"} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="theme-color" content="#FFFFFF" />
       </head>
       <body className={cn("!overscroll-none", Poppins.className)}>
+        <ThemeProvider>
         <HomeReturnLink />
+        <SiteThemeToggle />
         <SiteChatLauncher />
         <StoreProvider>
           <SessionWrapper>
-            <ThemeProvider>
               <AuthProvider>
                 <TopLoaderProvider />
                 {children}
                 <SpeedInsights />
                 <Analytics />
               </AuthProvider>
-            </ThemeProvider>
           </SessionWrapper>
         </StoreProvider>
+        </ThemeProvider>
         {gaMeasurementId ? (
           <>
             <Script
