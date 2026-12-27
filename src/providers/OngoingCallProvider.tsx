@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { IoIosRefresh } from "react-icons/io";
 import { IoTrash } from "react-icons/io5";
 import Loading from "@/components/ui/loading";
@@ -9,6 +10,7 @@ import { selectAuth } from "@/lib/features/auth/authSlice";
 import usePhonecall from "@/lib/hooks/usePhonecall";
 import { LIVE_CALL_POLL_MS, liveCallLabel, isSameNumber } from "@/lib/utils/liveCall";
 import { cn } from "@/lib/utils";
+import { deepSiamLocaleOf } from "@/lib/deepsiamLocale";
 
 /**
  * Live call banner. Polls /api/ongoing-call/latest every couple of seconds
@@ -16,6 +18,8 @@ import { cn } from "@/lib/utils";
  */
 export function OngoingCallProvider() {
   const { user } = useAppSelector(selectAuth);
+  const pathname = usePathname();
+  const hideOnPublicLocale = deepSiamLocaleOf(pathname) === "en" || deepSiamLocaleOf(pathname) === "ru";
   const { loading, ongoingCall, getLatestOngoingCall, clearLatestOngoingCall } =
     usePhonecall();
 
@@ -55,6 +59,8 @@ export function OngoingCallProvider() {
   }, [userId]);
 
   const active = ongoingCall && !ongoingCall.ended;
+
+  if (hideOnPublicLocale) return null;
 
   return (
     <div

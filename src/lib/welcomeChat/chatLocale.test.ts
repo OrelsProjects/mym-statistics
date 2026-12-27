@@ -46,4 +46,12 @@ describe("Deep Siam chat localization", () => {
     assert.match(chat, /locale/);
     assert.match(chat, /JSON\.stringify\(\{ messages: next, locale \}\)/);
   });
+
+  it("hides the Hebrew staff call banner on English and Russian Deep Siam pages", () => {
+    const banner = readFileSync("src/providers/OngoingCallProvider.tsx", "utf8");
+    const shell = readFileSync("src/providers/ContentProvider.tsx", "utf8");
+    assert.match(banner, /hideOnPublicLocale/);
+    assert.match(banner, /deepSiamLocaleOf\(pathname\) === "en"/);
+    assert.match(shell, /user && !hideStaffNav && <SettingsComponent/);
+  });
 });
