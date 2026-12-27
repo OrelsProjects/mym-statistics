@@ -10,6 +10,7 @@
  */
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import type { ChatTurn } from "./reply";
+import type { ChatLocale } from "./locale";
 
 const LIVO_BASE = "https://www.livostay.com/api/v1/reseller";
 const LIVO_SITE = "site1";
@@ -41,7 +42,7 @@ export function mentionsCentralPark(text: string): boolean {
 }
 
 function isFlowReply(text: string): boolean {
-  return [ASK_MARK, LIST_MARK, ALT_MARK, LINK_MARK].some(m => text.includes(m)) || PARTIAL_MARK.test(text) || /^תאריך הכניסה הזה כבר עבר/.test(text) || /^לא הצלחתי לבדוק/.test(text) || /^אין סוויטה בסנטרל פארק שמתאימה/.test(text) || /^איזו סוויטה תרצו\?/.test(text) || /^סוויטת .* לא פנויה בתאריכים האלה/.test(text);
+  return [ASK_MARK, LIST_MARK, ALT_MARK, LINK_MARK, "To check availability and price at Central Park", "Free Central Park suites", "Alternative Central Park dates", "To book the"].some(m => text.includes(m)) || PARTIAL_MARK.test(text) || /^Noted: /.test(text) || /^תאריך הכניסה הזה כבר עבר/.test(text) || /^This check-in date has already passed/.test(text) || /^לא הצלחתי לבדוק/.test(text) || /^I could not check/.test(text) || /^אין סוויטה בסנטרל פארק שמתאימה/.test(text) || /^No Central Park suite fits/.test(text) || /^איזו סוויטה תרצו\?/.test(text) || /^Which suite would you like\?/.test(text) || /^סוויטת .* לא פנויה בתאריכים האלה/.test(text) || /suite is not free on these dates/.test(text);
 }
 
 // ---------- dates ----------
@@ -64,6 +65,7 @@ function makeIso(day: number, month: number, year: number): string | null {
 
 const MONTHS: Record<string, number> = {
   ינואר: 1, פברואר: 2, מרץ: 3, מרס: 3, אפריל: 4, מאי: 5, יוני: 6, יולי: 7, אוגוסט: 8, ספטמבר: 9, אוקטובר: 10, נובמבר: 11, דצמבר: 12,
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
 };
 const MONTH_RE = Object.keys(MONTHS).join("|");
 
@@ -170,7 +172,7 @@ export function findDates(raw: string, today: string): FoundDate[] {
     push(makeIso(Number(m[1]), MONTHS[m[2]], year), m.index!, m.index! + m[0].length, hasYear);
   }
   // Relative days
-  for (const [re, off] of [[/(?<![א-ת])מחרתיים(?![א-ת])/, 2], [/(?<![א-ת])מחר(?![א-ת])/, 1], [/(?<![א-ת])היום(?![א-ת])/, 0]] as Array<[RegExp, number]>) {
+  for (const [re, off] of [[/(?<![א-ת])מחרתיים(?![א-ת])/, 2], [/(?<![א-ת])מחר(?![א-ת])/, 1], [/(?<![א-ת])היום(?![א-ת])/, 0], [/\bday after tomorrow\b/, 2], [/\btomorrow\b/, 1], [/\btoday\b/, 0]] as Array<[RegExp, number]>) {
     const m = re.exec(text);
     if (m && !overlaps(m.index, m.index + m[0].length)) push(addDays(today, off), m.index, m.index + m[0].length, true);
   }
@@ -197,14 +199,14 @@ export type Guests = { adults: number | null; children: number | null };
 
 export function findGuests(raw: string): Guests {
   const text = norm(raw);
-  let adults = countBefore(text, "מבוגר(?:ים|ת|ות)?");
-  let children = countBefore(text, "ילד(?:ים|ה|ות)?");
-  if (children == null && /(?:בלי|ללא|אין|0)\s*ילדים|לא\s+ילדים/.test(text)) children = 0;
-  if (children == null && /(?<![א-ת])(?:ו)?(?:ילד|ילדה)\s+אח(?:ד|ת)(?![א-ת])|(?<![א-ת])וילד(?![א-ת])/.test(text)) children = 1;
-  if (adults == null && /(?<![א-ת])[לו]?(?:זוג|שנינו|אנחנו שניים)(?![א-ת])/.test(text)) adults = 2;
-  if (adults == null && /מבוגר\s+אחד|מבוגרת\s+אחת/.test(text)) adults = 1;
+  let adults = countBefore(text, "מבוגר(?:ים|ת|ות)?") ?? countBefore(text, "adults?");
+  let children = countBefore(text, "ילד(?:ים|ה|ות)?") ?? countBefore(text, "child(?:ren)?|kids?");
+  if (children == null && /(?:בלי|ללא|אין|0)\s*ילדים|לא\s+ילדים|\bno children\b|\bwithout children\b|\b0 children\b/.test(text)) children = 0;
+  if (children == null && /(?<![א-ת])(?:ו)?(?:ילד|ילדה)\s+אח(?:ד|ת)(?![א-ת])|(?<![א-ת])וילד(?![א-ת])|\bone child\b|\b1 child\b/.test(text)) children = 1;
+  if (adults == null && /(?<![א-ת])[לו]?(?:זוג|שנינו|אנחנו שניים)(?![א-ת])|\bcouple\b|\btwo of us\b/.test(text)) adults = 2;
+  if (adults == null && /מבוגר\s+אחד|מבוגרת\s+אחת|\bone adult\b|\b1 adult\b/.test(text)) adults = 1;
   if (children == null && /ילד\s+אחד|ילדה\s+אחת/.test(text)) children = 1;
-  if (adults == null && /(?<![א-ת])לבד(?![א-ת])/.test(text)) adults = 1;
+  if (adults == null && /(?<![א-ת])לבד(?![א-ת])|\balone\b|\bjust me\b/.test(text)) adults = 1;
   return { adults, children };
 }
 
@@ -392,15 +394,23 @@ function money(n: number): string {
   return ltr("₪" + n.toLocaleString("he-IL"));
 }
 
-function guestsText(adults: number, children: number): string {
+function guestsText(adults: number, children: number, locale: ChatLocale = "he"): string {
+  if (locale === "en") {
+    const a = adults === 1 ? "1 adult" : `${adults} adults`;
+    const c = children === 0 ? "no children" : children === 1 ? "1 child" : `${children} children`;
+    return `${a}, ${c}`;
+  }
   const a = adults === 1 ? "מבוגר אחד" : `${ltr(adults)} מבוגרים`;
   const c = children === 0 ? "בלי ילדים" : children === 1 ? "ילד אחד" : `${ltr(children)} ילדים`;
   return `${a}, ${c}`;
 }
 
-function nightsText(n: number): string {
+function nightsText(n: number, locale: ChatLocale = "he"): string {
+  if (locale === "en") return n === 1 ? "1 night" : `${n} nights`;
   return n === 1 ? "לילה אחד" : `${ltr(n)} לילות`;
 }
+
+const plain = (value: string) => value.replace(/[\u2066\u2069]/g, "");
 
 function safeBookingUrl(url: string | undefined): string | null {
   if (!url) return null;
@@ -414,17 +424,23 @@ function safeBookingUrl(url: string | undefined): string | null {
   }
 }
 
-function askMissing(state: StayState): string {
+function askMissing(state: StayState, locale: ChatLocale = "he"): string {
   const missing: string[] = [];
-  if (!state.checkIn) missing.push("תאריך כניסה");
-  if (!state.checkOut) missing.push("תאריך יציאה");
-  if (state.adults == null) missing.push("מספר מבוגרים");
-  if (state.children == null) missing.push("מספר ילדים");
+  if (!state.checkIn) missing.push(locale === "en" ? "check-in date" : "תאריך כניסה");
+  if (!state.checkOut) missing.push(locale === "en" ? "check-out date" : "תאריך יציאה");
+  if (state.adults == null) missing.push(locale === "en" ? "number of adults" : "מספר מבוגרים");
+  if (state.children == null) missing.push(locale === "en" ? "number of children" : "מספר ילדים");
   const known: string[] = [];
-  if (state.checkIn) known.push(`כניסה ${shortDate(state.checkIn)}`);
-  if (state.checkOut) known.push(`יציאה ${shortDate(state.checkOut)}`);
-  if (state.adults != null) known.push(state.adults === 1 ? "מבוגר אחד" : `${ltr(state.adults)} מבוגרים`);
-  if (state.children != null) known.push(state.children === 0 ? "בלי ילדים" : `${ltr(state.children)} ילדים`);
+  if (state.checkIn) known.push(locale === "en" ? `check-in ${plain(shortDate(state.checkIn))}` : `כניסה ${shortDate(state.checkIn)}`);
+  if (state.checkOut) known.push(locale === "en" ? `check-out ${plain(shortDate(state.checkOut))}` : `יציאה ${shortDate(state.checkOut)}`);
+  if (state.adults != null) known.push(locale === "en" ? (state.adults === 1 ? "1 adult" : `${state.adults} adults`) : (state.adults === 1 ? "מבוגר אחד" : `${ltr(state.adults)} מבוגרים`));
+  if (state.children != null) known.push(locale === "en" ? (state.children === 0 ? "no children" : `${state.children} children`) : (state.children === 0 ? "בלי ילדים" : `${ltr(state.children)} ילדים`));
+  if (locale === "en") {
+    const list = missing.length === 1 ? missing[0] : missing.slice(0, -1).join(", ") + " and " + missing.at(-1);
+    const prefix = known.length ? `Noted: ${known.join(", ")}. ` : "";
+    const intro = known.length ? "" : "To check availability and price at Central Park, ";
+    return `${prefix}${intro}I would like to know ${list}.`;
+  }
   const list = missing.length === 1 ? missing[0] : missing.slice(0, -1).join(", ") + " ו" + missing.at(-1);
   const prefix = known.length ? `רשמתי: ${known.join(", ")}. ` : "";
   const intro = known.length ? "" : `${ASK_MARK}, `;
@@ -432,20 +448,21 @@ function askMissing(state: StayState): string {
 }
 
 const CANNOT = "לא הצלחתי לבדוק כרגע זמינות ומחירים בסנטרל פארק. אפשר לנסות שוב בעוד כמה דקות, או להתקשר ל-054-2444505.";
+const CANNOT_EN = "I could not check Central Park availability and prices right now. You can try again in a few minutes, or call 054-2444505.";
 
-async function alternatives(state: StayState, today: string, reason: string | undefined): Promise<string> {
+async function alternatives(state: StayState, today: string, reason: string | undefined, locale: ChatLocale = "he"): Promise<string> {
   const checkIn = state.checkIn!;
   const nights = daysBetween(checkIn, state.checkOut!);
   const from = checkIn > today ? checkIn : today;
   let to = addDays(from, 91);
   const res = await livoAvailability(from, to);
   const cal = res.data?.calendar;
-  const stay = `מ-${shortDate(checkIn)} עד ${shortDate(state.checkOut!)}`;
+  const stay = locale === "en" ? `from ${plain(shortDate(checkIn))} to ${plain(shortDate(state.checkOut!))}` : `מ-${shortDate(checkIn)} עד ${shortDate(state.checkOut!)}`;
   const why =
     reason === "closed_to_arrival"
-      ? `בתאריך ${shortDate(checkIn)} אי אפשר להיכנס לסנטרל פארק.`
-      : `${stay} אין סוויטה פנויה בסנטרל פארק ל${guestsText(state.adults!, state.children!)}.`;
-  if (!cal?.length) return `${why} אפשר לנסות תאריכים אחרים.`;
+      ? (locale === "en" ? `Check-in on ${plain(shortDate(checkIn))} is not possible at Central Park.` : `בתאריך ${shortDate(checkIn)} אי אפשר להיכנס לסנטרל פארק.`)
+      : (locale === "en" ? `${stay} there is no free Central Park suite for ${guestsText(state.adults!, state.children!, locale)}.` : `${stay} אין סוויטה פנויה בסנטרל פארק ל${guestsText(state.adults!, state.children!)}.`);
+  if (!cal?.length) return locale === "en" ? `${why} You can try other dates.` : `${why} אפשר לנסות תאריכים אחרים.`;
   const byDate = new Map(cal.map(d => [d.date, d]));
   const candidates: string[] = [];
   for (const day of cal) {
@@ -473,25 +490,35 @@ async function alternatives(state: StayState, today: string, reason: string | un
     const rooms = (q.data?.roomTypes ?? []).filter(r => r.available && typeof r.total === "number");
     if (q.status === 200 && rooms.length) picked.push({ checkIn: c, checkOut: out, rooms });
   }
-  if (!picked.length) return `${why} לא מצאתי תאריכים פנויים בטווח של עד 3 חודשים קדימה. אפשר לבדוק תאריכים אחרים.`;
+  if (!picked.length) return locale === "en" ? `${why} I did not find free dates in the next 3 months. You can check other dates.` : `${why} לא מצאתי תאריכים פנויים בטווח של עד 3 חודשים קדימה. אפשר לבדוק תאריכים אחרים.`;
   const lines = picked.map(p => {
     const cheapest = p.rooms.reduce((a, b) => (a.total! <= b.total! ? a : b));
-    return `• כניסה ${shortDate(p.checkIn)}, יציאה ${shortDate(p.checkOut)}: ${p.rooms.map(r => r.label).join(", ")} (החל מ-${money(cheapest.total!)} לכל השהייה, סוויטת ${cheapest.label})`;
+    return locale === "en"
+      ? `• check-in ${plain(shortDate(p.checkIn))}, check-out ${plain(shortDate(p.checkOut))}: ${p.rooms.map(r => r.label).join(", ")} (from ${plain(money(cheapest.total!))} for the stay, ${cheapest.label} suite)`
+      : `• כניסה ${shortDate(p.checkIn)}, יציאה ${shortDate(p.checkOut)}: ${p.rooms.map(r => r.label).join(", ")} (החל מ-${money(cheapest.total!)} לכל השהייה, סוויטת ${cheapest.label})`;
   });
-  return `${why}\n${ALT_MARK} (${nightsText(nights)}, ${guestsText(state.adults!, state.children!)}):\n${lines.join("\n")}\nאפשר לכתוב לי אחד מהתאריכים ואבדוק שוב.`;
+  return locale === "en"
+    ? `${why}\nAlternative Central Park dates (${nightsText(nights, locale)}, ${guestsText(state.adults!, state.children!, locale)}):\n${lines.join("\n")}\nYou can write one of these dates and I will check again.`
+    : `${why}\n${ALT_MARK} (${nightsText(nights)}, ${guestsText(state.adults!, state.children!)}):\n${lines.join("\n")}\nאפשר לכתוב לי אחד מהתאריכים ואבדוק שוב.`;
 }
 
-function roomList(q: Quote, state: StayState): string {
+function roomList(q: Quote, state: StayState, locale: ChatLocale = "he"): string {
   const rooms = q.roomTypes ?? [];
   const free = rooms.filter(r => r.available && typeof r.total === "number");
-  const stay = `כניסה ${shortDate(q.checkIn)}, יציאה ${shortDate(q.checkOut)} (${nightsText(q.nights)}), ${guestsText(state.adults!, state.children!)}`;
+  const stay = locale === "en"
+    ? `check-in ${plain(shortDate(q.checkIn))}, check-out ${plain(shortDate(q.checkOut))} (${nightsText(q.nights, locale)}), ${guestsText(state.adults!, state.children!, locale)}`
+    : `כניסה ${shortDate(q.checkIn)}, יציאה ${shortDate(q.checkOut)} (${nightsText(q.nights)}), ${guestsText(state.adults!, state.children!)}`;
   const lines = free.map(r => {
-    const pay = typeof r.payNow === "number" ? `. משלמים עכשיו ${money(r.payNow)}` : "";
-    return `• סוויטת ${r.label}: מחיר סופי לכל השהייה ${money(r.total!)}${pay}`;
+    const pay = typeof r.payNow === "number" ? (locale === "en" ? `. Pay now ${plain(money(r.payNow))}` : `. משלמים עכשיו ${money(r.payNow)}`) : "";
+    return locale === "en"
+      ? `• ${r.label} suite: final stay price ${plain(money(r.total!))}${pay}`
+      : `• סוויטת ${r.label}: מחיר סופי לכל השהייה ${money(r.total!)}${pay}`;
   });
-  const busy = rooms.filter(r => !r.available).map(r => `סוויטת ${r.label}`);
-  const busyLine = busy.length ? `\nלא פנויות בתאריכים האלה: ${busy.join(", ")}.` : "";
-  return `${LIST_MARK}, ${stay}:\n${lines.join("\n")}${busyLine}\nאיזו סוויטה תרצו? אשלח קישור להזמנה.`;
+  const busy = rooms.filter(r => !r.available).map(r => locale === "en" ? `${r.label} suite` : `סוויטת ${r.label}`);
+  const busyLine = busy.length ? (locale === "en" ? `\nNot free on these dates: ${busy.join(", ")}.` : `\nלא פנויות בתאריכים האלה: ${busy.join(", ")}.`) : "";
+  return locale === "en"
+    ? `Free Central Park suites, ${stay}:\n${lines.join("\n")}${busyLine}\nWhich suite would you like? I will send a booking link.`
+    : `${LIST_MARK}, ${stay}:\n${lines.join("\n")}${busyLine}\nאיזו סוויטה תרצו? אשלח קישור להזמנה.`;
 }
 
 function chosenRoom(lastUser: string, rooms: RoomType[], state: StayState, history: ChatTurn[]): RoomType | null {
@@ -501,15 +528,15 @@ function chosenRoom(lastUser: string, rooms: RoomType[], state: StayState, histo
   if (named) return rooms.find(r => r.label === named) ?? null;
   if (state.unit && free.length) {
     // The visitor named a unit earlier in the thread and now confirms.
-    if (/^(?:כן|בטח|אשמח|מעניין|רוצה|רוצים|להזמין|נשמח)/.test(t)) return rooms.find(r => r.label === state.unit) ?? null;
+    if (/^(?:כן|בטח|אשמח|מעניין|רוצה|רוצים|להזמין|נשמח|yes|ok|okay|please|book)/.test(t)) return rooms.find(r => r.label === state.unit) ?? null;
   }
   const num = /^(?:ה)?(?:סוויטה\s+)?(\d|ראשונה|שנייה|שניה|שלישית|רביעית|חמישית)$/.exec(t);
   if (num) {
     const map: Record<string, number> = { ראשונה: 1, שנייה: 2, שניה: 2, שלישית: 3, רביעית: 4, חמישית: 5 };
     const n = map[num[1]] ?? Number(num[1]);
     const prev = history.at(-2);
-    if (prev?.role === "assistant" && prev.content.includes(LIST_MARK)) {
-      const order = Array.from(prev.content.matchAll(/• סוויטת ([^:]+):/g)).map(m => m[1].trim());
+    if (prev?.role === "assistant" && (prev.content.includes(LIST_MARK) || prev.content.includes("Free Central Park suites"))) {
+      const order = Array.from(prev.content.matchAll(/• (?:סוויטת )?([^:]+?)(?: suite)?:/g)).map(m => m[1].trim());
       const label = order[n - 1];
       if (label) return rooms.find(r => r.label === label) ?? null;
     }
@@ -521,7 +548,7 @@ function chosenRoom(lastUser: string, rooms: RoomType[], state: StayState, histo
  * Returns a reply when the conversation is about Central Park availability or price, otherwise null
  * so the existing chat flow continues unchanged.
  */
-export async function centralParkAnswer(history: ChatTurn[], now: Date = new Date()): Promise<string | null> {
+export async function centralParkAnswer(history: ChatTurn[], now: Date = new Date(), locale: ChatLocale = "he"): Promise<string | null> {
   const last = history.at(-1);
   if (!last || last.role !== "user") return null;
   const today = dateInTimeZone(now, JERUSALEM_TZ);
@@ -535,52 +562,61 @@ export async function centralParkAnswer(history: ChatTurn[], now: Date = new Dat
   const startText = threadUserStart?.role === "user" ? norm(threadUserStart.content) : "";
   const inFlow = history.slice(found.start).some(t => t.role === "assistant" && isFlowReply(t.content));
   const asksStay = /זמינ|פנוי|פנויה|מקום|מחיר|כמה עולה|עולה|עלות|להזמין|הזמנה|ללון|לינה|תאריכ|סוף שבוע|לילות|לילה/.test(startText)
+    || (locale === "en" && /\b(?:available|availability|price|book|lodging|dates?|nights?|weekend)\b/.test(startText))
     || findDates(startText, today).length > 0;
   if (!inFlow && !asksStay) return null;
   if (OTHER_LODGING.test(lastText) && !CP.test(lastText)) return null;
 
   if (!state.checkIn || !state.checkOut || state.adults == null || state.children == null) {
-    if (state.checkIn && state.checkIn < today) return "תאריך הכניסה הזה כבר עבר. מה תאריך הכניסה ותאריך היציאה?";
-    return askMissing(state);
+    if (state.checkIn && state.checkIn < today) return locale === "en" ? "This check-in date has already passed. What are the check-in and check-out dates?" : "תאריך הכניסה הזה כבר עבר. מה תאריך הכניסה ותאריך היציאה?";
+    return askMissing(state, locale);
   }
-  if (state.checkIn < today) return "תאריך הכניסה הזה כבר עבר. מה תאריך הכניסה ותאריך היציאה?";
+  if (state.checkIn < today) return locale === "en" ? "This check-in date has already passed. What are the check-in and check-out dates?" : "תאריך הכניסה הזה כבר עבר. מה תאריך הכניסה ותאריך היציאה?";
   if (state.adults < 1 || state.adults > 30 || state.children < 0 || state.children > 30) {
-    return "לא הבנתי את מספר האורחים. כמה מבוגרים וכמה ילדים?";
+    return locale === "en" ? "I did not understand the guest count. How many adults and how many children?" : "לא הבנתי את מספר האורחים. כמה מבוגרים וכמה ילדים?";
   }
 
   const res = await livoQuote(state.checkIn, state.checkOut, state.adults, state.children);
   if (res.status === 400) {
-    return "לא הצלחתי לבדוק את התאריכים האלה. צריך תאריך כניסה מהיום והלאה, תאריך יציאה אחריו, ועד 60 לילות. מה תאריך הכניסה ותאריך היציאה?";
+    return locale === "en"
+      ? "I could not check those dates. I need a check-in date from today onward, a later check-out date, and up to 60 nights. What are the check-in and check-out dates?"
+      : "לא הצלחתי לבדוק את התאריכים האלה. צריך תאריך כניסה מהיום והלאה, תאריך יציאה אחריו, ועד 60 לילות. מה תאריך הכניסה ותאריך היציאה?";
   }
-  if (res.status !== 200 || !res.data) return CANNOT;
+  if (res.status !== 200 || !res.data) return locale === "en" ? CANNOT_EN : CANNOT;
   const q = res.data;
   const rooms = q.roomTypes ?? [];
   const free = rooms.filter(r => r.available && typeof r.total === "number");
 
   if (!free.length) {
     if (rooms.length && rooms.some(r => r.reason === "too_many_guests") && rooms.every(r => !r.available && (r.reason === "too_many_guests" || r.reason === "sold_out"))) {
-      return `אין סוויטה בסנטרל פארק שמתאימה ל${guestsText(state.adults, state.children)} ביחידה אחת. אפשר לבדוק עם פחות אורחים, או להתקשר ל-054-2444505.`;
+      return locale === "en"
+        ? `No Central Park suite fits ${guestsText(state.adults, state.children, locale)} in one unit. You can check with fewer guests, or call 054-2444505.`
+        : `אין סוויטה בסנטרל פארק שמתאימה ל${guestsText(state.adults, state.children)} ביחידה אחת. אפשר לבדוק עם פחות אורחים, או להתקשר ל-054-2444505.`;
     }
-    return alternatives(state, today, q.reason);
+    return alternatives(state, today, q.reason, locale);
   }
 
   const prevAssistant = history.at(-2);
-  const afterList = prevAssistant?.role === "assistant" && prevAssistant.content.includes(LIST_MARK);
+  const afterList = prevAssistant?.role === "assistant" && (prevAssistant.content.includes(LIST_MARK) || prevAssistant.content.includes("Free Central Park suites"));
   const namedNow = unitIn(lastText);
   if (afterList || (namedNow && history.length > 1 && found.start < history.length - 1)) {
     const chosen = chosenRoom(last.content, rooms, state, history);
     if (chosen) {
       if (!chosen.available || typeof chosen.total !== "number") {
-        return `סוויטת ${chosen.label} לא פנויה בתאריכים האלה. ${roomList(q, state)}`;
+        return locale === "en"
+          ? `The ${chosen.label} suite is not free on these dates. ${roomList(q, state, locale)}`
+          : `סוויטת ${chosen.label} לא פנויה בתאריכים האלה. ${roomList(q, state)}`;
       }
       const url = safeBookingUrl(chosen.bookingUrl);
-      const pay = typeof chosen.payNow === "number" ? ` משלמים עכשיו ${money(chosen.payNow)}.` : "";
-      if (!url) return `סוויטת ${chosen.label}: מחיר סופי לכל השהייה ${money(chosen.total)}.${pay}`;
-      return `${LINK_MARK} ${chosen.label} בסנטרל פארק, כניסה ${shortDate(q.checkIn)}, יציאה ${shortDate(q.checkOut)}:\n${url}\nמחיר סופי לכל השהייה ${money(chosen.total)}.${pay}`;
+      const pay = typeof chosen.payNow === "number" ? (locale === "en" ? ` Pay now ${plain(money(chosen.payNow))}.` : ` משלמים עכשיו ${money(chosen.payNow)}.`) : "";
+      if (!url) return locale === "en" ? `${chosen.label} suite: final stay price ${plain(money(chosen.total))}.${pay}` : `סוויטת ${chosen.label}: מחיר סופי לכל השהייה ${money(chosen.total)}.${pay}`;
+      return locale === "en"
+        ? `To book the ${chosen.label} suite at Central Park, check-in ${plain(shortDate(q.checkIn))}, check-out ${plain(shortDate(q.checkOut))}:\n${url}\nFinal stay price ${plain(money(chosen.total))}.${pay}`
+        : `${LINK_MARK} ${chosen.label} בסנטרל פארק, כניסה ${shortDate(q.checkIn)}, יציאה ${shortDate(q.checkOut)}:\n${url}\nמחיר סופי לכל השהייה ${money(chosen.total)}.${pay}`;
     }
-    if (afterList && /^(?:כן|בטח|אשמח|מעניין|רוצה|רוצים|להזמין|נשמח)/.test(lastText)) {
-      return `איזו סוויטה תרצו? ${free.map(r => "סוויטת " + r.label).join(", ")}.`;
+    if (afterList && (/^(?:כן|בטח|אשמח|מעניין|רוצה|רוצים|להזמין|נשמח)/.test(lastText) || (locale === "en" && /^(?:yes|ok|okay|please|book)\b/.test(lastText)))) {
+      return locale === "en" ? `Which suite would you like? ${free.map(r => r.label + " suite").join(", ")}.` : `איזו סוויטה תרצו? ${free.map(r => "סוויטת " + r.label).join(", ")}.`;
     }
   }
-  return roomList(q, state);
+  return roomList(q, state, locale);
 }

@@ -3,6 +3,9 @@
  * Extractive: every sentence is quoted from the matched site page (or its published source text), never invented.
  */
 import { searchKnowledge, type KnowledgeDoc, type KnowledgeHit } from "./knowledge";
+import { englishCopyForPath } from "./englishCopy";
+import { expandEnglishQuery } from "./englishQuery";
+import type { ChatLocale } from "./locale";
 
 const ltr = (value: string) => "\u2066" + value + "\u2069";
 
@@ -39,7 +42,30 @@ const ASPECTS: { key: Aspect; label: string; ask: RegExp; sentence: RegExp }[] =
 const BOILERPLATE = /אפשר לברר איתנו|התקשרו אלינו|בוואטסאפ|מה הוא כולל\?|^שאלה:.*\?$/;
 const DETAIL_WORDS = /כמה|מה |מהו|מהי|משך|כולל|כלול|דריש|קדם|תנאי|נמשך|פרטים|גיל/;
 
-export function detailAspects(question: string): Aspect[] {
+const EN_ASPECT_ASK: Record<Aspect, RegExp> = {
+  dives: /\bdives?\b|how many dives/i,
+  duration: /\b(?:days?|duration|lasts?|hours?|how long)\b/i,
+  prereq: /\b(?:prerequisites?|requirements?|need(?:ed)?|licence|license|experience)\b/i,
+  includes: /\b(?:include[sd]?|included|what's in|what is included)\b/i,
+  age: /\b(?:age|from age|minimum age)\b/i,
+};
+
+const EN_LABEL: Record<Aspect, string> = {
+  dives: "Number of dives",
+  duration: "Course duration",
+  prereq: "Prerequisites",
+  includes: "What's included",
+  age: "Age",
+};
+
+export function detailAspects(question: string, locale: ChatLocale = "he"): Aspect[] {
+  if (locale === "en" && /\b(?:how much|price|cost)\b/i.test(question) && !/\b(?:how many|include|duration|prerequisite|age|how long)\b/i.test(question)) {
+    return [];
+  }
+  if (locale === "en") {
+    const found = ASPECTS.filter(a => a.ask.test(question) || EN_ASPECT_ASK[a.key].test(question)).map(a => a.key);
+    if (found.length) return found;
+  }
   if (!DETAIL_WORDS.test(question)) return [];
   return ASPECTS.filter(a => a.ask.test(question)).map(a => a.key);
 }
@@ -72,20 +98,31 @@ function bestDoc(question: string): KnowledgeDoc | null {
 export type DetailResult = { text: string; doc: KnowledgeDoc; missing: string[] };
 
 /** A detail answer quoted from the matching page, or null when the question is not a detail question or nothing matches. */
-export function detailAnswer(question: string): DetailResult | null {
-  const aspects = detailAspects(question);
+export function detailAnswer(question: string, locale: ChatLocale = "he"): DetailResult | null {
+  const lookup = locale === "en" ? expandEnglishQuery(question) : question;
+  const aspects = detailAspects(question, locale);
   if (!aspects.length) return null;
-  const doc = bestDoc(question);
+  const doc = bestDoc(lookup);
   if (!doc) return null;
-  const all = sentences(doc.text);
+  const english = locale === "en" ? englishCopyForPath(doc.url) : null;
+  const sourceText = english?.text || doc.text;
+  const all = sentences(sourceText);
   const lines: string[] = [];
   const missing: string[] = [];
-  const facts = doc.facts ?? "";
+  const facts = (locale === "en" ? english?.facts : doc.facts) || doc.facts || "";
+  const EN_SENTENCE: Record<Aspect, RegExp> = {
+    dives: /\bdives?\b|\b\d+ dives?\b/i,
+    duration: /\bdays?\b|\bhours?\b|\blasts?\b/i,
+    prereq: /\b(?:licence|license|certified|prerequisite|requirement|experience|suitable)\b/i,
+    includes: /\b(?:include[sd]?|included|provided)\b/i,
+    age: /\bage\b|\bfrom age\b/i,
+  };
   for (const key of aspects) {
     const spec = ASPECTS.find(a => a.key === key)!;
     const part: string[] = [];
+    const sentenceRe = locale === "en" ? EN_SENTENCE[key] : spec.sentence;
     if (facts && (key === "dives" || key === "duration")) {
-      const bits = facts.split(";").map(b => b.trim()).filter(b => spec.sentence.test(b) || (key === "dives" && /צליל/.test(b)));
+      const bits = facts.split(";").map(b => b.trim()).filter(b => sentenceRe.test(b) || spec.sentence.test(b) || (key === "dives" && /צליל|dive/i.test(b)));
       if (bits.length) part.push(bits.join(", "));
     }
     const limit = part.length ? 2 : 3;
@@ -93,29 +130,34 @@ export function detailAnswer(question: string): DetailResult | null {
       if (part.length >= limit) break;
       // Skip headings and questions.
       if (/\?\s*$/.test(s) || (s.length < 70 && /:/.test(s) && !/\d/.test(s))) continue;
-      if (!spec.sentence.test(s)) continue;
+      if (!sentenceRe.test(s) && !(locale === "en" && spec.sentence.test(s))) continue;
       if (part.some(p => p.includes(s) || s.includes(p))) continue;
       if (lines.some(l => l.includes(s))) continue;
       part.push(s);
     }
     if (key === "includes") {
       // Sections like "מה הוא כולל?" list items without the word "כולל"; take the sentences that follow.
-      const flat = doc.text.replace(/\s+/g, " ");
-      const at = flat.search(/מה (?:הוא |היא )?כולל\??|מה כלול/);
+      const flat = sourceText.replace(/\s+/g, " ");
+      const at = locale === "en" ? flat.search(/what(?:'s| is) included|includes\??/i) : flat.search(/מה (?:הוא |היא )?כולל\??|מה כלול/);
       if (at >= 0) {
         const tail = flat.slice(at).replace(/^[^?]*\?\s*/, "");
         for (const s of sentences(tail).slice(0, 4)) if (!part.some(p => p.includes(s))) part.push(s);
       }
     }
-    if (part.length) lines.push(spec.label + ": " + part.join(" "));
-    else missing.push(spec.label);
+    const label = locale === "en" ? EN_LABEL[key] : spec.label;
+    if (part.length) lines.push(label + ": " + part.join(" "));
+    else missing.push(label);
   }
-  const title = doc.title.replace(/[?:]+$/, "");
-  const price = doc.price ? "מחיר: " + ltr(doc.price) + "." : "";
+  const title = ((locale === "en" ? english?.title : null) ?? doc.title).replace(/[?:]+$/, "");
+  const price = doc.price ? (locale === "en" ? "Price: " + doc.price.replace(/זכאי הנחה/g, "Discount eligible") + "." : "מחיר: " + ltr(doc.price) + ".") : "";
   if (!lines.length) {
     // Nothing specific found: fall back to the regular site answer.
     return null;
   }
-  const tail = missing.length ? "\nאת הפרטים האלה (" + missing.join(", ") + ") לא מצאתי כתובים באתר." : "";
+  const tail = missing.length
+    ? locale === "en"
+      ? "\nI did not find these details written on the site (" + missing.join(", ") + ")."
+      : "\nאת הפרטים האלה (" + missing.join(", ") + ") לא מצאתי כתובים באתר."
+    : "";
   return { doc, missing, text: title + ":\n" + lines.map(l => "• " + l).join("\n") + (price ? "\n" + price : "") + tail };
 }

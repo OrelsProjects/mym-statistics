@@ -13,6 +13,11 @@ test("the thinking label stays in masculine Hebrew for Itzik", () => {
   assert.doesNotMatch(THINKING_TEXT, /חושבת|כותבת/);
 });
 
+test("the English thinking label names Itzik", async () => {
+  const { THINKING_TEXT_EN } = await import("./copy");
+  assert.equal(THINKING_TEXT_EN, "Itzik is thinking…");
+});
+
 test("remaining thinking time is the leftover of the minimum pause", () => {
   assert.equal(remainingThinkingMs(1000, 1000, 1200), 1200);
   assert.equal(remainingThinkingMs(1000, 1500, 1200), 700);

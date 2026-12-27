@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PRIVACY_NOTE, READY_QUESTIONS, THINKING_TEXT, WELCOME_TEXT } from "@/lib/welcomeChat/copy";
+import { usePathname } from "next/navigation";
+import { chatCopy, isReadyQuestionText, isWelcomeText } from "@/lib/welcomeChat/copy";
+import { chatLocaleFromPath, type ChatLocale } from "@/lib/welcomeChat/locale";
 import {
   loadSharedChat,
   loadSharedChatOpen,
@@ -12,8 +14,6 @@ import {
   type ChatTurn,
 } from "@/lib/welcomeChat/sharedState";
 import { waitUntilThinkingDone } from "@/lib/welcomeChat/thinking";
-
-const FALLBACK_REPLY = "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.";
 
 /** Turns URLs in a chat message into clickable links that open the booking page in a new tab. */
 function linkify(text: string) {
@@ -34,12 +34,20 @@ function linkify(text: string) {
 
 type Turn = ChatTurn;
 
-const isReadyQuestion = (text: string) => (READY_QUESTIONS as readonly string[]).includes(text.trim());
+const isReadyQuestion = (text: string) => isReadyQuestionText(text);
 
-const initialTurns = (): Turn[] => [{ id: 0, role: "assistant", content: WELCOME_TEXT }];
+const initialTurns = (locale: ChatLocale): Turn[] => [{ id: 0, role: "assistant", content: chatCopy(locale).welcome }];
 
 function isAbortError(error: unknown) {
   return error instanceof DOMException && error.name === "AbortError";
+}
+
+/** If the visitor only saw the greeting, swap it when the site language changes. */
+function localizeGreeting(turns: Turn[], locale: ChatLocale): Turn[] {
+  if (turns.length !== 1 || turns[0].role !== "assistant" || !isWelcomeText(turns[0].content)) return turns;
+  const welcome = chatCopy(locale).welcome;
+  if (turns[0].content === welcome) return turns;
+  return [{ ...turns[0], content: welcome }];
 }
 
 /**
@@ -53,8 +61,11 @@ export function WelcomeChat({
   shared = false,
   rememberOpen = false,
 }: { defaultOpen?: boolean; launcher?: (open: () => void) => ReactNode; shared?: boolean; rememberOpen?: boolean } = {}) {
+  const pathname = usePathname();
+  const locale = chatLocaleFromPath(pathname);
+  const copy = chatCopy(locale);
   const [open, setOpenState] = useState(defaultOpen);
-  const [turns, setTurns] = useState<Turn[]>(initialTurns);
+  const [turns, setTurns] = useState<Turn[]>(() => initialTurns(locale));
   const nextId = useRef(1);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -64,6 +75,8 @@ export function WelcomeChat({
   const requestSeq = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const mounted = useRef(true);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
   // Latest values, for updates that come from another instance.
   const turnsRef = useRef(turns);
   turnsRef.current = turns;
@@ -88,9 +101,13 @@ export function WelcomeChat({
     if (!shared) return;
     const saved = loadSharedChat();
     if (saved) {
-      setTurns(saved.turns);
+      const nextTurns = localizeGreeting(saved.turns, localeRef.current);
+      setTurns(nextTurns);
       nextId.current = saved.nextId;
       setDraft(saved.draft);
+      if (nextTurns !== saved.turns) publishSharedChat({ turns: nextTurns, nextId: saved.nextId, draft: saved.draft });
+    } else {
+      setTurns(initialTurns(localeRef.current));
     }
     if (rememberOpen) {
       const savedOpen = loadSharedChatOpen();
@@ -108,6 +125,16 @@ export function WelcomeChat({
       offOpen();
     };
   }, [shared, rememberOpen]);
+
+  useEffect(() => {
+    setTurns(current => {
+      const next = localizeGreeting(current, locale);
+      if (next !== current && shared && hydrated.current) {
+        publishSharedChat({ turns: next, nextId: nextId.current, draft: draftRef.current });
+      }
+      return next;
+    });
+  }, [locale, shared]);
 
   useEffect(() => {
     mounted.current = true;
@@ -145,27 +172,29 @@ export function WelcomeChat({
     abortRef.current = controller;
     const requestId = ++requestSeq.current;
     const startedAt = Date.now();
+    const requestLocale = localeRef.current;
+    const requestCopy = chatCopy(requestLocale);
 
     let reply: string;
     try {
       const response = await fetch("/api/welcome-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next }),
+        body: JSON.stringify({ messages: next, locale: requestLocale }),
         signal: controller.signal,
       });
       const payload = (await response.json()) as { reply?: string };
-      reply = payload.reply?.trim() || FALLBACK_REPLY;
+      reply = payload.reply?.trim() || requestCopy.fallback;
     } catch (error) {
       if (controller.signal.aborted || isAbortError(error) || requestId !== requestSeq.current) return;
-      reply = FALLBACK_REPLY;
+      reply = requestCopy.fallback;
     }
 
     try {
       await waitUntilThinkingDone(startedAt, controller.signal);
     } catch (error) {
       if (controller.signal.aborted || isAbortError(error) || requestId !== requestSeq.current) return;
-      reply = FALLBACK_REPLY;
+      reply = requestCopy.fallback;
     }
 
     if (!mounted.current || controller.signal.aborted || requestId !== requestSeq.current) return;
@@ -209,23 +238,23 @@ export function WelcomeChat({
     if (launcher) return <>{launcher(() => setOpen(true))}</>;
     return (
       <div className="wc is-min">
-        <button type="button" className="wc-launch" onClick={() => setOpen(true)} aria-label="פתיחת שיחה עם איציק" data-testid="welcome-chat-open">
+        <button type="button" className="wc-launch" onClick={() => setOpen(true)} aria-label={copy.openLabel} data-testid="welcome-chat-open">
           <img className="wc-ava wc-ava-launch" src="/images/itzik-avatar.jpg" alt="" width={34} height={34} />
-          <span>איציק</span>
+          <span>{copy.title}</span>
         </button>
       </div>
     );
   }
 
   return (
-    <section className="wc is-open" role="dialog" aria-label="שיחה עם איציק" data-testid="welcome-chat" aria-busy={busy}>
+    <section className="wc is-open" role="dialog" aria-label={copy.dialogLabel} data-testid="welcome-chat" data-locale={locale} dir={locale === "en" ? "ltr" : "rtl"} lang={locale} aria-busy={busy}>
       <header className="wc-head">
         <img className="wc-ava" src="/images/itzik-avatar.jpg" alt="" width={36} height={36} />
         <span className="wc-who">
-          <strong>איציק</strong>
-          <small>אטרקציות באילת 360</small>
+          <strong>{copy.title}</strong>
+          <small>{copy.subtitle}</small>
         </span>
-        <button type="button" className="wc-x" onClick={closeChat} aria-label="סגירת השיחה" data-testid="welcome-chat-close">
+        <button type="button" className="wc-x" onClick={closeChat} aria-label={copy.close} data-testid="welcome-chat-close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
@@ -233,7 +262,7 @@ export function WelcomeChat({
       </header>
       {showBannersOf(turns, busy) ? (
         <div className="wc-chips" data-testid="welcome-chat-presets">
-          {READY_QUESTIONS.map(suggestion => (
+          {copy.readyQuestions.map(suggestion => (
             <button key={suggestion} type="button" className="wc-chip" disabled={busy} onClick={() => send(suggestion)}>
               {suggestion}
             </button>
@@ -249,8 +278,8 @@ export function WelcomeChat({
                 type="button"
                 className="wc-answer-x"
                 onClick={() => dismissAnswer(turn.id)}
-                aria-label="סגירת התשובה"
-                title="סגירת התשובה"
+                aria-label={copy.closeAnswer}
+                title={copy.closeAnswer}
                 data-testid="welcome-chat-answer-close"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -266,7 +295,7 @@ export function WelcomeChat({
         )}
         {busy ? (
           <p className="wc-msg wc-wait" data-testid="welcome-chat-thinking" role="status" aria-live="polite">
-            <span className="wc-wait-label">{THINKING_TEXT}</span>
+            <span className="wc-wait-label">{copy.thinking}</span>
             <span className="wc-wait-dots" aria-hidden="true">
               <span />
               <span />
@@ -286,17 +315,17 @@ export function WelcomeChat({
           className="wc-input"
           value={draft}
           onChange={event => changeDraft(event.target.value)}
-          placeholder="כתבו לאיציק…"
-          aria-label="הודעה לאיציק"
+          placeholder={copy.placeholder}
+          aria-label={copy.inputLabel}
           maxLength={500}
           data-testid="welcome-chat-input"
           enterKeyHint="send"
         />
         <button type="submit" className="wc-send" disabled={busy || !draft.trim()} data-testid="welcome-chat-send">
-          שליחה
+          {copy.send}
         </button>
       </form>
-      <p className="wc-note" data-testid="welcome-chat-privacy">{PRIVACY_NOTE}</p>
+      <p className="wc-note" data-testid="welcome-chat-privacy">{copy.privacy}</p>
     </section>
   );
 }
