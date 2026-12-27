@@ -38,6 +38,12 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
   if (req.nextUrl.pathname === "/en/deepsiam/promotions/jacobeilat") {
     return redirectTo(req, "/lodging");
   }
+  if (req.nextUrl.pathname === "/ru/deepsiam/equipment" || req.nextUrl.pathname.startsWith("/ru/deepsiam/equipment/")) {
+    return redirectTo(req, req.nextUrl.pathname.replace(/^\/ru/, ""));
+  }
+  if (req.nextUrl.pathname === "/ru/deepsiam/promotions/jacobeilat") {
+    return redirectTo(req, "/lodging");
+  }
 
   if (isUnknownAttractionsPath(req.nextUrl.pathname)) {
     return new NextResponse(attractionsNotFoundHtml(), {
@@ -102,5 +108,7 @@ export const config = {
     "/deepsiam/:path*",
     "/en/deepsiam",
     "/en/deepsiam/:path*",
+    "/ru/deepsiam",
+    "/ru/deepsiam/:path*",
   ],
 };

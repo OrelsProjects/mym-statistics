@@ -48,7 +48,11 @@ const CIRCLE_BG = { background: "linear-gradient(135deg, #FF8A00 0%, #FF4D00 55%
 
 type AccessTone = "default" | "pills" | "sand" | "olive";
 
-type AccessLocale = "he" | "en";
+type AccessLocale = "he" | "en" | "ru";
+
+function accessLtr(locale: AccessLocale) {
+  return locale !== "he";
+}
 
 const ACCESS_COPY = {
   he: {
@@ -127,6 +131,44 @@ const ACCESS_COPY = {
       "/sochnim": "Staff catalog view",
     } as Record<string, string>,
   },
+  ru: {
+    agentLogin: "Вход для агента",
+    siteLogin: "Войти",
+    close: "Закрыть",
+    agentTitle: "Вход для агента",
+    agentHint: "Введите код агента, который вы получили на сайте. Больше ничего не нужно — аккаунт Google не требуется.",
+    agentCode: "Код агента",
+    agentPlaceholder: "Например r125",
+    agentNeedCode: "Введите код агента, который вы получили на сайте.",
+    agentMissing: "Код не найден. Проверьте код и попробуйте снова.",
+    checking: "Проверяем…",
+    enter: "Войти",
+    adminTitle: "Вход администратора",
+    adminHint: "Сотрудники и администратор входят через аккаунт Google. После входа видны все цены, экраны сотрудников и редактирование цен.",
+    google: "Войти через Google",
+    agentsUseCode: "Агенты входят по коду агента, без аккаунта Google.",
+    staffScreens: "Экраны сотрудников",
+    logout: "Выйти",
+    menu: "Меню",
+    closeMenu: "Закрыть меню",
+    staff: "Сотрудники",
+    adminMode: "Режим администратора",
+    signIn: "Войти",
+    agent: "Агент",
+    agentMode: "Режим агента",
+    myArea: "Мой раздел",
+    account: "Аккаунт",
+    adminSite: "Сайт администрирования",
+    staffLinks: {
+      "/messages": "Сообщения и управление",
+      "/catalog-prices": "Цены каталога (потребитель / клиент / агент)",
+      "/package-quotes": "Запросы коммерческих предложений",
+      "/agent-codes": "Коды агентов",
+      "/prices": "Прайс-листы",
+      "/prices?tab=suppliers": "Прайс поставщиков",
+      "/sochnim": "Каталог для сотрудников",
+    } as Record<string, string>,
+  },
 };
 
 function LoginPrompt({ onClose, tone = "default", locale = "he" }: { onClose: () => void; tone?: AccessTone; locale?: AccessLocale }) {
@@ -170,7 +212,7 @@ function LoginPrompt({ onClose, tone = "default", locale = "he" }: { onClose: ()
 
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-end justify-center bg-black/40 p-3 sm:items-center" dir={locale === "en" ? "ltr" : "rtl"} role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-[200] flex items-end justify-center bg-black/40 p-3 sm:items-center" dir={accessLtr(locale) ? "ltr" : "rtl"} role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby={`${inputId}-title`} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-[#E2E8F0]" data-testid="agent-code-prompt" onMouseDown={e => e.stopPropagation()}>
         <div className="mb-3 flex items-start justify-between gap-3">
           <h2 id={`${inputId}-title`} className="text-lg font-black text-[#0F172A]">{copy.agentTitle}</h2>
@@ -262,7 +304,7 @@ function AdminLoginPrompt({ onClose, tone = "default", locale = "he" }: { onClos
   };
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-end justify-center bg-black/40 p-3 sm:items-center" dir={locale === "en" ? "ltr" : "rtl"} role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-[200] flex items-end justify-center bg-black/40 p-3 sm:items-center" dir={accessLtr(locale) ? "ltr" : "rtl"} role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-[#E2E8F0]" data-testid="admin-login-prompt" onMouseDown={e => e.stopPropagation()}>
         <div className="mb-3 flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-lg font-black text-[#0F172A]">{copy.adminTitle}</h2>
@@ -291,12 +333,12 @@ function StaffMenu({ owner, onLogout, compact = false, locale = "he" }: { owner:
         {!compact && <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden />} {copy.staffScreens}
       </button>
       {open && (
-        <div className={compact ? "ds-menu-pop" : "absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0] sm:mx-auto sm:max-w-sm"} dir={locale === "en" ? "ltr" : "rtl"} role="menu" data-testid="staff-screens-menu">
+        <div className={compact ? "ds-menu-pop" : "absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-2xl bg-white p-3 text-right shadow-xl ring-1 ring-[#E2E8F0] sm:mx-auto sm:max-w-sm"} dir={accessLtr(locale) ? "ltr" : "rtl"} role="menu" data-testid="staff-screens-menu">
           <div className="flex flex-col gap-0.5">
             {links.map(l => (
               <Link key={l.href} href={l.href} role="menuitem" className="rounded-xl px-3 py-2.5 text-sm font-extrabold text-[#334155] hover:bg-[#F8FAFC]">{copy.staffLinks[l.href] || l.label}</Link>
             ))}
-            <button type="button" onClick={onLogout} className={`rounded-xl px-3 py-2.5 ${locale === "en" ? "text-left" : "text-right"} text-sm font-extrabold text-[#DC2626] hover:bg-[#FEF2F2]`} data-testid="agent-logout-menu">{copy.logout}</button>
+            <button type="button" onClick={onLogout} className={`rounded-xl px-3 py-2.5 ${accessLtr(locale) ? "text-left" : "text-right"} text-sm font-extrabold text-[#DC2626] hover:bg-[#FEF2F2]`} data-testid="agent-logout-menu">{copy.logout}</button>
           </div>
         </div>
       )}
@@ -324,7 +366,7 @@ function GearItem({
   locale?: AccessLocale;
 }) {
   const cls = `ds-gear-item${tone === "out" ? " is-out" : ""}`;
-  const Chevron = locale === "en" ? ChevronRight : ChevronLeft;
+  const Chevron = accessLtr(locale) ? ChevronRight : ChevronLeft;
   const body = (
     <>
       <span className="ds-gear-ic" aria-hidden>{icon}</span>
@@ -361,7 +403,7 @@ function AccessGear({
   locale?: AccessLocale;
 }) {
   const copy = ACCESS_COPY[locale];
-  const Chevron = locale === "en" ? ChevronRight : ChevronLeft;
+  const Chevron = accessLtr(locale) ? ChevronRight : ChevronLeft;
   const [open, setOpen] = useState(false);
   const [staffOpen, setStaffOpen] = useState(false);
   const close = React.useCallback(() => { setOpen(false); setStaffOpen(false); }, []);
@@ -396,7 +438,7 @@ function AccessGear({
       {open && (
         <>
           <button type="button" className="ds-gear-scrim" aria-label={copy.closeMenu} onClick={close} />
-          <div className="ds-gear-pop" role="menu" dir={locale === "en" ? "ltr" : "rtl"} data-testid="deepsiam-gear-menu">
+          <div className="ds-gear-pop" role="menu" dir={accessLtr(locale) ? "ltr" : "rtl"} data-testid="deepsiam-gear-menu">
             {mode === "admin" && (
               <>
                 <div className="ds-gear-ttl">{copy.staff}</div>

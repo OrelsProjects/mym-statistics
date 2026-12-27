@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { languageCounterpart } from "@/lib/deepsiamEnPaths";
 
+const LABELS = { he: "עברית", en: "English", ru: "Русский" } as const;
+const ARIA = {
+  he: { he: "עברית", en: "מעבר לאנגלית", ru: "מעבר לרוסית" },
+  en: { he: "Switch to Hebrew", en: "English", ru: "Switch to Russian" },
+  ru: { he: "Перейти на иврит", en: "Перейти на английский", ru: "Русский" },
+} as const;
+
 function CombinedEnglishFlag() {
   return (
     <svg className="ds-flag" viewBox="0 0 60 60" aria-hidden="true">
@@ -58,32 +65,100 @@ function IsraelFlag() {
   );
 }
 
-/** Direct Hebrew/English switch to the exact counterpart page. Hidden when no English page exists. */
+function RussiaFlag() {
+  return (
+    <svg className="ds-flag" viewBox="0 0 60 60" aria-hidden="true">
+      <defs>
+        <clipPath id="ds-flag-ru"><circle cx="30" cy="30" r="29" /></clipPath>
+      </defs>
+      <g clipPath="url(#ds-flag-ru)">
+        <rect width="60" height="20" fill="#fff" />
+        <rect y="20" width="60" height="20" fill="#0039a6" />
+        <rect y="40" width="60" height="20" fill="#d52b1e" />
+      </g>
+      <circle cx="30" cy="30" r="29" fill="none" stroke="#cbeae8" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function FlagIcon({ code }: { code: "he" | "en" | "ru" }) {
+  if (code === "he") return <IsraelFlag />;
+  if (code === "ru") return <RussiaFlag />;
+  return <CombinedEnglishFlag />;
+}
+
+/** Hebrew / English / Russian switch to the exact counterpart page. Hidden when no translated page exists. */
 export function LanguageSwitch({
   path,
   locale,
   appearance = "text",
 }: {
   path: string;
-  locale: "he" | "en";
+  locale: "he" | "en" | "ru";
   appearance?: "text" | "flag";
 }) {
-  const pair = languageCounterpart(path);
-  if (!pair) return null;
-  const href = locale === "he" ? pair.en : pair.he;
-  const label = locale === "he" ? "English" : "עברית";
-  const aria = locale === "he" ? "Switch to English" : "מעבר לעברית";
-  const flag = appearance === "flag";
+  const trio = languageCounterpart(path);
+  if (!trio) return null;
+  if (appearance === "flag") {
+    return (
+      <nav
+        aria-label={locale === "he" ? "בחירת שפה" : locale === "ru" ? "Выбор языка" : "Language"}
+        data-testid="deepsiam-lang-switch"
+        className="inline-flex items-center gap-1"
+      >
+        {(["he", "en", "ru"] as const).map(code => {
+          if (code === locale) {
+            return (
+              <span key={code} className="ds-iconbtn ds-flagbtn" aria-current="true" lang={code}>
+                <FlagIcon code={code} />
+              </span>
+            );
+          }
+          return (
+            <Link
+              key={code}
+              href={trio[code]}
+              hrefLang={code}
+              lang={code}
+              aria-label={ARIA[locale][code]}
+              className="ds-iconbtn ds-flagbtn"
+            >
+              <FlagIcon code={code} />
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
   return (
-    <Link
-      href={href}
-      hrefLang={locale === "he" ? "en" : "he"}
-      lang={locale === "he" ? "en" : "he"}
-      aria-label={aria}
+    <nav
+      aria-label={locale === "he" ? "בחירת שפה" : locale === "ru" ? "Выбор языка" : "Language"}
       data-testid="deepsiam-lang-switch"
-      className={flag ? "ds-iconbtn ds-flagbtn" : "inline-flex min-h-11 items-center rounded-full border border-[#7ecfcb] bg-white px-3 text-sm font-extrabold text-[#0b4f5e] shadow-sm"}
+      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-[#7ecfcb] bg-white p-1 shadow-sm"
     >
-      {flag ? (locale === "he" ? <CombinedEnglishFlag /> : <IsraelFlag />) : label}
-    </Link>
+      {(["he", "en", "ru"] as const).map(code => {
+        const current = code === locale;
+        const className = `inline-flex min-h-9 items-center rounded-full px-2.5 text-xs font-extrabold ${current ? "bg-[#9ee0df] text-[#16424b]" : "text-[#0b4f5e]"}`;
+        if (current) {
+          return (
+            <span key={code} lang={code} aria-current="true" className={className}>
+              {LABELS[code]}
+            </span>
+          );
+        }
+        return (
+          <Link
+            key={code}
+            href={trio[code]}
+            hrefLang={code}
+            lang={code}
+            aria-label={ARIA[locale][code]}
+            className={className}
+          >
+            {LABELS[code]}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

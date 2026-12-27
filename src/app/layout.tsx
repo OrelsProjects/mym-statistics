@@ -90,9 +90,12 @@ export default function Layout({ children }: RootLayoutProps) {
   const gaMeasurementId = getGaMeasurementId();
   const pathname = headers().get("x-pathname") || "";
   const english = pathname === "/en/deepsiam" || pathname.startsWith("/en/deepsiam/");
+  const russian = pathname === "/ru/deepsiam" || pathname.startsWith("/ru/deepsiam/");
+  const lang = russian ? "ru" : english ? "en" : "he";
+  const dir = english || russian ? "ltr" : "rtl";
 
   return (
-    <html lang={english ? "en" : "he"} className="font-montserrat light" dir={english ? "ltr" : "rtl"} suppressHydrationWarning>
+    <html lang={lang} className="font-montserrat light" dir={dir} suppressHydrationWarning>
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

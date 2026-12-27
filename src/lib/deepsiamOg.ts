@@ -52,10 +52,11 @@ export function imageSourceForProduct(id: string): string | null {
 }
 
 /** Open Graph and Twitter tags for one Deep Siam path. The image is always a product photo. */
-export function deepsiamShare(path: string, title: string, description?: string, locale: "he_IL" | "en_US" = "he_IL"): { url: string; meta: Pick<Metadata, "openGraph" | "twitter"> } {
+export function deepsiamShare(path: string, title: string, description?: string, locale: "he_IL" | "en_US" | "ru_RU" = "he_IL"): { url: string; meta: Pick<Metadata, "openGraph" | "twitter"> } {
   const { id, alt } = ogChoice(path);
   const url = ogImageUrl(id);
-  const image = { url, width: OG_WIDTH, height: OG_HEIGHT, alt: locale === "en_US" ? title : alt, type: "image/jpeg" as const };
+  const image = { url, width: OG_WIDTH, height: OG_HEIGHT, alt: locale === "he_IL" ? alt : title, type: "image/jpeg" as const };
+  const alternateLocale = locale === "en_US" ? ["he_IL", "ru_RU"] : locale === "ru_RU" ? ["he_IL", "en_US"] : undefined;
   return {
     url,
     meta: {
@@ -64,7 +65,7 @@ export function deepsiamShare(path: string, title: string, description?: string,
         description,
         siteName: "Deep Siam",
         locale,
-        alternateLocale: locale === "en_US" ? ["he_IL"] : undefined,
+        alternateLocale,
         type: "website",
         images: [image],
       },

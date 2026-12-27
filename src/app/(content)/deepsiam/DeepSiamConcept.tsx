@@ -31,6 +31,13 @@ const QUICK_EN = [
   { path: "/en/deepsiam/scuba-diving/equipment-for-rent", title: "Scuba equipment rental", tone: "white" },
 ];
 
+const QUICK_RU = [
+  { path: "/deepsiam/calendar", title: "Календарь курсов", tone: "tq" },
+  { path: "/ru/deepsiam/diving-school", title: "Курс дайвинга в Эйлате", tone: "peach" },
+  { path: "/ru/deepsiam/scuba-diving/diving-with-instructor", title: "Погружения с гидом", tone: "white" },
+  { path: "/ru/deepsiam/scuba-diving/equipment-for-rent", title: "Аренда снаряжения", tone: "white" },
+];
+
 const LODGE_HE: ConceptLodgeLink[] = [
   { href: "/deepsiam/promotions", label: "לינה באילת של Deep Siam" },
   { href: "/deepsiam/promotions/jacobeilat/divers-lodging-gold", label: "לינת צוללים זהב" },
@@ -46,9 +53,12 @@ function WhatsAppIcon() {
   );
 }
 
-function IconShare({ token, locale }: { token: string; locale: "he" | "en" }) {
+function IconShare({ token, locale }: { token: string; locale: "he" | "en" | "ru" }) {
+  const copied = locale === "ru" ? "Ссылка скопирована" : locale === "en" ? "Link copied" : "הקישור הועתק";
+  const copyPrompt = locale === "ru" ? "Скопируйте эту ссылку" : locale === "en" ? "Copy this link" : "העתק את הקישור";
+  const shareLabel = locale === "ru" ? "Поделиться сайтом" : locale === "en" ? "Share this site" : "שיתוף האתר";
   const share = async () => {
-    const url = locale === "en" ? window.location.href.split("#")[0] : `${window.location.origin}/c/${token}`;
+    const url = locale === "he" ? `${window.location.origin}/c/${token}` : window.location.href.split("#")[0];
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ url });
@@ -59,13 +69,13 @@ function IconShare({ token, locale }: { token: string; locale: "he" | "en" }) {
     }
     try {
       await navigator.clipboard.writeText(url);
-      toast.success(locale === "en" ? "Link copied" : "הקישור הועתק", { rtl: locale !== "en" });
+      toast.success(copied, { rtl: locale === "he" });
     } catch {
-      window.prompt(locale === "en" ? "Copy this link" : "העתק את הקישור", url);
+      window.prompt(copyPrompt, url);
     }
   };
   return (
-    <button type="button" className="ds-share" onClick={share} aria-label={locale === "en" ? "Share this site" : "שיתוף האתר"} data-testid="deepsiam-share">
+    <button type="button" className="ds-share" onClick={share} aria-label={shareLabel} data-testid="deepsiam-share">
       <Share2 className="h-4 w-4" aria-hidden />
     </button>
   );
@@ -89,18 +99,67 @@ export default function DeepSiamConcept({
   sectionCount: number;
   shareToken: string;
   heading: string;
-  locale?: "he" | "en";
+  locale?: "he" | "en" | "ru";
   lodgeLinks?: ConceptLodgeLink[];
   seoIntro?: string[];
   seoFaqs?: ConceptFaq[];
 }) {
   const english = locale === "en";
-  const homeHref = english ? "/en/deepsiam" : "/deepsiam";
+  const russian = locale === "ru";
+  const ltr = locale !== "he";
+  const homeHref = russian ? "/ru/deepsiam" : english ? "/en/deepsiam" : "/deepsiam";
   const switchPath = "/deepsiam";
-  const quick = english ? QUICK_EN : QUICK_HE;
+  const quick = russian ? QUICK_RU : english ? QUICK_EN : QUICK_HE;
   const lodges = lodgeLinks ?? LODGE_HE;
-  const BackIcon = english ? ChevronLeft : ChevronRight;
-  const AttrIcon = english ? ChevronRight : ChevronLeft;
+  const BackIcon = ltr ? ChevronLeft : ChevronRight;
+  const AttrIcon = ltr ? ChevronRight : ChevronLeft;
+  const copy = russian
+    ? {
+        brand: "Дайв-клуб Deep Siam",
+        backHome: "На главную",
+        attractions: "Достопримечательности Эйлата 360",
+        phone: "Телефон",
+        count: `${productCount} товаров в ${sectionCount} разделах`,
+        search: "Поиск по каталогу",
+        searchPlaceholder: "Поиск по всему каталогу",
+        searchBtn: "Найти",
+        found: (n: number) => `Найдено товаров: ${n}`,
+        none: "Товары не найдены",
+        lodging: "Проживание Deep Siam",
+        contact: "Контакты",
+        faq: "Частые вопросы",
+      }
+    : english
+      ? {
+          brand: "Deep Siam Dive Club",
+          backHome: "Back to home",
+          attractions: "Eilat attractions 360",
+          phone: "Phone",
+          count: `${productCount} products in ${sectionCount} sections`,
+          search: "Search the catalog",
+          searchPlaceholder: "Search the full catalog",
+          searchBtn: "Search",
+          found: (n: number) => `Found ${n} products`,
+          none: "No products found",
+          lodging: "Deep Siam lodging",
+          contact: "Contact",
+          faq: "Frequently asked questions",
+        }
+      : {
+          brand: "מועדון צלילה דיפ סיאם",
+          backHome: "חזרה לעמוד הראשי",
+          attractions: "אטרקציות באילת 360",
+          phone: "טלפון",
+          count: `${productCount} מוצרים ב־${sectionCount} מדורים`,
+          search: "חיפוש בקטלוג",
+          searchPlaceholder: "חיפוש בכל הקטלוג",
+          searchBtn: "חיפוש",
+          found: (n: number) => `נמצאו ${n} מוצרים`,
+          none: "לא נמצאו מוצרים",
+          lodging: "לינה של Deep Siam",
+          contact: "יצירת קשר",
+          faq: "שאלות נפוצות",
+        };
   const [q, setQ] = useState("");
   const [submitted, setSubmitted] = useState("");
   const query = norm((submitted || q).trim());
@@ -110,19 +169,19 @@ export default function DeepSiamConcept({
   );
 
   return (
-    <div className="ds-concept" dir={english ? "ltr" : "rtl"} lang={english ? "en" : undefined} data-testid="deepsiam-concept">
+    <div className="ds-concept" dir={ltr ? "ltr" : "rtl"} lang={locale === "he" ? undefined : locale} data-testid="deepsiam-concept">
       <header className="ds-mhead" data-testid="deepsiam-mobile-header">
-        <Link href="/" className="ds-iconbtn" aria-label={english ? "Back to home" : "חזרה לעמוד הראשי"} data-testid="deepsiam-home">
+        <Link href="/" className="ds-iconbtn" aria-label={copy.backHome} data-testid="deepsiam-home">
           <Home className="h-5 w-5" aria-hidden strokeWidth={1.9} />
         </Link>
         <Link href={homeHref} className="ds-mlogo" data-testid="header-logo-mobile">
           <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
         </Link>
         <div className="ds-mtools">
-          {english ? (
+          {ltr ? (
             <>
-              <LanguageSwitch path={switchPath} locale="en" appearance="flag" />
-              <AccessControls variant="gear" tone="pills" locale="en" />
+              <LanguageSwitch path={switchPath} locale={locale} appearance="flag" />
+              <AccessControls variant="gear" tone="pills" locale={locale} />
             </>
           ) : (
             <>
@@ -136,15 +195,15 @@ export default function DeepSiamConcept({
         <header className="ds-nav">
           <Link href={homeHref} className="ds-brand" data-testid="header-logo">
             <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
-            <span className="ds-brand-name" data-testid="site-title">{english ? "Deep Siam Dive Club" : "מועדון צלילה דיפ סיאם"}</span>
+            <span className="ds-brand-name" data-testid="site-title">{copy.brand}</span>
           </Link>
           <div className="ds-actions">
             <Link href="/" className="ds-back">
               <BackIcon className="h-4 w-4" aria-hidden />
-              {english ? "Eilat attractions 360" : "אטרקציות באילת 360"}
+              {copy.attractions}
             </Link>
             <span className="ds-contacts">
-              <a className="ds-dot phone" href="tel:0542444505" aria-label={english ? "Phone" : "טלפון"}>
+              <a className="ds-dot phone" href="tel:0542444505" aria-label={copy.phone}>
                 <Phone className="h-4 w-4" aria-hidden />
               </a>
               <a className="ds-dot wa" href="https://wa.me/972542444505" aria-label="WhatsApp">
@@ -160,14 +219,14 @@ export default function DeepSiamConcept({
         <div className="ds-crumb-wrap">
           <Link href="/" className="ds-crumb">
             <BackIcon className="h-4 w-4" aria-hidden />
-            {english ? "Eilat attractions 360" : "אטרקציות באילת 360"}
+            {copy.attractions}
           </Link>
           <div className="ds-auth-below">
             <AccessControls tone="pills" locale={locale} />
           </div>
         </div>
       </div>
-      <section className="ds-hero" aria-label={english ? "Deep Siam" : "דיפ סיאם"}>
+      <section className="ds-hero" aria-label={locale === "he" ? "דיפ סיאם" : "Deep Siam"}>
         <IconShare token={shareToken} locale={locale} />
         <div className="ds-pills">
           {quick.map(item => (
@@ -176,7 +235,7 @@ export default function DeepSiamConcept({
         </div>
       </section>
       <h1 className="ds-heading">{heading}</h1>
-      <p className="ds-count">{english ? `${productCount} products in ${sectionCount} sections` : `${productCount} מוצרים ב־${sectionCount} מדורים`}</p>
+      <p className="ds-count">{copy.count}</p>
       <form
         className="ds-search"
         role="search"
@@ -185,7 +244,7 @@ export default function DeepSiamConcept({
           setSubmitted(q.trim());
         }}
       >
-        <label className="sr-only" htmlFor="ds-q">{english ? "Search the catalog" : "חיפוש בקטלוג"}</label>
+        <label className="sr-only" htmlFor="ds-q">{copy.search}</label>
         <input
           id="ds-q"
           value={q}
@@ -193,20 +252,20 @@ export default function DeepSiamConcept({
             setQ(e.target.value);
             setSubmitted("");
           }}
-          placeholder={english ? "Search the full catalog" : "חיפוש בכל הקטלוג"}
+          placeholder={copy.searchPlaceholder}
           enterKeyHint="search"
         />
-        <button type="submit">{english ? "Search" : "חיפוש"}</button>
+        <button type="submit">{copy.searchBtn}</button>
       </form>
       <p className="ds-attr">
         <Link href="/" className="ds-attr-link">
-          {english ? "Eilat attractions 360" : "אטרקציות באילת 360"}
+          {copy.attractions}
           <AttrIcon className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </p>
       {query && (
         <div className="ds-results" data-testid="deepsiam-results">
-          <p className="ds-count">{found.length ? (english ? `Found ${found.length} products` : `נמצאו ${found.length} מוצרים`) : (english ? "No products found" : "לא נמצאו מוצרים")}</p>
+          <p className="ds-count">{found.length ? copy.found(found.length) : copy.none}</p>
           {found.map(h => (
             <Link key={h.id} href={h.path} className="ds-hit">
               {h.thumb ? <img src={h.thumb} alt={h.name} /> : <i />}
@@ -241,17 +300,17 @@ export default function DeepSiamConcept({
           </Link>
         ))}
       </div>
-      <nav className="ds-lodge-links" aria-label={english ? "Deep Siam lodging" : "לינה של Deep Siam"}>
+      <nav className="ds-lodge-links" aria-label={copy.lodging}>
         {lodges.map(link => (
           <Link key={link.href} href={link.href} className="ds-lodge-link">{link.label}</Link>
         ))}
       </nav>
-      {english && ((seoIntro && seoIntro.length > 0) || (seoFaqs && seoFaqs.length > 0)) && (
-        <section className="ds-seo-note" data-testid="deepsiam-en-seo">
+      {ltr && ((seoIntro && seoIntro.length > 0) || (seoFaqs && seoFaqs.length > 0)) && (
+        <section className="ds-seo-note" data-testid={russian ? "deepsiam-ru-seo" : "deepsiam-en-seo"}>
           {seoIntro?.map(text => <p key={text}>{text}</p>)}
           {seoFaqs && seoFaqs.length > 0 && (
             <>
-              <h2>Frequently asked questions</h2>
+              <h2>{copy.faq}</h2>
               {seoFaqs.map(faq => (
                 <details key={faq.q}>
                   <summary>{faq.q}</summary>
@@ -262,8 +321,8 @@ export default function DeepSiamConcept({
           )}
         </section>
       )}
-      <div className="ds-floats" aria-label={english ? "Contact" : "יצירת קשר"}>
-        <a className="phone" href="tel:0542444505" aria-label={english ? "Phone" : "טלפון"}>
+      <div className="ds-floats" aria-label={copy.contact}>
+        <a className="phone" href="tel:0542444505" aria-label={copy.phone}>
           <Phone className="h-6 w-6" aria-hidden />
         </a>
         <a className="wa" href="https://wa.me/972542444505" aria-label="WhatsApp">

@@ -7,7 +7,7 @@ const launcherCss = readFileSync("src/components/siteChat/siteChatLauncher.css",
 
 test("the welcome chat waits out a thinking pause and shows Itzik thinking", () => {
   assert.match(chat, /waitUntilThinkingDone/);
-  assert.match(chat, /THINKING_TEXT/);
+  assert.match(chat, /copy\.thinking/);
   assert.match(chat, /welcome-chat-thinking/);
   assert.match(chat, /AbortController/);
   assert.match(chat, /busyRef/);

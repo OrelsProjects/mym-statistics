@@ -26,18 +26,29 @@
 .site-chat-launcher .scl-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: 48px;
   min-width: 48px;
-  padding: 0 16px 0 18px;
+  min-height: 44px;
+  padding: 0 14px 0 6px;
   border-radius: 999px;
   background: #e3f5f4;
   color: #0b4f5e;
   border: 1px solid #cbeae8;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   box-shadow: 0 6px 18px rgba(11, 79, 94, 0.14), 0 1px 3px rgba(11, 79, 94, 0.08);
   transition: background-color 0.15s ease;
+}
+.site-chat-launcher .scl-ava {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  border: 1.5px solid #cbeae8;
+  background: #f1e2c6;
 }
 .site-chat-launcher .scl-btn:hover {
   background: #d8f0ef;
@@ -46,8 +57,19 @@
   outline: 3px solid #0b4f5e;
   outline-offset: 2px;
 }
-.site-chat-launcher .scl-btn svg {
-  flex: none;
+.site-chat-launcher[dir="ltr"] {
+  direction: ltr;
+  font-family: Montserrat, Poppins, sans-serif;
+}
+.site-chat-launcher[dir="ltr"] .scl-btn {
+  padding: 0 14px 0 6px;
+}
+.site-chat-launcher[dir="ltr"] .wc-msg {
+  direction: ltr;
+  border-radius: 14px 14px 4px 14px;
+}
+.site-chat-launcher[dir="ltr"] .wc-msg.me {
+  border-radius: 14px 14px 14px 4px;
 }
 
 /* The open panel uses the home chat markup, in the light, airy look of the inner pages. */
@@ -314,6 +336,10 @@
 @media (max-width: 767px) {
   .site-chat-launcher .scl-btn {
     height: 46px;
+  }
+  .site-chat-launcher .scl-ava {
+    width: 34px;
+    height: 34px;
   }
   .site-chat-launcher:has(.wc.is-open) {
     left: 8px;

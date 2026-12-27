@@ -22,7 +22,8 @@ export default function HomeReturnLink() {
   const pathname = usePathname();
   if (!showsHomeReturn(pathname)) return null;
   const english = !!pathname && (pathname === "/en/deepsiam" || pathname.startsWith("/en/deepsiam/"));
-  const label = english ? "Back to home" : "חזרה לעמוד הראשי";
+  const russian = !!pathname && (pathname === "/ru/deepsiam" || pathname.startsWith("/ru/deepsiam/"));
+  const label = russian ? "На главную" : english ? "Back to home" : "חזרה לעמוד הראשי";
   return (
     <div className="home-return" data-testid="home-return">
       <Link href="/" className="home-return-link" aria-label={label}>
