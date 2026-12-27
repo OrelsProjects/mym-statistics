@@ -63,6 +63,11 @@ export function isEnglishDeepSiamPath(path: string): boolean {
   return path === EN_ROOT || path.startsWith(EN_ROOT + "/");
 }
 
+/** English checkout URL for a deepsiam.co.il purchase link. Other checkout hosts stay unchanged. */
+export function englishCheckoutUrl(url: string): string {
+  return url.replace("https://deepsiam.co.il/he/", "https://deepsiam.co.il/en/");
+}
+
 /** Rewrite an internal Deep Siam href for the English site. Equipment stays on the Hebrew store. */
 export function englishHref(path: string): string {
   if (!path.startsWith("/deepsiam")) return path;
