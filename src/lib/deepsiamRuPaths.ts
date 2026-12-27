@@ -41,6 +41,12 @@ export function russianCheckoutUrl(url: string): string {
   return url.replace("https://deepsiam.co.il/he/", "https://deepsiam.co.il/en/");
 }
 
+/** Russian homepage links: use the Russian page when it exists, otherwise keep the current destination. */
+export function russianExistingHref(path: string): string {
+  if (path === "/deepsiam/promotions/jacobeilat") return "/lodging";
+  return ruPathFromHe(path) ?? path;
+}
+
 /** Rewrite an internal Deep Siam href for the Russian site. Equipment stays on the Hebrew store. */
 export function russianHref(path: string): string {
   if (!path.startsWith("/deepsiam")) return path;

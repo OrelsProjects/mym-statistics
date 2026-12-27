@@ -14,7 +14,7 @@ describe("English Deep Siam homepage", () => {
   it("reuses the Hebrew homepage layout with English copy and LTR direction", () => {
     assert.match(english, /<DeepSiamConcept/);
     assert.match(english, /locale="en"/);
-    assert.match(concept, /dir=\{english \? "ltr" : "rtl"\}/);
+    assert.match(concept, /dir=\{ltr \? "ltr" : "rtl"\}/);
     assert.match(concept, /Course calendar/);
     assert.match(concept, /Diving course in Eilat/);
     assert.match(concept, /Search the full catalog/);
@@ -52,7 +52,7 @@ describe("English Deep Siam homepage", () => {
   it("offers the same gear actions in English and leaves the Hebrew homepage wiring unchanged", () => {
     assert.match(gear, /Agent login/);
     assert.match(gear, /Staff screens/);
-    assert.match(concept, /locale="en"/);
+    assert.match(concept, /AccessControls variant="gear" tone="pills" locale=\{locale\}/);
     assert.match(concept, /appearance="flag"/);
     assert.match(hebrewHome, /<DeepSiamConcept\n        heading=\{HOME_SEO\.h1\}/);
     assert.equal(hebrewHome.includes('locale="en"'), false);

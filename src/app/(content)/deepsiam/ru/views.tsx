@@ -2,6 +2,9 @@ import React from "react";
 import Link from "next/link";
 import { ChevronRight, MessageCircle, Phone } from "lucide-react";
 import {
+  CATALOG,
+  DEEPSIAM_CATALOG_TOKEN,
+  PRIVATE_LODGING_IDS,
   ROOT,
   coverOf,
   crumbs,
@@ -11,11 +14,14 @@ import {
   getCategory,
   getProductByPath,
   listedProductsOf,
+  searchIndex,
   type Block,
   type Category,
   type Product,
 } from "../catalog";
-import { russianCheckoutUrl, russianHref } from "@/lib/deepsiamRuPaths";
+import { lodgingUnits } from "../lodgingUnits";
+import { russianCheckoutUrl, russianExistingHref, russianHref } from "@/lib/deepsiamRuPaths";
+import DeepSiamConcept from "../DeepSiamConcept";
 import { imageDims } from "@/lib/imageDims";
 import Gallery from "../../sochnim/gallery";
 import { CourseFacts } from "../CourseFacts";
@@ -281,41 +287,64 @@ function CategoryViewRu({ c }: { c: Category }) {
   );
 }
 
+const RU_HOME_ALTS: Record<string, string> = {
+  "/deepsiam/diving-school": "Иллюстрация улыбающейся медузы среди розовых кораллов и огней",
+  "/deepsiam/scuba-diving/diving-with-instructor": "Иллюстрация фиолетовых морских коньков на тёмном фоне",
+  "/deepsiam/scuba-diving/equipment-for-rent": "Иллюстрация двух маленьких крабов на белом коралле",
+  "/deepsiam/insurance": "Иллюстрация медуз над коралловым рифом в голубой воде",
+  "/deepsiam/cosumer-clubs": "Иллюстрация жёлтой морской звезды на песчаном дне с маленькими рыбами",
+};
+
+const RU_HOME_TITLES: Record<string, string> = {
+  "/deepsiam/cosumer-clubs": "Клубы потребителей",
+};
+
 export function RussianHomeView() {
   const copy = ruCopy(ROOT);
-  const tiles = [
-    ...deepsiamHomeTiles().filter(t => t.path !== "/deepsiam/cosumer-clubs"),
-    { path: "/deepsiam/promotions", title: "Пакеты дайвинг и проживание", image: getCategory("/deepsiam/promotions") ? coverOf(getCategory("/deepsiam/promotions")!) : null },
-  ];
+  const moved = new Set<string>(Array.from(PRIVATE_LODGING_IDS).concat(lodgingUnits().map(unit => unit.id)));
+  const tiles = deepsiamHomeTiles();
+  const total = Object.keys(CATALOG.products).filter(id => !moved.has(id)).length;
   return (
-    <div className="ds-site phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10" dir="ltr" lang="ru">
-      <div className="flex items-center justify-between gap-2">
-        <Link href="/ru/deepsiam" className="flex items-center gap-2">
-          <img src="/images/logo-deepsiam.svg" alt="Логотип дайв-клуба Deep Siam" width={180} height={52} />
-        </Link>
-        <div className="flex items-center gap-2">
-          <LanguageSwitch path={ROOT} locale="ru" />
-          <ShareCurrent label="Поделиться Deep Siam" />
-        </div>
-      </div>
-      <h1 className="ds-heading">{copy?.h1 || "Дайвинг в Эйлате с Deep Siam"}</h1>
-      {copy?.intro && <section className="ds-note"><RuBlocks blocks={copy.intro} /></section>}
-      <div className="flex flex-wrap gap-2">
-        <Link href="/ru/deepsiam/diving-school" className="ds-pill tq">Курсы дайвинга</Link>
-        <Link href="/ru/deepsiam/scuba-diving/diving-with-instructor" className="ds-pill peach">Погружения с гидом</Link>
-        <Link href="/ru/deepsiam/scuba-diving/equipment-for-rent" className="ds-pill white">Аренда снаряжения</Link>
-        <Link href="/deepsiam/equipment" className="ds-pill white">Магазин снаряжения</Link>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {tiles.map(t => (
-          <RuTile key={t.path} path={t.path} title={ruName(t.path, t.title)} banner={t.image} alt={ruCopy(t.path)?.imageAlt || `${ruName(t.path, t.title)} в Deep Siam, Эйлат`} />
-        ))}
-      </div>
-      <FaqList path={ROOT} />
-      <p className="text-center text-sm font-extrabold">
-        <a href="tel:0542444505" className="text-[#0b7d99] underline">Позвонить 054-2444505</a>
-      </p>
-    </div>
+    <DeepSiamConcept
+      locale="ru"
+      heading={copy?.h1 || "Дайвинг в Эйлате с Deep Siam"}
+      productCount={total}
+      sectionCount={tiles.length}
+      shareToken={DEEPSIAM_CATALOG_TOKEN}
+      tiles={tiles.map(t => {
+        const category = getCategory(t.path);
+        const image = t.image ?? (category ? coverOf(category) : null);
+        const title = RU_HOME_TITLES[t.path] || ruName(t.path, t.title);
+        return {
+          path: russianExistingHref(t.path),
+          title,
+          image,
+          alt: RU_HOME_ALTS[t.path] || ruCopy(t.path)?.imageAlt || title,
+        };
+      })}
+      hits={searchIndex().flatMap(item => {
+        const translated = ruCopy(item.path);
+        if (!translated?.name) return [];
+        const product = getProductByPath(item.path);
+        const catPath = product?.categories[0] ?? "";
+        return [{
+          id: item.id,
+          name: translated.name,
+          short: (translated.short || item.short).slice(0, 90),
+          path: russianExistingHref(item.path),
+          thumb: item.thumb,
+          cat: catPath ? (RU_HOME_TITLES[catPath] || ruName(catPath, item.cat)) : item.cat,
+        }];
+      })}
+      lodgeLinks={[
+        { href: russianExistingHref("/deepsiam/promotions"), label: "Проживание Deep Siam в Эйлате" },
+        { href: russianExistingHref("/deepsiam/promotions/jacobeilat/divers-lodging-gold"), label: "Проживание Gold для дайверов" },
+        { href: russianExistingHref("/deepsiam/promotions/jacobeilat/divers-lodging-savings"), label: "Проживание Savings для дайверов" },
+        { href: "/lodging", label: "Сайт проживания и бронирование" },
+      ]}
+      seoIntro={(copy?.intro ?? []).filter(block => block.t === "p").map(block => block.text)}
+      seoFaqs={ruFaqs(ROOT)}
+    />
   );
 }
 

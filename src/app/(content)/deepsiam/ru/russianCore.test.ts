@@ -93,4 +93,14 @@ describe("Russian Deep Siam checkout URLs", () => {
     assert.match(russian, /russianCheckoutUrl\(cartUrl\(p\)\)/);
     assert.equal(hebrew.includes("russianCheckoutUrl"), false);
   });
+
+  it("reuses the Deep Siam homepage layout with Russian copy and LTR direction", () => {
+    const russian = readFileSync("src/app/(content)/deepsiam/ru/views.tsx", "utf8");
+    const concept = readFileSync("src/app/(content)/deepsiam/DeepSiamConcept.tsx", "utf8");
+    assert.match(russian, /<DeepSiamConcept/);
+    assert.match(russian, /locale="ru"/);
+    assert.match(concept, /Календарь курсов/);
+    assert.match(concept, /Поиск по всему каталогу/);
+    assert.match(concept, /dir=\{ltr \? "ltr" : "rtl"\}/);
+  });
 });

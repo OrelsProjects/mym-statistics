@@ -15,12 +15,17 @@ function openSiteChat() {
 }
 
 /** Mobile contact bar. Chat still opens the existing site launcher; only the button moves here. */
-export function DeepSiamContactBar({ locale }: { locale: "he" | "en" }) {
-  const chatLabel = locale === "he" ? "פתיחת צ'אט עם העוזר הדיגיטלי איציק" : "Open AI chat with Itzik";
+export function DeepSiamContactBar({ locale }: { locale: "he" | "en" | "ru" }) {
+  const chatLabel = locale === "ru"
+    ? "Открыть чат с цифровым помощником Ициком"
+    : locale === "he"
+      ? "פתיחת צ'אט עם העוזר הדיגיטלי איציק"
+      : "Open AI chat with Itzik";
   const waLabel = locale === "he" ? "וואטסאפ" : "WhatsApp";
-  const phoneLabel = locale === "he" ? "טלפון" : "Phone";
+  const phoneLabel = locale === "ru" ? "Телефон" : locale === "he" ? "טלפון" : "Phone";
+  const contactLabel = locale === "ru" ? "Контакты" : locale === "he" ? "יצירת קשר" : "Contact";
   return (
-    <nav className="ds-contact-bar" aria-label={locale === "he" ? "יצירת קשר" : "Contact"} data-testid="deepsiam-contact-bar">
+    <nav className="ds-contact-bar" aria-label={contactLabel} data-testid="deepsiam-contact-bar">
       <button type="button" className="ds-cbtn ds-cbtn-ai" onClick={openSiteChat} aria-label={chatLabel} data-testid="deepsiam-ai-chat">
         <img src="/images/itzik-avatar.jpg" alt="" width={28} height={28} />
         <span>AI</span>
