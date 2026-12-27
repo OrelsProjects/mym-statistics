@@ -20,10 +20,10 @@ export default function HeightProvider({
       setHeight(window.innerHeight);
       setWidth(window.innerWidth);
     };
-    window.addEventListener("resize", handleResize);
     handleResize();
+    window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [window.innerHeight, window.innerWidth, window]);
+  }, []);
 
   return (
     <SizeContext.Provider value={{ height, width }}>
