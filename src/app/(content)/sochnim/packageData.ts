@@ -284,7 +284,7 @@ export function slotOf(text: string, interests: string[]): Slot {
   if (interests.includes("lodging") && !interests.includes("marine") && !interests.includes("desert")) return "stay";
   if (/(?<![א-ת])[בהל]?(?:ערב|לילה)(?![א-ת])|שקיעה|כוכבים|מסיב|חשיכה|קריוקי|בר חוף/.test(text)) return "e";
   if (interests.includes("food") || /ארוח|צהרי/.test(text)) return "n";
-  if (/בוקר|זריחה|צליל|שנורקל|שנירקול|סנפלינג|טיפוס|טיול רגלי|מסלול|קניון|נחל|הר /.test(text)) return "m";
+  if (/בוקר|זריחה|צליל|שנורקל|שנרקול|שנירקול|סנפלינג|טיפוס|טיול רגלי|מסלול|קניון|נחל|הר /.test(text)) return "m";
   return "n";
 }
 export const SLOT_LABEL: Record<"m" | "n" | "e", string> = { m: "בוקר", n: "צהריים", e: "ערב" };
