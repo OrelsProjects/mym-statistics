@@ -15,7 +15,7 @@ import {
   type Category,
   type Product,
 } from "../catalog";
-import { englishHref } from "@/lib/deepsiamEnPaths";
+import { englishCheckoutUrl, englishHref } from "@/lib/deepsiamEnPaths";
 import { imageDims } from "@/lib/imageDims";
 import Gallery from "../../sochnim/gallery";
 import { CourseFacts } from "../CourseFacts";
@@ -102,7 +102,7 @@ function BuyButton({ p }: { p: Product }) {
   const label = insurance ? "Buy insurance" : isLodging(p) ? "Book" : "Buy";
   return (
     <a
-      href={cartUrl(p)}
+      href={englishCheckoutUrl(cartUrl(p))}
       target="_blank"
       rel="noopener noreferrer"
       title={label}
