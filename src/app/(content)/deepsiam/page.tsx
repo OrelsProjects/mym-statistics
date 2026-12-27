@@ -6,6 +6,7 @@ import { HomeView } from "./pages";
 import { deepsiamCanonical } from "@/lib/agentsSeo";
 import { jsonLdHtml } from "@/lib/seoJsonLd";
 import { divingJsonLd } from "./divingJsonLd";
+import { enPathFromHe } from "@/lib/deepsiamEnPaths";
 
 export function generateMetadata(): Metadata {
   const title = HOME_SEO.seoTitle.includes("מועדון צלילה דיפ סיאם")
@@ -19,7 +20,10 @@ export function generateMetadata(): Metadata {
     description,
     ...meta,
     robots: { index: true, follow: true },
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      languages: { he: canonical, en: deepsiamCanonical(enPathFromHe(ROOT)!), "x-default": canonical },
+    },
     openGraph: { ...meta.openGraph, title: { absolute: title }, url: canonical },
     twitter: { ...meta.twitter, title: { absolute: title } },
   };

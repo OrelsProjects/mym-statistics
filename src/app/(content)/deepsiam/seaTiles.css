@@ -102,6 +102,14 @@
 .ds-tile-sub .ds-tile-plate i {
   aspect-ratio: 16 / 10;
 }
+.ds-tile-en .ds-tile-plate img,
+.ds-tile-en .ds-tile-plate i {
+  filter: none;
+  opacity: 1;
+}
+.ds-tile-en .ds-tile-mast {
+  background: #fff;
+}
 
 .ds-lodge-links {
   display: flex;

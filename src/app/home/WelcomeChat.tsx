@@ -231,6 +231,15 @@ export function WelcomeChat({
           </svg>
         </button>
       </header>
+      {showBannersOf(turns, busy) ? (
+        <div className="wc-chips" data-testid="welcome-chat-presets">
+          {READY_QUESTIONS.map(suggestion => (
+            <button key={suggestion} type="button" className="wc-chip" disabled={busy} onClick={() => send(suggestion)}>
+              {suggestion}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="wc-log" ref={listRef} data-testid="welcome-chat-log">
         {turns.map(turn =>
           turn.dismissible ? (
@@ -264,15 +273,6 @@ export function WelcomeChat({
               <span />
             </span>
           </p>
-        ) : null}
-        {showBannersOf(turns, busy) ? (
-          <div className="wc-chips">
-            {READY_QUESTIONS.map(suggestion => (
-              <button key={suggestion} type="button" className="wc-chip" disabled={busy} onClick={() => send(suggestion)}>
-                {suggestion}
-              </button>
-            ))}
-          </div>
         ) : null}
       </div>
       <form

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import Script from "next/script";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
@@ -83,11 +84,15 @@ export const metadata: Metadata = {
   },
 };
 
+export const dynamic = "force-dynamic";
+
 export default function Layout({ children }: RootLayoutProps) {
   const gaMeasurementId = getGaMeasurementId();
+  const pathname = headers().get("x-pathname") || "";
+  const english = pathname === "/en/deepsiam" || pathname.startsWith("/en/deepsiam/");
 
   return (
-    <html lang="he" className="font-montserrat light" dir="rtl" suppressHydrationWarning>
+    <html lang={english ? "en" : "he"} className="font-montserrat light" dir={english ? "ltr" : "rtl"} suppressHydrationWarning>
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

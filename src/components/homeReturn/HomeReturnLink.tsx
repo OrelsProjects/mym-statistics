@@ -21,11 +21,13 @@ export function showsHomeReturn(pathname: string | null | undefined): boolean {
 export default function HomeReturnLink() {
   const pathname = usePathname();
   if (!showsHomeReturn(pathname)) return null;
+  const english = !!pathname && (pathname === "/en/deepsiam" || pathname.startsWith("/en/deepsiam/"));
+  const label = english ? "Back to home" : "חזרה לעמוד הראשי";
   return (
     <div className="home-return" data-testid="home-return">
-      <Link href="/" className="home-return-link" aria-label="חזרה לעמוד הראשי">
+      <Link href="/" className="home-return-link" aria-label={label}>
         <Home className="home-return-ico" aria-hidden strokeWidth={1.9} />
-        <span>חזרה לעמוד הראשי</span>
+        <span>{label}</span>
       </Link>
     </div>
   );

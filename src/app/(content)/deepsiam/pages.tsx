@@ -8,6 +8,7 @@ import { CENTRAL_PARK_CATEGORY, isCentralParkPath } from "./centralPark";
 import SearchBox from "../sochnim/searchBox";
 import { ShareButton } from "../prices/priceViews";
 import DeepSiamConcept from "./DeepSiamConcept";
+import { LanguageSwitch } from "./LanguageSwitch";
 
 /** Deep Siam home. `base` set = public copy (/c/<token>): links stay inside it. */
 export function HomeView({ base }: { base?: string }) {
@@ -54,7 +55,7 @@ export function HomeView({ base }: { base?: string }) {
 }
 
 export function PathView({ path, base, shareRoot }: { path: string; base?: string; shareRoot?: string }) {
-  const wrap = (children: React.ReactNode) => <div className="ds-site phone-footer-nav mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">{children}</div>;
+  const wrap = (children: React.ReactNode) => <div className="ds-site phone-footer-nav mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3 pb-10 font-heebo" dir="rtl">{!base && <div className="flex justify-start"><LanguageSwitch path={path} locale="he" /></div>}{children}</div>;
   if (path === CENTRAL_PARK_CATEGORY && !base) return <PrivateLodgingCatalog />;
   const product = getProductByPath(path);
   if (product && isCentralParkPath(product.path)) return <CentralParkDetail path={product.path} base={base} />;
