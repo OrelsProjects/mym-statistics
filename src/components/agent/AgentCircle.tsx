@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { getSession, signIn, signOut } from "next-auth/react";
 import { destinationForExistingSession } from "@/auth/loginDestination";
-import { KeyRound, LayoutDashboard, LogIn, ShieldCheck } from "lucide-react";
+import { ChevronLeft, KeyRound, LayoutDashboard, LogIn, LogOut, Settings, ShieldCheck, Users } from "lucide-react";
 import { useAgentPrices } from "./AgentProductPrice";
 
 /** Start the Google sign-in for a travel agent (the cookie tells the server this is an agent, not staff). Used on /agent, not on the public catalog circle. */
@@ -220,6 +220,166 @@ function StaffMenu({ owner, onLogout, compact = false }: { owner: boolean; onLog
   );
 }
 
+function GearItem({
+  icon,
+  label,
+  onClick,
+  href,
+  tone = "default",
+  chevron = true,
+  testId,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onClick?: () => void;
+  href?: string;
+  tone?: "default" | "out";
+  chevron?: boolean;
+  testId?: string;
+}) {
+  const cls = `ds-gear-item${tone === "out" ? " is-out" : ""}`;
+  const body = (
+    <>
+      <span className="ds-gear-ic" aria-hidden>{icon}</span>
+      <span>{label}</span>
+      {chevron && <ChevronLeft className="ds-gear-ch" aria-hidden />}
+    </>
+  );
+  if (href) {
+    return <Link href={href} role="menuitem" className={cls} data-testid={testId}>{body}</Link>;
+  }
+  return <button type="button" role="menuitem" className={cls} onClick={onClick} data-testid={testId}>{body}</button>;
+}
+
+/** Mobile gear menu: same actions and visibility as the catalog pills, in a compact dropdown. */
+function AccessGear({
+  mode,
+  loaded,
+  owner,
+  me,
+  prompt,
+  setPrompt,
+  logout,
+  tone,
+}: {
+  mode: Mode;
+  loaded: boolean;
+  owner: boolean;
+  me: CodeMe | null;
+  prompt: null | "agent" | "admin";
+  setPrompt: (v: null | "agent" | "admin") => void;
+  logout: () => void;
+  tone: AccessTone;
+}) {
+  const [open, setOpen] = useState(false);
+  const [staffOpen, setStaffOpen] = useState(false);
+  const close = React.useCallback(() => { setOpen(false); setStaffOpen(false); }, []);
+  const box = useOutside(open, close);
+  const links = STAFF_LINKS.filter(l => owner || !l.ownerOnly);
+  const name = me?.name || me?.code || me?.email || "";
+  const closeP = () => setPrompt(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, close]);
+
+  const hasActions = mode === "guest" || mode === "admin" || mode === "agent" || mode === "staff" || mode === "google";
+  if (!hasActions) return null;
+
+  return (
+    <div ref={box} className="ds-gear" data-testid="access-controls" data-mode={loaded ? mode : "loading"}>
+      <button
+        type="button"
+        className={`ds-iconbtn${open ? " is-open" : ""}`}
+        aria-label="תפריט"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        data-testid="deepsiam-gear"
+        onClick={() => setOpen(o => !o)}
+      >
+        <Settings className="h-5 w-5" aria-hidden strokeWidth={1.8} />
+      </button>
+      {open && (
+        <>
+          <button type="button" className="ds-gear-scrim" aria-label="סגירת התפריט" onClick={close} />
+          <div className="ds-gear-pop" role="menu" dir="rtl" data-testid="deepsiam-gear-menu">
+            {mode === "admin" && (
+              <>
+                <div className="ds-gear-ttl">צוות</div>
+                <div className="ds-gear-item is-status" role="menuitem" data-testid="mode-badge">
+                  <span className="ds-gear-ic" aria-hidden><ShieldCheck className="h-4 w-4" /></span>
+                  <span>מצב מנהל</span>
+                </div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="ds-gear-item"
+                  aria-expanded={staffOpen}
+                  data-testid="staff-screens-button"
+                  onClick={() => setStaffOpen(o => !o)}
+                >
+                  <span className="ds-gear-ic" aria-hidden><Users className="h-4 w-4" /></span>
+                  <span>מסכי צוות</span>
+                  <ChevronLeft className="ds-gear-ch" aria-hidden />
+                </button>
+                {staffOpen && (
+                  <div className="ds-gear-sub" role="menu" data-testid="staff-screens-menu">
+                    {links.map(l => (
+                      <Link key={l.href} href={l.href} role="menuitem" className="ds-gear-subitem">{l.label}</Link>
+                    ))}
+                  </div>
+                )}
+                <div className="ds-gear-sep" />
+                <GearItem icon={<LogOut className="h-4 w-4" />} label="יציאה" tone="out" chevron={false} onClick={logout} testId="agent-logout" />
+              </>
+            )}
+            {mode === "guest" && (
+              <>
+                <div className="ds-gear-ttl">כניסה</div>
+                <GearItem icon={<KeyRound className="h-4 w-4" />} label="כניסת סוכן" onClick={() => { close(); setPrompt("agent"); }} testId="agent-login" />
+                <GearItem icon={<LogIn className="h-4 w-4" />} label="התחברות" onClick={() => { close(); setPrompt("admin"); }} testId="site-login" />
+              </>
+            )}
+            {mode === "agent" && (
+              <>
+                <div className="ds-gear-ttl">סוכן</div>
+                <div className="ds-gear-item is-status" role="menuitem" data-testid="mode-badge" data-agent-code={me?.code ?? ""}>
+                  <span className="ds-gear-ic" aria-hidden><Users className="h-4 w-4" /></span>
+                  <span>מצב סוכן{name ? ` · ${name}` : ""}</span>
+                </div>
+                <GearItem icon={<LayoutDashboard className="h-4 w-4" />} label="האזור שלי" href="/agent" testId="agent-area-link" />
+                <div className="ds-gear-sep" />
+                <GearItem icon={<LogOut className="h-4 w-4" />} label="יציאה" tone="out" chevron={false} onClick={logout} testId="agent-logout" />
+              </>
+            )}
+            {(mode === "staff" || mode === "google") && (
+              <>
+                <div className="ds-gear-ttl">{mode === "staff" ? "צוות" : "חשבון"}</div>
+                <div className="ds-gear-item is-status" role="menuitem" data-testid="mode-badge">
+                  <span className="ds-gear-ic" aria-hidden><Users className="h-4 w-4" /></span>
+                  <span>{name || (mode === "staff" ? "צוות" : "חשבון")}</span>
+                </div>
+                {mode === "staff" ? (
+                  <GearItem icon={<LayoutDashboard className="h-4 w-4" />} label="לאתר הניהול" href="/messages" />
+                ) : (
+                  <GearItem icon={<LayoutDashboard className="h-4 w-4" />} label="האזור שלי" href="/agent" testId="agent-area-link" />
+                )}
+                <div className="ds-gear-sep" />
+                <GearItem icon={<LogOut className="h-4 w-4" />} label="יציאה" tone="out" chevron={false} onClick={logout} testId="agent-logout" />
+              </>
+            )}
+          </div>
+        </>
+      )}
+      {prompt === "agent" && <LoginPrompt onClose={closeP} tone={tone} />}
+      {prompt === "admin" && <AdminLoginPrompt onClose={closeP} tone={tone} />}
+    </div>
+  );
+}
+
 /**
  * The two entry points on the public agents catalog, plus the current mode:
  *  guest  : "כניסת סוכן" (agent code, no Google) and "התחברות" (owner/staff Google login);
@@ -227,7 +387,7 @@ function StaffMenu({ owner, onLogout, compact = false }: { owner: boolean; onLog
  *  admin  : "מצב מנהל" badge + "מסכי צוות" menu + "יציאה" (admin = the owner, decided by the server: /api/agent/prices answers staff:true).
  * The mode here only changes what is shown. The prices and every write are enforced on the server.
  */
-export function AccessControls({ variant = "row", tone = "default" }: { variant?: "row" | "stack"; tone?: AccessTone }) {
+export function AccessControls({ variant = "row", tone = "default" }: { variant?: "row" | "stack" | "gear"; tone?: AccessTone }) {
   const ap = useAgentPrices();
   const [prompt, setPrompt] = useState<null | "agent" | "admin">(null);
   const [me, setMe] = useState<CodeMe | null>(null);
@@ -263,6 +423,21 @@ export function AccessControls({ variant = "row", tone = "default" }: { variant?
   const sandBtn = "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full px-4 text-[15px] font-bold";
   const wrap = variant === "stack" ? "flex flex-col gap-2" : pills ? "ds-auth-row flex items-center gap-2" : "flex items-stretch gap-2";
   const closeP = () => setPrompt(null);
+
+  if (variant === "gear") {
+    return (
+      <AccessGear
+        mode={mode}
+        loaded={meLoaded && ap.status !== "loading"}
+        owner={owner}
+        me={me}
+        prompt={prompt}
+        setPrompt={setPrompt}
+        logout={logout}
+        tone={tone}
+      />
+    );
+  }
 
   if (mode === "guest") {
     return (

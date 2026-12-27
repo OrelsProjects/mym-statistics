@@ -2,12 +2,13 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Phone, Share2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Home, Phone, Share2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { AccessControls } from "@/components/agent/AgentCircle";
 import "./deepsiam.css";
 import "./seaTiles.css";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { DeepSiamContactBar } from "./DeepSiamContactBar";
 
 export type ConceptTile = { path: string; title: string; image: string | null; alt?: string };
 export type ConceptHit = { id: string; name: string; short: string; path: string; thumb: string | null; cat: string };
@@ -79,6 +80,18 @@ export default function DeepSiamConcept({
 
   return (
     <div className="ds-concept" dir="rtl" data-testid="deepsiam-concept">
+      <header className="ds-mhead" data-testid="deepsiam-mobile-header">
+        <Link href="/" className="ds-iconbtn" aria-label="חזרה לעמוד הראשי" data-testid="deepsiam-home">
+          <Home className="h-5 w-5" aria-hidden strokeWidth={1.9} />
+        </Link>
+        <Link href="/deepsiam" className="ds-mlogo" data-testid="header-logo-mobile">
+          <img src="/images/logo-deepsiam.svg" alt="Deep Siam" width={280} height={80} />
+        </Link>
+        <div className="ds-mtools">
+          <AccessControls variant="gear" tone="pills" />
+          <LanguageSwitch path="/deepsiam" locale="he" appearance="flag" />
+        </div>
+      </header>
       <div className="ds-top">
         <header className="ds-nav">
           <Link href="/deepsiam" className="ds-brand" data-testid="header-logo">
@@ -145,6 +158,12 @@ export default function DeepSiamConcept({
         />
         <button type="submit">חיפוש</button>
       </form>
+      <p className="ds-attr">
+        <Link href="/" className="ds-attr-link">
+          אטרקציות באילת 360
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+        </Link>
+      </p>
       {query && (
         <div className="ds-results" data-testid="deepsiam-results">
           <p className="ds-count">{found.length ? `נמצאו ${found.length} מוצרים` : "לא נמצאו מוצרים"}</p>
@@ -196,6 +215,7 @@ export default function DeepSiamConcept({
           <WhatsAppIcon />
         </a>
       </div>
+      <DeepSiamContactBar locale="he" />
     </div>
   );
 }

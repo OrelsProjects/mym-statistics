@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ChevronRight, MessageCircle, Phone } from "lucide-react";
+import { ChevronRight, Home, MessageCircle, Phone } from "lucide-react";
 import {
   ROOT,
   coverOf,
@@ -21,6 +21,7 @@ import Gallery from "../../sochnim/gallery";
 import { CourseFacts } from "../CourseFacts";
 import { cartUrl, isLodging } from "../views";
 import { LanguageSwitch } from "../LanguageSwitch";
+import { DeepSiamContactBar } from "../DeepSiamContactBar";
 import { ShareCurrent } from "./ShareCurrent";
 import { enCopy, enName } from "./copy";
 import { enFaqs } from "./faqs";
@@ -288,8 +289,20 @@ export function EnglishHomeView() {
     { path: "/deepsiam/promotions", title: "Dive and stay packages", image: getCategory("/deepsiam/promotions") ? coverOf(getCategory("/deepsiam/promotions")!) : null },
   ];
   return (
-    <div className="ds-site phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10" dir="ltr" lang="en">
-      <div className="flex items-center justify-between gap-2">
+    <div className="ds-site ds-en-home phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10" dir="ltr" lang="en">
+      <header className="ds-mhead" data-testid="deepsiam-mobile-header">
+        <Link href="/" className="ds-iconbtn" aria-label="Back to home" data-testid="deepsiam-home">
+          <Home className="h-5 w-5" aria-hidden strokeWidth={1.9} />
+        </Link>
+        <Link href="/en/deepsiam" className="ds-mlogo">
+          <img src="/images/logo-deepsiam.svg" alt="Deep Siam dive club logo" width={180} height={52} />
+        </Link>
+        <div className="ds-mtools">
+          <ShareCurrent label="Share Deep Siam" />
+          <LanguageSwitch path={ROOT} locale="en" appearance="flag" />
+        </div>
+      </header>
+      <div className="ds-en-desktop-head flex items-center justify-between gap-2">
         <Link href="/en/deepsiam" className="flex items-center gap-2">
           <img src="/images/logo-deepsiam.svg" alt="Deep Siam dive club logo" width={180} height={52} />
         </Link>
@@ -315,6 +328,7 @@ export function EnglishHomeView() {
       <p className="text-center text-sm font-extrabold">
         <a href="tel:0542444505" className="text-[#0b7d99] underline">Call 054-2444505</a>
       </p>
+      <DeepSiamContactBar locale="en" />
     </div>
   );
 }
