@@ -1,7 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import { ChevronRight, Home, MessageCircle, Phone } from "lucide-react";
+import { ChevronRight, MessageCircle, Phone } from "lucide-react";
 import {
+  CATALOG,
+  DEEPSIAM_CATALOG_TOKEN,
+  PRIVATE_LODGING_IDS,
   ROOT,
   coverOf,
   crumbs,
@@ -11,17 +14,19 @@ import {
   getCategory,
   getProductByPath,
   listedProductsOf,
+  searchIndex,
   type Block,
   type Category,
   type Product,
 } from "../catalog";
-import { englishCheckoutUrl, englishHref } from "@/lib/deepsiamEnPaths";
+import { lodgingUnits } from "../lodgingUnits";
+import { englishCheckoutUrl, englishExistingHref, englishHref } from "@/lib/deepsiamEnPaths";
+import DeepSiamConcept from "../DeepSiamConcept";
 import { imageDims } from "@/lib/imageDims";
 import Gallery from "../../sochnim/gallery";
 import { CourseFacts } from "../CourseFacts";
 import { cartUrl, isLodging } from "../views";
 import { LanguageSwitch } from "../LanguageSwitch";
-import { DeepSiamContactBar } from "../DeepSiamContactBar";
 import { ShareCurrent } from "./ShareCurrent";
 import { enCopy, enName } from "./copy";
 import { enFaqs } from "./faqs";
@@ -282,54 +287,64 @@ function CategoryViewEn({ c }: { c: Category }) {
   );
 }
 
+const EN_HOME_ALTS: Record<string, string> = {
+  "/deepsiam/diving-school": "Illustration of a smiling jellyfish among pink coral and lights",
+  "/deepsiam/scuba-diving/diving-with-instructor": "Illustration of purple seahorses on a dark background",
+  "/deepsiam/scuba-diving/equipment-for-rent": "Illustration of two small crabs on white coral",
+  "/deepsiam/insurance": "Illustration of jellyfish above a coral reef in blue water",
+  "/deepsiam/cosumer-clubs": "Illustration of a yellow starfish on a sandy seabed with small fish",
+};
+
+const EN_HOME_TITLES: Record<string, string> = {
+  "/deepsiam/cosumer-clubs": "Consumer clubs",
+};
+
 export function EnglishHomeView() {
   const copy = enCopy(ROOT);
-  const tiles = [
-    ...deepsiamHomeTiles().filter(t => t.path !== "/deepsiam/cosumer-clubs"),
-    { path: "/deepsiam/promotions", title: "Dive and stay packages", image: getCategory("/deepsiam/promotions") ? coverOf(getCategory("/deepsiam/promotions")!) : null },
-  ];
+  const moved = new Set<string>(Array.from(PRIVATE_LODGING_IDS).concat(lodgingUnits().map(unit => unit.id)));
+  const tiles = deepsiamHomeTiles();
+  const total = Object.keys(CATALOG.products).filter(id => !moved.has(id)).length;
   return (
-    <div className="ds-site ds-en-home phone-footer-nav mx-auto flex w-full max-w-3xl flex-col gap-4 pb-10" dir="ltr" lang="en">
-      <header className="ds-mhead" data-testid="deepsiam-mobile-header">
-        <Link href="/" className="ds-iconbtn" aria-label="Back to home" data-testid="deepsiam-home">
-          <Home className="h-5 w-5" aria-hidden strokeWidth={1.9} />
-        </Link>
-        <Link href="/en/deepsiam" className="ds-mlogo">
-          <img src="/images/logo-deepsiam.svg" alt="Deep Siam dive club logo" width={180} height={52} />
-        </Link>
-        <div className="ds-mtools">
-          <ShareCurrent label="Share Deep Siam" />
-          <LanguageSwitch path={ROOT} locale="en" appearance="flag" />
-        </div>
-      </header>
-      <div className="ds-en-desktop-head flex items-center justify-between gap-2">
-        <Link href="/en/deepsiam" className="flex items-center gap-2">
-          <img src="/images/logo-deepsiam.svg" alt="Deep Siam dive club logo" width={180} height={52} />
-        </Link>
-        <div className="flex items-center gap-2">
-          <LanguageSwitch path={ROOT} locale="en" />
-          <ShareCurrent label="Share Deep Siam" />
-        </div>
-      </div>
-      <h1 className="ds-heading">{copy?.h1 || "Scuba Diving in Eilat with Deep Siam"}</h1>
-      {copy?.intro && <section className="ds-note"><EnBlocks blocks={copy.intro} /></section>}
-      <div className="flex flex-wrap gap-2">
-        <Link href="/en/deepsiam/diving-school" className="ds-pill tq">Diving courses</Link>
-        <Link href="/en/deepsiam/scuba-diving/diving-with-instructor" className="ds-pill peach">Guided dives</Link>
-        <Link href="/en/deepsiam/scuba-diving/equipment-for-rent" className="ds-pill white">Equipment rental</Link>
-        <Link href="/deepsiam/equipment" className="ds-pill white">Dive gear shop</Link>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {tiles.map(t => (
-          <EnTile key={t.path} path={t.path} title={enName(t.path, t.title)} banner={t.image} alt={enCopy(t.path)?.imageAlt || `${enName(t.path, t.title)} at Deep Siam Eilat`} />
-        ))}
-      </div>
-      <FaqList path={ROOT} />
-      <p className="text-center text-sm font-extrabold">
-        <a href="tel:0542444505" className="text-[#0b7d99] underline">Call 054-2444505</a>
-      </p>
-      <DeepSiamContactBar locale="en" />
-    </div>
+    <DeepSiamConcept
+      locale="en"
+      heading={copy?.h1 || "Scuba Diving in Eilat with Deep Siam"}
+      productCount={total}
+      sectionCount={tiles.length}
+      shareToken={DEEPSIAM_CATALOG_TOKEN}
+      tiles={tiles.map(t => {
+        const category = getCategory(t.path);
+        const image = t.image ?? (category ? coverOf(category) : null);
+        const title = EN_HOME_TITLES[t.path] || enName(t.path, t.title);
+        return {
+          path: englishExistingHref(t.path),
+          title,
+          image,
+          alt: EN_HOME_ALTS[t.path] || enCopy(t.path)?.imageAlt || title,
+        };
+      })}
+      hits={searchIndex().flatMap(item => {
+        const translated = enCopy(item.path);
+        if (!translated?.name) return [];
+        const product = getProductByPath(item.path);
+        const catPath = product?.categories[0] ?? "";
+        return [{
+          id: item.id,
+          name: translated.name,
+          short: (translated.short || item.short).slice(0, 90),
+          path: englishExistingHref(item.path),
+          thumb: item.thumb,
+          cat: catPath ? (EN_HOME_TITLES[catPath] || enName(catPath, item.cat)) : item.cat,
+        }];
+      })}
+      lodgeLinks={[
+        { href: englishExistingHref("/deepsiam/promotions"), label: "Deep Siam lodging in Eilat" },
+        { href: englishExistingHref("/deepsiam/promotions/jacobeilat/divers-lodging-gold"), label: "Gold diver lodging" },
+        { href: englishExistingHref("/deepsiam/promotions/jacobeilat/divers-lodging-savings"), label: "Savings diver lodging" },
+        { href: "/lodging", label: "Lodging site and booking" },
+      ]}
+      seoIntro={(copy?.intro ?? []).filter(block => block.t === "p").map(block => block.text)}
+      seoFaqs={enFaqs(ROOT)}
+    />
   );
 }
 

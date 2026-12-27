@@ -78,3 +78,9 @@ export function englishHref(path: string): string {
   if (path.startsWith("/deepsiam/")) return EN_PREFIX + path;
   return EN_ROOT;
 }
+
+/** English homepage links: use the English page when it exists, otherwise keep the current destination. */
+export function englishExistingHref(path: string): string {
+  if (path === "/deepsiam/promotions/jacobeilat") return "/lodging";
+  return enPathFromHe(path) ?? path;
+}
