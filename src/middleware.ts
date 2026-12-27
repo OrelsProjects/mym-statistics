@@ -32,6 +32,13 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const deepsiamSlug = deepsiamSlugDestination(req.nextUrl.pathname);
   if (deepsiamSlug) return redirectTo(req, deepsiamSlug);
 
+  if (req.nextUrl.pathname === "/en/deepsiam/equipment" || req.nextUrl.pathname.startsWith("/en/deepsiam/equipment/")) {
+    return redirectTo(req, req.nextUrl.pathname.replace(/^\/en/, ""));
+  }
+  if (req.nextUrl.pathname === "/en/deepsiam/promotions/jacobeilat") {
+    return redirectTo(req, "/lodging");
+  }
+
   if (isUnknownAttractionsPath(req.nextUrl.pathname)) {
     return new NextResponse(attractionsNotFoundHtml(), {
       status: 404,
@@ -48,7 +55,9 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const { referralCode } = getReferralOptions(req);
 
   if (referralCode) {
-    const response = NextResponse.next();
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set("x-pathname", req.nextUrl.pathname);
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
 
     // expire in 1 week
     const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -68,7 +77,9 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
     return (nextAuthMiddleware as unknown as (request: NextRequest, event: NextFetchEvent) => ReturnType<typeof NextResponse.next>)(req, event);
   }
 
-  return NextResponse.next();
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-pathname", req.nextUrl.pathname);
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {
@@ -89,5 +100,7 @@ export const config = {
     "/deeptours/:path*",
     "/deepsiam",
     "/deepsiam/:path*",
+    "/en/deepsiam",
+    "/en/deepsiam/:path*",
   ],
 };

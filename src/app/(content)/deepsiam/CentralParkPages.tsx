@@ -6,6 +6,7 @@ import { PRIVATE_BOOKING_URL } from "./lodgingUnits";
 import { PRIVATE_LODGING_IDS, getCategory, productsOf } from "./catalog";
 import { ContentBlocks, ProductCard } from "./views";
 import { CentralParkSection } from "./CentralParkSection";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { CpGallery, CpShare } from "./CpInteractive";
 import {
   CENTRAL_PARK_ADDRESS,
@@ -41,6 +42,14 @@ function Chrome() {
         <AccessControls tone="pills" />
       </div>
     </header>
+  );
+}
+
+function EnSwitch({ path }: { path: string }) {
+  return (
+    <div className="flex justify-start px-1">
+      <LanguageSwitch path={path} locale="he" />
+    </div>
   );
 }
 
@@ -83,6 +92,7 @@ export async function PrivateLodgingCatalog({ base }: { base?: string }) {
     <div className="cp" dir="rtl" data-testid="central-park-catalog">
       <Chrome />
       <div className="cp-wrap">
+        {!base && <EnSwitch path={CENTRAL_PARK_CATEGORY} />}
         <Trail base={base} />
         <header className="cp-head">
           <div>
@@ -114,6 +124,7 @@ export async function CentralParkDetail({ path, base }: { path: string; base?: s
     <div className="cp" dir="rtl" data-testid="central-park-detail">
       <Chrome />
       <div className="cp-wrap">
+        {!base && <EnSwitch path={unit.path} />}
         <Trail base={base} current={unit.name} />
         <nav className="cp-tabs" aria-label="סוויטות סנטרל פארק">
           {CENTRAL_PARK_UNITS.map(item => (

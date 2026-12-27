@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isIndexableDeepSiamPath, seoForPath } from "../catalog";
+import { enPathFromHe } from "@/lib/deepsiamEnPaths";
 import { lodgingJsonLd } from "../lodgingJsonLd";
 import { divingJsonLd, insuranceJsonLd } from "../divingJsonLd";
 import { deepsiamShare } from "@/lib/deepsiamOg";
@@ -29,7 +30,12 @@ export function generateMetadata({ params }: { params: { slug: string[] } }): Me
     description: seo.description,
     ...meta,
     robots,
-    alternates: { canonical },
+    alternates: (() => {
+      const en = enPathFromHe(path);
+      return en
+        ? { canonical, languages: { he: canonical, en: deepsiamCanonical(en), "x-default": canonical } }
+        : { canonical };
+    })(),
     openGraph: { ...meta.openGraph, title: { absolute: seo.title }, url: canonical },
     twitter: { ...meta.twitter, title: { absolute: seo.title } },
   };

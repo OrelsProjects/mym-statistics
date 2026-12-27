@@ -82,7 +82,7 @@ export default function AuthProvider({
   // /prices is gated in its own server page (owner, or an agent code for the agents list), so the client redirect must not interfere.
   // The Deep Siam catalog (/deepsiam and everything under it) and לינה באילת (/lodging) are public sites: guests must not be sent to sign-in.
   // /test is the public design preview of the homepage.
-  const isDeepSiam = pathname === "/deepsiam" || pathname.startsWith("/deepsiam/");
+  const isDeepSiam = pathname === "/deepsiam" || pathname.startsWith("/deepsiam/") || pathname === "/en/deepsiam" || pathname.startsWith("/en/deepsiam/");
   const isLodging = pathname === "/lodging" || pathname.startsWith("/lodging/");
   // ציוד צלילה (/diving-equipment and its group pages) is a public category of the homepage.
   const isGear = pathname === "/diving-equipment" || pathname.startsWith("/diving-equipment/");

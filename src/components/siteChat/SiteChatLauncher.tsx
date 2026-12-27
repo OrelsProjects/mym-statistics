@@ -162,8 +162,9 @@ export default function SiteChatLauncher() {
   }, [show]);
 
   if (!show) return null;
+  const english = !!pathname && (pathname === "/en/deepsiam" || pathname.startsWith("/en/deepsiam/"));
   return (
-    <div ref={rootRef} className="site-chat-launcher" dir="rtl" data-testid="site-chat-launcher" data-ready={ready ? "1" : "0"}>
+    <div ref={rootRef} className="site-chat-launcher" dir={english ? "ltr" : "rtl"} data-testid="site-chat-launcher" data-ready={ready ? "1" : "0"}>
       <WelcomeChat
         defaultOpen={false}
         shared
@@ -173,7 +174,7 @@ export default function SiteChatLauncher() {
             type="button"
             className="scl-btn"
             onClick={open}
-            aria-label="פתיחת צ'אט"
+            aria-label={english ? "Open chat" : "פתיחת צ'אט"}
             aria-haspopup="dialog"
             data-testid="site-chat-open"
           >
@@ -186,7 +187,7 @@ export default function SiteChatLauncher() {
               />
               <path d="M8 10h8M8 12.8h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
             </svg>
-            <span>{"צ'אט"}</span>
+            <span>{english ? "Chat" : "צ'אט"}</span>
           </button>
         )}
       />

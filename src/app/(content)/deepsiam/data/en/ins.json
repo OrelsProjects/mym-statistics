@@ -1,0 +1,99 @@
+{
+  "/deepsiam/insurance": {
+    "seoTitle": "Diving Insurance Israel | Daily & Annual Cover in Eilat",
+    "metaDescription": "Buy diving insurance in Israel through Deep Siam Eilat: 2-day cover from ₪80, 5-day cover ₪99, 425-day international annual cover ₪229, plus upgrades.",
+    "h1": "Diving Insurance for Eilat and Israel",
+    "name": "Diving insurance",
+    "intro": [
+      {
+        "t": "p",
+        "text": "Most dive clubs ask for valid diving insurance before you enter the water. Through Deep Siam you can buy short cover for 2 or 5 days, an international annual policy, or upgrade a recent short policy to annual cover. Read the policy for exact benefits, or ask the club on 054-2444505."
+      }
+    ],
+    "imageAlt": "Diving insurance options for scuba divers in Eilat, Israel"
+  },
+  "/deepsiam/insurance/le-yomayim": {
+    "seoTitle": "2-Day Diving Insurance Israel | Eilat, Jordan & Egypt",
+    "metaDescription": "Short 2-day diving insurance for ₪80, valid in Eilat, the Mediterranean, Jordan and Egypt, including refresher dives. Upgrade to annual cover within 12 months.",
+    "h1": "2-Day Diving Insurance",
+    "name": "2-day diving insurance",
+    "short": "Short cover for two diving days, valid in Eilat, the Mediterranean, Jordan and Egypt.",
+    "note": null,
+    "content": [
+      { "t": "p", "text": "This short policy covers two days of diving in Eilat, the Mediterranean, Jordan and Egypt, including refresher dives." },
+      { "t": "p", "text": "Within 12 months of purchase you can extend it to international annual cover." },
+      { "t": "h", "text": "At a glance" },
+      { "t": "li", "text": "2 days of cover" },
+      { "t": "li", "text": "Eilat, Mediterranean, Jordan and Egypt" },
+      { "t": "li", "text": "Can be upgraded to annual cover" },
+      { "t": "p", "text": "For availability and questions call 054-2444505 or write on WhatsApp." }
+    ],
+    "imageAlt": "Two-day diving insurance policy for scuba diving in Eilat"
+  },
+  "/deepsiam/insurance/le-hamisha-yamim": {
+    "seoTitle": "5-Day Diving Insurance Israel | Eilat Dive Trip Cover",
+    "metaDescription": "5-day diving insurance for ₪99, valid in Eilat, the Mediterranean, Jordan and Egypt, including refresher dives. Extend to international annual cover later.",
+    "h1": "5-Day Diving Insurance",
+    "name": "5-day diving insurance",
+    "short": "Short cover for five diving days, valid in Eilat, the Mediterranean, Jordan and Egypt, including refresher dives.",
+    "note": null,
+    "content": [
+      { "t": "p", "text": "This short policy covers five diving days in Eilat, the Mediterranean, Jordan and Egypt, including refresher dives." },
+      { "t": "p", "text": "If you keep diving, you can extend it to international annual cover during the year." },
+      { "t": "h", "text": "At a glance" },
+      { "t": "li", "text": "5 days of cover" },
+      { "t": "li", "text": "Eilat, Mediterranean, Jordan and Egypt" },
+      { "t": "li", "text": "Can be upgraded to annual cover" },
+      { "t": "p", "text": "For availability and questions call 054-2444505 or write on WhatsApp." }
+    ],
+    "imageAlt": "Five-day diving insurance for a Red Sea dive trip in Eilat"
+  },
+  "/deepsiam/insurance/shnati-425-yamim": {
+    "seoTitle": "Annual Diving Insurance Israel | 425-Day International Cover",
+    "metaDescription": "International diving insurance for 425 days — a year plus two months — for divers who visit Eilat, the Mediterranean or travel abroad. Buy through Deep Siam.",
+    "h1": "Annual International Diving Insurance – 425 Days",
+    "name": "Annual diving insurance, 425 days",
+    "short": "International diving insurance with 425 days of cover, equal to a year plus two months.",
+    "note": null,
+    "content": [
+      { "t": "p", "text": "This annual international policy gives 425 days of cover, a year plus two months. It suits divers who visit Eilat several times a year, dive the Mediterranean, or travel for a dive holiday." },
+      { "t": "h", "text": "At a glance" },
+      { "t": "li", "text": "425 days of cover" },
+      { "t": "li", "text": "Valid worldwide" },
+      { "t": "p", "text": "For availability and questions call 054-2444505 or write on WhatsApp." }
+    ],
+    "imageAlt": "Annual international diving insurance card for 425 days of cover"
+  },
+  "/deepsiam/insurance/harhava-mi-yomayim": {
+    "seoTitle": "Upgrade 2-Day Diving Insurance to Annual Cover | Israel",
+    "metaDescription": "Bought 2-day diving insurance in the last 12 months? Extend it to worldwide annual cover that starts from the original short-policy date. Deep Siam Eilat.",
+    "h1": "Upgrade 2-Day Diving Insurance to Annual Cover",
+    "name": "Upgrade from 2-day to annual insurance",
+    "short": "For divers who bought 2-day cover in the last 12 months.",
+    "note": null,
+    "content": [
+      { "t": "p", "text": "This upgrade is for divers who bought 2-day insurance in the last 12 months. The annual policy starts from the short policy start date and is valid worldwide." },
+      { "t": "h", "text": "At a glance" },
+      { "t": "li", "text": "For a 2-day policy bought in the last year" },
+      { "t": "li", "text": "Valid worldwide" },
+      { "t": "p", "text": "For availability and questions call 054-2444505 or write on WhatsApp." }
+    ],
+    "imageAlt": "Upgrade from two-day diving insurance to annual international cover"
+  },
+  "/deepsiam/insurance/harhava-mi-hamisha-yamim": {
+    "seoTitle": "Upgrade 5-Day Diving Insurance to Annual Cover | Israel",
+    "metaDescription": "Bought 5-day diving insurance in the last 12 months? Extend it to worldwide annual cover that starts from the original short-policy date. Deep Siam Eilat.",
+    "h1": "Upgrade 5-Day Diving Insurance to Annual Cover",
+    "name": "Upgrade from 5-day to annual insurance",
+    "short": "For divers who bought 5-day cover in the last 12 months.",
+    "note": null,
+    "content": [
+      { "t": "p", "text": "This upgrade is for divers who bought 5-day insurance in the last 12 months. The annual policy starts from the short policy start date and is valid worldwide." },
+      { "t": "h", "text": "At a glance" },
+      { "t": "li", "text": "For a 5-day policy bought in the last year" },
+      { "t": "li", "text": "Valid worldwide" },
+      { "t": "p", "text": "For availability and questions call 054-2444505 or write on WhatsApp." }
+    ],
+    "imageAlt": "Upgrade from five-day diving insurance to annual international cover"
+  }
+}
