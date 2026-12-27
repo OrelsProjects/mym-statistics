@@ -31,7 +31,8 @@ body:has(.ds-concept) .app-shell {
   padding: 0 !important;
 }
 body:has(.ds-concept) [data-testid="ongoing-call-banner"],
-body:has(.ds-concept) a[href="/settings"] {
+body:has(.ds-concept) a[href="/settings"],
+body:has(.ds-concept) div:has(> a[href="/settings"]) {
   display: none !important;
 }
 body:has(.ds-concept) .app-shell > [data-testid="mobile-side-nav"],
@@ -541,13 +542,14 @@ body:has(.ds-concept) .app-shell > .overflow-auto {
   }
   body:has(.ds-en-home) [data-testid="ongoing-call-banner"],
   body:has(.ds-en-home) a[href="/settings"],
+  body:has(.ds-en-home) div:has(> a[href="/settings"]),
   body:has(.ds-en-home) .app-shell > [data-testid="mobile-side-nav"],
   body:has(.ds-en-home) .app-shell > [data-testid="messages-mobile-footer"],
   body:has(.ds-en-home) .app-shell > div[class*="lg:w-72"] {
     display: none !important;
   }
   body:has(.ds-en-home) .app-shell > .overflow-auto {
-    padding: 12px 12px 0 !important;
+    padding: 0 !important;
   }
   body:has(.ds-concept):has(> .home-return) .app-shell,
   body:has(.ds-en-home):has(> .home-return) .app-shell,
@@ -570,9 +572,13 @@ body:has(.ds-concept) .app-shell > .overflow-auto {
     background: #fff;
     border-bottom: 1px solid #e4efee;
   }
+  .ds-concept .ds-mhead > .ds-iconbtn {
+    justify-self: start;
+  }
   .ds-concept .ds-mlogo {
     display: flex;
     justify-content: center;
+    justify-self: center;
   }
   .ds-concept .ds-mlogo img {
     height: 34px;
@@ -581,7 +587,8 @@ body:has(.ds-concept) .app-shell > .overflow-auto {
   .ds-concept .ds-mtools {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
+    justify-self: end;
     gap: 8px;
     direction: ltr;
   }
@@ -827,23 +834,30 @@ body:has(.ds-concept) .app-shell > .overflow-auto {
     border: 0;
   }
 
-  .ds-en-home { padding: 0 4px 108px; }
+  .ds-en-home { padding: 0 12px 108px; }
   .ds-en-home .ds-en-desktop-head { display: none; }
   .ds-en-home .ds-mhead {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     min-height: 64px;
-    margin: 0 -16px 8px;
+    margin: 0 -12px 8px;
     padding: 8px 14px;
     background: #fff;
     border-bottom: 1px solid #e4efee;
+  }
+  .ds-en-home .ds-mhead > .ds-iconbtn { justify-self: start; }
+  .ds-en-home .ds-mlogo {
+    display: flex;
+    justify-content: center;
+    justify-self: center;
   }
   .ds-en-home .ds-mlogo img { height: 34px; width: auto; }
   .ds-en-home .ds-mtools {
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    justify-self: end;
     gap: 8px;
   }
 }
