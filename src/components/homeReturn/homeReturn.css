@@ -5,6 +5,7 @@
   display: flex;
   justify-content: flex-start; /* RTL: right side */
   align-items: center;
+  padding-left: 58px; /* room for the site theme toggle on the opposite side */
   width: 100%;
   box-sizing: border-box;
   padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 6px;

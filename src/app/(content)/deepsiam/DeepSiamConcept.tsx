@@ -9,6 +9,7 @@ import "./deepsiam.css";
 import "./seaTiles.css";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { DeepSiamContactBar } from "./DeepSiamContactBar";
+import SiteThemeToggle from "@/components/theme/SiteThemeToggle";
 
 export type ConceptTile = { path: string; title: string; image: string | null; alt?: string };
 export type ConceptHit = { id: string; name: string; short: string; path: string; thumb: string | null; cat: string };
@@ -121,6 +122,7 @@ export default function DeepSiamConcept({
         <div className="ds-mtools">
           {english ? (
             <>
+              <SiteThemeToggle variant="inline" />
               <LanguageSwitch path={switchPath} locale="en" appearance="flag" />
               <AccessControls variant="gear" tone="pills" locale="en" />
             </>
@@ -128,6 +130,7 @@ export default function DeepSiamConcept({
             <>
               <AccessControls variant="gear" tone="pills" />
               <LanguageSwitch path={switchPath} locale="he" appearance="flag" />
+              <SiteThemeToggle variant="inline" />
             </>
           )}
         </div>
