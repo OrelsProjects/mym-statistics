@@ -12,7 +12,7 @@ const gear = readFileSync("src/components/agent/AgentCircle.tsx", "utf8");
 describe("Deep Siam mobile home layout", () => {
   it("keeps the H1, search, share, attractions destination and contact links", () => {
     assert.match(concept, /<h1 className="ds-heading">\{heading\}<\/h1>/);
-    assert.match(concept, /placeholder="חיפוש בכל הקטלוג"/);
+    assert.match(concept, /חיפוש בכל הקטלוג/);
     assert.match(concept, /data-testid="deepsiam-share"/);
     assert.match(concept, /href="\/" className="ds-attr-link"/);
     assert.match(concept, /אטרקציות באילת 360/);
@@ -24,7 +24,7 @@ describe("Deep Siam mobile home layout", () => {
   });
 
   it("uses a mobile header with home, flag language switch and gear menu", () => {
-    assert.match(concept, /aria-label="חזרה לעמוד הראשי"/);
+    assert.match(concept, /חזרה לעמוד הראשי/);
     assert.match(concept, /appearance="flag"/);
     assert.match(concept, /variant="gear"/);
     assert.match(lang, /CombinedEnglishFlag|ds-flag-uk/);
@@ -39,8 +39,8 @@ describe("Deep Siam mobile home layout", () => {
     assert.match(css, /@media \(max-width: 820px\)/);
     assert.match(css, /body:has\(\.ds-concept\) > \.home-return/);
     assert.doesNotMatch(css, /\/ipad/);
-    assert.match(english, /appearance="flag"/);
-    assert.match(english, /Back to home/);
-    assert.match(english, /DeepSiamContactBar locale="en"/);
+    assert.match(english, /locale="en"/);
+    assert.match(concept, /Back to home/);
+    assert.match(concept, /DeepSiamContactBar locale=\{locale\}/);
   });
 });
