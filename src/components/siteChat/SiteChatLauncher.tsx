@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { WelcomeChat } from "@/app/home/WelcomeChat";
+import { chatCopy, chatLocaleOf } from "@/lib/welcomeChat/locale";
 import "./siteChatLauncher.css";
 
 /**
@@ -162,32 +163,26 @@ export default function SiteChatLauncher() {
   }, [show]);
 
   if (!show) return null;
-  const english = !!pathname && (pathname === "/en/deepsiam" || pathname.startsWith("/en/deepsiam/"));
+  const locale = chatLocaleOf(pathname);
+  const copy = chatCopy(locale);
   return (
-    <div ref={rootRef} className="site-chat-launcher" dir={english ? "ltr" : "rtl"} data-testid="site-chat-launcher" data-ready={ready ? "1" : "0"}>
+    <div ref={rootRef} className="site-chat-launcher" dir={copy.dir} lang={locale} data-testid="site-chat-launcher" data-ready={ready ? "1" : "0"}>
       <WelcomeChat
         defaultOpen={false}
         shared
         rememberOpen
+        locale={locale}
         launcher={open => (
           <button
             type="button"
             className="scl-btn"
             onClick={open}
-            aria-label={english ? "Open chat" : "פתיחת צ'אט"}
+            aria-label={copy.openChat}
             aria-haspopup="dialog"
             data-testid="site-chat-open"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.3a.5.5 0 0 1-.8-.4V16.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-              <path d="M8 10h8M8 12.8h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-            </svg>
-            <span>{english ? "Chat" : "צ'אט"}</span>
+            <img className="scl-ava" src="/images/itzik-avatar.jpg" alt="" width={32} height={32} />
+            <span>{copy.launcherLabel}</span>
           </button>
         )}
       />

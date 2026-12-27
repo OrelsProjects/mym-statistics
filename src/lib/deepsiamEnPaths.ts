@@ -49,13 +49,17 @@ export function englishCoreEnPaths(): string[] {
 }
 
 /** Map a site path to its language-switch counterpart, or null when none exists. */
-export function languageCounterpart(path: string): { he: string; en: string } | null {
+export function languageCounterpart(path: string): { he: string; en: string; ru: string } | null {
   const fromEn = hePathFromEn(path);
   if (fromEn && isEnglishCoreHePath(fromEn)) {
-    return { he: fromEn, en: path === EN_ROOT || path.startsWith(EN_ROOT + "/") ? path : EN_PREFIX + fromEn };
+    return { he: fromEn, en: enPathFromHe(fromEn)!, ru: "/ru" + fromEn };
+  }
+  if (path === "/ru/deepsiam" || path.startsWith("/ru/deepsiam/")) {
+    const he = path === "/ru/deepsiam" ? "/deepsiam" : "/deepsiam" + path.slice("/ru/deepsiam".length);
+    if (isEnglishCoreHePath(he)) return { he, en: enPathFromHe(he)!, ru: path };
   }
   const en = enPathFromHe(path);
-  if (en) return { he: path, en };
+  if (en) return { he: path, en, ru: "/ru" + path };
   return null;
 }
 

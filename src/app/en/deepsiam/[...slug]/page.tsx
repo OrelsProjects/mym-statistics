@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { englishCoreHePaths, enPathFromHe, isEnglishCoreHePath } from "@/lib/deepsiamEnPaths";
+import { coreHreflang } from "@/lib/deepsiamLocale";
 import { EnglishPathView, englishSeo } from "@/app/(content)/deepsiam/en/views";
 import { englishDivingJsonLd } from "@/app/(content)/deepsiam/en/jsonLd";
 import { deepsiamShare } from "@/lib/deepsiamOg";
@@ -27,7 +28,7 @@ export function generateMetadata({ params }: { params: { slug: string[] } }): Me
   if (!seo) return { robots: { index: false, follow: false } };
   const enPath = enPathFromHe(hePath)!;
   const canonical = deepsiamCanonical(enPath);
-  const he = deepsiamCanonical(hePath);
+  const languages = coreHreflang(hePath)!;
   const { meta } = deepsiamShare(hePath, seo.title, seo.description, "en_US");
   return {
     title: { absolute: seo.title },
@@ -36,14 +37,14 @@ export function generateMetadata({ params }: { params: { slug: string[] } }): Me
     robots: { index: true, follow: true },
     alternates: {
       canonical,
-      languages: { he, en: canonical, "x-default": he },
+      languages,
     },
     openGraph: {
       ...meta.openGraph,
       title: { absolute: seo.title },
       url: canonical,
       locale: "en_US",
-      alternateLocale: ["he_IL"],
+      alternateLocale: ["he_IL", "ru_RU"],
     },
     twitter: { ...meta.twitter, title: { absolute: seo.title } },
   };

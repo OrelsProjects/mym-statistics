@@ -6,13 +6,14 @@ import { deepsiamShare } from "@/lib/deepsiamOg";
 import { deepsiamCanonical } from "@/lib/agentsSeo";
 import { jsonLdHtml } from "@/lib/seoJsonLd";
 import { enPathFromHe } from "@/lib/deepsiamEnPaths";
+import { coreHreflang } from "@/lib/deepsiamLocale";
 
 export function generateMetadata(): Metadata {
   const seo = englishSeo(ROOT)!;
   const enPath = enPathFromHe(ROOT)!;
   const canonical = deepsiamCanonical(enPath);
-  const he = deepsiamCanonical(ROOT);
   const { meta } = deepsiamShare(ROOT, seo.title, seo.description, "en_US");
+  const languages = coreHreflang(ROOT)!;
   return {
     title: { absolute: seo.title },
     description: seo.description,
@@ -20,14 +21,14 @@ export function generateMetadata(): Metadata {
     robots: { index: true, follow: true },
     alternates: {
       canonical,
-      languages: { he, en: canonical, "x-default": he },
+      languages,
     },
     openGraph: {
       ...meta.openGraph,
       title: { absolute: seo.title },
       url: canonical,
       locale: "en_US",
-      alternateLocale: ["he_IL"],
+      alternateLocale: ["he_IL", "ru_RU"],
     },
     twitter: { ...meta.twitter, title: { absolute: seo.title } },
   };

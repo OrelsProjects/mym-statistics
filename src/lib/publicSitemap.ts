@@ -3,6 +3,7 @@ import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { getCategory as dsCategory, getProductByPath as dsProduct, indexableDivingPaths, indexableLodgingPaths, productsOf } from "@/app/(content)/deepsiam/catalog";
 import { SITE_ORIGIN, agentsCanonical, deepsiamCanonical } from "@/lib/agentsSeo";
 import { englishCoreHePaths, enPathFromHe } from "@/lib/deepsiamEnPaths";
+import { ruPathFromHe } from "@/lib/deepsiamRuPaths";
 import { LODGING_PATH, extraPrivateStays, lodgingCoverImages } from "@/lib/lodgingSite";
 import { GEAR_GROUPS, GEAR_PATH, gearCoverImages, groupImage, groupPath } from "@/lib/gearSite";
 
@@ -144,6 +145,21 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
         : undefined;
     const depth = enPath.split("/").filter(Boolean).length;
     pages.push(entry(deepsiamCanonical(enPath), EN_SEO, hePath === "/deepsiam" ? 0.9 : product ? 0.6 : depth <= 4 ? 0.8 : 0.7, images));
+  }
+
+  const RU_SEO = new Date("2026-12-27T12:00:00.000Z");
+  for (const hePath of englishCoreHePaths()) {
+    const ruPath = ruPathFromHe(hePath);
+    if (!ruPath) continue;
+    const product = dsProduct(hePath);
+    const category = dsCategory(hePath);
+    const images = product
+      ? imagesOf([product.thumb, ...product.images])
+      : category
+        ? imagesOf([category.subs?.find(sub => sub.banner)?.banner ?? null])
+        : undefined;
+    const depth = ruPath.split("/").filter(Boolean).length;
+    pages.push(entry(deepsiamCanonical(ruPath), RU_SEO, hePath === "/deepsiam" ? 0.9 : product ? 0.6 : depth <= 4 ? 0.8 : 0.7, images));
   }
 
   return pages.filter(e => e.url.startsWith(SITE_ORIGIN));

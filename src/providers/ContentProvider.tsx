@@ -11,6 +11,8 @@ import SettingsComponent from "../components/settingsContainer";
 import { useAppSelector } from "../lib/hooks/redux";
 import { cn } from "../lib/utils";
 import useMessage from "../lib/hooks/useMessage";
+import { usePathname } from "next/navigation";
+import { deepSiamLocaleOf } from "@/lib/deepsiamLocale";
 
 interface ContentProviderProps {
   children: React.ReactNode;
@@ -19,6 +21,8 @@ interface ContentProviderProps {
 const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
   const { user } = useAppSelector(state => state.auth);
   const { getMessagesData } = useMessage();
+  const pathname = usePathname();
+  const hideStaffNav = deepSiamLocaleOf(pathname) === "en" || deepSiamLocaleOf(pathname) === "ru";
   const sizeContent = React.useContext(SizeContext);
   const bottomBarRef = React.useRef<HTMLDivElement>(null);
   const [contentHeight, setContentHeight] = React.useState<number>(
@@ -47,9 +51,10 @@ const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
     <div className="w-screen h-screen md:h-[100vh] flex flex-col relative">
       <div
         className={cn(
-          "app-shell w-full lg:max-w-[90rem] 4k:max-w-[160rem] mx-auto lg:flex p-4 max-lg:pr-[calc(5.5rem+0.75rem)] relative md:!h-screen md:!max-h-screen",
+          "app-shell w-full lg:max-w-[90rem] 4k:max-w-[160rem] mx-auto lg:flex p-4 relative md:!h-screen md:!max-h-screen",
+          hideStaffNav ? "max-lg:!pr-4 max-md:!pb-4" : "max-lg:pr-[calc(5.5rem+0.75rem)]",
           // Phones: the right rail is replaced by a bottom footer, so drop the rail gutter and clear the footer.
-          "max-md:!pr-4 max-md:!pb-[calc(3.5rem+env(safe-area-inset-bottom))]",
+          !hideStaffNav && "max-md:!pr-4 max-md:!pb-[calc(3.5rem+env(safe-area-inset-bottom))]",
           {
             "pb-[calc(max(env(safe-area-inset-bottom), 16px) - 16px)]": user,
           },
@@ -59,7 +64,7 @@ const ContentProvider: React.FC<ContentProviderProps> = ({ children }) => {
           maxHeight: contentHeight,
         }}
       >
-        <Suspense fallback={null}><NavigationBar ref={bottomBarRef} /></Suspense>
+        {!hideStaffNav && <Suspense fallback={null}><NavigationBar ref={bottomBarRef} /></Suspense>}
 
         <ThemeProvider>
           <div className="relative z-[51]">

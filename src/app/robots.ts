@@ -47,6 +47,8 @@ export default function robots(): MetadataRoute.Robots {
           "/deepsiam/img/",
           "/en/deepsiam",
           "/en/deepsiam/",
+          "/ru/deepsiam",
+          "/ru/deepsiam/",
         ],
         disallow: [
           "/api/",

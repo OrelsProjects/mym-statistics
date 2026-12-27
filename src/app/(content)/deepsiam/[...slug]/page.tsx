@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isIndexableDeepSiamPath, seoForPath } from "../catalog";
-import { enPathFromHe } from "@/lib/deepsiamEnPaths";
+import { coreHreflang } from "@/lib/deepsiamLocale";
 import { lodgingJsonLd } from "../lodgingJsonLd";
 import { divingJsonLd, insuranceJsonLd } from "../divingJsonLd";
 import { deepsiamShare } from "@/lib/deepsiamOg";
@@ -31,10 +31,8 @@ export function generateMetadata({ params }: { params: { slug: string[] } }): Me
     ...meta,
     robots,
     alternates: (() => {
-      const en = enPathFromHe(path);
-      return en
-        ? { canonical, languages: { he: canonical, en: deepsiamCanonical(en), "x-default": canonical } }
-        : { canonical };
+      const languages = coreHreflang(path);
+      return languages ? { canonical, languages } : { canonical };
     })(),
     openGraph: { ...meta.openGraph, title: { absolute: seo.title }, url: canonical },
     twitter: { ...meta.twitter, title: { absolute: seo.title } },

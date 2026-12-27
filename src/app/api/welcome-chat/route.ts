@@ -10,6 +10,13 @@ import { courseRequestAnswer } from "@/lib/welcomeChat/courseRequest";
 import { focusedSiteAnswer } from "@/lib/welcomeChat/siteAnswer";
 import { centralParkAnswer } from "@/lib/welcomeChat/livoCentralPark";
 import { otherLodgingAnswer, aiLodgingClaimUnsafe, safeLodgingFallback } from "@/lib/welcomeChat/lodgingGuard";
+import { parseChatLocale } from "@/lib/welcomeChat/locale";
+import {
+  answerLocalizedWelcome,
+  ensureLocalizedReply,
+  localizedBookingFollowUp,
+  withLocalizedBookingOffer,
+} from "@/lib/welcomeChat/localizedReply";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -77,8 +84,26 @@ export async function POST(request: Request) {
   }
   const turns = turnsOf(body);
   if (!turns) return NextResponse.json({ error: "bad" }, { status: 400, headers: NO_STORE });
+  const locale = parseChatLocale(body && typeof body === "object" ? (body as { locale?: unknown }).locale : "he");
 
   const now = new Date();
+  if (locale === "en" || locale === "ru") {
+    const follow = localizedBookingFollowUp(turns, locale);
+    if (follow) return NextResponse.json({ reply: ensureLocalizedReply(follow, locale), engine: "rules" }, { headers: NO_STORE });
+    const rules = await answerLocalizedWelcome(turns, locale, now);
+    const unknown = locale === "en" ? /could not find that in the site information/ : /Этого я не нашёл/;
+    if (!unknown.test(rules)) {
+      return NextResponse.json({ reply: ensureLocalizedReply(withLocalizedBookingOffer(rules, turns, locale), locale), engine: "rules" }, { headers: NO_STORE });
+    }
+    if (llmProvider(oidcToken)) {
+      const llm = await completeWithLlm(turns, now, oidcToken, locale);
+      if (llm) {
+        const reply = ensureLocalizedReply(withLocalizedBookingOffer(llm.text, turns, locale), locale);
+        return NextResponse.json({ reply, engine: "llm" }, { headers: NO_STORE });
+      }
+    }
+    return NextResponse.json({ reply: ensureLocalizedReply(rules, locale), engine: "rules" }, { headers: NO_STORE });
+  }
   // Central Park (Livo) live availability and prices, only for the Central Park units.
   const centralPark = await centralParkAnswer(turns, now);
   if (centralPark) return NextResponse.json({ reply: withoutClubLinks(centralPark), engine: "rules" }, { headers: NO_STORE });

@@ -28,7 +28,7 @@ test("preset question chips render above the messages list even when a conversat
   assert.ok(chipsAt < logOpenAt, "preset chips sit above the scrollable messages container");
 
   const chipsBlock = chat.slice(chipsAt, logOpenAt);
-  assert.match(chipsBlock, /READY_QUESTIONS\.map/);
+  assert.match(chipsBlock, /copy\.readyQuestions\.map/);
   assert.doesNotMatch(chipsBlock, /welcome-chat-log/);
 
   const logBlock = chat.slice(logOpenAt);
