@@ -1,0 +1,125 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ownerFactAnswer, APPROVED_FACTS, STAR_GAZING_REPLY } from "./ownerFacts";
+import { BOT_REPLY, polishOwnerStyle, asksIfBot } from "./ownerStyle";
+import { focusedSiteAnswer } from "./siteAnswer";
+import { answerWelcome } from "./reply";
+import { bookingFollowUp, withBookingOffer, BOOK_QUESTION } from "./booking";
+import { readFileSync } from "node:fs";
+
+const lookup = async () => ({ ok: false }) as never;
+const user = (content: string) => [{ role: "user" as const, content }];
+
+test("approved facts are present for the model and templates", () => {
+  assert.equal(APPROVED_FACTS.length, 8);
+  const llm = readFileSync("src/lib/welcomeChat/llm.ts", "utf8");
+  assert.match(llm, /OWNER_STYLE_PROMPT/);
+  assert.match(llm, /approvedFactsBrief/);
+  assert.match(llm, /google\/gemini-2.5-flash-lite/);
+});
+
+test("guided dive arrival and what to bring are answered from approved facts", async () => {
+  const q = "יש צלילות מודרכות? מתי צריך להגיע ומה צריך להביא?";
+  const a = ownerFactAnswer(q);
+  assert.ok(a);
+  assert.match(a!, /^יש\./);
+  assert.match(a!, /נרשמים בקישור ומגיעים לדלפק/);
+  assert.match(a!, /תעודת הסמכה/);
+  assert.match(a!, /ביטוח צלילה/);
+  assert.doesNotMatch(a!, /לאיזה תאריך|לאיזה יום לבדוק/);
+  const viaRules = await answerWelcome(user(q), lookup);
+  assert.equal(viaRules, a);
+});
+
+test("star gazing is answered in the owner illustration, as a group activity", () => {
+  const a = ownerFactAnswer("מה כוללת תצפית הכוכבים במדבר?");
+  assert.equal(a, STAR_GAZING_REPLY);
+  assert.match(a!, /שעה וחצי בהרי אילת/);
+  assert.match(a!, /הטבעות של שבתאי/);
+  assert.match(a!, /פעילות קבוצתית/);
+});
+
+test("couple villa with pool uses site lodging alternatives and does not invent availability", () => {
+  const a = ownerFactAnswer("אנחנו זוג, יש לכם וילה זוגית עם בריכה?");
+  assert.ok(a);
+  assert.match(a!, /אין וילה זוגית עם בריכה/);
+  assert.match(a!, /סטודיו רקפת|גארדן רקפת|גולף רזידנס/);
+  assert.match(a!, /0542444505\.com\/lodging/);
+  assert.doesNotMatch(a!, /יש מקום|פנויה|מחיר סופי/);
+});
+
+test("kids snorkel rental is not swallowed by the scuba rental price list", () => {
+  const q = "אפשר לשכור ציוד שנורקלינג לילדים?";
+  assert.equal(focusedSiteAnswer(q), null);
+  const a = ownerFactAnswer(q);
+  assert.ok(a);
+  assert.match(a!, /אפשר לשכור ציוד שנורקלינג, גם לילדים/);
+  assert.doesNotMatch(a!, /ציוד צלילה ליום|equipment-rental|₪220/);
+  assert.match(a!, /₪45|snorkel-gear-set/);
+});
+
+test("scuba rental questions still use the scuba price list", () => {
+  const a = focusedSiteAnswer("כמה עולה השכרת ציוד צלילה?");
+  assert.ok(a);
+  assert.match(a!, /ציוד צלילה ליום/);
+});
+
+test("asking whether a refresher must be booked ahead is answered, not with open slots", async () => {
+  const q = "צריך לקבוע רענון מראש?";
+  const a = ownerFactAnswer(q);
+  assert.equal(a, "רענון צריך לקבוע מראש.");
+  const viaRules = await answerWelcome(user(q), lookup);
+  assert.equal(viaRules, a);
+  assert.doesNotMatch(viaRules, /היום|מחר|יש מקום|נותר/);
+});
+
+test("refresher before an advanced course is the day before", () => {
+  assert.equal(ownerFactAnswer("רענון לפני קורס מתקדם באותו יום?"), APPROVED_FACTS[3]);
+});
+
+test("wreck dive usually leaves on Friday", () => {
+  assert.equal(ownerFactAnswer("מתי יוצאת צלילה לספינה טרופה?"), APPROVED_FACTS[5]);
+});
+
+test("bot question is answered honestly and does not get a booking prompt", () => {
+  assert.equal(asksIfBot("אתה בוט?"), true);
+  const a = ownerFactAnswer("אתה בוט?");
+  assert.equal(a, BOT_REPLY);
+  assert.match(a!, /הצ'אט האוטומטי של האתר/);
+  assert.match(a!, /בשם איציק/);
+  assert.doesNotMatch(a!, /אני איציק, נציג של/);
+  const offered = withBookingOffer(a!, user("אתה בוט?"));
+  assert.equal(offered, a);
+  assert.doesNotMatch(offered, new RegExp(BOOK_QUESTION));
+});
+
+test("numbered questions keep numbering", () => {
+  const a = ownerFactAnswer("1. יש צלילות מודרכות?\n2. מתי צריך להגיע?\n3. מה צריך להביא?");
+  assert.ok(a);
+  assert.match(a!, /^1\. /);
+  assert.match(a!, /\n2\. /);
+});
+
+test("style polish drops emoji, bangs and banned openers", () => {
+  assert.equal(polishOwnerStyle("בשמחה! יש מקום 😊"), "יש מקום");
+  assert.equal(polishOwnerStyle("לגבי הרענון, צריך לקבוע מראש."), "צריך לקבוע מראש.");
+});
+
+test("booking follow-up still matches תרצו להזמין and uses a short link instruction", () => {
+  const offer = withBookingOffer("יש צלילה מודרכת.", user("צלילה מודרכת"));
+  assert.ok(offer.endsWith(BOOK_QUESTION));
+  const link = bookingFollowUp([
+    { role: "user", content: "צלילה מודרכת" },
+    { role: "assistant", content: offer },
+    { role: "user", content: "כן" },
+  ]);
+  assert.match(link ?? "", /להירשם בקישור/);
+  assert.match(link ?? "", /guided-dive\.html\?execute=addToCart/);
+  assert.doesNotMatch(link ?? "", /בשמחה/);
+});
+
+test("availability questions with a date are not stolen by fact handlers", () => {
+  assert.equal(ownerFactAnswer("יש צלילה מודרכת מחר?"), null);
+  assert.equal(ownerFactAnswer("יש צלילת רענון היום?"), null);
+  assert.equal(ownerFactAnswer("מתי יש צלילות מודרכות?"), null);
+});

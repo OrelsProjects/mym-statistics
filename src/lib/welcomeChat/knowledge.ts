@@ -27,6 +27,7 @@ import {
   HOME_SEO as AT_HOME_SEO,
 } from "@/app/(content)/sochnim/catalog";
 import { suites, centralParkStays, extraPrivateStays, diverStays, LODGING_FAQS } from "@/lib/lodgingSite";
+import { APPROVED_FACTS } from "./ownerFacts";
 
 export type KnowledgeDoc = {
   id: string;
@@ -217,6 +218,16 @@ function buildDocs(): KnowledgeDoc[] {
     }),
   );
   // The 054 home page (/) and the lodging booking page.
+  docs.push(
+    makeDoc({
+      id: "owner-facts",
+      section: "מידע",
+      title: "עובדות מאושרות לצלילה, רענון, שנורקלינג ותצפית כוכבים",
+      price: null,
+      text: APPROVED_FACTS.join(" "),
+      url: "/",
+    }),
+  );
   docs.push(
     makeDoc({
       id: "home",

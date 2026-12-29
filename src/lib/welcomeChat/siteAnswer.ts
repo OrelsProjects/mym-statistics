@@ -8,7 +8,7 @@ import { knowledgeDocs, searchKnowledge, tokenize, type KnowledgeDoc, type Knowl
 const ltr = (value: string) => `\u2066${value}\u2069`;
 
 export const SITE_UNKNOWN =
-  `את זה לא מצאתי במידע של האתר, ואני לא רוצה לנחש. אפשר לשאול אותי על צלילות, קורסים, ציוד, אטרקציות, טיולים ולינה באילת, או להתקשר ל-${CLUB_PHONE}.`;
+  `את זה לא מצאתי באתר. אפשר לשאול על צלילות, קורסים, ציוד, אטרקציות ולינה, או להתקשר ל-${CLUB_PHONE}.`;
 
 /** Questions the site content cannot answer; do not match them to products by a shared word. */
 const OFF_TOPIC = /מזג\s*(ה)?אוויר|תחזית|מה השעה|חדשות|בדיחה|כדורגל|פוליטיק/;
@@ -41,6 +41,7 @@ const fmtItem = (x: string): string =>
 
 /** Equipment rental questions: answer from the rental price list on /diving-equipment/equipment-rental. */
 function rentalAnswer(question: string): string | null {
+  if (/שנורקל|שנירקול|שנורקלינג|שנירקלינג/.test(question) && !/צלילה/.test(question)) return null;
   if (!RENT_WORDS.test(question) || !/ציוד|מיכל|מכל|סקוטר|מאזן|וסת|משקול|לוקר|חליפ|סנפיר|מסיכ|מסכ|פנס|מצפן|מחשב|נייטרוקס|דחיס/.test(question)) return null;
   if (CLUBS.test(question)) return null;
   const doc = knowledgeDocs().find(d => d.url === "/diving-equipment/equipment-rental");

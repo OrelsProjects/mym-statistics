@@ -10,6 +10,8 @@ import { courseRequestAnswer } from "@/lib/welcomeChat/courseRequest";
 import { focusedSiteAnswer } from "@/lib/welcomeChat/siteAnswer";
 import { centralParkAnswer } from "@/lib/welcomeChat/livoCentralPark";
 import { otherLodgingAnswer, aiLodgingClaimUnsafe, safeLodgingFallback } from "@/lib/welcomeChat/lodgingGuard";
+import { ownerFactAnswer } from "@/lib/welcomeChat/ownerFacts";
+import { isBotReply, polishOwnerStyle } from "@/lib/welcomeChat/ownerStyle";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -64,6 +66,12 @@ function needsAvailabilityWords(text: string): boolean {
   return /יש מקום|פנוי|זמינ/.test(text);
 }
 
+function finish(reply: string, turns: ChatTurn[], engine: "rules" | "llm", offer = true) {
+  const polished = polishOwnerStyle(reply);
+  const withOffer = !offer || isBotReply(polished) ? polished : withBookingOffer(polished, turns);
+  return NextResponse.json({ reply: withoutClubLinks(withOffer), engine }, { headers: NO_STORE });
+}
+
 export async function POST(request: Request) {
   const oidcToken = request.headers.get("x-vercel-oidc-token");
   if (!allowed(clientKey(request))) {
@@ -81,37 +89,40 @@ export async function POST(request: Request) {
   const now = new Date();
   // Central Park (Livo) live availability and prices, only for the Central Park units.
   const centralPark = await centralParkAnswer(turns, now);
-  if (centralPark) return NextResponse.json({ reply: withoutClubLinks(centralPark), engine: "rules" }, { headers: NO_STORE });
+  if (centralPark) return finish(centralPark, turns, "rules", false);
   // Rakefet / diver lodging / generic lodging availability: never invent availability or stay prices.
   const otherLodging = await otherLodgingAnswer(turns, now);
-  if (otherLodging) return NextResponse.json({ reply: withoutClubLinks(otherLodging), engine: "rules" }, { headers: NO_STORE });
+  if (otherLodging) return finish(otherLodging, turns, "rules", false);
   const follow = bookingFollowUp(turns);
-  if (follow) return NextResponse.json({ reply: withoutClubLinks(follow), engine: "rules" }, { headers: NO_STORE });
+  if (follow) return NextResponse.json({ reply: withoutClubLinks(polishOwnerStyle(follow)), engine: "rules" }, { headers: NO_STORE });
+  const lastUserEarly = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
+  // Approved owner facts, including questions that older handlers used to swallow.
+  const owner = ownerFactAnswer(lastUserEarly);
+  if (owner) return finish(owner, turns, "rules");
   if (threeDayActivity(turns)) {
     const reply = await answerWelcome(turns, lookupPublicAvailability, now);
-    return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(reply, turns)), engine: "rules" }, { headers: NO_STORE });
+    return finish(reply, turns, "rules");
   }
   // Course requests with a date or booking intent, checked against the course calendar.
   const courseRequest = await courseRequestAnswer(turns, now);
-  if (courseRequest) return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(courseRequest, turns)), engine: "rules" }, { headers: NO_STORE });
+  if (courseRequest) return finish(courseRequest, turns, "rules");
   // Course and specialty dates are answered straight from the club course calendar, with the real dates.
   const courseQuestion = courseDateQuestion(turns);
   if (courseQuestion) {
     const reply = await answerCourseDates(courseQuestion, now);
-    return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(reply, turns)), engine: "rules" }, { headers: NO_STORE });
+    return finish(reply, turns, "rules");
   }
-  const lastUserEarly = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
   // Freediving and diving-equipment questions are answered straight from their site pages
   // (never from the desert-sea glamping package titled "קורס צלילה חופשית").
   const focused = focusedSiteAnswer(lastUserEarly);
   if (focused && !needsAvailabilityWords(lastUserEarly)) {
-    return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(focused, turns)), engine: "rules" }, { headers: NO_STORE });
+    return finish(focused, turns, "rules");
   }
   // Detail questions (dives, duration, prerequisites, what's included, age) are quoted straight from the site page.
   const lastUser = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
   const detail = detailAnswer(lastUser);
   if (detail && !needsAvailabilityWords(lastUser)) {
-    return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(detail.text, turns)), engine: "rules" }, { headers: NO_STORE });
+    return finish(detail.text, turns, "rules");
   }
   const needsLookup = asksAvailability(turns, now);
   if (llmProvider(oidcToken)) {
@@ -121,11 +132,11 @@ export async function POST(request: Request) {
       // Guard: an AI reply that claims availability or stay prices for lodging outside Central Park is dropped.
       if (aiLodgingClaimUnsafe(reply, turns)) {
         const safe = await safeLodgingFallback(turns, now);
-        return NextResponse.json({ reply: withoutClubLinks(safe), engine: "rules" }, { headers: NO_STORE });
+        return finish(safe, turns, "rules", false);
       }
-      return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(reply, turns)), engine: "llm" }, { headers: NO_STORE });
+      return finish(reply, turns, "llm");
     }
   }
   const reply = await answerWelcome(turns, lookupPublicAvailability, now);
-  return NextResponse.json({ reply: withoutClubLinks(withBookingOffer(reply, turns)), engine: "rules" }, { headers: NO_STORE });
+  return finish(reply, turns, "rules");
 }
