@@ -44,6 +44,8 @@ test("couple villa with pool is left to the general lodging flow", async () => {
   assert.equal(ownerFactAnswer(q), null);
   const viaRules = await answerWelcome(user(q), lookup);
   assert.doesNotMatch(viaRules, /אין וילה זוגית עם בריכה ברשימת הלינה באתר/);
+  assert.doesNotMatch(viaRules, /יש וילה|אין וילה/);
+  assert.match(viaRules, /0542444505\.com\/lodging/);
 });
 
 test("kids snorkel rental is not swallowed by the scuba rental price list", () => {

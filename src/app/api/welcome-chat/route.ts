@@ -12,6 +12,7 @@ import { centralParkAnswer } from "@/lib/welcomeChat/livoCentralPark";
 import { otherLodgingAnswer, aiLodgingClaimUnsafe, safeLodgingFallback } from "@/lib/welcomeChat/lodgingGuard";
 import { ownerFactAnswer } from "@/lib/welcomeChat/ownerFacts";
 import { isBotReply, polishOwnerStyle } from "@/lib/welcomeChat/ownerStyle";
+import { lodgingBookingAnswer, rewriteLodgingLeak } from "@/lib/welcomeChat/lodgingBooking";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -67,7 +68,7 @@ function needsAvailabilityWords(text: string): boolean {
 }
 
 function finish(reply: string, turns: ChatTurn[], engine: "rules" | "llm", offer = true) {
-  const polished = polishOwnerStyle(reply);
+  const polished = polishOwnerStyle(rewriteLodgingLeak(reply, [...turns].reverse().find(t => t.role === "user")?.content ?? ""));
   const withOffer = !offer || isBotReply(polished) ? polished : withBookingOffer(polished, turns);
   return NextResponse.json({ reply: withoutClubLinks(withOffer), engine }, { headers: NO_STORE });
 }
@@ -91,11 +92,14 @@ export async function POST(request: Request) {
   const centralPark = await centralParkAnswer(turns, now);
   if (centralPark) return finish(centralPark, turns, "rules", false);
   // Rakefet / diver lodging / generic lodging availability: never invent availability or stay prices.
+  const lastUserEarly = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
+  // Booking questions get the unit page or the lodging page. Dated availability stays on the live flows below.
+  const lodgingBook = lodgingBookingAnswer(lastUserEarly);
+  if (lodgingBook) return finish(lodgingBook, turns, "rules", false);
   const otherLodging = await otherLodgingAnswer(turns, now);
   if (otherLodging) return finish(otherLodging, turns, "rules", false);
   const follow = bookingFollowUp(turns);
   if (follow) return NextResponse.json({ reply: withoutClubLinks(polishOwnerStyle(follow)), engine: "rules" }, { headers: NO_STORE });
-  const lastUserEarly = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
   // Approved owner facts, including questions that older handlers used to swallow.
   const owner = ownerFactAnswer(lastUserEarly);
   if (owner) return finish(owner, turns, "rules");

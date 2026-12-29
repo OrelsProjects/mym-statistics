@@ -10,6 +10,7 @@ import { detailAnswer } from "./details";
 import { suites, centralParkStays, extraPrivateStays, diverStays } from "@/lib/lodgingSite";
 import { answerCourseDates, courseDateQuestion } from "./courseCalendar";
 import { ownerFactAnswer } from "./ownerFacts";
+import { lodgingBookingAnswer } from "./lodgingBooking";
 import {
   PUBLIC_ACTIVITIES,
   type ActivityKey,
@@ -249,6 +250,8 @@ export async function answerWelcome(
   const lastUser = [...history].reverse().find(turn => turn.role === "user")?.content ?? "";
   const owner = ownerFactAnswer(lastUser);
   if (owner) return owner;
+  const lodgingBook = lodgingBookingAnswer(lastUser);
+  if (lodgingBook) return lodgingBook;
   // Course and specialty dates come from the club course calendar on deepsiam.co.il.
   const courseQuestion = courseDateQuestion(history);
   if (courseQuestion) return answerCourseDates(courseQuestion, now);
