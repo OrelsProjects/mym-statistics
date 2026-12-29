@@ -39,13 +39,11 @@ test("star gazing is answered in the owner illustration, as a group activity", (
   assert.match(a!, /פעילות קבוצתית/);
 });
 
-test("couple villa with pool uses site lodging alternatives and does not invent availability", () => {
-  const a = ownerFactAnswer("אנחנו זוג, יש לכם וילה זוגית עם בריכה?");
-  assert.ok(a);
-  assert.match(a!, /אין וילה זוגית עם בריכה/);
-  assert.match(a!, /סטודיו רקפת|גארדן רקפת|גולף רזידנס/);
-  assert.match(a!, /0542444505\.com\/lodging/);
-  assert.doesNotMatch(a!, /יש מקום|פנויה|מחיר סופי/);
+test("couple villa with pool is left to the general lodging flow", async () => {
+  const q = "אנחנו זוג, יש לכם וילה זוגית עם בריכה?";
+  assert.equal(ownerFactAnswer(q), null);
+  const viaRules = await answerWelcome(user(q), lookup);
+  assert.doesNotMatch(viaRules, /אין וילה זוגית עם בריכה ברשימת הלינה באתר/);
 });
 
 test("kids snorkel rental is not swallowed by the scuba rental price list", () => {
@@ -81,15 +79,15 @@ test("wreck dive usually leaves on Friday", () => {
   assert.equal(ownerFactAnswer("מתי יוצאת צלילה לספינה טרופה?"), APPROVED_FACTS[5]);
 });
 
-test("bot question is answered honestly and does not get a booking prompt", () => {
+test("bot question is answered with the exact owner line, emoji kept, no booking prompt", () => {
   assert.equal(asksIfBot("אתה בוט?"), true);
   const a = ownerFactAnswer("אתה בוט?");
+  assert.equal(a, "אני איציק, אבל וירטואלי 😊");
   assert.equal(a, BOT_REPLY);
-  assert.match(a!, /הצ'אט האוטומטי של האתר/);
-  assert.match(a!, /בשם איציק/);
-  assert.doesNotMatch(a!, /אני איציק, נציג של/);
-  const offered = withBookingOffer(a!, user("אתה בוט?"));
-  assert.equal(offered, a);
+  assert.equal(polishOwnerStyle(a!), BOT_REPLY);
+  assert.match(polishOwnerStyle(a!), /😊/);
+  const offered = withBookingOffer(polishOwnerStyle(a!), user("אתה בוט?"));
+  assert.equal(offered, BOT_REPLY);
   assert.doesNotMatch(offered, new RegExp(BOOK_QUESTION));
 });
 

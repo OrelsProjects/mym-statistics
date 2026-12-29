@@ -4,11 +4,9 @@
  */
 import { PRODUCTS as ATTRACTION_PRODUCTS } from "@/app/(content)/sochnim/catalog";
 import { SNORKEL_GEAR_SET_ID } from "@/lib/retiredCatalogItems";
-import { extraPrivateStays, suites } from "@/lib/lodgingSite";
 import { BOT_REPLY, asksIfBot } from "./ownerStyle";
 
 const SITE = "https://www.0542444505.com";
-const LODGING_PAGE = SITE + "/lodging";
 
 export const APPROVED_FACTS = [
   "לצלילה מודרכת נרשמים בקישור ומגיעים לדלפק בשעה שנקבעה.",
@@ -38,7 +36,6 @@ const ADVANCED = /קורס מתקדם|לפני קורס|יום קודם|באות
 const WRECK = /ספינ(?:ה|ת)\s*(?:טרופה|טבועה)|צלילה לספינה/;
 const COURSE = /התמחו|קורס/;
 const STARS = /תצפית (?:ה)?כוכבים|כוכבים במדבר|תצפית כוכבים/;
-const VILLA_POOL = /ויל(?:ה|ת).{0,20}בריכ|בריכ.{0,20}ויל|וילה זוגית|וילה עם בריכה/;
 
 function attractionUrl(path: string): string {
   const clean = path.startsWith("/sochnim/") ? `/eilat-attractions${path.slice("/sochnim".length)}` : path;
@@ -79,19 +76,6 @@ function guidedAnswer(question: string): string {
   return lines.join("\n");
 }
 
-function villaAnswer(): string {
-  const couple = suites().find(s => /סטודיו רקפת/.test(s.name));
-  const garden = suites().find(s => /גארדן רקפת/.test(s.name) && s.bullets.some(b => /בריכ/.test(b)));
-  const poolStay = extraPrivateStays().find(s => /בריכה/.test(`${s.summary} ${s.bullets.join(" ")}`));
-  const alts = [
-    couple ? "סטודיו רקפת לזוג" : null,
-    garden ? "סוויטת גארדן רקפת עם בריכת שכשוך" : null,
-    poolStay ? "גולף רזידנס עם בריכה במתחם" : null,
-  ].filter((x): x is string => Boolean(x));
-  const nearest = alts.length ? ` הקרוב לזה באתר: ${alts.join(", ")}.` : "";
-  return `אין וילה זוגית עם בריכה ברשימת הלינה באתר.${nearest} פרטים בקישור ${LODGING_PAGE}`;
-}
-
 /**
  * Deterministic answers for approved facts and questions that existing handlers swallow.
  * Null means the regular flow continues.
@@ -106,7 +90,6 @@ export function ownerFactAnswer(question: string): string | null {
   if (WRECK.test(q) && !COURSE.test(q)) return APPROVED_FACTS[5];
   if (STARS.test(q) && !/ג'יפ|ג׳יפ|חבילה|קורס/.test(q)) return STAR_GAZING_REPLY;
   if (GUIDED.test(q) && GUIDED_LOGISTICS.test(q) && !DATE_OR_SLOT.test(q)) return guidedAnswer(question);
-  if (VILLA_POOL.test(q) || (/ויל/.test(q) && /בריכ/.test(q))) return villaAnswer();
   return null;
 }
 
