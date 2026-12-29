@@ -27,6 +27,9 @@ import {
   HOME_SEO as AT_HOME_SEO,
 } from "@/app/(content)/sochnim/catalog";
 import { suites, centralParkStays, extraPrivateStays, diverStays, LODGING_FAQS } from "@/lib/lodgingSite";
+import { englishCopyForPath } from "./englishCopy";
+import { expandEnglishQuery } from "./englishQuery";
+import type { ChatLocale } from "./locale";
 
 export type KnowledgeDoc = {
   id: string;
@@ -275,8 +278,9 @@ export function knowledgeDocs(now = Date.now()): KnowledgeDoc[] {
 export type KnowledgeHit = { doc: KnowledgeDoc; score: number; titleHits: number };
 
 /** Rank site pages for a visitor question. Title matches weigh most. */
-export function searchKnowledge(question: string, limit = 6): KnowledgeHit[] {
-  const q = Array.from(new Set(tokenize(question).map(stem)));
+export function searchKnowledge(question: string, limit = 6, locale: ChatLocale = "he"): KnowledgeHit[] {
+  const query = locale === "en" ? expandEnglishQuery(question) : question;
+  const q = Array.from(new Set(tokenize(query).map(stem)));
   if (!q.length) return [];
   const hits: KnowledgeHit[] = [];
   for (const doc of knowledgeDocs()) {
@@ -299,19 +303,42 @@ export function searchKnowledge(question: string, limit = 6): KnowledgeHit[] {
     // Prefer pages whose title matches most of the question.
     if (titleHits) score += (titleHits / q.length) * 4;
     // Consumer-club prices (Mega Lean, lawyers, police...) only when the visitor mentions that club.
-    if (/\/cosumer-clubs\//.test(doc.url) && !CLUB_WORDS.test(question)) score *= 0.6;
+    if (/\/cosumer-clubs\//.test(doc.url) && !CLUB_WORDS.test(query)) score *= 0.6;
+    if (locale === "en") {
+      const english = englishCopyForPath(doc.url);
+      if (english) {
+        const enTitle = new Set(tokenize(english.title).map(stem));
+        const enText = tokenize(english.text).map(stem);
+        const enCount = new Map<string, number>();
+        for (const t of enText) enCount.set(t, (enCount.get(t) ?? 0) + 1);
+        for (const term of tokenize(question).map(stem)) {
+          if (/^(eilat|deep|siam|the|and|for|with|from)$/.test(term)) continue;
+          if (enTitle.has(term)) {
+            score += 6;
+            titleHits += 1;
+          }
+          const n = enCount.get(term) ?? 0;
+          if (n) score += Math.min(3, 1 + Math.log2(n));
+        }
+      }
+    }
     if (score > 0) hits.push({ doc, score, titleHits });
   }
   return hits.sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
 /** Compact block of site facts for the model prompt. */
-export function knowledgeContext(question: string, limit = 8, budget = 9000): string {
-  const hits = searchKnowledge(question, limit);
+export function knowledgeContext(question: string, limit = 8, budget = 9000, locale: ChatLocale = "he"): string {
+  const hits = searchKnowledge(question, limit, locale);
   const parts: string[] = [];
   let used = 0;
   for (const { doc } of hits) {
-    const line = `[${doc.section}] ${doc.title}${doc.price ? ` | מחיר: ${doc.price}` : ""} | ${doc.url}\n${clip(doc.text, 1100)}`;
+    const english = locale === "en" ? englishCopyForPath(doc.url) : null;
+    const title = english?.title ?? doc.title;
+    const text = english?.text ? clip(english.text, 1100) : clip(doc.text, 1100);
+    const priceLabel = locale === "en" ? "price" : "מחיר";
+    const price = doc.price && locale === "en" ? doc.price.replace(/זכאי הנחה/g, "Discount eligible") : doc.price;
+    const line = `[${doc.section}] ${title}${price ? ` | ${priceLabel}: ${price}` : ""} | ${doc.url}\n${text}`;
     if (used + line.length > budget) break;
     parts.push(line);
     used += line.length;

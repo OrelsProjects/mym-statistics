@@ -15,6 +15,14 @@ test("the three ready-question texts stay the same preset dive questions", () =>
   ]);
 });
 
+test("English mode uses the same pinned preset bar as Hebrew, with English question text", async () => {
+  const { READY_QUESTIONS_EN, chatCopy } = await import("./copy");
+  assert.deepEqual([...chatCopy("en").readyQuestions], [...READY_QUESTIONS_EN]);
+  assert.match(chat, /copy\.readyQuestions\.map/);
+  assert.match(chat, /function showBannersOf\(turns: Turn\[\], busy: boolean\)/);
+  assert.doesNotMatch(chat, /locale === "en".*showBannersOf|showBannersOf.*locale/);
+});
+
 test("preset question chips render above the messages list even when a conversation is present", () => {
   const presetsAt = chat.indexOf('data-testid="welcome-chat-presets"');
   const logAt = chat.indexOf('data-testid="welcome-chat-log"');
@@ -28,7 +36,7 @@ test("preset question chips render above the messages list even when a conversat
   assert.ok(chipsAt < logOpenAt, "preset chips sit above the scrollable messages container");
 
   const chipsBlock = chat.slice(chipsAt, logOpenAt);
-  assert.match(chipsBlock, /READY_QUESTIONS\.map/);
+  assert.match(chipsBlock, /readyQuestions\.map/);
   assert.doesNotMatch(chipsBlock, /welcome-chat-log/);
 
   const logBlock = chat.slice(logOpenAt);

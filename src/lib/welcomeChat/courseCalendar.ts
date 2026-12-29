@@ -9,6 +9,8 @@
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import { CLUB_PHONE } from "./copy";
 import type { ChatTurn } from "./reply";
+import { EN_COURSE_LABEL } from "./englishCopy";
+import type { ChatLocale } from "./locale";
 
 export const COURSE_CALENDAR_PAGE = "https://deepsiam.co.il/he/calendar/";
 const ICS_URL = "https://calendar.google.com/calendar/ical/deepsiamisrael%40gmail.com/public/basic.ics";
@@ -412,24 +414,56 @@ const norm = (text: string) => text.toLowerCase().replace(/['"\u0060׳״’‘�
 export type CourseQuestion = { courses: string[]; overview: boolean };
 
 /** A question about when a course or specialty takes place, answered from the course calendar. */
-export function courseDateQuestion(history: ChatTurn[]): CourseQuestion | null {
+const EN_COURSE_ASK: Record<string, RegExp> = {
+  deep: /\bdeep(?: diver)?(?: specialty)?\b/,
+  nav: /\bnavigation(?: specialty)?\b/,
+  buoyancy: /\bbuoyancy(?: specialty)?\b/,
+  wreck: /\bwreck(?: specialty)?\b/,
+  night: /\bnight(?: diving)?(?: specialty)?\b/,
+  rescue: /\brescue(?: diver)?\b/,
+  scooter: /\bscooter(?: specialty)?\b/,
+  sidemount: /\bsidemount\b/,
+  search: /\bsearch and recovery\b/,
+  drysuit: /\bdry suit\b|\bdrysuit\b/,
+  nitrox: /\bnitrox\b/,
+  dm: /\bdivemaster\b|\bdive master\b/,
+  ai: /\bassistant instructor\b/,
+  ow12: /\b1\s*\+\s*2\b/,
+  ow1: /\b1-star\b|\bopen water\b/,
+  ow2: /\b2-star\b|\badvanced open water\b/,
+  idc: /\binstructor course\b/,
+  ccr: /\bclosed circuit\b|\bccr\b/,
+  tech: /\btechnical diving\b|\bintro to tech\b/,
+};
+
+function coursesAsked(text: string, locale: ChatLocale): string[] {
+  const hebrew = COURSES.filter(c => c.ask.test(text)).map(c => c.key);
+  if (locale !== "en") return hebrew;
+  const english = COURSES.filter(c => EN_COURSE_ASK[c.key]?.test(text)).map(c => c.key);
+  return Array.from(new Set([...hebrew, ...english]));
+}
+
+export function courseDateQuestion(history: ChatTurn[], locale: ChatLocale = "he"): CourseQuestion | null {
   const users = history.filter(t => t.role === "user");
   const text = norm(users.at(-1)?.content ?? "");
   if (!text) return null;
-  const priceOnly = /כמה|מחיר|עולה|עלות/.test(text) && !/מתי|תאריכ|מועד/.test(text);
+  const priceOnly = (/כמה|מחיר|עולה|עלות/.test(text) || (locale === "en" && /\b(?:how much|price|cost)\b/.test(text)))
+    && !(/מתי|תאריכ|מועד/.test(text) || (locale === "en" && /\b(?:when|date|dates|schedule)\b/.test(text)));
   if (priceOnly) return null;
-  const asksWhen = /מתי|תאריכ|מועד|נפתח|הקרוב|הבאה?|לוח זמנים|יומן/.test(text);
-  const courses = COURSES.filter(c => c.ask.test(text)).map(c => c.key);
-  const overview = /יומן הקורסים|לוח הקורסים|איזה קורסים|אילו קורסים|איזה התמחויות|אילו התמחויות|קורסים קרובים|התמחויות קרובות/.test(text);
-  if (overview && (asksWhen || /איזה|אילו/.test(text))) return { courses: [], overview: true };
+  const asksWhen = /מתי|תאריכ|מועד|נפתח|הקרוב|הבאה?|לוח זמנים|יומן/.test(text)
+    || (locale === "en" && /\b(?:when|dates?|schedule|calendar|next|upcoming)\b/.test(text));
+  const courses = coursesAsked(text, locale);
+  const overview = /יומן הקורסים|לוח הקורסים|איזה קורסים|אילו קורסים|איזה התמחויות|אילו התמחויות|קורסים קרובים|התמחויות קרובות/.test(text)
+    || (locale === "en" && /\b(?:course calendar|which courses|upcoming courses|upcoming specialties)\b/.test(text));
+  if (overview && (asksWhen || /איזה|אילו/.test(text) || (locale === "en" && /\b(?:which|what)\b/.test(text)))) return { courses: [], overview: true };
   if (courses.length && asksWhen) return { courses, overview: false };
-  if (!courses.length && asksWhen && /התמחו(ת|יות)|קורס(ים)?\b|קורסים/.test(text) && !/היכרות|מודרכ|רענון/.test(text)) {
+  if (!courses.length && asksWhen && (/התמחו(ת|יות)|קורס(ים)?\b|קורסים/.test(text) || (locale === "en" && /\b(?:specialt(?:y|ies)|courses?)\b/.test(text))) && !/היכרות|מודרכ|רענון|intro|guided|refresher/.test(text)) {
     return { courses: [], overview: true };
   }
   // Short follow-up such as "ומתי הבא?" after a course question.
-  if (!courses.length && text.length <= 30 && /מתי|הבא|אחרי|עוד מועד/.test(text) && users.length >= 2) {
+  if (!courses.length && text.length <= 30 && (/מתי|הבא|אחרי|עוד מועד/.test(text) || (locale === "en" && /\b(?:when|next|another date)\b/.test(text))) && users.length >= 2) {
     const prev = norm(users.at(-2)?.content ?? "");
-    const prevCourses = COURSES.filter(c => c.ask.test(prev)).map(c => c.key);
+    const prevCourses = coursesAsked(prev, locale);
     if (prevCourses.length) return { courses: prevCourses, overview: false };
   }
   return null;
@@ -440,9 +474,22 @@ const WEEKDAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמיש�
 const dm = (iso: string) => ltr(Number(iso.slice(8)) + "." + Number(iso.slice(5, 7)));
 const dmy = (iso: string) => ltr(Number(iso.slice(8)) + "." + Number(iso.slice(5, 7)) + "." + iso.slice(0, 4));
 
-function rangeText(o: CourseOccurrence, today: string): string {
+const EN_WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function rangeText(o: CourseOccurrence, today: string, locale: ChatLocale = "he"): string {
   const year = o.start.slice(0, 4) !== today.slice(0, 4) || o.end.slice(0, 4) !== today.slice(0, 4);
   const f = year ? dmy : dm;
+  if (locale === "en") {
+    const start = f(o.start).replace(/[\u2066\u2069]/g, "");
+    const end = f(o.end).replace(/[\u2066\u2069]/g, "");
+    let s = o.start === o.end
+      ? EN_WEEKDAYS[weekday(o.start)] + " " + start
+      : EN_WEEKDAYS[weekday(o.start)] + " " + start + " to " + EN_WEEKDAYS[weekday(o.end)] + " " + end;
+    if (o.start <= today && o.end >= today) s += " (taking place now)";
+    if (o.full) s += " (marked full on the calendar)";
+    if (o.english) s += " (in English)";
+    return s;
+  }
   const wd = "יום " + WEEKDAYS[weekday(o.start)];
   let s = o.start === o.end ? wd + " " + f(o.start) : wd + " " + f(o.start) + " עד " + "יום " + WEEKDAYS[weekday(o.end)] + " " + f(o.end);
   if (o.start <= today && o.end >= today) s += " (מתקיים עכשיו)";
@@ -451,44 +498,62 @@ function rangeText(o: CourseOccurrence, today: string): string {
   return s;
 }
 
-const labelOf = (key: string) => COURSES.find(c => c.key === key)?.label ?? key;
+const labelOf = (key: string, locale: ChatLocale = "he") =>
+  locale === "en" ? (EN_COURSE_LABEL[key] ?? COURSES.find(c => c.key === key)?.label ?? key) : (COURSES.find(c => c.key === key)?.label ?? key);
 
 export const CALENDAR_UNREADABLE =
   "לא הצלחתי לקרוא כרגע את יומן הקורסים באתר deepsiam.co.il, ואני לא רוצה לנחש תאריכים. אפשר להתקשר ל-" + CLUB_PHONE + " ולשאול על המועדים.";
 
-export function formatCourseAnswer(q: CourseQuestion, all: CourseOccurrence[] | null, now: Date = new Date()): string {
-  if (!all) return CALENDAR_UNREADABLE;
+export const CALENDAR_UNREADABLE_EN =
+  "I could not read the course calendar on deepsiam.co.il right now, and I do not want to guess dates. You can call " + CLUB_PHONE + " and ask about the dates.";
+
+export function formatCourseAnswer(q: CourseQuestion, all: CourseOccurrence[] | null, now: Date = new Date(), locale: ChatLocale = "he"): string {
+  if (!all) return locale === "en" ? CALENDAR_UNREADABLE_EN : CALENDAR_UNREADABLE;
   const today = dateInTimeZone(now, JERUSALEM_TZ);
   if (q.overview) {
     const next = new Map<string, CourseOccurrence>();
     for (const o of all) if (!next.has(o.course)) next.set(o.course, o);
-    if (!next.size) return "ביומן הקורסים באתר לא מופיעים כרגע מועדים קרובים לקורסים. לפרטים: " + CLUB_PHONE + ".";
-    const lines = Array.from(next.values()).sort((a, b) => a.start.localeCompare(b.start)).map(o => "• " + labelOf(o.course) + ": " + rangeText(o, today));
-    return "המועדים הקרובים לפי יומן הקורסים באתר deepsiam.co.il:\n" + lines.join("\n") + "\nלפרטים ולהרשמה: " + CLUB_PHONE + ".";
+    if (!next.size) {
+      return locale === "en"
+        ? "The course calendar on the site does not currently list upcoming course dates. For details: " + CLUB_PHONE + "."
+        : "ביומן הקורסים באתר לא מופיעים כרגע מועדים קרובים לקורסים. לפרטים: " + CLUB_PHONE + ".";
+    }
+    const lines = Array.from(next.values()).sort((a, b) => a.start.localeCompare(b.start)).map(o => "• " + labelOf(o.course, locale) + ": " + rangeText(o, today, locale));
+    return locale === "en"
+      ? "Upcoming dates according to the course calendar on deepsiam.co.il:\n" + lines.join("\n") + "\nFor details and registration: " + CLUB_PHONE + "."
+      : "המועדים הקרובים לפי יומן הקורסים באתר deepsiam.co.il:\n" + lines.join("\n") + "\nלפרטים ולהרשמה: " + CLUB_PHONE + ".";
   }
   const parts: string[] = [];
   for (const key of q.courses) {
-    const label = labelOf(key);
+    const label = labelOf(key, locale);
     const list = all.filter(o => o.course === key).slice(0, 3);
     if (!list.length) {
-      parts.push("ביומן הקורסים באתר לא מופיע כרגע מועד קרוב ל" + label + ". לפרטים על המועד הבא אפשר להתקשר ל-" + CLUB_PHONE + ".");
+      parts.push(locale === "en"
+        ? "The course calendar on the site does not currently list an upcoming date for " + label + ". For the next date you can call " + CLUB_PHONE + "."
+        : "ביומן הקורסים באתר לא מופיע כרגע מועד קרוב ל" + label + ". לפרטים על המועד הבא אפשר להתקשר ל-" + CLUB_PHONE + ".");
       continue;
     }
-    const head = list.length === 1 ? "המועד הקרוב של " + label : "המועדים הקרובים של " + label;
-    parts.push(head + " לפי יומן הקורסים באתר deepsiam.co.il:\n" + list.map(o => "• " + rangeText(o, today)).join("\n"));
+    const head = locale === "en"
+      ? (list.length === 1 ? "The next date for " + label : "The upcoming dates for " + label)
+      : (list.length === 1 ? "המועד הקרוב של " + label : "המועדים הקרובים של " + label);
+    parts.push(head + (locale === "en" ? " according to the course calendar on deepsiam.co.il:\n" : " לפי יומן הקורסים באתר deepsiam.co.il:\n") + list.map(o => "• " + rangeText(o, today, locale)).join("\n"));
   }
   const none = q.courses.every(key => !all.some(o => o.course === key));
-  return parts.join("\n") + (none ? "" : "\nלפרטים ולהרשמה: " + CLUB_PHONE + ".");
+  return parts.join("\n") + (none ? "" : locale === "en" ? "\nFor details and registration: " + CLUB_PHONE + "." : "\nלפרטים ולהרשמה: " + CLUB_PHONE + ".");
 }
 
-export async function answerCourseDates(q: CourseQuestion, now: Date = new Date()): Promise<string> {
-  return formatCourseAnswer(q, await upcomingCourses(now), now);
+export async function answerCourseDates(q: CourseQuestion, now: Date = new Date(), locale: ChatLocale = "he"): Promise<string> {
+  return formatCourseAnswer(q, await upcomingCourses(now), now, locale);
 }
 
 /** Compact upcoming schedule for the AI prompt. */
-export async function courseCalendarContext(now: Date = new Date()): Promise<string> {
+export async function courseCalendarContext(now: Date = new Date(), locale: ChatLocale = "he"): Promise<string> {
   const all = await upcomingCourses(now);
-  if (!all) return "יומן הקורסים לא זמין כרגע. אל תמסור תאריכים של קורסים והתמחויות, ואמור שלא הצלחת לקרוא את היומן כרגע.";
+  if (!all) {
+    return locale === "en"
+      ? "The course calendar is unavailable right now. Do not give course or specialty dates, and say that you could not read the calendar right now."
+      : "יומן הקורסים לא זמין כרגע. אל תמסור תאריכים של קורסים והתמחויות, ואמור שלא הצלחת לקרוא את היומן כרגע.";
+  }
   const today = dateInTimeZone(now, JERUSALEM_TZ);
   const byCourse = new Map<string, CourseOccurrence[]>();
   for (const o of all) {
@@ -496,9 +561,9 @@ export async function courseCalendarContext(now: Date = new Date()): Promise<str
     if (list.length < 3) list.push(o);
     byCourse.set(o.course, list);
   }
-  if (!byCourse.size) return "ביומן הקורסים אין כרגע מועדים קרובים.";
+  if (!byCourse.size) return locale === "en" ? "The course calendar currently has no upcoming dates." : "ביומן הקורסים אין כרגע מועדים קרובים.";
   return Array.from(byCourse.entries())
-    .map(([key, list]) => labelOf(key) + ": " + list.map(o => rangeText(o, today).replace(/[\u2066\u2069]/g, "")).join("; "))
+    .map(([key, list]) => labelOf(key, locale) + ": " + list.map(o => rangeText(o, today, locale).replace(/[\u2066\u2069]/g, "")).join("; "))
     .join("\n")
-    + "\n(היום: " + today + ")";
+    + (locale === "en" ? "\n(Today: " + today + ")" : "\n(היום: " + today + ")");
 }

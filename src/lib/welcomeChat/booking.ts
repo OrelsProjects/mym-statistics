@@ -24,6 +24,11 @@ const cartUrl = (p: Product) =>
     : INSURANCE_BUY_URLS[p.id] ?? p.source + (p.source.includes("?") ? "&" : "?") + "execute=addToCart";
 import { searchKnowledge } from "./knowledge";
 import type { ChatTurn } from "./reply";
+import { englishCheckoutUrl } from "@/lib/deepsiamEnPaths";
+import { englishNameForProduct, englishUnitLabel } from "./englishCopy";
+import { expandEnglishQuery } from "./englishQuery";
+import type { ChatLocale } from "./locale";
+import { BOOK_QUESTION_EN } from "./copy";
 
 export const BOOK_QUESTION = "תרצו להזמין?";
 
@@ -83,6 +88,11 @@ function diveActivity(text: string): Bookable | null {
   if (/היכרות|הכרות/.test(text) && !/מערכת סגורה|קורס/.test(text)) return diveBookable(fullIntroOnly(text) ? "introFull" : "intro");
   if (/צליל\S*\s+רענון|רענון צלילה/.test(text) && !/יום רענון|מורחב|טכני|השכר/.test(text)) return diveBookable("refresher");
   if (/צליל\S*\s+(?:עם מדריך\s+)?מודרכ|מודרכות/.test(text) && !/השכר|להשכיר|שנירקול|טכנית|פרטית/.test(text)) return diveBookable("guided");
+  if (/\bintro(?:ductory)?\s+dives?\b|\bdiscover scuba\b/.test(text) && !/\bcourse\b/.test(text)) {
+    return diveBookable(/\bfull\b/.test(text) && !/\bshort\b/.test(text) ? "introFull" : "intro");
+  }
+  if (/\brefresher\s+dives?\b/.test(text) && !/\b(?:extended|technical|rent)/.test(text)) return diveBookable("refresher");
+  if (/\bguided\s+dives?\b/.test(text) && !/\b(?:rent|technical|private)\b/.test(text)) return diveBookable("guided");
   return null;
 }
 
@@ -104,10 +114,30 @@ function freedivingBookables(t: string): Bookable[] | null {
 }
 
 /** Bookable items a piece of text (a question or a reply) is about. */
-export function bookablesIn(text: string): Bookable[] {
-  const t = norm(text);
+const EN_BOOK_LABEL: Record<string, string> = {
+  "צלילת היכרות": "introductory dive",
+  "צלילת היכרות מלאה": "Full introductory dive",
+  "צלילה מודרכת": "guided dive",
+  "צלילת רענון": "refresher dive",
+  "קורס צלילה חופשית בסיסי": "basic freediving course",
+  "סדנת צלילה חופשית": "freediving workshop",
+  "ריטריט צלילה חופשית": "freediving retreat",
+  "לינה": "lodging",
+};
+
+function localizeBookable(item: Bookable, locale: ChatLocale): Bookable {
+  if (locale !== "en") return item;
+  const match = DS_PRODUCTS.find(p => p.source && item.url.startsWith(p.source.split("?")[0]));
+  const label = match
+    ? englishNameForProduct(match.id, item.label)
+    : EN_BOOK_LABEL[item.label] ?? englishUnitLabel(item.label);
+  return { label, url: englishCheckoutUrl(item.url) };
+}
+
+export function bookablesIn(text: string, locale: ChatLocale = "he"): Bookable[] {
+  const t = norm(locale === "en" ? expandEnglishQuery(text) + " " + text : text);
   const freediving = freedivingBookables(t);
-  if (freediving) return freediving;
+  if (freediving) return freediving.map(item => localizeBookable(item, locale));
   const found: Bookable[] = [];
   const add = (b: Bookable | null) => {
     // Booking links shown to visitors never point at the internal deepsiam.club system.
@@ -131,15 +161,15 @@ export function bookablesIn(text: string): Bookable[] {
     }
   }
 
-  if (/לינה|ללון|סוויט|יחידת|דירת|דירה/.test(t)) {
+  if (/לינה|ללון|סוויט|יחידת|דירת|דירה|\blodging\b|\bsuite\b|\baccommodation\b/.test(t)) {
     const stays = lodgingBookables();
     const named = stays.filter(s => s.label !== "לינה" && t.includes(s.label));
     if (named.length) named.slice(0, 3).forEach(add);
     else add(stays.find(s => s.label === "לינה") ?? null);
   }
 
-  if (!found.length || /קורס|התמחו|כוכב|ציוד|השכר|ביטוח|דייבמאסטר|צולל/.test(t)) {
-    const all = searchKnowledge(t.slice(0, 300), 5);
+  if (!found.length || /קורס|התמחו|כוכב|ציוד|השכר|ביטוח|דייבמאסטר|צולל|\bcourse\b|\bspecialt|\bequipment\b|\binsurance\b|\bdivemaster\b/.test(t)) {
+    const all = searchKnowledge(t.slice(0, 300), 5, locale);
     // A better-matching page that isn't a Deep Siam product (e.g. a freediving course or a rental category) wins.
     const topAny = all.find(h => h.titleHits > 0);
     const hits = all.filter(h => h.doc.productId && h.titleHits > 0 && (!topAny || topAny.doc.productId || h.score >= topAny.score));
@@ -151,7 +181,7 @@ export function bookablesIn(text: string): Bookable[] {
       }
     }
   }
-  return found;
+  return found.map(item => localizeBookable(item, locale));
 }
 
 export function bookingLinkForCourse(key: string): Bookable | null {
@@ -172,11 +202,11 @@ export function isYes(text: string): boolean {
 }
 
 function offeredBooking(reply: string): boolean {
-  return reply.includes(BOOK_QUESTION);
+  return reply.includes(BOOK_QUESTION) || reply.includes(BOOK_QUESTION_EN);
 }
 
 /** If the visitor answered yes to "תרצו להזמין?", return the booking reply. */
-export function bookingFollowUp(history: ChatTurn[]): string | null {
+export function bookingFollowUp(history: ChatTurn[], locale: ChatLocale = "he"): string | null {
   const last = history.at(-1);
   if (!last || last.role !== "user") return null;
   const prevAssistant = history.at(-2);
@@ -186,37 +216,42 @@ export function bookingFollowUp(history: ChatTurn[]): string | null {
   // The visitor's own questions identify the activity better than a list of related results.
   let items: Bookable[] = [];
   for (let i = history.length - 3; i >= 0 && !items.length; i -= 1) {
-    if (history[i].role === "user") items = bookablesIn(history[i].content);
+    if (history[i].role === "user") items = bookablesIn(history[i].content, locale);
   }
-  if (!items.length) items = bookablesIn(prevAssistant.content.replace(BOOK_QUESTION, ""));
+  if (!items.length) items = bookablesIn(prevAssistant.content.replace(BOOK_QUESTION, "").replace(BOOK_QUESTION_EN, ""), locale);
   const chosen = items.filter(b => norm(last.content).includes(b.label));
   if (chosen.length === 1) items = chosen;
-  if (!items.length) return "בשמחה. לאיזו פעילות או לינה תרצו להזמין?";
+  if (!items.length) return locale === "en" ? "Gladly. Which activity or lodging would you like to book?" : "בשמחה. לאיזו פעילות או לינה תרצו להזמין?";
   // A dive whose catalog link is missing is not sent anywhere else; give the phone instead of guessing a link.
   items = items.filter(b => b.url);
-  if (!items.length) return "בשמחה. אפשר להתקשר ל-" + "054-2444505" + " כדי להזמין.";
+  if (!items.length) return locale === "en" ? "Gladly. You can call 054-2444505 to book." : "בשמחה. אפשר להתקשר ל-" + "054-2444505" + " כדי להזמין.";
   if (items.length === 1) {
-    return "בשמחה! כאן אפשר להזמין " + items[0].label + ":\n" + items[0].url;
+    return locale === "en"
+      ? "Gladly! You can book " + items[0].label + " here:\n" + items[0].url
+      : "בשמחה! כאן אפשר להזמין " + items[0].label + ":\n" + items[0].url;
   }
-  return "בשמחה! לאיזו מהאפשרויות תרצו להזמין?\n" + items.map(b => "• " + b.label + ": " + b.url).join("\n");
+  return locale === "en"
+    ? "Gladly! Which of these would you like to book?\n" + items.map(b => "• " + b.label + ": " + b.url).join("\n")
+    : "בשמחה! לאיזו מהאפשרויות תרצו להזמין?\n" + items.map(b => "• " + b.label + ": " + b.url).join("\n");
 }
 
-const PHONE_SENTENCE = /[^.!?\n]*(?:054-2444505|בוואטסאפ|וואטסאפ|להתקשר|התקשרו)[^.!?\n]*[.!?]?/g;
+const PHONE_SENTENCE = /[^.!?\n]*(?:054-2444505|בוואטסאפ|וואטסאפ|להתקשר|התקשרו|call|whatsapp)[^.!?\n]*[.!?]?/gi;
 
 /** Append "תרצו להזמין?" to replies about bookable items, dropping "call us" sentences. */
-export function withBookingOffer(reply: string, history: ChatTurn[]): string {
+export function withBookingOffer(reply: string, history: ChatTurn[], locale: ChatLocale = "he"): string {
   // Freediving answers list the option pages, and still end with the booking offer.
-  const freedivingReply = /חופשית/.test(reply) && /workshopfree-diving|basic-freediving-course|freediving-workshop|freediving-retreat|אפשרויות של צלילה חופשית|סדנת צלילה חופשית|ריטריט צלילה חופשית/.test(reply);
-  if (!reply || reply.includes(BOOK_QUESTION) || (/https?:\/\//.test(reply) && !freedivingReply)) return reply;
+  const freedivingReply = (/חופשית/.test(reply) || /freediv/i.test(reply)) && /workshopfree-diving|basic-freediving-course|freediving-workshop|freediving-retreat|אפשרויות של צלילה חופשית|סדנת צלילה חופשית|ריטריט צלילה חופשית|freediving options/i.test(reply);
+  const bookQuestion = locale === "en" ? BOOK_QUESTION_EN : BOOK_QUESTION;
+  if (!reply || reply.includes(BOOK_QUESTION) || reply.includes(BOOK_QUESTION_EN) || (/https?:\/\//.test(reply) && !freedivingReply)) return reply;
   const lastUser = [...history].reverse().find(t => t.role === "user")?.content ?? "";
   if (NO.test(norm(lastUser)) && history.length >= 2) return reply;
-  let items = bookablesIn(lastUser);
-  if (!items.length && bookablesIn(reply).length === 1 && !/^זה מה שמצאתי באתר/.test(reply)) items = bookablesIn(reply);
+  let items = bookablesIn(lastUser, locale);
+  if (!items.length && bookablesIn(reply, locale).length === 1 && !/^זה מה שמצאתי באתר/.test(reply) && !/^This is what I found on the site/.test(reply)) items = bookablesIn(reply, locale);
   if (!items.length) return reply;
-  if (/לא מצאתי|לא הצלחתי|במה אוכל לעזור/.test(reply) || /^(?:כן|לא)(?:\s|$)/.test(lastUser.trim())) return reply;
+  if (/לא מצאתי|לא הצלחתי|במה אוכל לעזור|I did not find|I could not|How can I help/.test(reply) || /^(?:כן|לא|yes|no)(?:\s|$)/i.test(lastUser.trim())) return reply;
   let text = reply.replace(PHONE_SENTENCE, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   if (!text) text = reply.trim();
-  return text + "\n" + BOOK_QUESTION;
+  return text + "\n" + bookQuestion;
 }
 
 /** Club product ids -> catalog product ids, for links the AI might still write from memory. */
