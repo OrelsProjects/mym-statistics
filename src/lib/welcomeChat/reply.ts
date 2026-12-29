@@ -9,6 +9,8 @@ import { siteAnswer, SITE_UNKNOWN } from "./siteAnswer";
 import { detailAnswer } from "./details";
 import { suites, centralParkStays, extraPrivateStays, diverStays } from "@/lib/lodgingSite";
 import { answerCourseDates, courseDateQuestion } from "./courseCalendar";
+import { ownerFactAnswer } from "./ownerFacts";
+import { lodgingBookingAnswer } from "./lodgingBooking";
 import {
   PUBLIC_ACTIVITIES,
   type ActivityKey,
@@ -99,7 +101,8 @@ export function parseIntent(raw: string, now: Date): Intent {
   const { date, dateInPast } = parseDate(text, now);
   const wantsPrice = /כמה|מחיר|עולה|עלות/.test(text);
   const availWords = /יש|פנוי|מקום|זמינ|אפשר|נשאר|פתוח/.test(text);
-  const wantsAvailability = Boolean(activity) && !dateInPast && (Boolean(date) || availWords) && !(wantsPrice && !availWords);
+  const factOnly = /מראש|לקבוע|לתאם|להביא|להגיע|דלפק|תעודת הסמכה|ביטוח צלילה/.test(text) && !/יש מקום|פנוי|זמינ/.test(text) && !date;
+  const wantsAvailability = Boolean(activity) && !dateInPast && (Boolean(date) || availWords) && !(wantsPrice && !availWords) && !factOnly;
   return {
     activity,
     date,
@@ -160,13 +163,13 @@ export function formatAvailability(result: AvailabilityResult, now: Date): strin
   const when = prettyDate(result.date, now);
   const prices = priceSentence(result.activity);
   if (result.allPassed) {
-    return `השעות הפנויות ל${label} ${when} כבר התחילו, ואין שעה מאוחרת יותר במערכת. אפשר לבדוק יום אחר, או להתקשר ל-${CLUB_PHONE}.${prices}`;
+    return `השעות הפנויות ל${label} ${when} כבר התחילו. לאיזה יום אחר לבדוק מקום?${prices}`;
   }
   if (!result.times.length || result.soldOut) {
-    return `ל${label} ${when} אין כרגע מקום פנוי במערכת ההזמנות. אפשר לבדוק תאריך אחר, או להתקשר ל-${CLUB_PHONE}.${prices}`;
+    return `ל${label} ${when} אין כרגע מקום פנוי. לאיזה יום אחר לבדוק?${prices}`;
   }
   const places = result.times.length === 1 ? "יש מקום" : "יש מקומות";
-  return `${places} ל${label} ${when}, בשעה ${formatTimes(result.times)}.${prices} רוצים שאבדוק שעה או תאריך אחר?`;
+  return `${places} ל${label} ${when}, בשעה ${formatTimes(result.times)}.${prices}`;
 }
 
 export function asksAvailability(history: ChatTurn[], now: Date = new Date()): boolean {
@@ -234,7 +237,7 @@ export async function answerThreeDays(
 function lodgingOverview(): string {
   const stays = [...suites(), ...centralParkStays(), ...extraPrivateStays(), ...diverStays()];
   const lines = stays.map(s => "• " + s.name.replace(/\s+/g, " ").trim() + (s.guests ? " (" + s.guests + ")" : "") + (s.priceLines.length ? ": " + s.priceLines.map((p: { label: string; value: string }) => p.label + " ⁦" + p.value + "⁩").join(", ") : ""));
-  return "בעמוד הלינה באתר יש את אפשרויות הלינה האלה:\n" + lines.join("\n") + "\nפרטים והזמנה: https://www.0542444505.com/lodging";
+  return "בעמוד הלינה באתר יש את אפשרויות הלינה האלה:\n" + lines.join("\n") + "\nלפרטים ולהזמנה בקישור: https://www.0542444505.com/lodging";
 }
 
 export async function answerWelcome(
@@ -244,14 +247,19 @@ export async function answerWelcome(
 ): Promise<string> {
   const threeDays = threeDayActivity(history);
   if (threeDays) return answerThreeDays(threeDays, lookup, now);
+  const lastUser = [...history].reverse().find(turn => turn.role === "user")?.content ?? "";
+  const owner = ownerFactAnswer(lastUser);
+  if (owner) return owner;
+  const lodgingBook = lodgingBookingAnswer(lastUser);
+  if (lodgingBook) return lodgingBook;
   // Course and specialty dates come from the club course calendar on deepsiam.co.il.
   const courseQuestion = courseDateQuestion(history);
   if (courseQuestion) return answerCourseDates(courseQuestion, now);
   const intent = resolve(history, now);
   if (/^(?:כן|לא)(?:\s|$)/.test(intent.text) && intent.text.length <= 30) {
-    return "במה אוכל לעזור? אפשר לשאול אותי על צלילות, קורסים, ציוד, אטרקציות ולינה באילת.";
+    return "אפשר לשאול על צלילות, קורסים, ציוד, אטרקציות ולינה.";
   }
-  if (!intent.text) return "כתבו לי במה אוכל לעזור: צלילת היכרות, צלילה מודרכת או צלילת רענון.";
+  if (!intent.text) return "אפשר לשאול על צלילת היכרות, צלילה מודרכת או צלילת רענון.";
   const earlyDetail = detailAnswer(intent.text);
   if (earlyDetail && !intent.date && !(intent.wantsAvailability && /יש מקום|פנוי|זמינ/.test(intent.text))) return earlyDetail.text;
   if (intent.dateInPast && intent.activity) {
@@ -261,7 +269,7 @@ export async function answerWelcome(
     return "לאיזו פעילות לבדוק מקום: צלילת היכרות, צלילה מודרכת או צלילת רענון?";
   }
   if (intent.wantsAvailability && intent.activity && !intent.date) {
-    return `אשמח לבדוק מקום ל${PUBLIC_ACTIVITIES[intent.activity].label}. לאיזה תאריך?`;
+    return `יש. לאיזה יום לבדוק מקום ל${PUBLIC_ACTIVITIES[intent.activity].label}?`;
   }
   if (intent.wantsAvailability && intent.activity && intent.date) {
     try {
@@ -273,12 +281,12 @@ export async function answerWelcome(
   if (intent.wantsPrice && intent.activity) {
     const lines = priceLines(intent.activity);
     if (!lines.length) return `אין לי מחיר מעודכן ל${PUBLIC_ACTIVITIES[intent.activity].label}. אפשר להתקשר ל-${CLUB_PHONE}.`;
-    return `${lines.join(". ")}. המחירים הם המחירים הרגילים מהקטלוג באתר. רוצים שאבדוק אם יש מקום?`;
+    return `${lines.join(". ")}. המחירים מהקטלוג באתר. לאיזה יום לבדוק מקום?`;
   }
   // Detail questions are answered from the site content,
   // even when they contain a word like "אפשר".
   if (intent.where) {
-    return `המועדון נמצא בחוף אלמוג, סמטת טורקיז 2, אילת. לתיאום: ${CLUB_PHONE}.`;
+    return `המועדון בחוף אלמוג, סמטת טורקיז 2, אילת. הטלפון ${CLUB_PHONE}.`;
   }
   // Free-form questions: look the answer up in the 054 site content before the generic replies.
   // Detail questions (number of dives, duration, prerequisites, what's included) quote the matching site page.
@@ -289,20 +297,20 @@ export async function answerWelcome(
     return lodgingOverview();
   }
   if (intent.lodging) {
-    return fromSite ?? `לינה באילת מופיעה בעמוד הלינה באתר: סוויטות לזוגות ולמשפחות, ולינה לצוללים. לזמינות של יחידה מסוימת עדיף להתקשר ל-${CLUB_PHONE}, כדי שלא אנחש.`;
+    return fromSite ?? `לינה באילת בעמוד הלינה: סוויטות לזוגות ולמשפחות, ולינה לצוללים. לזמינות של יחידה מסוימת אפשר לבדוק בקישור ההזמנה או להתקשר ל-${CLUB_PHONE}.`;
   }
   if (intent.attraction) {
-    return fromSite ?? `אטרקציות כמו טיולי ג'יפים, שייט וספורט ימי נמצאות בקטלוג האטרקציות באתר. מועדים של קורסים והתמחויות אני בודק ביומן הקורסים באתר deepsiam.co.il, וזמינות בזמן אמת אני בודק לצלילת היכרות, צלילה מודרכת וצלילת רענון.`;
+    return fromSite ?? `טיולי ג'יפים, שייט וספורט ימי נמצאים בקטלוג האטרקציות באתר. מועדי קורסים והתמחויות ביומן הקורסים באתר deepsiam.co.il, וזמינות בזמן אמת לצלילת היכרות, צלילה מודרכת וצלילת רענון.`;
   }
   if (intent.phone) {
-    return `תודה. הפרטים נשארים רק בשיחה הזו והיא לא נשמרת, אז כדאי גם להתקשר ל-${CLUB_PHONE} כדי שנתאם.`;
+    return `הפרטים נשארים רק בשיחה הזו והיא לא נשמרת. אפשר גם להתקשר ל-${CLUB_PHONE}.`;
   }
   if (intent.greeting || /עזרה|מה אפשר|מי את/.test(intent.text)) {
-    return `אני איציק. אפשר לשאול אותי אם יש מקום לצלילת היכרות, צלילה מודרכת או רענון, וגם על מחירים. הטלפון של המועדון: ${CLUB_PHONE}.`;
+    return `אני איציק. אפשר לשאול אם יש מקום לצלילת היכרות, צלילה מודרכת או רענון, וגם על מחירים. הטלפון ${CLUB_PHONE}.`;
   }
   if (fromSite) return fromSite;
   if (intent.activity) {
-    return `ל${PUBLIC_ACTIVITIES[intent.activity].label} אני יכול לבדוק מקום לפי תאריך, או לספר את המחיר מהקטלוג. מה מתאים?`;
+    return `ל${PUBLIC_ACTIVITIES[intent.activity].label} אפשר לבדוק מקום לפי תאריך, או את המחיר מהקטלוג. מה מתאים לכם?`;
   }
   return SITE_UNKNOWN;
 }

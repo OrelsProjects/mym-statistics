@@ -24,6 +24,7 @@ const cartUrl = (p: Product) =>
     : INSURANCE_BUY_URLS[p.id] ?? p.source + (p.source.includes("?") ? "&" : "?") + "execute=addToCart";
 import { searchKnowledge } from "./knowledge";
 import type { ChatTurn } from "./reply";
+import { isBotReply } from "./ownerStyle";
 
 export const BOOK_QUESTION = "תרצו להזמין?";
 
@@ -191,14 +192,14 @@ export function bookingFollowUp(history: ChatTurn[]): string | null {
   if (!items.length) items = bookablesIn(prevAssistant.content.replace(BOOK_QUESTION, ""));
   const chosen = items.filter(b => norm(last.content).includes(b.label));
   if (chosen.length === 1) items = chosen;
-  if (!items.length) return "בשמחה. לאיזו פעילות או לינה תרצו להזמין?";
+  if (!items.length) return "לאיזו פעילות או לינה להזמין?";
   // A dive whose catalog link is missing is not sent anywhere else; give the phone instead of guessing a link.
   items = items.filter(b => b.url);
-  if (!items.length) return "בשמחה. אפשר להתקשר ל-" + "054-2444505" + " כדי להזמין.";
+  if (!items.length) return "להזמנה אפשר להתקשר ל-054-2444505.";
   if (items.length === 1) {
-    return "בשמחה! כאן אפשר להזמין " + items[0].label + ":\n" + items[0].url;
+    return "להירשם בקישור ל" + items[0].label + ":\n" + items[0].url;
   }
-  return "בשמחה! לאיזו מהאפשרויות תרצו להזמין?\n" + items.map(b => "• " + b.label + ": " + b.url).join("\n");
+  return "לאיזו אפשרות להזמין?\n" + items.map(b => "• " + b.label + ": " + b.url).join("\n");
 }
 
 const PHONE_SENTENCE = /[^.!?\n]*(?:054-2444505|בוואטסאפ|וואטסאפ|להתקשר|התקשרו)[^.!?\n]*[.!?]?/g;
@@ -207,7 +208,7 @@ const PHONE_SENTENCE = /[^.!?\n]*(?:054-2444505|בוואטסאפ|וואטסאפ|
 export function withBookingOffer(reply: string, history: ChatTurn[]): string {
   // Freediving answers list the option pages, and still end with the booking offer.
   const freedivingReply = /חופשית/.test(reply) && /workshopfree-diving|basic-freediving-course|freediving-workshop|freediving-retreat|אפשרויות של צלילה חופשית|סדנת צלילה חופשית|ריטריט צלילה חופשית/.test(reply);
-  if (!reply || reply.includes(BOOK_QUESTION) || (/https?:\/\//.test(reply) && !freedivingReply)) return reply;
+  if (!reply || isBotReply(reply) || reply.includes(BOOK_QUESTION) || (/https?:\/\//.test(reply) && !freedivingReply)) return reply;
   const lastUser = [...history].reverse().find(t => t.role === "user")?.content ?? "";
   if (NO.test(norm(lastUser)) && history.length >= 2) return reply;
   let items = bookablesIn(lastUser);

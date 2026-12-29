@@ -19,7 +19,7 @@ test("knowledge base is built from public site content", () => {
 test("free-form site questions are answered from site content", async () => {
   assert.match(await answerWelcome(user("כמה עולה קורס צלילה?"), lookup, NOW), /קורס צלילה/);
   assert.match(await answerWelcome(user("אילו טיולי ג'יפים יש?"), lookup, NOW), /ג'יפים|ג׳יפים/);
-  assert.match(await answerWelcome(user("יש לכם לינה לזוגות?"), lookup, NOW), /זוג/);
+  assert.match(await answerWelcome(user("יש לכם לינה לזוגות?"), lookup, NOW), /0542444505\.com\/lodging/);
   assert.match(await answerWelcome(user("כמה עולה ביטוח צלילה?"), lookup, NOW), /ביטוח/);
 });
 
