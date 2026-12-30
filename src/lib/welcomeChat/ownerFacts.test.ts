@@ -128,7 +128,7 @@ test("the new owner facts answer the approved questions", () => {
     ["עד מתי המועדון פתוח?", /08:30 עד 16:30/],
     ["צריך להזמין ציוד מראש?", /בלי להזמין מראש/],
     ["מה זה המחיר הסגול?", /זכאי הנחה/],
-    ["אפשר לבטל צלילה?", /054-2444505/],
+    ["אפשר לבטל צלילה?", /cancellation-policy/],
     ["מתי מתחיל קורס כוכב?", /בכל יום ראשון/],
     ["אני שומר שבת", /לא צוללים בשבת/],
     ["לא צללתי 6 שנים", /יום רענון מורחב|רענון פרטי/],
@@ -155,4 +155,21 @@ test("availability questions with a date are not stolen by fact handlers", () =>
   assert.equal(ownerFactAnswer("יש צלילה מודרכת מחר?"), null);
   assert.equal(ownerFactAnswer("יש צלילת רענון היום?"), null);
   assert.equal(ownerFactAnswer("מתי יש צלילות מודרכות?"), null);
+});
+
+test("cancellation questions summarize the terms and link the public policy page", async () => {
+  for (const q of ["אפשר לבטל צלילה?", "מה תנאי הביטול בלינה?"]) {
+    const a = ownerFactAnswer(q);
+    assert.ok(a, q);
+    assert.match(a!, /עד יום לפני/);
+    assert.match(a!, /חיוב מלא/);
+    assert.match(a!, /רקפת ובאגס/);
+    assert.match(a!, /עד שבוע לפני/);
+    assert.match(a!, /10 ימים/);
+    assert.match(a!, /סנטרל פארק עד 7 ימים/);
+    assert.match(a!, /הדירות הפרטיות עד 5 ימים/);
+    assert.match(a!, /https:\/\/www\.0542444505\.com\/cancellation-policy/);
+    assert.doesNotMatch(a!, /לתנאי הביטול המדויקים אפשר לפנות/);
+    assert.equal(await answerWelcome(user(q), lookup), a);
+  }
 });

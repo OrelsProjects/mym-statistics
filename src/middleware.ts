@@ -94,6 +94,7 @@ export const config = {
     "/eilat-attractions/:path*",
     "/lodging",
     "/lodging/:path*",
+    "/cancellation-policy",
     "/ipad",
     "/ipad/:path*",
     "/deeptours",

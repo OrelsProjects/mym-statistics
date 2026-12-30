@@ -26,6 +26,8 @@ const DEEPSIAM_SEO = new Date("2026-12-24T12:00:00.000Z");
 const LODGING_SEO = new Date("2026-12-24T12:00:00.000Z");
 /** Attractions copy, titles, alts and consumer-price wording refreshed. */
 const ATTRACTIONS_COPY = new Date("2026-12-24T12:00:00.000Z");
+/** Public cancellation terms for diving activities and lodging. */
+const CANCELLATION_POLICY = new Date("2026-12-30T12:00:00.000Z");
 
 function abs(src: string): string {
   return src.startsWith("http") ? src : `${SITE_ORIGIN}${src.startsWith("/") ? src : `/${src}`}`;
@@ -58,6 +60,7 @@ export async function buildSitemap(): Promise<SitemapEntry[]> {
   const pages: SitemapEntry[] = [];
 
   pages.push(entry(`${SITE_ORIGIN}/`, PHASE2, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
+  pages.push(entry(`${SITE_ORIGIN}/cancellation-policy`, CANCELLATION_POLICY, 0.6));
   pages.push(entry(agentsCanonical(), ATTRACTIONS_COPY, 1, imagesOf(["/sochnim/header-desert-sea.webp"])));
 
   for (const catalogPath of Array.from(new Set(indexableCatalogPaths()))) {

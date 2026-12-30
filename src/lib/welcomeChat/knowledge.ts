@@ -230,6 +230,16 @@ function buildDocs(): KnowledgeDoc[] {
   );
   docs.push(
     makeDoc({
+      id: "cancellation-policy",
+      section: "מידע",
+      title: "תנאי ביטול",
+      price: null,
+      text: "תנאי ביטול לדיפ סיאם ולינה באילת. בפעילויות עם מדריך ביטול בלי תשלום עד יום לפני, ואי הגעה בלי הודעה בחיוב מלא. ברקפת ובאגס ביטול בלי חיוב עד שבוע לפני ההגעה, ובחגים ובעונות שיא עד 10 ימים. בליבו: סנטרל פארק עד 7 ימים לפני הצ'ק-אין, והדירות הפרטיות עד 5 ימים. התנאים המלאים: https://www.0542444505.com/cancellation-policy",
+      url: "/cancellation-policy",
+    }),
+  );
+  docs.push(
+    makeDoc({
       id: "home",
       section: "מידע",
       title: "אטרקציות באילת 360 ומועדון צלילה דיפ סיאם",
