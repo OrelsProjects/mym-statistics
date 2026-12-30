@@ -16,7 +16,7 @@ import {
   sortableKeyboardCoordinates,
   rectSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Message } from "@prisma/client";
+import type { MessageNoCreatedAt } from "@/models/message";
 import { AnimatePresence, isDragActive, motion } from "framer-motion";
 import { Lock, Unlock, X } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -29,11 +29,11 @@ export const MessagesContainer = ({
   handleMessageDoubleClick,
   handleOpenActions,
 }: {
-  messages: Omit<Message, "createdAt">[];
-  handleMessageClick: (message: Omit<Message, "createdAt">) => void;
-  handleMessageLongPress: (message: Omit<Message, "createdAt">) => void;
-  handleMessageDoubleClick?: (message: Omit<Message, "createdAt">) => void;
-  handleOpenActions?: (message: Omit<Message, "createdAt">) => void;
+  messages: MessageNoCreatedAt[];
+  handleMessageClick: (message: MessageNoCreatedAt) => void;
+  handleMessageLongPress: (message: MessageNoCreatedAt) => void;
+  handleMessageDoubleClick?: (message: MessageNoCreatedAt) => void;
+  handleOpenActions?: (message: MessageNoCreatedAt) => void;
 }) => {
   const [sortedMessages, setSortedMessages] = useState(messages);
   const { updateMessagesPosition } = useMessage();

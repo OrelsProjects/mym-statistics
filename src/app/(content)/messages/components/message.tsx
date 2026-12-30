@@ -2,8 +2,9 @@ import LongPressDiv from "@/components/ui/longPressDiv";
 import { MessageIconDisc } from "@/components/ui/messageIconDisc";
 import { messageIconValue } from "@/lib/messageIconCode";
 import { cn } from "@/lib/utils";
-import { Message } from "@prisma/client";
 import { MoreHorizontal } from "lucide-react";
+import { AttachmentBadges } from "@/app/(content)/messages/components/attachmentUi";
+import type { MessageNoCreatedAt } from "@/models/message";
 
 export const MessageComponent = ({
   className,
@@ -15,12 +16,12 @@ export const MessageComponent = ({
   onOpenActions,
 }: {
   className?: string;
-  message: Omit<Message, "createdAt">;
+  message: MessageNoCreatedAt;
   index?: number;
-  onLongPress?: (message: Omit<Message, "createdAt">) => void;
-  onClick?: (message: Omit<Message, "createdAt">) => void;
-  onDoubleClick?: (message: Omit<Message, "createdAt">) => void;
-  onOpenActions?: (message: Omit<Message, "createdAt">) => void;
+  onLongPress?: (message: MessageNoCreatedAt) => void;
+  onClick?: (message: MessageNoCreatedAt) => void;
+  onDoubleClick?: (message: MessageNoCreatedAt) => void;
+  onOpenActions?: (message: MessageNoCreatedAt) => void;
 }) => {
   return (
     <LongPressDiv
@@ -34,17 +35,20 @@ export const MessageComponent = ({
         onLongPress && onLongPress(message);
       }}
     >
-      <MessageIconDisc
-        title={message.title}
-        iconCode={messageIconValue(message)}
-        shortTitle={message.shortTitle}
-        index={index}
-        fill
-        shape="squircle"
-        caption={message.title}
-        label={message.title}
-        useTilePastel
-      />
+      <span className="relative block w-full">
+        <MessageIconDisc
+          title={message.title}
+          iconCode={messageIconValue(message)}
+          shortTitle={message.shortTitle}
+          index={index}
+          fill
+          shape="squircle"
+          caption={message.title}
+          label={message.title}
+          useTilePastel
+        />
+        <AttachmentBadges attachments={message.attachments} />
+      </span>
       {onOpenActions && (
         <button
           type="button"

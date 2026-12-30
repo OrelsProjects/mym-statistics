@@ -7,7 +7,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Message } from "@prisma/client";
 import Loading from "@/components/ui/loading";
 import { Button } from "@/components/ui/button";
 import { selectAuth } from "@/lib/features/auth/authSlice";
@@ -20,23 +19,24 @@ import { FoldersDropdown } from "@/app/(content)/messages/components/foldersDrop
 import { EditMessageComponent } from "@/app/(content)/messages/components/editMessageDialog";
 import { MessageActionsSheet, type MessageAction } from "@/app/(content)/messages/components/messageActionsSheet";
 import { CopyToFolderDialog } from "@/app/(content)/messages/components/copyToFolderDialog";
-import { copyMessageText, forwardMessageText } from "@/app/(content)/messages/components/messageShare";
+import { MessageViewDialog } from "@/app/(content)/messages/components/messageViewDialog";
+import { copyMessageText, forwardMessageWithAttachments } from "@/app/(content)/messages/components/messageShare";
 import { NEW_MESSAGE_EVENT } from "@/app/(content)/messages/newMessageEvent";
+import type { MessageNoCreatedAt } from "@/models/message";
 
 interface MessagePageProps {}
 
 const MessagePage: React.FC<MessagePageProps> = () => {
   const { getLatestOngoingCall } = usePhonecall();
-  const { updateMessage, createMessage, copyMessageToFolder, deleteMessage } = useMessage();
+  const { updateMessage, createMessage, copyMessageToFolder, deleteMessage, patchMessageAttachments } = useMessage();
   const { data, loadingData, folders } = useAppSelector(selectAuth);
   const [selectedFolderId, setSelectedFolder] = useState<string>("");
-  const [messageToEdit, setMessageToEdit] = useState<Omit<
-    Message,
-    "createdAt"
-  > | null>(null);
-  const [actionMessage, setActionMessage] = useState<Omit<Message, "createdAt"> | null>(null);
-  const [copyFolderMessage, setCopyFolderMessage] = useState<Omit<Message, "createdAt"> | null>(null);
+  const [messageToEdit, setMessageToEdit] = useState<MessageNoCreatedAt | null>(null);
+  const [actionMessage, setActionMessage] = useState<MessageNoCreatedAt | null>(null);
+  const [viewMessage, setViewMessage] = useState<MessageNoCreatedAt | null>(null);
+  const [copyFolderMessage, setCopyFolderMessage] = useState<MessageNoCreatedAt | null>(null);
   const [copyBusy, setCopyBusy] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const openNewMessage = useCallback(() => {
     setMessageToEdit({
@@ -49,6 +49,7 @@ const MessagePage: React.FC<MessagePageProps> = () => {
       position: 0,
       timesUsed: 0,
       isActive: true,
+      attachments: [],
     });
   }, []);
 
@@ -83,7 +84,7 @@ const MessagePage: React.FC<MessagePageProps> = () => {
     return folders.find(folder => folder?.id === selectedFolderId);
   }, [selectedFolderId]);
 
-  const copyBody = useCallback(async (message: Omit<Message, "createdAt">) => {
+  const copyBody = useCallback(async (message: MessageNoCreatedAt) => {
     if (!message.body) {
       toast("אין טקסט להעתקה", { rtl: true });
       return;
@@ -92,34 +93,51 @@ const MessagePage: React.FC<MessagePageProps> = () => {
     toast(ok ? "הועתק" : "לא ניתן להעתיק את ההודעה", { rtl: true });
   }, []);
 
+  const sendMessage = useCallback(async (message: MessageNoCreatedAt) => {
+    if (!message.body && !(message.attachments ?? []).length) {
+      toast("אין טקסט להעברה", { rtl: true });
+      return;
+    }
+    setSending(true);
+    try {
+      await forwardMessageWithAttachments({
+        text: message.body,
+        title: message.title,
+        attachments: message.attachments,
+      });
+    } finally {
+      setSending(false);
+    }
+  }, []);
+
   const handleMessageClick = useCallback(
-    (message: Omit<Message, "createdAt">) => {
+    (message: MessageNoCreatedAt) => {
+      if ((message.attachments ?? []).length) {
+        setViewMessage(message);
+        return;
+      }
       void copyBody(message);
     },
     [copyBody],
   );
 
-  const handleMessageLongPress = useCallback((message: Omit<Message, "createdAt">) => {
+  const handleMessageLongPress = useCallback((message: MessageNoCreatedAt) => {
     setActionMessage(message);
   }, []);
 
-  const handleMessageDoubleClick = useCallback((message: Omit<Message, "createdAt">) => {
+  const handleMessageDoubleClick = useCallback((message: MessageNoCreatedAt) => {
     setCopyFolderMessage(message);
   }, []);
 
   const handleAction = useCallback(
-    (action: MessageAction, message: Omit<Message, "createdAt">) => {
+    (action: MessageAction, message: MessageNoCreatedAt) => {
       if (action === "copy") void copyBody(message);
       else if (action === "forward") {
-        if (!message.body) {
-          toast("אין טקסט להעברה", { rtl: true });
-          return;
-        }
-        void forwardMessageText(message.body, message.title);
+        void sendMessage(message);
       } else if (action === "edit") setMessageToEdit(message);
       else if (action === "to-folder") setCopyFolderMessage(message);
     },
-    [copyBody],
+    [copyBody, sendMessage],
   );
 
   const handleCopyToFolder = useCallback(
@@ -171,6 +189,17 @@ const MessagePage: React.FC<MessagePageProps> = () => {
         onAction={handleAction}
         onClose={() => setActionMessage(null)}
       />
+      <MessageViewDialog
+        message={viewMessage}
+        sending={sending}
+        onSend={message => {
+          void sendMessage(message);
+        }}
+        onCopy={message => {
+          void copyBody(message);
+        }}
+        onClose={() => setViewMessage(null)}
+      />
       <CopyToFolderDialog
         message={copyFolderMessage}
         folders={folders}
@@ -191,23 +220,28 @@ const MessagePage: React.FC<MessagePageProps> = () => {
               toast.error("שגיאה במחיקת ההודעה");
             }
           }}
-          onCreate={({ folderId, ...message }) => {
+          onCreate={async ({ folderId, ...message }) => {
             try {
-              createMessage(message, folderId);
-              setMessageToEdit(null);
+              return await createMessage(message, folderId);
             } catch (error: any) {
               toast.error("שגיאה ביצירת ההודעה");
+              throw error;
             }
           }}
           folder={selectedFolder || null}
-          onEdit={message => {
+          onEdit={async message => {
             const { id, folderId, oldFolderId, ...data } = message;
             try {
-              updateMessage(data, id, folderId, oldFolderId);
-              setMessageToEdit(null);
+              await updateMessage(data, id, folderId, oldFolderId);
             } catch (error: any) {
               toast.error("שגיאה בעדכון ההודעה");
+              throw error;
             }
+          }}
+          onAttachmentsChanged={(messageId, attachments) => {
+            patchMessageAttachments(messageId, attachments);
+            setMessageToEdit(prev => (prev && prev.id === messageId ? { ...prev, attachments } : prev));
+            setViewMessage(prev => (prev && prev.id === messageId ? { ...prev, attachments } : prev));
           }}
           onClose={() => setMessageToEdit(null)}
         />

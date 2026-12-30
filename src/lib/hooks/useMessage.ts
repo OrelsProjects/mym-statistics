@@ -71,6 +71,14 @@ export default function useMessage() {
     }
   };
 
+  const patchMessageAttachments = (
+    messageId: string,
+    attachments: MessageNoCreatedAt["attachments"],
+  ) => {
+    const newData = data.map(d => (d.id === messageId ? { ...d, attachments } : d));
+    dispatch(setUserData(newData));
+  };
+
   const updateMessage = async (
     message: Partial<Message>,
     messageId: string,
@@ -107,6 +115,7 @@ export default function useMessage() {
     const optimisticCreate = (message: CreateMessage) => {
       const messageNoCreatedAt: MessageNoCreatedAt = {
         ...message,
+        attachments: message.attachments ?? [],
         isActive: true,
         timesUsed: 0,
         userId: "temp",
@@ -117,14 +126,19 @@ export default function useMessage() {
     };
     optimisticCreate(message);
     try {
-      const response = await axios.post<Message>(`api/messages`, {
+      const response = await axios.post<Message & { attachments?: MessageNoCreatedAt["attachments"] }>(`api/messages`, {
         message,
         folderId,
       });
-      const newMessageData: MessageWithFolder = { ...response.data, folder };
+      const newMessageData: MessageWithFolder = {
+        ...response.data,
+        attachments: response.data.attachments ?? [],
+        folder,
+      };
       const newData = data.filter(d => d.id !== "temp");
 
       dispatch(setUserData([...newData, newMessageData]));
+      return newMessageData;
     } catch (error: any) {
       console.error(error);
       dispatch(setUserData(oldData));
@@ -204,5 +218,6 @@ export default function useMessage() {
     copyMessageToFolder,
     deleteMessage,
     updateMessagesPosition,
+    patchMessageAttachments,
   };
 }

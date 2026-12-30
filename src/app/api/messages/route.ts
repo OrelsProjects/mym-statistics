@@ -5,6 +5,8 @@ import { Message } from "@prisma/client";
 import { CreateMessage } from "../../../models/message";
 import { requireMessagesAccess } from "../_utils/requireMessagesAccess";
 import { isWebsiteIconCode } from "../../../lib/messageIconCode";
+import { attachmentsInclude, serializeAttachments } from "@/lib/messageAttachments/db";
+import { ensureMessageAttachmentsSchema } from "@/lib/messageAttachments/ensureSchema";
 
 export async function GET(req: NextRequest): Promise<any> {
   const auth = await requireMessagesAccess();
@@ -13,13 +15,21 @@ export async function GET(req: NextRequest): Promise<any> {
   }
 
   try {
+    await ensureMessageAttachmentsSchema();
     const userMessages = await prisma.message.findMany({
       where: {
         userId: auth.userId,
         isActive: true,
       },
+      include: attachmentsInclude,
     });
-    return NextResponse.json(userMessages, { status: 200 });
+    return NextResponse.json(
+      userMessages.map(message => ({
+        ...message,
+        attachments: serializeAttachments(message.attachments),
+      })),
+      { status: 200 },
+    );
   } catch (error: any) {
     Logger.error("Error getting user messages", auth.userId, {
       error,
@@ -73,7 +83,7 @@ export async function POST(req: NextRequest): Promise<any> {
         messageId: newMessage.id,
       },
     });
-    return NextResponse.json({ ...newMessage }, { status: 200 });
+    return NextResponse.json({ ...newMessage, attachments: [] }, { status: 200 });
   } catch (error: any) {
     Logger.error("Error creating message", auth.userId, {
       error,
