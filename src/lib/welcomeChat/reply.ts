@@ -11,6 +11,9 @@ import { suites, centralParkStays, extraPrivateStays, diverStays } from "@/lib/l
 import { answerCourseDates, courseDateQuestion } from "./courseCalendar";
 import { ownerFactAnswer } from "./ownerFacts";
 import { lodgingBookingAnswer } from "./lodgingBooking";
+import { lastDiveAnswer } from "./lastDive";
+import { diveSiteAnswer } from "./diveSite";
+import { asksIfBot } from "./ownerStyle";
 import {
   PUBLIC_ACTIVITIES,
   type ActivityKey,
@@ -245,9 +248,17 @@ export async function answerWelcome(
   lookup: AvailabilityLookup,
   now: Date = new Date(),
 ): Promise<string> {
+  const lastUser = [...history].reverse().find(turn => turn.role === "user")?.content ?? "";
+  if (asksIfBot(lastUser)) {
+    const bot = ownerFactAnswer(lastUser);
+    if (bot) return bot;
+  }
+  const diveSite = diveSiteAnswer(history, now);
+  if (diveSite) return diveSite;
+  const lastDive = lastDiveAnswer(history, now);
+  if (lastDive) return lastDive;
   const threeDays = threeDayActivity(history);
   if (threeDays) return answerThreeDays(threeDays, lookup, now);
-  const lastUser = [...history].reverse().find(turn => turn.role === "user")?.content ?? "";
   const owner = ownerFactAnswer(lastUser);
   if (owner) return owner;
   const lodgingBook = lodgingBookingAnswer(lastUser);

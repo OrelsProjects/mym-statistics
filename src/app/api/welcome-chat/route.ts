@@ -11,8 +11,10 @@ import { focusedSiteAnswer } from "@/lib/welcomeChat/siteAnswer";
 import { centralParkAnswer } from "@/lib/welcomeChat/livoCentralPark";
 import { otherLodgingAnswer, aiLodgingClaimUnsafe, safeLodgingFallback } from "@/lib/welcomeChat/lodgingGuard";
 import { ownerFactAnswer } from "@/lib/welcomeChat/ownerFacts";
-import { isBotReply, polishOwnerStyle } from "@/lib/welcomeChat/ownerStyle";
+import { asksIfBot, isBotReply, polishOwnerStyle } from "@/lib/welcomeChat/ownerStyle";
 import { lodgingBookingAnswer, rewriteLodgingLeak } from "@/lib/welcomeChat/lodgingBooking";
+import { lastDiveAnswer } from "@/lib/welcomeChat/lastDive";
+import { diveSiteAnswer } from "@/lib/welcomeChat/diveSite";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -100,6 +102,16 @@ export async function POST(request: Request) {
   if (otherLodging) return finish(otherLodging, turns, "rules", false);
   const follow = bookingFollowUp(turns);
   if (follow) return NextResponse.json({ reply: withoutClubLinks(polishOwnerStyle(follow)), engine: "rules" }, { headers: NO_STORE });
+  if (asksIfBot(lastUserEarly)) {
+    const bot = ownerFactAnswer(lastUserEarly);
+    if (bot) return finish(bot, turns, "rules");
+  }
+  // Where we dive: owner wording, combined with the last-dive rule when that also applies.
+  const diveSite = diveSiteAnswer(turns, now);
+  if (diveSite) return finish(diveSite, turns, "rules", false);
+  // Guided dives and certified courses: ask when they last dived, and require a refresher after more than half a year.
+  const lastDive = lastDiveAnswer(turns, now);
+  if (lastDive) return finish(lastDive, turns, "rules", false);
   // Approved owner facts, including questions that older handlers used to swallow.
   const owner = ownerFactAnswer(lastUserEarly);
   if (owner) return finish(owner, turns, "rules");

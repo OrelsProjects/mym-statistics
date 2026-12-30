@@ -28,6 +28,8 @@ import {
 } from "@/app/(content)/sochnim/catalog";
 import { suites, centralParkStays, extraPrivateStays, diverStays, LODGING_FAQS } from "@/lib/lodgingSite";
 import { APPROVED_FACTS, CALL_FACTS } from "./ownerFacts";
+import { lastDivePrompt, REFRESHER_URLS } from "./lastDive";
+import { diveSitePrompt } from "./diveSite";
 
 export type KnowledgeDoc = {
   id: string;
@@ -226,6 +228,26 @@ function buildDocs(): KnowledgeDoc[] {
       price: null,
       text: [...APPROVED_FACTS, ...CALL_FACTS].join(" "),
       url: "/",
+    }),
+  );
+  docs.push(
+    makeDoc({
+      id: "last-dive-refresher",
+      section: "צלילה",
+      title: "צלילה אחרונה ורענון לפי החוק",
+      price: null,
+      text: lastDivePrompt(),
+      url: REFRESHER_URLS.category.replace("https://www.0542444505.com", ""),
+    }),
+  );
+  docs.push(
+    makeDoc({
+      id: "where-we-dive",
+      section: "צלילה",
+      title: "לאן צוללים ועומקי הצלילה ביום",
+      price: null,
+      text: diveSitePrompt(),
+      url: "/deepsiam",
     }),
   );
   docs.push(
