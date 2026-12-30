@@ -197,8 +197,9 @@ export function WelcomeChat({
       const height = view?.height ?? window.innerHeight;
       const offset = view?.offsetTop ?? 0;
       const gap = Math.max(Math.round(height * 0.12), 56);
+      const bottomPad = 8;
       document.documentElement.style.setProperty("--wc-mobile-top", `${Math.round(offset + gap)}px`);
-      document.documentElement.style.setProperty("--wc-mobile-height", `${Math.max(280, Math.round(height - gap))}px`);
+      document.documentElement.style.setProperty("--wc-mobile-height", `${Math.max(280, Math.round(height - gap - bottomPad))}px`);
     };
     applyViewport();
     window.visualViewport?.addEventListener("resize", applyViewport);
@@ -220,7 +221,9 @@ export function WelcomeChat({
     if (phone && lastBot && !busy) {
       const node = list.querySelector<HTMLElement>(`[data-turn-id="${lastBot.id}"]`);
       if (node) {
-        list.scrollTop = Math.max(0, node.offsetTop - 8);
+        const listTop = list.getBoundingClientRect().top;
+        const nodeTop = node.getBoundingClientRect().top;
+        list.scrollTop += nodeTop - listTop - 8;
         return;
       }
     }

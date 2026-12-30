@@ -17,6 +17,10 @@ test("phone chat fills the screen and hides the floating contact buttons", () =>
   assert.match(launcherCss, /\.ds-contact-bar/);
   assert.match(chat, /visualViewport/);
   assert.match(chat, /--wc-mobile-height/);
+  assert.match(chat, /getBoundingClientRect/);
+  const chrome = readFileSync("src/lib/welcomeChat/useWelcomeChatChrome.ts", "utf8");
+  assert.match(chrome, /window\.innerWidth < 768/);
+  assert.match(chrome, /applyPlacedPosition\(root, null\)/);
 });
 
 test("desktop and iPad chat height rules stay outside the phone media query", () => {

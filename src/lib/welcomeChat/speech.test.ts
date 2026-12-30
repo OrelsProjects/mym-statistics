@@ -44,6 +44,7 @@ test("the chat mic uses browser speech recognition and hides when it is missing"
   assert.match(chat, /aria-label=\{listening \? "עצירת ההקלטה" : "שאלה בקול"\}/);
   assert.doesNotMatch(chat, /MediaRecorder/);
   assert.doesNotMatch(chat, /speechSynthesis/);
+  assert.match(chromeCss, /\.eilat360 \.wc-mic/);
   assert.match(chromeCss, /\.wc-mic\.is-recording/);
   assert.match(chromeCss, /#e3f5f4/);
   assert.match(chromeCss, /#cbeae8/);

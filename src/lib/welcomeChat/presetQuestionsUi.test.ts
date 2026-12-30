@@ -53,5 +53,5 @@ test("the pinned preset bar stays compact and the message list still scrolls", (
   assert.match(launcherCss, /\.site-chat-launcher \.wc-chips \{[\s\S]*flex: none/);
   assert.match(launcherCss, /\.site-chat-launcher \.wc-log \{[\s\S]*overflow-y: auto/);
   assert.match(chat, /list\.scrollTop = list\.scrollHeight/);
-  assert.match(chat, /node\.offsetTop - 8/);
+  assert.match(chat, /nodeTop - listTop - 8/);
 });

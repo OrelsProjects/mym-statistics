@@ -126,7 +126,9 @@ html.wc-float-dragging body {
   }
 }
 
-.wc-mic {
+.wc-mic,
+.eilat360 .wc-mic,
+.site-chat-launcher .wc-mic {
   width: 42px;
   height: 42px;
   border-radius: 50%;

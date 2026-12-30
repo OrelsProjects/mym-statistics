@@ -326,7 +326,7 @@
     right: 8px;
     top: var(--wc-mobile-top, 12dvh);
     bottom: auto;
-    height: var(--wc-mobile-height, calc(100dvh - 12dvh));
+    height: var(--wc-mobile-height, calc(100dvh - 12dvh - 8px));
   }
   .site-chat-launcher.is-placed:has(.wc.is-open) .wc.is-open {
     width: min(380px, calc(100vw - 16px));
