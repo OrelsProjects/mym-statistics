@@ -21,6 +21,7 @@ import { OWNER_STYLE_PROMPT, polishOwnerStyle } from "./ownerStyle";
 import { rewriteLodgingLeak } from "./lodgingBooking";
 import { lastDivePrompt } from "./lastDive";
 import { diveSitePrompt } from "./diveSite";
+import { STAR12_PACKAGES_TEXT } from "./packages/star12Packages";
 
 export type LlmProvider = "gateway" | "xai";
 
@@ -93,6 +94,8 @@ async function systemPrompt(now: Date, question: string): Promise<string> {
     approvedFactsBrief(),
     lastDivePrompt(),
     diveSitePrompt(),
+    "כששואלים על ההבדל בין חבילת זהב לחבילת חיסכון בקורס כוכב 1+2, או מה יש בחבילת זהב או בחבילת חיסכון, ענה לפי הטקסט הזה בלבד. וילת הצוללים כאן היא חלק מהחבילה וצריך להשאיר אותה:",
+    STAR12_PACKAGES_TEXT,
     "אל תבדוק זמינות ואל תקרא לכלי אם המבקר לא שאל אם יש מקום ולא נתן תאריך. שאלה כמו האם צריך לקבוע רענון מראש נענית בעובדה, לא במועדים פנויים.",
     "השכרת ציוד שנורקלינג היא סט מסיכה שנורקל וסנפירים מהאתר, לא מחירון השכרת ציוד צלילה. אם אין מחיר לסט באתר, אל תמציא מחיר.",
     "מועדים של קורסים והתמחויות (למשל התמחות עומק, ניווט, איזון, ספינות טרופות, כוכב 1, דייבמאסטר) נמצאים ביומן הקורסים של המועדון באתר deepsiam.co.il, והמועדים הקרובים ממנו מופיעים כאן למטה. כשמבקר שואל מתי יש קורס או התמחות, ענה עם המועדים האלה. אל תגיד שאתה בודק מועדים רק לצלילות מסוימות, ואל תפנה לטלפון במקום למסור מועד שמופיע ביומן. אל תמסור מועד שלא מופיע ביומן.",

@@ -30,6 +30,7 @@ import { suites, centralParkStays, extraPrivateStays, diverStays, LODGING_FAQS, 
 import { APPROVED_FACTS, CALL_FACTS } from "./ownerFacts";
 import { lastDivePrompt, REFRESHER_URLS } from "./lastDive";
 import { diveSitePrompt } from "./diveSite";
+import { STAR12_PACKAGES_TEXT, star12GoldUrl } from "./packages/star12Packages";
 
 export type KnowledgeDoc = {
   id: string;
@@ -342,6 +343,16 @@ function buildDocs(): KnowledgeDoc[] {
       price: null,
       text: "בוחרים תאריכים ואורחים, בוחרים יחידה ושולחים בקשת הזמנה, הכול כאן באתר. הצוות חוזר אליכם לאישור סופי. הזמינות תאושר סופית מול המועדון. מחירי לינת הצוללים הם מחירי האתר; ללינה פרטית אין מחיר שמוצג כאן.",
       url: "/deepsiam/lodging-booking",
+    }),
+  );
+  docs.push(
+    makeDoc({
+      id: "star12-packages",
+      section: "צלילה",
+      title: "חבילות קורס צלילה כוכב 1+2 זהב וחיסכון",
+      price: null,
+      text: STAR12_PACKAGES_TEXT,
+      url: (star12GoldUrl() ?? "/deepsiam/diving-school/basic-courses/ow-aa").replace("https://www.0542444505.com", ""),
     }),
   );
   docs.push(

@@ -16,6 +16,7 @@ import { lodgingBookingAnswer, lodgingDescriptionAnswer, rewriteLodgingLeak } fr
 import { withRegularPrices, withRetrievedLinks } from "@/lib/welcomeChat/retrieve";
 import { continueAfterRecentLastDive, lastDiveAnswer, resumeAfterRecentLastDive } from "@/lib/welcomeChat/lastDive";
 import { diveSiteAnswer } from "@/lib/welcomeChat/diveSite";
+import { star12PackageAnswer } from "@/lib/welcomeChat/packages/star12Packages";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -119,6 +120,9 @@ export async function POST(request: Request) {
   if (continued) return finish(continued, turns, "rules", false);
   turns = resumeAfterRecentLastDive(turns, now);
   const lastUserResumed = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
+  // Star 1+2 gold/savings package details, before the shorter approved lodging-discount fact.
+  const packages = star12PackageAnswer(lastUserResumed);
+  if (packages) return finish(packages, turns, "rules");
   // Approved owner facts, including questions that older handlers used to swallow.
   const owner = ownerFactAnswer(lastUserResumed);
   if (owner) return finish(owner, turns, "rules");

@@ -5,6 +5,7 @@
 import { PRODUCTS as ATTRACTION_PRODUCTS } from "@/app/(content)/sochnim/catalog";
 import { SNORKEL_GEAR_SET_ID } from "@/lib/retiredCatalogItems";
 import { BOT_REPLY, asksIfBot } from "./ownerStyle";
+import { star12PackageAnswer } from "./packages/star12Packages";
 
 const SITE = "https://www.0542444505.com";
 
@@ -145,6 +146,8 @@ export function ownerFactAnswer(question: string): string | null {
   const q = norm(question);
   if (!q) return null;
   if (asksIfBot(q) || /אתה בוט|זה בוט/.test(q)) return BOT_REPLY;
+  const packages = star12PackageAnswer(question);
+  if (packages) return packages;
   const call = callFactAnswer(question);
   if (call) return call;
   if (SNORKEL.test(q) && RENT.test(q) && !/צלילה|מודרכ/.test(q)) return snorkelAnswer();
