@@ -324,7 +324,9 @@
   .site-chat-launcher:has(.wc.is-open):not(.is-placed) {
     left: 8px;
     right: 8px;
-    bottom: var(--scl-sheet-bottom, 8px);
+    top: var(--wc-mobile-top, 12dvh);
+    bottom: auto;
+    height: var(--wc-mobile-height, calc(100dvh - 12dvh - 8px));
   }
   .site-chat-launcher.is-placed:has(.wc.is-open) .wc.is-open {
     width: min(380px, calc(100vw - 16px));
@@ -332,9 +334,14 @@
   }
   .site-chat-launcher .wc.is-open {
     width: auto;
-    height: calc(100dvh - var(--scl-bar) - 72px - env(safe-area-inset-top, 0px));
+    height: 100%;
     max-height: none;
     border-radius: 20px;
+  }
+  body:has(.site-chat-launcher .wc.is-open) .ds-floats,
+  body:has(.site-chat-launcher .wc.is-open) .ds-contact-bar {
+    visibility: hidden;
+    pointer-events: none;
   }
   .site-chat-launcher .wc-chips {
     gap: 5px;

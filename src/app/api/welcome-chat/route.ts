@@ -17,6 +17,7 @@ import { withRegularPrices, withRetrievedLinks } from "@/lib/welcomeChat/retriev
 import { continueAfterRecentLastDive, lastDiveAnswer, resumeAfterRecentLastDive } from "@/lib/welcomeChat/lastDive";
 import { diveSiteAnswer } from "@/lib/welcomeChat/diveSite";
 import { star12PackageAnswer } from "@/lib/welcomeChat/packages/star12Packages";
+import { activityAnswer, groundActivityReply } from "@/lib/welcomeChat/activityAnswers";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -126,6 +127,8 @@ export async function POST(request: Request) {
   // Approved owner facts, including questions that older handlers used to swallow.
   const owner = ownerFactAnswer(lastUserResumed);
   if (owner) return finish(owner, turns, "rules");
+  const activity = activityAnswer(lastUserResumed);
+  if (activity) return finish(activity, turns, "rules");
   if (threeDayActivity(turns)) {
     const reply = await answerWelcome(turns, lookupPublicAvailability, now);
     return finish(reply, turns, "rules");
@@ -161,7 +164,7 @@ export async function POST(request: Request) {
         const safe = await safeLodgingFallback(turns, now);
         return finish(safe, turns, "rules", false);
       }
-      const grounded = withRegularPrices(withRetrievedLinks(reply, lastUser), lastUser);
+      const grounded = groundActivityReply(withRegularPrices(withRetrievedLinks(reply, lastUser), lastUser), lastUser);
       return finish(grounded, turns, "llm");
     }
   }

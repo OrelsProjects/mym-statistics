@@ -61,6 +61,16 @@ export function loadSharedChat(): SharedChat | null {
   }
 }
 
+/** Drop the tab conversation so a reset starts from the greeting again. */
+export function clearSharedChat() {
+  memory = null;
+  try {
+    sessionStorage.removeItem(CHAT_KEY);
+  } catch {
+    /* storage blocked */
+  }
+}
+
 export function publishSharedChat(state: SharedChat) {
   memory = { turns: state.turns, nextId: state.nextId, draft: state.draft };
   try {

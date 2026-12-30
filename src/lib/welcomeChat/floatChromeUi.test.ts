@@ -31,7 +31,7 @@ test("long-press drag uses pointer events, keeps tap-to-open, and persists a cla
   assert.match(launcher, /consumeClick\(\)/);
   assert.match(hook, /saveChatPosition/);
   assert.match(hook, /orientationchange/);
-  assert.match(chat, /aria-label="איפוס מיקום השיחה"/);
+  assert.match(chat, /aria-label="איפוס השיחה"/);
   assert.match(chromeCss, /wc-float-dragging/);
   assert.doesNotMatch(chromeCss, /inset-inline-end:\s*auto/);
   assert.match(readFileSync("src/lib/welcomeChat/floatChrome.ts", "utf8"), /Physical left\/top only/);

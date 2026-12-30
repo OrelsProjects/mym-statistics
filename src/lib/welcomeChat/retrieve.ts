@@ -15,6 +15,9 @@ const ALIASES: Record<string, string[]> = {
   נייטרוקס: ["ניטרוקס"],
   גיפ: ["גיפים"],
   גיפים: ["גיפ"],
+  שנורקל: ["שנירקול", "שנורקלינג"],
+  שנירקול: ["שנורקל", "שנורקלינג"],
+  שנורקלינג: ["שנורקל", "שנירקול"],
 };
 
 export type RetrievedSnippet = {
@@ -163,7 +166,8 @@ export function retrieveSite(question: string, limit = 8): RetrievedSnippet[] {
     if (titleHits) score += titleHits * 1.4 + (titleHits / q.length) * 3;
     if (/קורס|התמחו/.test(question) && /קורס|התמחו/.test(item.doc.title)) score += 4;
     if (/קורס/.test(question) && /ניטרוקס|נייטרוקס/.test(question) && /^קורס נייטרוקס$/.test(item.doc.title.trim())) score += 3;
-    if (/שנירקול|שנורקלינג/.test(question) && /שנירקול מודרך|סט ציוד שנירקול/.test(item.doc.title)) score += 6;
+    if (/שנירקול|שנורקל|שנורקלינג/.test(question) && /שנירקול מודרך|סט ציוד שנירקול/.test(item.doc.title)) score += 6;
+    if (/שנירקול|שנורקל|שנורקלינג/.test(question) && !/לקנות|בחנות|מסכ/.test(question) && /\/diving-equipment\//.test(item.doc.url)) score *= 0.2;
     if (/צליל/.test(question) && /(?:^|[^\u0590-\u05FF])לילה(?:$|[^\u0590-\u05FF])/.test(question)) {
       const nightTitle = /(?:^|[^\u0590-\u05FF])לילה(?:$|[^\u0590-\u05FF])/.test(item.doc.title) || /night-limited|night-dive/.test(item.doc.url);
       if (nightTitle) score += 12;

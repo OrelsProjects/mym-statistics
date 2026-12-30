@@ -37,11 +37,13 @@ test("preset question chips render above the messages list even when a conversat
   assert.match(logBlock, /turns\.map/);
 });
 
-test("ready-question banners still show after a free-form conversation, not only on an empty thread", () => {
-  assert.match(chat, /function showBannersOf\(turns: Turn\[\], busy: boolean\)/);
+test("ready-question banners hide on a phone after the first visitor message, and stay on wider screens until a banner answer", () => {
+  assert.match(chat, /function showBannersOf\(turns: Turn\[\], busy: boolean, phone: boolean\)/);
   assert.match(chat, /if \(busy\) return false;/);
+  assert.match(chat, /if \(phone && turns\.some\(turn => turn\.role === "user"\)\) return false;/);
   assert.match(chat, /const bannerAnswerShown = turns\.some\(turn => turn\.dismissible\);/);
   assert.match(chat, /return !bannerAnswerShown;/);
+  assert.match(chat, /showBannersOf\(turns, busy, phone\)/);
   assert.doesNotMatch(chat, /turns\.length\s*[<>=]/);
 });
 
@@ -51,4 +53,5 @@ test("the pinned preset bar stays compact and the message list still scrolls", (
   assert.match(launcherCss, /\.site-chat-launcher \.wc-chips \{[\s\S]*flex: none/);
   assert.match(launcherCss, /\.site-chat-launcher \.wc-log \{[\s\S]*overflow-y: auto/);
   assert.match(chat, /list\.scrollTop = list\.scrollHeight/);
+  assert.match(chat, /nodeTop - listTop - 8/);
 });

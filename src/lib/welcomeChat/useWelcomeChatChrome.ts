@@ -55,6 +55,14 @@ export function useWelcomeChatChrome(enabled: boolean, open: boolean, anchorRef:
     const view = viewportSize();
     const boxEl = open ? panel : root;
     let box = rectSize(boxEl);
+    // A phone sheet is meant to sit on the screen edges. The overflow check would
+    // treat that as a drag and pin the panel, which then drops the full-height layout.
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      posRef.current = null;
+      applyPlacedPosition(root, null);
+      if (placed) setPlaced(false);
+      return;
+    }
     if (!posRef.current && open) {
       const rect = boxEl.getBoundingClientRect();
       const overflows =
@@ -80,7 +88,7 @@ export function useWelcomeChatChrome(enabled: boolean, open: boolean, anchorRef:
     expandedRef.current = storedExpanded;
     setExpanded(storedExpanded);
     sizeRef.current = loadChatSize();
-    const storedPos = loadChatPosition();
+    const storedPos = window.innerWidth < 768 ? null : loadChatPosition();
     posRef.current = storedPos;
     setPlaced(!!storedPos);
   }, [enabled]);
@@ -183,6 +191,17 @@ export function useWelcomeChatChrome(enabled: boolean, open: boolean, anchorRef:
     if (root) applyPlacedPosition(root, null);
   };
 
+  const resetChrome = () => {
+    resetPosition();
+    sizeRef.current = null;
+    expandedRef.current = false;
+    setExpanded(false);
+    saveChatSize(null);
+    saveChatExpanded(false);
+    const panel = panelNow();
+    if (panel) applyChatSize(panel, null, false);
+  };
+
   const onResizePointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (!enabled || !desktop || !open) return;
     event.preventDefault();
@@ -241,6 +260,7 @@ export function useWelcomeChatChrome(enabled: boolean, open: boolean, anchorRef:
     launcherDrag,
     toggleExpanded,
     resetPosition,
+    resetChrome,
     onResizePointerDown,
   };
 }

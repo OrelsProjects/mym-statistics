@@ -126,9 +126,56 @@ html.wc-float-dragging body {
   }
 }
 
+.wc-mic,
+.eilat360 .wc-mic,
+.site-chat-launcher .wc-mic {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #e3f5f4;
+  border: 1px solid #cbeae8;
+  color: #0b4f5e;
+}
+.wc-mic:disabled {
+  opacity: 0.45;
+}
+.wc-mic.is-recording {
+  background: #e3f5f4;
+  border-color: #cbeae8;
+  color: #0b4f5e;
+  animation: wc-mic-pulse 1.15s ease-in-out infinite;
+}
+.wc-speech-note {
+  margin: 0;
+  padding: 4px 12px 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #0b4f5e;
+  flex: none;
+}
+@keyframes wc-mic-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(11, 79, 94, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(203, 234, 232, 0.95);
+  }
+}
+
 @media (max-width: 767px) {
   .wc-expand,
   .wc-resize {
     display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-mic.is-recording {
+    animation: none;
+    box-shadow: 0 0 0 3px #cbeae8;
   }
 }
