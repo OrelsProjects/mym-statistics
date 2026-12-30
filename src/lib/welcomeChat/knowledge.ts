@@ -189,7 +189,11 @@ function buildDocs(): KnowledgeDoc[] {
         .filter(Boolean)
         .join("\n"),
     );
-    docs.push(makeDoc({ id: `ds-${p.id}`, section: "צלילה", title: clean(p.name), price, text, url: p.path, productId: p.id, facts: facts || undefined }));
+    const built = makeDoc({ id: `ds-${p.id}`, section: "צלילה", title: clean(p.name), price, text, url: p.path, productId: p.id, facts: facts || undefined });
+    if (/לילה|night/i.test(`${p.name} ${p.path}`)) {
+      built.titleTokens = expandSearchTokens([...built.titleTokens, ...tokenize("צלילת לילה").map(stem)]);
+    }
+    docs.push(built);
   }
   for (const c of Object.values(DS_CATALOG.categories ?? {})) {
     if (c.missing || !c.title) continue;
@@ -209,7 +213,8 @@ function buildDocs(): KnowledgeDoc[] {
     ]
       .filter(Boolean)
       .join(" ");
-    const published = [clean(p.short), specs, blocksText(p.content as Block[]), qa, p.seo?.metaDescription ?? "", aliases].filter(Boolean).join("\n");
+    const seoIntro = (p.seo?.intro ?? []).map(block => clean(block.text)).join(" ");
+    const published = [clean(p.short), specs, blocksText(p.content as Block[]), qa, p.seo?.metaDescription ?? "", seoIntro, aliases].filter(Boolean).join("\n");
     const text = clip(published);
     const rawPrice = money(p.price) ?? clean(p.priceLevel) ?? null;
     const perPerson = rawPrice && /לאדם/.test(`${p.seo?.metaDescription ?? ""} ${p.priceLevel ?? ""} ${published}`) && !/לאדם/.test(rawPrice)

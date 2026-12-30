@@ -57,6 +57,16 @@ test("retrieval context includes public 054 urls and published prices", () => {
   assert.doesNotMatch(block, /deepsiam\.co\.il\/he\//);
 });
 
+test("night dive price question retrieves the specialty with both prices", async () => {
+  const { siteAnswer } = await import("./siteAnswer");
+  const answer = siteAnswer("צלילת לילה כמה עולה?");
+  assert.ok(answer);
+  assert.match(answer!, /התמחות לילה/);
+  assert.match(answer!, /2681\.25/);
+  assert.match(answer!, /2,145/);
+  assert.match(answer!, /night-limited-visibility/);
+});
+
 test("night specialty price lists the regular amount before the discount", () => {
   const hit = retrieveSite("צלילת לילה כמה עולה?", 3).find(item => /night-limited-visibility/.test(item.url));
   assert.ok(hit?.price);

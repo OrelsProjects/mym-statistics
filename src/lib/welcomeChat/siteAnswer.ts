@@ -156,7 +156,7 @@ export function siteAnswer(question: string): string | null {
   const hits: KnowledgeHit[] = retrieveSite(question, 8).flatMap(hit => {
     const doc = byId.get(hit.id);
     if (!doc) return [];
-    const title = new Set(searchTerms(doc.title));
+    const title = new Set([...doc.titleTokens, ...searchTerms(doc.title)]);
     const titleHits = searchTerms(question).filter(term => title.has(term)).length;
     return [{ doc, score: hit.score, titleHits }];
   });
