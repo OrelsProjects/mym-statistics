@@ -127,7 +127,10 @@ export default function SiteChatLauncher() {
     let frame = 0;
     const run = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => placeButton(root));
+      frame = requestAnimationFrame(() => {
+        if (root.classList.contains("is-placed") || root.classList.contains("is-dragging")) return;
+        placeButton(root);
+      });
     };
     run();
     const later = [setTimeout(run, 400), setTimeout(run, 1500)];
@@ -164,16 +167,21 @@ export default function SiteChatLauncher() {
   if (!show) return null;
   const english = !!pathname && (pathname === "/en/deepsiam" || pathname.startsWith("/en/deepsiam/"));
   return (
-    <div ref={rootRef} className="site-chat-launcher" dir={english ? "ltr" : "rtl"} data-testid="site-chat-launcher" data-ready={ready ? "1" : "0"}>
+    <div ref={rootRef} className="site-chat-launcher has-float-chrome" dir={english ? "ltr" : "rtl"} data-testid="site-chat-launcher" data-ready={ready ? "1" : "0"}>
       <WelcomeChat
         defaultOpen={false}
         shared
         rememberOpen
-        launcher={open => (
+        floatChrome
+        launcher={({ open, onPointerDown, consumeClick }) => (
           <button
             type="button"
             className="scl-btn"
-            onClick={open}
+            onPointerDown={onPointerDown}
+            onClick={() => {
+              if (consumeClick()) return;
+              open();
+            }}
             aria-label={english ? "Open chat" : "פתיחת צ'אט"}
             aria-haspopup="dialog"
             data-testid="site-chat-open"

@@ -894,7 +894,7 @@ body:has(.eilat360) {
    On a phone the phone/WhatsApp row already owns the bottom corners, so the panel sits above it. */
 .eilat360 .wc {
   position: fixed;
-  z-index: 45;
+  z-index: 60;
   bottom: 24px;
   inset-inline-start: 24px;
   width: min(360px, calc(100vw - 48px));
@@ -910,6 +910,11 @@ body:has(.eilat360) {
   border-radius: 22px;
   box-shadow: 0 18px 44px rgba(60, 42, 18, 0.26), 0 2px 6px rgba(60, 42, 18, 0.12);
   overflow: hidden;
+}
+.eilat360 .wc-expand,
+.eilat360 .wc-reset {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
 }
 .eilat360 .wc-head {
   display: flex;

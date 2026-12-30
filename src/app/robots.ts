@@ -39,6 +39,7 @@ export default function robots(): MetadataRoute.Robots {
           "/deepsiam/promotions",
           "/lodging",
           "/diving-equipment",
+          "/cancellation-policy",
           // Public diving pages (Itzik, 16.12.2026). Consumer-club offers stay closed under Disallow: /deepsiam.
           "/deepsiam$",
           "/deepsiam/diving-school",
