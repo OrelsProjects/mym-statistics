@@ -31,6 +31,7 @@ import { APPROVED_FACTS, CALL_FACTS } from "./ownerFacts";
 import { lastDivePrompt, REFRESHER_URLS } from "./lastDive";
 import { diveSitePrompt } from "./diveSite";
 import { STAR12_PACKAGES_TEXT, star12GoldUrl } from "./packages/star12Packages";
+import { isJeepProduct, jeepConsumerPrice, rewriteJeepPriceCopy } from "./jeepPrice";
 
 export type KnowledgeDoc = {
   id: string;
@@ -216,17 +217,20 @@ function buildDocs(): KnowledgeDoc[] {
       .join(" ");
     const seoIntro = (p.seo?.intro ?? []).map(block => clean(block.text)).join(" ");
     const published = [clean(p.short), specs, blocksText(p.content as Block[]), qa, p.seo?.metaDescription ?? "", seoIntro, aliases].filter(Boolean).join("\n");
-    const text = clip(published);
+    const jeep = isJeepProduct(`${p.name} ${p.path} ${p.id}`);
+    const text = clip(jeep ? rewriteJeepPriceCopy(published) : published);
     const rawPrice = money(p.price) ?? clean(p.priceLevel) ?? null;
-    const perPerson = rawPrice && /לאדם/.test(`${p.seo?.metaDescription ?? ""} ${p.priceLevel ?? ""} ${published}`) && !/לאדם/.test(rawPrice)
-      ? `${rawPrice} לאדם`
-      : rawPrice;
+    const consumerJeep = jeep ? jeepConsumerPrice(p.id) ?? jeepConsumerPrice(p.path) : null;
+    const labeled = consumerJeep
+      ?? (rawPrice && /לאדם/.test(`${p.seo?.metaDescription ?? ""} ${p.priceLevel ?? ""} ${published}`) && !/לאדם/.test(rawPrice)
+        ? `${rawPrice} לאדם`
+        : rawPrice);
     docs.push(
       makeDoc({
         id: `at-${p.id}`,
         section: "אטרקציות",
         title: clean(p.name),
-        price: perPerson,
+        price: labeled,
         text,
         url: attractionUrl(p.path),
       }),

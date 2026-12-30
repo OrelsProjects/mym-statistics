@@ -86,7 +86,7 @@ test("jeep retrieval lists only catalog jeep products", () => {
   const titles = retrieveSite("יש טיול ג׳יפים?", 8).map(hit => hit.title).join(" | ");
   assert.match(titles, /שעה וחצי/);
   assert.match(titles, /4 שעות/);
-  assert.doesNotMatch(titles, /שעתיים|שלוש שעות/);
+  assert.doesNotMatch(titles, /שלוש שעות/);
 });
 
 test("missing model links are filled from retrieved snippets", () => {

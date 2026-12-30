@@ -3,6 +3,7 @@
  * Prices and links come only from the public attractions catalog and the masks shop page.
  */
 import { PRODUCTS as ATTRACTION_PRODUCTS } from "@/app/(content)/sochnim/catalog";
+import { formatJeepPrice, jeepConsumerOf, JEEP_CONSUMER_PRICES, JEEP_PRICE_UNIT } from "./jeepPrice";
 
 const SITE = "https://www.0542444505.com";
 const MASKS_URL = `${SITE}/diving-equipment/masks`;
@@ -15,6 +16,8 @@ const SNORKEL_RENT = /השכר|להשכיר|לשכור|משכיר|שוכר|הש�
 const JEEP_PATHS = {
   hour: "/sochnim/one-hour-jeep-tour-in-eilat",
   ninety: "/sochnim/jeep-tour-eilat-90-min",
+  two: "/sochnim/eilat-conquest-route",
+  three: "/sochnim/jeep-tour-with-live-bar",
   four: "/sochnim/jeep-tour-eilat-4-hours",
   full: "/sochnim/jeep-tour-eilat-full-day",
   red: "/sochnim/red-canyon-jeep-hike",
@@ -47,13 +50,19 @@ function money(price: string | null | undefined): string | null {
 
 function catalogItem(path: string): CatalogItem | null {
   const product = ATTRACTION_PRODUCTS.find(item => item.path === path);
-  const price = money(product?.price);
-  if (!product || !price) return null;
+  if (!product) return null;
+  const consumer = jeepConsumerOf(product.id) ?? jeepConsumerOf(path);
+  const price = consumer ? formatJeepPrice(consumer.consumer) : money(product.price);
+  if (!price) return null;
   return { name: product.name.replace(/\s+/g, " ").trim(), price, url: attractionUrl(product.path) };
 }
 
 function line(item: CatalogItem, extra = ""): string {
   return `• ${item.name}: ${item.price}${extra}\n${item.url}`;
+}
+
+function jeepLine(item: CatalogItem): string {
+  return line(item);
 }
 
 /** Duration named in a jeep question, or null when no duration was asked. */
@@ -87,12 +96,14 @@ function durationLabel(key: string): string {
 function closestJeepLines(): string {
   const ninety = catalogItem(JEEP_PATHS.ninety);
   const four = catalogItem(JEEP_PATHS.four);
-  return [ninety, four].filter((item): item is CatalogItem => Boolean(item)).map(item => line(item)).join("\n");
+  return [ninety, four].filter((item): item is CatalogItem => Boolean(item)).map(item => jeepLine(item)).join("\n");
 }
 
 function matchingJeepItem(duration: string): CatalogItem | null {
   if (duration === "1h") return catalogItem(JEEP_PATHS.hour);
   if (duration === "90m") return catalogItem(JEEP_PATHS.ninety);
+  if (duration === "2h") return catalogItem(JEEP_PATHS.two);
+  if (duration === "3h") return catalogItem(JEEP_PATHS.three);
   if (duration === "4h") return catalogItem(JEEP_PATHS.four);
   if (duration === "full") return catalogItem(JEEP_PATHS.full);
   return null;
@@ -103,32 +114,61 @@ export function jeepDurationAnswer(question: string): string | null {
   const duration = jeepAskedDuration(question);
   if (!duration) return null;
   const match = matchingJeepItem(duration);
-  if (match) return `${line(match)}`;
+  if (match && duration === "2h") {
+    return `יש טיול ג'יפים של כשעתיים: תוואי מבצע כיבוש אילת.\n${jeepLine(match)}`;
+  }
+  if (match) return jeepLine(match);
   return `אין טיול ג'יפים של ${durationLabel(duration)} באתר.\nהכי קרוב:\n${closestJeepLines()}`;
 }
 
 /** Real jeep tours from the public catalog, used when a reply invents a duration or product. */
 export function jeepCatalogAnswer(): string {
-  const items = [
-    catalogItem(JEEP_PATHS.hour),
-    catalogItem(JEEP_PATHS.ninety),
-    catalogItem(JEEP_PATHS.red),
-    catalogItem(JEEP_PATHS.four),
-    catalogItem(JEEP_PATHS.live),
-    catalogItem(JEEP_PATHS.flamingo),
-    catalogItem(JEEP_PATHS.timna),
-    catalogItem(JEEP_PATHS.full),
-  ].filter((item): item is CatalogItem => Boolean(item));
-  return `טיולי הג'יפים באתר:\n${items.map(item => line(item)).join("\n")}`;
+  const items = JEEP_CONSUMER_PRICES.map(item => catalogItem(item.path)).filter((item): item is CatalogItem => Boolean(item));
+  return `טיולי הג'יפים באתר. המחיר הוא ${JEEP_PRICE_UNIT}:\n${items.map(item => jeepLine(item)).join("\n")}`;
 }
 
-const INVENTED_JEEP = /שעתיים|שתי שעות|(?:^|[^\d])2 שעות|שלוש שעות|(?:^|[^\d])3 שעות|נחל גשרון/;
+function askedPeople(question: string): number | null {
+  const match = norm(question).match(/(\d+)\s*(?:אנשים|איש|משתתפ)/);
+  if (!match) return null;
+  const n = Number(match[1]);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 
-/** Replace an LLM jeep reply that invents a missing duration or place. */
-export function groundJeepReply(reply: string, question: string): string {
-  if (!JEEP.test(norm(question)) && !JEEP.test(norm(reply))) return reply;
-  if (!INVENTED_JEEP.test(reply)) return reply;
+function redCanyonJeepAnswer(question: string): string | null {
+  const q = norm(question);
+  if (!/קניון האדום|קניון אדום/.test(q)) return null;
+  const item = catalogItem(JEEP_PATHS.red);
+  if (!item) return null;
+  const people = askedPeople(question);
+  const fit = people && people <= 7
+    ? `\n${people} אנשים נכנסים בג'יפ אחד, והמחיר הוא ${JEEP_PRICE_UNIT}.`
+    : people && people > 7
+      ? `\nעד 7 אנשים בג'יפ. קבוצה של ${people} צריכה יותר מג'יפ אחד.`
+      : "";
+  return `${jeepLine(item)}${fit}`;
+}
+
+/** Jeep price and product questions, including a named canyon tour. */
+export function jeepAnswer(question: string): string | null {
+  const q = norm(question);
+  const red = redCanyonJeepAnswer(question);
+  if (red) return red;
+  if (!JEEP.test(q)) return null;
   return jeepDurationAnswer(question) ?? jeepCatalogAnswer();
+}
+
+const INVENTED_JEEP = /נחל גשרון|שעתיים בנחל/;
+
+/** Replace an LLM jeep reply that invents a missing duration, place, or per-person price. */
+export function groundJeepReply(reply: string, question: string): string {
+  const q = norm(question);
+  const r = norm(reply);
+  const jeepTalk = JEEP.test(q) || JEEP.test(r) || /קניון האדום|קניון אדום/.test(q);
+  if (!jeepTalk) return reply;
+  const perPerson = /לאדם|לכל אדם|לאדם אחד/.test(reply);
+  const missingUnit = /₪|\d/.test(reply) && !/לג.?יפ/.test(reply);
+  if (!INVENTED_JEEP.test(reply) && !perPerson && !missingUnit) return reply;
+  return jeepAnswer(question) ?? jeepCatalogAnswer();
 }
 
 export function isSnorkelActivityQuestion(question: string): boolean {
@@ -163,7 +203,7 @@ export function groundSnorkelReply(reply: string, question: string): string {
 
 /** Deterministic activity answers that must run before the gear shop and the model. */
 export function activityAnswer(question: string): string | null {
-  return jeepDurationAnswer(question) ?? snorkelActivityAnswer(question);
+  return jeepAnswer(question) ?? snorkelActivityAnswer(question);
 }
 
 /** Post-process a model reply so jeep durations and snorkel activities stay on the catalog. */
