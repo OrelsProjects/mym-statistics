@@ -76,6 +76,20 @@ function unitReply(stay: StayCard): string {
   return `להזמנה בקישור של היחידה:\n${url}`;
 }
 
+const DESCRIBE = /מה זה|מהי |מהו |ספר(?:י|ו)?(?: לי)? על|תיאור|תאר(?:י|ו)? /;
+const AVAIL_OR_BOOK = /זמינ|פנוי|יש מקום|תאריכ|להזמין|הזמנה|\d{1,2}[./-]\d{1,2}/;
+
+/** Description questions about a named unit: facts and the product link first, then offer an availability check. */
+export function lodgingDescriptionAnswer(question: string): string | null {
+  const t = norm(question);
+  if (!DESCRIBE.test(t) || AVAIL_OR_BOOK.test(t) || COURSE_LIKE.test(t)) return null;
+  const stay = namedStay(question);
+  if (!stay) return null;
+  const url = stayProductUrl(stay);
+  const note = stay.priceNote ? ` ${stay.priceNote}` : "";
+  return `${stay.summary}${note}${url ? `\n${url}` : ""}\nאם תרצו, אפשר לבדוק זמינות לפי תאריכים.`;
+}
+
 /**
  * Booking/availability questions that the live date flows did not already answer.
  * Null means the existing flow continues.

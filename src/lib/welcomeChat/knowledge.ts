@@ -164,7 +164,7 @@ function buildDocs(): KnowledgeDoc[] {
     if ((p.categories ?? []).some(c => c.includes("meytaleizenberg"))) continue;
     const discount = discountPriceOf(p.price, p.id);
     const base = money(p.price);
-    const price = base ? `${base}${discount != null ? ` (זכאי הנחה ${fmtDiscountPrice(discount)})` : ""}` : null;
+    const price = base ? `${base}${discount != null ? `, לזכאי הנחה ${fmtDiscountPrice(discount)}` : ""}` : null;
     const facts = courseFactsOf(p.id).map(f => `${clean(f.title)} (${clean(f.subtitle)})`).join("; ");
     const raw = rawProducts[p.id];
     // The page shows the note, the key-facts tiles and the description. The SEO rewrite shortened many
@@ -209,13 +209,18 @@ function buildDocs(): KnowledgeDoc[] {
     ]
       .filter(Boolean)
       .join(" ");
-    const text = clip([clean(p.short), specs, blocksText(p.content as Block[]), qa, aliases].filter(Boolean).join("\n"));
+    const published = [clean(p.short), specs, blocksText(p.content as Block[]), qa, p.seo?.metaDescription ?? "", aliases].filter(Boolean).join("\n");
+    const text = clip(published);
+    const rawPrice = money(p.price) ?? clean(p.priceLevel) ?? null;
+    const perPerson = rawPrice && /לאדם/.test(`${p.seo?.metaDescription ?? ""} ${p.priceLevel ?? ""} ${published}`) && !/לאדם/.test(rawPrice)
+      ? `${rawPrice} לאדם`
+      : rawPrice;
     docs.push(
       makeDoc({
         id: `at-${p.id}`,
         section: "אטרקציות",
         title: clean(p.name),
-        price: money(p.price) ?? clean(p.priceLevel) ?? null,
+        price: perPerson,
         text,
         url: attractionUrl(p.path),
       }),
