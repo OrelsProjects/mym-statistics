@@ -13,7 +13,8 @@
    "dt6358",
    "dt6356",
    "dt6354",
-   "dt6351"
+   "dt6351",
+   "first-aid-medic"
   ],
   "/sochnim/desert-trips": [
    "dt6139",
@@ -41,7 +42,8 @@
    "dt6225",
    "dt6222",
    "dt6135",
-   "dt6341"
+   "dt6341",
+   "first-aid-medic"
   ],
   "/sochnim/food-and-beverage": [
    "dt6240"
@@ -5619,6 +5621,67 @@
    ],
    "thumb": "/sochnim/img/5f1430306b662c.webp",
    "shareToken": "Sprhn8SFE7fUJFWWh0eL"
+  },
+  "first-aid-medic": {
+   "id": "first-aid-medic",
+   "name": "מע״ר / חובש",
+   "source": "",
+   "path": "/sochnim/first-aid-medic",
+   "price": null,
+   "priceLevel": "מחיר בתיאום",
+   "about": "",
+   "short": "מע״ר או חובש שמצטרף לקבוצה בפעילות ים או מדבר, עם תיק עזרה ראשונה.",
+   "content": [
+    {
+     "t": "p",
+     "text": "מע״ר או חובש מצטרף לקבוצה בזמן פעילות בים או במדבר, עם תיק עזרה ראשונה."
+    },
+    {
+     "t": "p",
+     "text": "הליווי מיועד לבטיחות הקבוצה לאורך הפעילות. השירות מתאים לקבוצות, לבתי ספר, לחברות ולאירועים."
+    },
+    {
+     "t": "h",
+     "text": "מה כלול"
+    },
+    {
+     "t": "li",
+     "text": "ליווי של מע״ר או חובש בפעילות ים או מדבר"
+    },
+    {
+     "t": "li",
+     "text": "תיק עזרה ראשונה"
+    },
+    {
+     "t": "h",
+     "text": "למי זה מתאים"
+    },
+    {
+     "t": "p",
+     "text": "לקבוצות, לבתי ספר, לחברות ולאירועים שיוצאים לפעילות ים או מדבר."
+    },
+    {
+     "t": "p",
+     "text": "המחיר בתיאום. לתיאום בטלפון או בוואטסאפ: 054-2444505."
+    }
+   ],
+   "specs": [
+    {
+     "label": "סוג אטרקציה",
+     "value": "אטרקציות ימיות ואטרקציות מדבר"
+    }
+   ],
+   "qa": [],
+   "map": null,
+   "categories": [
+    "/sochnim/marine-activity",
+    "/sochnim/desert-trips"
+   ],
+   "images": [
+    "/sochnim/img/first-aid-medic.webp"
+   ],
+   "thumb": "/sochnim/img/first-aid-medic.webp",
+   "shareToken": "FaMd8kQ2nR7pVx4Hs9Yw"
   }
  },
  "twins": {
