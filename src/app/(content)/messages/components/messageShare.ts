@@ -1,7 +1,7 @@
 import type { MessageAttachmentPublic } from "@/lib/messageAttachments/types";
-import { SITE_ORIGIN } from "@/lib/agentsSeo";
 
-export const PUBLIC_FILE_ORIGIN = SITE_ORIGIN;
+/** Public 054 origin used in WhatsApp fallback download links. */
+export const PUBLIC_FILE_ORIGIN = "https://www.0542444505.com";
 
 /** Copy the message body to the clipboard. Returns false if the browser refuses. */
 export async function copyMessageText(text: string): Promise<boolean> {
