@@ -616,6 +616,7 @@ export const MESSAGE_PHOTO_TITLES: ReadonlyArray<readonly [string, string]> = [
   ["ביטוח", "insurance-shield"],
   ["ביטוח כלול", "insurance-shield"],
   ["ביטולים", "cancellation"],
+  ["תנאי ביטול", "cancellation"],
   ["ג'יפים", "jeep-tour"],
   ["גארדן", "garden-unit"],
   ["גדנ\"ע", "gadna-youth"],

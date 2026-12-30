@@ -5,6 +5,7 @@ import Logger from "@/loggerServer";
 import prisma from "@/app/api/_db/db";
 import { MessageWithNestedFolders } from "@/models/message";
 import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
+import { ensureCancellationMessage } from "@/lib/ensureCancellationMessage";
 
 export async function GET(req: NextRequest): Promise<any> {
   const session = await getServerSession(authOptions);
@@ -23,6 +24,7 @@ export async function GET(req: NextRequest): Promise<any> {
   }
 
   try {
+    await ensureCancellationMessage(session.user?.userId);
     let userMessages: MessageWithNestedFolders[] =
       await prisma.message.findMany({
         where: {
