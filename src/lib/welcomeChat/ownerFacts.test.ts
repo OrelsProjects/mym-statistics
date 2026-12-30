@@ -161,6 +161,7 @@ test("availability questions with a date are not stolen by fact handlers", () =>
   assert.equal(ownerFactAnswer("יש צלילה מודרכת מחר?"), null);
   assert.equal(ownerFactAnswer("יש צלילת רענון היום?"), null);
   assert.equal(ownerFactAnswer("מתי יש צלילות מודרכות?"), null);
+  assert.equal(ownerFactAnswer("מתעניין בקורס כוכב 2"), null);
 });
 
 test("cancellation questions summarize the terms and link the public policy page", async () => {

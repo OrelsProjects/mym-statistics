@@ -305,6 +305,60 @@ export function resumeAfterRecentLastDive(history: ChatTurn[], now: Date = new D
   return next;
 }
 
+const CALENDAR = SITE + "/deepsiam/calendar";
+const PHONE = "054-2444505";
+const STAR_2 = /כוכב\s*(?:2|שני)(?!\s*\+)/;
+
+function catalogProduct(id: string) {
+  return PRODUCTS.find(p => p.id === id) ?? null;
+}
+
+function money(price: string | null | undefined): string {
+  return (price ?? "").replace(/\.00$/, "").trim();
+}
+
+function catalogContinueReply(id: string, fallbackLabel: string): string {
+  const product = catalogProduct(id);
+  if (!product?.path) {
+    return `${fallbackLabel}: אין לי כרגע פרטים מעודכנים מהקטלוג. המועדים ביומן: ${CALENDAR}. אפשר גם להתקשר ל-${PHONE}.`;
+  }
+  const price = money(product.price);
+  const bits = [product.short?.replace(/\s+/g, " ").trim() || product.name.trim()];
+  if (price) bits.push(`מחיר: ${price}.`);
+  bits.push(SITE + product.path);
+  return bits.join(" ");
+}
+
+function certifiedInquiryText(history: ChatTurn[]): string {
+  const users = history.filter(turn => turn.role === "user");
+  for (let i = users.length - 1; i >= 0; i -= 1) {
+    if (isCertifiedDiveInquiry(users[i].content)) return users[i].content;
+  }
+  return "";
+}
+
+/**
+ * After a recent last dive, continue with the course or guided dive the visitor asked about.
+ * Never describe a different course.
+ */
+export function continueAfterRecentLastDive(history: ChatTurn[], now: Date = new Date()): string | null {
+  if (!conversationIsCertified(history, now)) return null;
+  const gap = lastDiveFromHistory(history, now);
+  if (!gap || gap.months > 6) return null;
+  const last = [...history].reverse().find(turn => turn.role === "user")?.content ?? "";
+  // Keep logistics answers (arrival, what to bring) on the approved-facts path.
+  if (/להגיע|מגיעים|להביא|מביאים|נרשמ|להירשם|דלפק|תעוד|הסמכה|ביטוח/.test(norm(last))) return null;
+  const lastIsFollowUp = Boolean(parseLastDiveGap(last, now)) && !isCertifiedDiveInquiry(last);
+  const lastIsGenericInquiry = isCertifiedDiveInquiry(last) && !/כמה|מחיר|עולה|מתי|יש מקום|פנוי/.test(norm(last));
+  if (!lastIsFollowUp && !lastIsGenericInquiry) return null;
+  const inquiry = certifiedInquiryText(history);
+  if (!inquiry) return null;
+  const text = norm(inquiry);
+  if (STAR_2.test(text)) return catalogContinueReply("0d5d7e13", "קורס כוכב 2");
+  if (/מודרכ/.test(text)) return catalogContinueReply("804", "צלילה מודרכת");
+  return null;
+}
+
 /** Prompt text for the model, with the same catalog URLs as the rule handler. */
 export function lastDivePrompt(): string {
   return [

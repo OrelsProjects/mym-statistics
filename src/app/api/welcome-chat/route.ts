@@ -13,7 +13,7 @@ import { otherLodgingAnswer, aiLodgingClaimUnsafe, safeLodgingFallback } from "@
 import { ownerFactAnswer } from "@/lib/welcomeChat/ownerFacts";
 import { asksIfBot, isBotReply, polishOwnerStyle } from "@/lib/welcomeChat/ownerStyle";
 import { lodgingBookingAnswer, rewriteLodgingLeak } from "@/lib/welcomeChat/lodgingBooking";
-import { lastDiveAnswer, resumeAfterRecentLastDive } from "@/lib/welcomeChat/lastDive";
+import { continueAfterRecentLastDive, lastDiveAnswer, resumeAfterRecentLastDive } from "@/lib/welcomeChat/lastDive";
 import { diveSiteAnswer } from "@/lib/welcomeChat/diveSite";
 
 export const dynamic = "force-dynamic";
@@ -112,6 +112,8 @@ export async function POST(request: Request) {
   // Guided dives and certified courses: ask when they last dived, and require a refresher after more than half a year.
   const lastDive = lastDiveAnswer(turns, now);
   if (lastDive) return finish(lastDive, turns, "rules", false);
+  const continued = continueAfterRecentLastDive(turns, now);
+  if (continued) return finish(continued, turns, "rules", false);
   turns = resumeAfterRecentLastDive(turns, now);
   const lastUserResumed = [...turns].reverse().find(t => t.role === "user")?.content ?? "";
   // Approved owner facts, including questions that older handlers used to swallow.

@@ -67,7 +67,7 @@ test("last dive two months ago does not require a refresher", async () => {
   assert.doesNotMatch(reply, /צריך צלילת רענון|נדרשת צלילת רענון/);
 });
 
-test("after a recent last dive, a כוכב 2 inquiry continues normally", async () => {
+test("after a recent last dive, a כוכב 2 inquiry continues with the כוכב 2 course", async () => {
   const history: ChatTurn[] = [
     { role: "user", content: "מתעניין בקורס כוכב 2" },
     { role: "assistant", content: LAST_DIVE_QUESTION },
@@ -75,8 +75,22 @@ test("after a recent last dive, a כוכב 2 inquiry continues normally", async 
   ];
   assert.equal(lastDiveAnswer(history, NOW), null);
   const reply = await answerWelcome(history, lookup, NOW);
-  assert.doesNotMatch(reply, /רענון|לא מצאתי באתר|הצלילה האחרונה/);
-  assert.match(reply, /כוכב/);
+  assert.match(reply, /כוכב 2/);
+  assert.match(reply, /0542444505\.com\/deepsiam\/diving-school\/basic-courses\/aa/);
+  assert.doesNotMatch(reply, /1\+2|7 ימים|רענון|לא מצאתי באתר|הצלילה האחרונה/);
+});
+
+test("after a recent last dive, a guided dive inquiry continues with guided-dive info", async () => {
+  const history: ChatTurn[] = [
+    { role: "user", content: "אני רוצה צלילה מודרכת" },
+    { role: "assistant", content: LAST_DIVE_QUESTION },
+    { role: "user", content: "לפני חודשיים" },
+  ];
+  assert.equal(lastDiveAnswer(history, NOW), null);
+  const reply = await answerWelcome(history, lookup, NOW);
+  assert.match(reply, /מודרכת|מדריך/);
+  assert.match(reply, /0542444505\.com\/deepsiam\/scuba-diving\/diving-with-instructor\/guided\/guided-dive/);
+  assert.doesNotMatch(reply, /רענון|1\+2|לא מצאתי באתר|הצלילה האחרונה/);
 });
 
 test("צללתי לפני שנה is read as more than half a year", () => {

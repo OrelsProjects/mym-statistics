@@ -73,7 +73,11 @@ function callFactAnswer(question: string): string | null {
   if (/קרייזי\s*שארק|crazy\s*shark/i.test(q)) return CALL_FACTS[14];
   if (/ג.?יפ/.test(q) && /אוכל|ארוח|אוכלים|מזון/.test(q)) return CALL_FACTS[16];
   if (/ג.?יפ/.test(q) && /\d+\s*איש|קבוצה|משתתפ|כמה ג/.test(q)) return CALL_FACTS[15];
-  if (/מתי מתחיל קורס|מתי נפתח קורס|קורס כוכב|קורסים נפתח/.test(q) && !/\d{1,2}[./-]\d{1,2}/.test(q)) {
+  if (/מתי מתחיל קורס|מתי נפתח קורס|קורסים נפתח/.test(q) && !/\d{1,2}[./-]\d{1,2}/.test(q)) {
+    return CALL_FACTS[9] + ` המועדים הקרובים ביומן: ${CALENDAR}`;
+  }
+  // Generic star-course start times. כוכב 2 / כוכב 3 are a different course and must not get the 1+2 duration.
+  if (/קורס כוכב/.test(q) && !/כוכב\s*(?:2|3|שני|שלישי)/.test(q) && !/\d{1,2}[./-]\d{1,2}/.test(q)) {
     return CALL_FACTS[9] + ` המועדים הקרובים ביומן: ${CALENDAR}`;
   }
   return null;
