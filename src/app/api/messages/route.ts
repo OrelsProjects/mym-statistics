@@ -6,6 +6,7 @@ import { CreateMessage } from "../../../models/message";
 import { requireMessagesAccess } from "../_utils/requireMessagesAccess";
 import { isWebsiteIconCode } from "../../../lib/messageIconCode";
 import { attachmentsInclude, serializeAttachments } from "@/lib/messageAttachments/db";
+import { ensureMessageAttachmentsSchema } from "@/lib/messageAttachments/ensureSchema";
 
 export async function GET(req: NextRequest): Promise<any> {
   const auth = await requireMessagesAccess();
@@ -14,6 +15,7 @@ export async function GET(req: NextRequest): Promise<any> {
   }
 
   try {
+    await ensureMessageAttachmentsSchema();
     const userMessages = await prisma.message.findMany({
       where: {
         userId: auth.userId,

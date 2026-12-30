@@ -1,4 +1,5 @@
 import prisma from "@/app/api/_db/db";
+import { ensureMessageAttachmentsSchema } from "./ensureSchema";
 import type { MessageAttachmentPublic } from "./types";
 
 export const attachmentsInclude = {
@@ -44,6 +45,7 @@ export function publicAttachmentUrl(row: { id: string; url: string }): string {
 }
 
 export async function ownedActiveMessage(messageId: string, userId: string) {
+  await ensureMessageAttachmentsSchema();
   return prisma.message.findFirst({
     where: { id: messageId, userId, isActive: true },
     include: attachmentsInclude,
@@ -51,6 +53,7 @@ export async function ownedActiveMessage(messageId: string, userId: string) {
 }
 
 export async function copyAttachmentsToMessage(fromMessageId: string, toMessageId: string) {
+  await ensureMessageAttachmentsSchema();
   const rows = await prisma.messageAttachment.findMany({
     where: { messageId: fromMessageId },
     orderBy: { sortOrder: "asc" },
@@ -65,6 +68,7 @@ export async function copyAttachmentsToMessage(fromMessageId: string, toMessageI
       size: row.size,
       mime: row.mime,
       sortOrder: row.sortOrder,
+      data: row.data,
     })),
   });
   return prisma.messageAttachment.findMany({
@@ -74,6 +78,7 @@ export async function copyAttachmentsToMessage(fromMessageId: string, toMessageI
 }
 
 export async function urlStillReferenced(url: string, exceptId?: string): Promise<boolean> {
+  await ensureMessageAttachmentsSchema();
   const count = await prisma.messageAttachment.count({
     where: { url, ...(exceptId ? { id: { not: exceptId } } : {}) },
   });

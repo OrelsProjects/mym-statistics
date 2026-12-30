@@ -2,7 +2,9 @@ import {
   IMAGE_MIMES,
   MAX_ATTACHMENT_BYTES,
   MAX_MESSAGE_IMAGES,
+  MAX_SERVER_UPLOAD_BYTES,
   PDF_MIME,
+  PDF_TOO_LARGE_HE,
   type MessageAttachmentKind,
 } from "./types";
 
@@ -56,10 +58,17 @@ export function validateAttachmentBytes(opts: {
   declaredName?: string | null;
   size?: number;
   expectedKind?: MessageAttachmentKind | null;
+  maxBytes?: number;
 }): AttachmentValidation {
   const size = opts.size ?? opts.bytes.length;
+  const maxBytes = opts.maxBytes ?? MAX_ATTACHMENT_BYTES;
   if (!size || size <= 0) return { ok: false, error: "הקובץ ריק" };
-  if (size > MAX_ATTACHMENT_BYTES) return { ok: false, error: "הקובץ גדול מ־10MB" };
+  if (size > maxBytes) {
+    return {
+      ok: false,
+      error: maxBytes <= MAX_SERVER_UPLOAD_BYTES ? "הקובץ גדול מ־4MB" : PDF_TOO_LARGE_HE,
+    };
+  }
 
   const detected = detectAttachmentKind(opts.bytes);
   if (!detected) return { ok: false, error: "מותר לצרף רק PDF או תמונה (JPG, PNG, WEBP)" };

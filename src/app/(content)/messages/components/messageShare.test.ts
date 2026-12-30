@@ -41,6 +41,14 @@ test("empty text still produces a picker URL", () => {
   assert.equal(whatsappShareUrl(""), "https://wa.me/?text=");
 });
 
+test("fallback links default to the 054 site file route", () => {
+  const text = whatsappTextWithAttachments("שלום", [pdf]);
+  assert.equal(
+    text,
+    "שלום\n\nהקובץ המצורף: https://www.0542444505.com/api/message-files/pdf-1",
+  );
+});
+
 test("fallback text for a PDF uses the attached-file line", () => {
   const text = whatsappTextWithAttachments("שלום", [pdf], "https://www.0542444505.com");
   assert.equal(

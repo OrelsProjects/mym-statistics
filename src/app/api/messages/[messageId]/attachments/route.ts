@@ -1,21 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
-import prisma from "@/app/api/_db/db";
 import Logger from "@/loggerServer";
 import { requireMessagesAccess } from "@/app/api/_utils/requireMessagesAccess";
-import {
-  ownedActiveMessage,
-  publicAttachmentUrl,
-  serializeAttachments,
-  urlStillReferenced,
-} from "@/lib/messageAttachments/db";
-import { deleteAttachmentFile, storeAttachmentFile } from "@/lib/messageAttachments/storage";
-import {
-  isAllowedBlobUrl,
-  validateAttachmentBytes,
-  validateAttachmentQuota,
-} from "@/lib/messageAttachments/validate";
-import type { MessageAttachmentKind } from "@/lib/messageAttachments/types";
+import { ownedActiveMessage, serializeAttachments } from "@/lib/messageAttachments/db";
+import { persistAttachment, parseAttachmentKind } from "@/lib/messageAttachments/persist";
+import { attachmentStorageMode } from "@/lib/messageAttachments/storage";
+import { isAllowedBlobUrl } from "@/lib/messageAttachments/validate";
+import { MAX_SERVER_UPLOAD_BYTES } from "@/lib/messageAttachments/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -60,9 +50,15 @@ async function saveUploadedFile(
 ) {
   const form = await req.formData();
   const file = form.get("file");
-  const expectedKind = parseKind(form.get("kind"));
+  const expectedKind = parseAttachmentKind(form.get("kind"));
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "חסר קובץ" }, { status: 400 });
+  }
+  if (attachmentStorageMode() === "db" && file.size > MAX_SERVER_UPLOAD_BYTES) {
+    return NextResponse.json(
+      { error: "הקובץ גדול מ־4MB. יש להעלות אותו בחלקים." },
+      { status: 413 },
+    );
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   return persistAttachment({
@@ -101,97 +97,7 @@ async function saveBlobAttachment(
     bytes,
     declaredMime: typeof body?.mime === "string" ? body.mime : fetched.headers.get("content-type"),
     declaredName: typeof body?.name === "string" ? body.name : "file",
-    expectedKind: parseKind(body?.kind),
+    expectedKind: parseAttachmentKind(body?.kind),
     storedUrl: blobUrl,
   });
-}
-
-async function persistAttachment(opts: {
-  message: NonNullable<Awaited<ReturnType<typeof ownedActiveMessage>>>;
-  userId: string;
-  bytes: Uint8Array;
-  declaredMime?: string | null;
-  declaredName?: string | null;
-  expectedKind: MessageAttachmentKind | null;
-  storedUrl?: string;
-}) {
-  const validated = validateAttachmentBytes({
-    bytes: opts.bytes,
-    declaredMime: opts.declaredMime,
-    declaredName: opts.declaredName,
-    size: opts.bytes.length,
-    expectedKind: opts.expectedKind,
-  });
-  if (!validated.ok) {
-    return NextResponse.json({ error: validated.error }, { status: 400 });
-  }
-
-  const existingPdf = opts.message.attachments.filter(a => a.kind === "pdf");
-  const existingImages = opts.message.attachments.filter(a => a.kind === "image");
-  const quota = validateAttachmentQuota({
-    kind: validated.kind,
-    existingPdfCount: existingPdf.length,
-    existingImageCount: existingImages.length,
-  });
-  if (!quota.ok && validated.kind !== "pdf") {
-    return NextResponse.json({ error: quota.error }, { status: 400 });
-  }
-
-  if (validated.kind === "pdf") {
-    for (const old of existingPdf) {
-      await prisma.messageAttachment.delete({ where: { id: old.id } });
-      if (!(await urlStillReferenced(old.url))) {
-        await deleteAttachmentFile({ attachmentId: old.id, url: old.url });
-      }
-    }
-  }
-
-  const attachmentId = randomUUID();
-  const storedUrl =
-    opts.storedUrl ??
-    (await storeAttachmentFile({
-      attachmentId,
-      messageId: opts.message.id,
-      bytes: Buffer.from(opts.bytes),
-      mime: validated.mime,
-      name: validated.name,
-    }));
-
-  const nextOrder =
-    validated.kind === "pdf"
-      ? 0
-      : (existingImages.reduce((m, a) => Math.max(m, a.sortOrder), 0) || 0) + 1;
-
-  const created = await prisma.messageAttachment.create({
-    data: {
-      id: attachmentId,
-      messageId: opts.message.id,
-      kind: validated.kind,
-      url: storedUrl,
-      name: validated.name,
-      size: opts.bytes.length,
-      mime: validated.mime,
-      sortOrder: nextOrder,
-    },
-  });
-
-  Logger.info("Attached file to message", opts.userId, {
-    data: { messageId: opts.message.id, attachmentId, kind: validated.kind },
-  });
-
-  return NextResponse.json({
-    attachment: {
-      id: created.id,
-      kind: validated.kind,
-      url: publicAttachmentUrl(created),
-      name: created.name,
-      size: created.size,
-      mime: created.mime,
-      sortOrder: created.sortOrder,
-    },
-  });
-}
-
-function parseKind(value: unknown): MessageAttachmentKind | null {
-  return value === "pdf" || value === "image" ? value : null;
 }

@@ -367,6 +367,10 @@ export const EditMessageComponent = ({
                 const file = event.target.files?.[0];
                 event.target.value = "";
                 if (!file) return;
+                if (file.size > 10 * 1024 * 1024) {
+                  toast.error("קובץ PDF יכול להיות עד 10MB");
+                  return;
+                }
                 if (!isEdit || !message?.id) {
                   setPendingPdf(file);
                   return;

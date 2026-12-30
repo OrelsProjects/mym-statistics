@@ -7,6 +7,7 @@ import { MessageWithNestedFolders } from "@/models/message";
 import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
 import { ensureCancellationMessage } from "@/lib/ensureCancellationMessage";
 import { attachmentsInclude, serializeAttachments } from "@/lib/messageAttachments/db";
+import { ensureMessageAttachmentsSchema } from "@/lib/messageAttachments/ensureSchema";
 
 export async function GET(req: NextRequest): Promise<any> {
   const session = await getServerSession(authOptions);
@@ -26,6 +27,7 @@ export async function GET(req: NextRequest): Promise<any> {
 
   try {
     await ensureCancellationMessage(session.user?.userId);
+    await ensureMessageAttachmentsSchema();
     const userMessagesRaw = await prisma.message.findMany({
         where: {
           appUser: {

@@ -4,6 +4,7 @@ import Logger from "../../../../loggerServer";
 import { requireMessagesAccess } from "../../_utils/requireMessagesAccess";
 import { isWebsiteIconCode } from "../../../../lib/messageIconCode";
 import { copyAttachmentsToMessage, serializeAttachments } from "@/lib/messageAttachments/db";
+import { ensureMessageAttachmentsSchema } from "@/lib/messageAttachments/ensureSchema";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export async function POST(req: NextRequest) {
   const auth = await requireMessagesAccess();
   if (!auth.ok) return auth.response;
   try {
+    await ensureMessageAttachmentsSchema();
     const b = (await req.json().catch(() => null)) as { messageId?: unknown; folderId?: unknown } | null;
     const messageId = typeof b?.messageId === "string" ? b.messageId : "";
     const folderId = typeof b?.folderId === "string" ? b.folderId : "";

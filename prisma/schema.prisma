@@ -100,6 +100,8 @@ model MessageAttachment {
   size      Int
   mime      String
   sortOrder Int      @default(0) @map("sort_order")
+  /// File bytes when stored in Postgres (db mode). Null when the file lives in Vercel Blob.
+  data      Bytes?
   createdAt DateTime @default(now()) @map("created_at")
 
   message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)

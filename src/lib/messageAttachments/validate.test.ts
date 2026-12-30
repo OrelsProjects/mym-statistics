@@ -52,6 +52,7 @@ test("rejects oversized files and wrong expected kind", () => {
     declaredName: "big.pdf",
   });
   assert.equal(big.ok, false);
+  if (!big.ok) assert.match(big.error, /10MB/);
 
   const imageAsPdf = validateAttachmentBytes({
     bytes: jpegBytes,

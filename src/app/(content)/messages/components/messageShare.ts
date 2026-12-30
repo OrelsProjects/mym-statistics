@@ -1,4 +1,7 @@
 import type { MessageAttachmentPublic } from "@/lib/messageAttachments/types";
+import { SITE_ORIGIN } from "@/lib/agentsSeo";
+
+export const PUBLIC_FILE_ORIGIN = SITE_ORIGIN;
 
 /** Copy the message body to the clipboard. Returns false if the browser refuses. */
 export async function copyMessageText(text: string): Promise<boolean> {
@@ -38,10 +41,7 @@ export type ForwardResult = "shared" | "whatsapp" | "cancelled";
 export function absoluteAttachmentUrl(url: string, origin?: string): string {
   if (!url) return "";
   if (/^https?:\/\//i.test(url)) return url;
-  const base =
-    origin ||
-    (typeof window !== "undefined" ? window.location.origin : "") ||
-    "";
+  const base = origin || PUBLIC_FILE_ORIGIN;
   return `${base}${url.startsWith("/") ? url : `/${url}`}`;
 }
 
@@ -88,7 +88,13 @@ async function filesFromAttachments(
 ): Promise<File[]> {
   const files: File[] = [];
   for (const attachment of sortAttachmentsForShare(attachments)) {
-    const res = await fetch(absoluteAttachmentUrl(attachment.url));
+    const res = await fetch(
+      attachment.url.startsWith("http")
+        ? attachment.url
+        : attachment.url.startsWith("/")
+          ? attachment.url
+          : `/${attachment.url}`,
+    );
     if (!res.ok) throw new Error("attachment fetch failed");
     const blob = await res.blob();
     files.push(
