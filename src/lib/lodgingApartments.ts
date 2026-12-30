@@ -14,9 +14,6 @@ import {
   postalAddress,
 } from "@/lib/lodgingFacts";
 
-export const APARTMENT_BOOKING_URL =
-  "https://frame1.hotelpms.io/BookingFrameClient/hotel/EB2418980DB88F00AB10AC38569A004D/3af284e6-cf5d-4356-b7d2-4250c0dc3b5a/book/rooms?currency=ILS&language=he-IL&rp=SUxT";
-
 const PRIVATE_IMG = "/lodging/img/private";
 
 function imagesOf(slug: string): string[] {

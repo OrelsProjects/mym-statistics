@@ -1,7 +1,7 @@
 /**
  * Central Park Residence (Livo) live availability and prices for the welcome chat.
  *
- * Only the Central Park units (cp-garden, cp-royal, cp-tulip, cp-royal-tulip, cp-prime) use this.
+ * Central Park keeps this conversation flow. Other Livo properties reuse the quote helpers below.
  * Rakefet (Mini Hotel) and diver lodging are not touched.
  *
  * The reseller key is read from the server environment (LIVO_RESELLER_KEY) and is only sent to Livo.
@@ -320,7 +320,7 @@ export function centralParkState(history: ChatTurn[], today: string): { state: S
 
 // ---------- Livo ----------
 
-type RoomType = {
+export type LivoRoomType = {
   key: string;
   label: string;
   available: boolean;
@@ -333,29 +333,38 @@ type RoomType = {
   reason?: string;
 };
 
-type Quote = {
+export type LivoQuote = {
   checkIn: string;
   checkOut: string;
   nights: number;
   available: boolean;
   reason?: string;
-  roomTypes?: RoomType[];
+  roomTypes?: LivoRoomType[];
   bookingUrl?: string;
 };
 
 type CalendarDay = { date: string; available: boolean; freeUnits: Record<string, number>; noCheckIn?: boolean; noCheckOut?: boolean };
 type Availability = { calendar?: CalendarDay[]; roomTypes?: Array<{ name: string; key: string }> };
 
+type LivoFetch = (url: string, init: { headers: Record<string, string>; cache: RequestCache; signal: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+
+let fetchImpl: LivoFetch = (url, init) => fetch(url, init);
+
+/** Tests only: replace the network call. Never pass a URL that includes the reseller key to logs. */
+export function setLivoFetch(impl: LivoFetch | null): void {
+  fetchImpl = impl ?? ((url, init) => fetch(url, init));
+}
+
 function key(): string {
   return (process.env.LIVO_RESELLER_KEY || "").trim();
 }
 
-async function livoGet<T>(path: string, params: Record<string, string>): Promise<{ status: number; data: T | null }> {
+async function livoGet<T>(path: string, params: Record<string, string>, property = PROPERTY): Promise<{ status: number; data: T | null }> {
   const k = key();
   if (!k) return { status: 0, data: null };
-  const q = new URLSearchParams({ property: PROPERTY, ...params, key: k });
+  const q = new URLSearchParams({ property, ...params, key: k });
   try {
-    const res = await fetch(`${LIVO_BASE}/${path}?${q.toString()}`, {
+    const res = await fetchImpl(`${LIVO_BASE}/${path}?${q.toString()}`, {
       headers: { Accept: "application/json" },
       cache: "no-store",
       signal: AbortSignal.timeout(12000),
@@ -367,18 +376,22 @@ async function livoGet<T>(path: string, params: Record<string, string>): Promise
   }
 }
 
-export async function livoQuote(checkIn: string, checkOut: string, adults: number, children: number) {
-  return livoGet<Quote & { error?: string }>("quote", {
+export async function livoQuote(checkIn: string, checkOut: string, adults: number, children: number, property = PROPERTY) {
+  return livoGet<LivoQuote & { error?: string }>("quote", {
     checkIn,
     checkOut,
     adults: String(adults),
     children: String(children),
     site: LIVO_SITE,
-  });
+  }, property);
 }
 
-export async function livoAvailability(from: string, to: string) {
-  return livoGet<Availability & { error?: string }>("availability", { from, to });
+export async function livoAvailability(from: string, to: string, property = PROPERTY) {
+  return livoGet<Availability & { error?: string }>("availability", { from, to }, property);
+}
+
+export function safeLivoBookingUrl(url: string | undefined): string | null {
+  return safeBookingUrl(url);
 }
 
 // ---------- formatting ----------
@@ -465,7 +478,7 @@ async function alternatives(state: StayState, today: string, reason: string | un
     if (candidates.length >= 12) break;
   }
   // Confirm the closest candidates with a real quote (prices only from Livo).
-  const picked: Array<{ checkIn: string; checkOut: string; rooms: RoomType[] }> = [];
+  const picked: Array<{ checkIn: string; checkOut: string; rooms: LivoRoomType[] }> = [];
   for (const c of candidates) {
     if (picked.length >= 3) break;
     const out = addDays(c, nights);
@@ -481,7 +494,7 @@ async function alternatives(state: StayState, today: string, reason: string | un
   return `${why}\n${ALT_MARK} (${nightsText(nights)}, ${guestsText(state.adults!, state.children!)}):\n${lines.join("\n")}\nאפשר לכתוב לי אחד מהתאריכים ואבדוק שוב.`;
 }
 
-function roomList(q: Quote, state: StayState): string {
+function roomList(q: LivoQuote, state: StayState): string {
   const rooms = q.roomTypes ?? [];
   const free = rooms.filter(r => r.available && typeof r.total === "number");
   const stay = `כניסה ${shortDate(q.checkIn)}, יציאה ${shortDate(q.checkOut)} (${nightsText(q.nights)}), ${guestsText(state.adults!, state.children!)}`;
@@ -494,7 +507,7 @@ function roomList(q: Quote, state: StayState): string {
   return `${LIST_MARK}, ${stay}:\n${lines.join("\n")}${busyLine}\nאיזו סוויטה תרצו? אשלח קישור להזמנה.`;
 }
 
-function chosenRoom(lastUser: string, rooms: RoomType[], state: StayState, history: ChatTurn[]): RoomType | null {
+function chosenRoom(lastUser: string, rooms: LivoRoomType[], state: StayState, history: ChatTurn[]): LivoRoomType | null {
   const t = norm(lastUser);
   const named = unitIn(t);
   const free = rooms.filter(r => r.available);

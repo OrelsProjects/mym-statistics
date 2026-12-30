@@ -20,7 +20,8 @@ import {
   APARTMENT_OPERATOR,
   postalAddress,
 } from "@/lib/lodgingFacts";
-import { APARTMENT_BOOKING_URL, LODGING_APARTMENTS } from "@/lib/lodgingApartments";
+import { LODGING_APARTMENTS } from "@/lib/lodgingApartments";
+import { livoBookingPage, livoCodeForApartment } from "@/lib/livoProperties";
 
 export const LODGING_PATH = "/lodging";
 export const LODGING_CANONICAL = `${SITE_ORIGIN}${LODGING_PATH}`;
@@ -116,6 +117,8 @@ export type StayCard = {
   priceNote: string;
   buyHref: string | null;
   buyLabel: string | null;
+  /** Livo property code when this unit books in the Livo popup. */
+  livoCode?: string | null;
 };
 
 export const LODGING_FAQS: { q: string; a: string }[] = [
@@ -211,24 +214,26 @@ export function centralParkStays(prices: Record<string, number> = {}): StayCard[
   }));
 }
 
-export const PRIVATE_LODGING_BOOKING_URL = APARTMENT_BOOKING_URL;
-
 export function extraPrivateStays(): StayCard[] {
-  return LODGING_APARTMENTS.map(unit => ({
-    id: unit.slug,
-    anchor: unit.slug,
-    name: unit.cardName,
-    guests: unit.guests,
-    summary: unit.summary,
-    bullets: unit.bullets,
-    images: unit.images,
-    detailHref: unit.path,
-    clubHref: null,
-    priceLines: [],
-    priceNote: "המחיר ללילה משתנה לפי התאריך ומופיע בקישור ההזמנה.",
-    buyHref: PRIVATE_LODGING_BOOKING_URL,
-    buyLabel: "הזמן עכשיו",
-  }));
+  return LODGING_APARTMENTS.map(unit => {
+    const livoCode = livoCodeForApartment(unit.slug);
+    return {
+      id: unit.slug,
+      anchor: unit.slug,
+      name: unit.cardName,
+      guests: unit.guests,
+      summary: unit.summary,
+      bullets: unit.bullets,
+      images: unit.images,
+      detailHref: unit.path,
+      clubHref: null,
+      priceLines: [],
+      priceNote: "המחיר ללילה משתנה לפי התאריך ומופיע בקישור ההזמנה.",
+      buyHref: livoCode ? livoBookingPage(livoCode) : null,
+      buyLabel: "הזמן עכשיו",
+      livoCode,
+    };
+  });
 }
 
 export function diverStays(): StayCard[] {

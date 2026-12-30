@@ -43,6 +43,7 @@ test("scope detection", () => {
   assert.equal(lodgingScope("יש זמינות בסנטרל פארק?"), null);
   assert.equal(lodgingScope("יש מקום בפרדייז?"), null);
   assert.equal(lodgingScope("יש מקום בהתמרים?"), "other");
+  assert.equal(lodgingScope("יש מקום בשוהם 28?"), "other");
 });
 
 test("safe Rakefet answer never claims availability or totals", () => {
@@ -124,11 +125,11 @@ test("Rakefet without guests asks for the missing details, then answers from the
 
 test("generic dated lodging question includes the Rakefet/Agas live part", async () => {
   stub(FRAME_21_24);
-  const reply = (await otherLodgingAnswer([u("איזה לינה פנויה 21/12 עד 24/12 לשני מבוגרים?")], NOW))!;
-  assert.match(reply, /בדקתי זמינות בזמן אמת בסנטרל פארק, ביחידות רקפת ואגס ובלינת הצוללים/);
+  const reply = (await otherLodgingAnswer([u("איזה לינה פנויה 21/12 עד 24/12 לשני מבוגרים בלי ילדים?")], NOW))!;
+  assert.match(reply, /בדקתי זמינות ומחיר בזמן אמת בדירות ליבו, ביחידות רקפת ואגס ובלינת הצוללים/);
   assert.match(reply, /סוויטת גארדן רקפת: פנויה, מחיר לכל השהייה \u2066₪1,500\u2069/);
   assert.match(reply, /בלינת הצוללים לא הצלחתי לבדוק כרגע/);
-  assert.match(reply, /לשאר יחידות הלינה אין לי בצ'אט חיבור לזמינות/);
+  assert.match(reply, /תרצו להזמין\?/);
   setMiniHotelFetch(null);
 });
 

@@ -193,7 +193,30 @@ export function LodgingHome({ prices = {} }: { prices?: Record<string, number> }
             <h2>דירות נופש באילת</h2>
             <p>שבע דירות נופש של דיפ תיירות מדבר: התמרים 13, גולף רזידנס 3, 5 ו-8 בגן בנימין 12, ואבני החושן 3, 38.3 ו-38.4. אבני החושן 38.3 ו-38.4 הן אותו סוג יחידה באותו בניין, עם מספר דירה שונה.</p>
             <div className="stays">
-              {extra.map(stay => <StayArticle key={stay.id} stay={stay} bookLabel="הזמן עכשיו" />)}
+              {extra.map(stay => (
+                <article className="stay" id={stay.anchor} key={stay.id} data-testid="lodging-unit">
+                  <StayFigure stay={stay} />
+                  <div className="stay-body">
+                    <p className="stay-guests">{stay.guests}</p>
+                    <h3>{stay.name}</h3>
+                    <p className="stay-sum">{stay.summary}</p>
+                    {stay.bullets.length > 0 && (
+                      <ul className="stay-points">
+                        {stay.bullets.map(point => <li key={point}>{point}</li>)}
+                      </ul>
+                    )}
+                    <p className="stay-note">{stay.priceNote}</p>
+                    <div className="stay-acts">
+                      {stay.livoCode ? (
+                        <LivoBookButton className="btn solid livo-book" unitId={stay.id} property={stay.livoCode} label={stay.buyLabel || "הזמן עכשיו"} />
+                      ) : stay.buyHref ? (
+                        <a className="btn solid" href={stay.buyHref} target="_blank" rel="noopener noreferrer" data-testid="stay-book">{stay.buyLabel || "הזמן עכשיו"}</a>
+                      ) : null}
+                      {stay.detailHref ? <Link className="btn ghost" href={stay.detailHref}>לפרטי היחידה</Link> : null}
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
