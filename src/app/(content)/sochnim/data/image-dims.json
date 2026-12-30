@@ -2162,5 +2162,9 @@
  "/lodging/img/private/hatmarim-13-5.webp": {
   "width": 1400,
   "height": 933
+ },
+ "/sochnim/img/first-aid-medic.webp": {
+  "width": 1200,
+  "height": 1800
  }
 }
