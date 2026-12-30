@@ -84,8 +84,28 @@ model Message {
   appUser          AppUser           @relation(fields: [userId], references: [id])
   messagesInFolder MessageInFolder[]
   MessageSent      MessageSent[]
+  attachments      MessageAttachment[]
 
   @@map("messages")
+}
+
+/// Permanent files attached to a ready-made WhatsApp message: one PDF and/or up to 10 images.
+model MessageAttachment {
+  id        String   @id @default(uuid())
+  messageId String   @map("message_id")
+  /// "pdf" | "image"
+  kind      String
+  url       String
+  name      String
+  size      Int
+  mime      String
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId, sortOrder])
+  @@map("message_attachments")
 }
 
 model DeletedCall {

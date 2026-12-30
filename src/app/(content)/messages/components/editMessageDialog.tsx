@@ -11,11 +11,22 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { TopicIconDisc } from "@/components/ui/topicIcon";
 import { FolderNoCreatedAt } from "@/models/folder";
-import { Message } from "@prisma/client";
+import type { MessageNoCreatedAt } from "@/models/message";
 import { useFormik } from "formik";
-import { useMemo, useEffect, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { cn } from "@/lib/utils";
+import {
+  aquaButtonClass,
+  ImageThumb,
+  PdfChip,
+} from "@/app/(content)/messages/components/attachmentUi";
+import {
+  deleteMessageAttachment,
+  uploadMessageAttachment,
+} from "@/app/(content)/messages/components/attachmentClient";
+import type { MessageAttachmentPublic } from "@/lib/messageAttachments/types";
+import { MAX_MESSAGE_IMAGES } from "@/lib/messageAttachments/types";
 
 export const EditMessageComponent = ({
   open,
@@ -25,9 +36,10 @@ export const EditMessageComponent = ({
   onDelete,
   onCreate,
   onClose,
+  onAttachmentsChanged,
 }: {
   open: boolean;
-  message: Omit<Message, "createdAt"> | null;
+  message: MessageNoCreatedAt | null;
   folder: FolderNoCreatedAt | null;
   onDelete: (messageId: string) => void;
   onCreate: ({
@@ -43,7 +55,7 @@ export const EditMessageComponent = ({
     body: string;
     folderId: string;
     position: number;
-  }) => void;
+  }) => void | Promise<{ id: string } | void>;
   onEdit: ({
     title,
     shortTitle,
@@ -63,9 +75,16 @@ export const EditMessageComponent = ({
     oldFolderId?: string;
   }) => void;
   onClose: () => void;
+  onAttachmentsChanged?: (messageId: string, attachments: MessageAttachmentPublic[]) => void;
 }) => {
   const isEdit = useMemo(() => !!message?.title, [message]);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [attachments, setAttachments] = useState<MessageAttachmentPublic[]>(message?.attachments ?? []);
+  const [pendingPdf, setPendingPdf] = useState<File | null>(null);
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
+  const [attachBusy, setAttachBusy] = useState(false);
+  const pdfInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const formik = useFormik({
     initialValues: {
@@ -92,15 +111,33 @@ export const EditMessageComponent = ({
       if (isWebsiteIconCode(messageNoOldFolderId.shortTitle)) {
         messageNoOldFolderId.shortTitle = "";
       }
-      if (isEdit && message) {
-        onEdit({
-          ...messageNoOldFolderId,
-          id: message.id,
-          oldFolderId: values.oldFolderId,
-        });
-      } else {
-        onCreate(messageNoOldFolderId);
-      }
+      void (async () => {
+        try {
+          if (isEdit && message) {
+            await onEdit({
+              ...messageNoOldFolderId,
+              id: message.id,
+              oldFolderId: values.oldFolderId,
+            });
+            onAttachmentsChanged?.(message.id, attachments);
+            onClose();
+          } else {
+            const created = await onCreate(messageNoOldFolderId);
+            const createdId = created && "id" in created ? created.id : "";
+            const uploaded: MessageAttachmentPublic[] = [];
+            if (createdId) {
+              if (pendingPdf) uploaded.push(await uploadMessageAttachment(createdId, pendingPdf, "pdf"));
+              for (const image of pendingImages) {
+                uploaded.push(await uploadMessageAttachment(createdId, image, "image"));
+              }
+              onAttachmentsChanged?.(createdId, uploaded);
+            }
+            onClose();
+          }
+        } catch (error: any) {
+          toast.error(error?.message || "שגיאה בשמירת ההודעה");
+        }
+      })();
     },
   });
 
@@ -121,6 +158,9 @@ export const EditMessageComponent = ({
       oldFolderId: folder?.id || "",
     });
     setPickerOpen(false);
+    setAttachments(message?.attachments ?? []);
+    setPendingPdf(null);
+    setPendingImages([]);
   }, [message, folder]);
 
   useEffect(() => {
@@ -227,7 +267,171 @@ export const EditMessageComponent = ({
             rows={10}
             required
           />
-          <Button type="submit">שמור</Button>
+          <div className="flex flex-col gap-2 rounded-2xl border border-[#e6f3f2] bg-[#f7fcfc] p-3">
+            <div className="text-sm font-semibold text-[#0b4f5e]">קבצים מצורפים</div>
+            {(attachments.filter(a => a.kind === "pdf").length || pendingPdf) ? (
+              <PdfChip
+                attachment={
+                  pendingPdf
+                    ? { name: pendingPdf.name, size: pendingPdf.size, url: "#" }
+                    : attachments.find(a => a.kind === "pdf")!
+                }
+                onRemove={() => {
+                  if (pendingPdf) {
+                    setPendingPdf(null);
+                    return;
+                  }
+                  const pdf = attachments.find(a => a.kind === "pdf");
+                  if (!pdf || !message?.id) return;
+                  void (async () => {
+                    try {
+                      setAttachBusy(true);
+                      await deleteMessageAttachment(message.id, pdf.id);
+                      setAttachments(prev => {
+                        const next = prev.filter(a => a.id !== pdf.id);
+                        onAttachmentsChanged?.(message.id, next);
+                        return next;
+                      });
+                    } catch (error: any) {
+                      toast.error(error?.message || "לא ניתן להסיר את הקובץ");
+                    } finally {
+                      setAttachBusy(false);
+                    }
+                  })();
+                }}
+              />
+            ) : null}
+            {(attachments.some(a => a.kind === "image") || pendingImages.length) ? (
+              <div className="grid grid-cols-3 gap-2">
+                {attachments
+                  .filter(a => a.kind === "image")
+                  .map(image => (
+                    <ImageThumb
+                      key={image.id}
+                      attachment={image}
+                      onRemove={() => {
+                        if (!message?.id) return;
+                        void (async () => {
+                          try {
+                            setAttachBusy(true);
+                            await deleteMessageAttachment(message.id, image.id);
+                            setAttachments(prev => {
+                              const next = prev.filter(a => a.id !== image.id);
+                              onAttachmentsChanged?.(message.id, next);
+                              return next;
+                            });
+                          } catch (error: any) {
+                            toast.error(error?.message || "לא ניתן להסיר את התמונה");
+                          } finally {
+                            setAttachBusy(false);
+                          }
+                        })();
+                      }}
+                    />
+                  ))}
+                {pendingImages.map((file, index) => (
+                  <ImageThumb
+                    key={`${file.name}-${index}`}
+                    attachment={{ name: file.name, url: URL.createObjectURL(file) }}
+                    onRemove={() =>
+                      setPendingImages(prev => prev.filter((_, i) => i !== index))
+                    }
+                  />
+                ))}
+              </div>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={aquaButtonClass}
+                disabled={attachBusy}
+                onClick={() => pdfInputRef.current?.click()}
+              >
+                📎 צירוף PDF
+              </button>
+              <button
+                type="button"
+                className={aquaButtonClass}
+                disabled={attachBusy}
+                onClick={() => imageInputRef.current?.click()}
+              >
+                🖼️ הוספת תמונות
+              </button>
+            </div>
+            <input
+              ref={pdfInputRef}
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              onChange={event => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                if (!isEdit || !message?.id) {
+                  setPendingPdf(file);
+                  return;
+                }
+                void (async () => {
+                  try {
+                    setAttachBusy(true);
+                    const uploaded = await uploadMessageAttachment(message.id, file, "pdf");
+                    setAttachments(prev => {
+                      const next = [...prev.filter(a => a.kind !== "pdf"), uploaded];
+                      onAttachmentsChanged?.(message.id, next);
+                      return next;
+                    });
+                  } catch (error: any) {
+                    toast.error(error?.message || "צירוף PDF נכשל");
+                  } finally {
+                    setAttachBusy(false);
+                  }
+                })();
+              }}
+            />
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              multiple
+              className="hidden"
+              onChange={event => {
+                const files = Array.from(event.target.files ?? []);
+                event.target.value = "";
+                if (!files.length) return;
+                const currentCount =
+                  attachments.filter(a => a.kind === "image").length + pendingImages.length;
+                const room = MAX_MESSAGE_IMAGES - currentCount;
+                if (room <= 0) {
+                  toast.error(`אפשר לצרף עד ${MAX_MESSAGE_IMAGES} תמונות להודעה`);
+                  return;
+                }
+                const chosen = files.slice(0, room);
+                if (!isEdit || !message?.id) {
+                  setPendingImages(prev => [...prev, ...chosen]);
+                  return;
+                }
+                void (async () => {
+                  try {
+                    setAttachBusy(true);
+                    const uploaded: MessageAttachmentPublic[] = [];
+                    for (const file of chosen) {
+                      uploaded.push(await uploadMessageAttachment(message.id, file, "image"));
+                    }
+                    setAttachments(prev => {
+                      const next = [...prev, ...uploaded];
+                      onAttachmentsChanged?.(message.id, next);
+                      return next;
+                    });
+                  } catch (error: any) {
+                    toast.error(error?.message || "הוספת תמונות נכשלה");
+                  } finally {
+                    setAttachBusy(false);
+                  }
+                })();
+              }}
+            />
+          </div>
+          <Button type="submit" disabled={attachBusy}>שמור</Button>
           {isEdit && (
             <Button
               variant="link"

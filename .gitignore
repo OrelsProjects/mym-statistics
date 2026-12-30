@@ -36,3 +36,6 @@ yarn-error.log*
 next-env.d.ts
 
 .env
+
+# local message attachment files (dev fallback when Blob is not configured)
+/.data/
