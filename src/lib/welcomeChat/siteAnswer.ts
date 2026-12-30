@@ -5,6 +5,7 @@
 import { CLUB_PHONE } from "./copy";
 import { knowledgeDocs, tokenize, type KnowledgeDoc, type KnowledgeHit } from "./knowledge";
 import { publicUrl, retrieveSite, searchTerms } from "./retrieve";
+import { activityAnswer, isSnorkelActivityQuestion } from "./activityAnswers";
 
 const ltr = (value: string) => `\u2066${value}\u2069`;
 
@@ -83,6 +84,7 @@ const COURSE_WORDS = /קורס|התמחו|כוכב|היכרות|מודרכת|ר�
 
 /** Questions about buying diving equipment: answer from the /diving-equipment category and group pages. */
 function gearAnswer(question: string): string | null {
+  if (isSnorkelActivityQuestion(question)) return null;
   if (RENT_WORDS.test(question) || CLUBS.test(question) || COURSE_WORDS.test(question)) return null;
   if (/איפה|היכן|כתובת|שעות|פתוח|זכאי|הנחה/.test(question)) return null;
   const docs = knowledgeDocs();
@@ -144,7 +146,7 @@ function freedivingAnswer(question: string): string | null {
 
 /** Deterministic answers from the diving-equipment pages and the freediving pages, used before the AI. */
 export function focusedSiteAnswer(question: string): string | null {
-  return freedivingAnswer(question) ?? rentalAnswer(question) ?? gearAnswer(question);
+  return activityAnswer(question) ?? freedivingAnswer(question) ?? rentalAnswer(question) ?? gearAnswer(question);
 }
 
 export function siteAnswer(question: string): string | null {

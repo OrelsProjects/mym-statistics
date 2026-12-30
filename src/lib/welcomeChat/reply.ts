@@ -12,6 +12,7 @@ import { answerCourseDates, courseDateQuestion } from "./courseCalendar";
 import { ownerFactAnswer } from "./ownerFacts";
 import { lodgingBookingAnswer, lodgingDescriptionAnswer } from "./lodgingBooking";
 import { star12PackageAnswer } from "./packages/star12Packages";
+import { activityAnswer } from "./activityAnswers";
 import { continueAfterRecentLastDive, lastDiveAnswer, resumeAfterRecentLastDive } from "./lastDive";
 import { diveSiteAnswer } from "./diveSite";
 import { asksIfBot } from "./ownerStyle";
@@ -268,6 +269,8 @@ export async function answerWelcome(
   if (packages) return packages;
   const owner = ownerFactAnswer(resumedUser);
   if (owner) return owner;
+  const activity = activityAnswer(resumedUser);
+  if (activity) return activity;
   const lodgingBook = lodgingBookingAnswer(resumedUser);
   if (lodgingBook) return lodgingBook;
   const lodgingDesc = lodgingDescriptionAnswer(resumedUser);
