@@ -96,7 +96,14 @@ test("a ready-question banner answers availability for the next three days", asy
       seen.push(act + "|" + date);
       return { ok: true, activity: act, date, times: [{ time: "09:00", free: 2 }], soldOut: false, allPassed: false, sourceUrl: "" };
     };
-    const reply = await answerWelcome(user(question), lookup, NOW);
+    const history = activity === "guided"
+      ? [
+          { role: "assistant" as const, content: "ברוך הבא" },
+          { role: "user" as const, content: "צללתי לפני חודשיים" },
+          { role: "user" as const, content: question },
+        ]
+      : user(question);
+    const reply = await answerWelcome(history, lookup, NOW);
     assert.deepEqual(seen.sort(), [activity + "|2026-12-16", activity + "|2026-12-17", activity + "|2026-12-18"]);
     assert.match(reply, /היום/);
     assert.match(reply, /מחר/);

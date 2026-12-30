@@ -17,6 +17,7 @@ test("approved facts are present for the model and templates", () => {
   assert.match(llm, /OWNER_STYLE_PROMPT/);
   assert.match(llm, /approvedFactsBrief/);
   assert.match(llm, /google\/gemini-2.5-flash-lite/);
+  assert.match(llm, /lastDivePrompt/);
 });
 
 test("guided dive arrival and what to bring are answered from approved facts", async () => {
@@ -28,7 +29,12 @@ test("guided dive arrival and what to bring are answered from approved facts", a
   assert.match(a!, /תעודת הסמכה/);
   assert.match(a!, /ביטוח צלילה/);
   assert.doesNotMatch(a!, /לאיזה תאריך|לאיזה יום לבדוק/);
-  const viaRules = await answerWelcome(user(q), lookup);
+  const asked = await answerWelcome(user(q), lookup);
+  assert.match(asked, /הצלילה האחרונה/);
+  const viaRules = await answerWelcome(
+    [{ role: "user", content: "צללתי לפני חודשיים" }, { role: "user", content: q }],
+    lookup,
+  );
   assert.equal(viaRules, a);
 });
 
@@ -155,6 +161,7 @@ test("availability questions with a date are not stolen by fact handlers", () =>
   assert.equal(ownerFactAnswer("יש צלילה מודרכת מחר?"), null);
   assert.equal(ownerFactAnswer("יש צלילת רענון היום?"), null);
   assert.equal(ownerFactAnswer("מתי יש צלילות מודרכות?"), null);
+  assert.equal(ownerFactAnswer("מתעניין בקורס כוכב 2"), null);
 });
 
 test("cancellation questions summarize the terms and link the public policy page", async () => {

@@ -18,6 +18,8 @@ import { courseCalendarContext } from "./courseCalendar";
 import { approvedFactsBrief } from "./ownerFacts";
 import { OWNER_STYLE_PROMPT, polishOwnerStyle } from "./ownerStyle";
 import { rewriteLodgingLeak } from "./lodgingBooking";
+import { lastDivePrompt } from "./lastDive";
+import { diveSitePrompt } from "./diveSite";
 
 export type LlmProvider = "gateway" | "xai";
 
@@ -83,6 +85,8 @@ async function systemPrompt(now: Date, question: string): Promise<string> {
     "השיחה נשארת בצ'אט. אין להפנות לוואטסאפ ואין לבצע הזמנה.",
     "עובדות מאושרות:",
     approvedFactsBrief(),
+    lastDivePrompt(),
+    diveSitePrompt(),
     "אל תבדוק זמינות ואל תקרא לכלי אם המבקר לא שאל אם יש מקום ולא נתן תאריך. שאלה כמו האם צריך לקבוע רענון מראש נענית בעובדה, לא במועדים פנויים.",
     "השכרת ציוד שנורקלינג היא סט מסיכה שנורקל וסנפירים מהאתר, לא מחירון השכרת ציוד צלילה. אם אין מחיר לסט באתר, אל תמציא מחיר.",
     "מועדים של קורסים והתמחויות (למשל התמחות עומק, ניווט, איזון, ספינות טרופות, כוכב 1, דייבמאסטר) נמצאים ביומן הקורסים של המועדון באתר deepsiam.co.il, והמועדים הקרובים ממנו מופיעים כאן למטה. כשמבקר שואל מתי יש קורס או התמחות, ענה עם המועדים האלה. אל תגיד שאתה בודק מועדים רק לצלילות מסוימות, ואל תפנה לטלפון במקום למסור מועד שמופיע ביומן. אל תמסור מועד שלא מופיע ביומן.",
