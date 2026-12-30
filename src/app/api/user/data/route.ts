@@ -6,6 +6,8 @@ import prisma from "@/app/api/_db/db";
 import { MessageWithNestedFolders } from "@/models/message";
 import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
 import { ensureCancellationMessage } from "@/lib/ensureCancellationMessage";
+import { attachmentsInclude, serializeAttachments } from "@/lib/messageAttachments/db";
+import { ensureMessageAttachmentsSchema } from "@/lib/messageAttachments/ensureSchema";
 
 export async function GET(req: NextRequest): Promise<any> {
   const session = await getServerSession(authOptions);
@@ -25,8 +27,8 @@ export async function GET(req: NextRequest): Promise<any> {
 
   try {
     await ensureCancellationMessage(session.user?.userId);
-    let userMessages: MessageWithNestedFolders[] =
-      await prisma.message.findMany({
+    await ensureMessageAttachmentsSchema();
+    const userMessagesRaw = await prisma.message.findMany({
         where: {
           appUser: {
             // id: "aec62020-877f-4f18-b9c2-3d767791d46b",
@@ -40,16 +42,18 @@ export async function GET(req: NextRequest): Promise<any> {
               folder: true,
             },
           },
+          ...attachmentsInclude,
         },
       });
 
     // remove folders that are not active
-    userMessages = userMessages.map(message => {
-      message.messagesInFolder = message.messagesInFolder.filter(
+    const userMessages: MessageWithNestedFolders[] = userMessagesRaw.map(message => ({
+      ...message,
+      messagesInFolder: message.messagesInFolder.filter(
         messageInFolder => messageInFolder.folder?.isActive,
-      );
-      return message;
-    });
+      ),
+      attachments: serializeAttachments(message.attachments),
+    }));
 
     const userFolders = await prisma.folder.findMany({
       where: {
