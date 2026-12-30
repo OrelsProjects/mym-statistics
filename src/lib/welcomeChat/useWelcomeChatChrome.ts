@@ -183,6 +183,17 @@ export function useWelcomeChatChrome(enabled: boolean, open: boolean, anchorRef:
     if (root) applyPlacedPosition(root, null);
   };
 
+  const resetChrome = () => {
+    resetPosition();
+    sizeRef.current = null;
+    expandedRef.current = false;
+    setExpanded(false);
+    saveChatSize(null);
+    saveChatExpanded(false);
+    const panel = panelNow();
+    if (panel) applyChatSize(panel, null, false);
+  };
+
   const onResizePointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (!enabled || !desktop || !open) return;
     event.preventDefault();
@@ -241,6 +252,7 @@ export function useWelcomeChatChrome(enabled: boolean, open: boolean, anchorRef:
     launcherDrag,
     toggleExpanded,
     resetPosition,
+    resetChrome,
     onResizePointerDown,
   };
 }
