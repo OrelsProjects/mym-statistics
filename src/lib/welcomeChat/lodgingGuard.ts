@@ -410,6 +410,7 @@ export async function otherLodgingAnswer(history: ChatTurn[], now: Date = new Da
   const today = dateInTimeZone(now, JERUSALEM_TZ);
   const lastText = norm(last.content);
   if (/ריטריט|קורס|סדנ|התמחו|צלילה\s+חופשית|גלמפינג/.test(lastText)) return null;
+  if (/מה זה|מהי |מהו |תיאור/.test(lastText) && !/זמינ|פנוי|מקום|מחיר|עולה|תאריכ|להזמין/.test(lastText)) return null;
   const ctx = contextOf(history);
   if (!ctx.scope && !ctx.cp) return null;
   const d = datesOf(ctx.texts, today);

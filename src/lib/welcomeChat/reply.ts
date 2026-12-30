@@ -10,7 +10,8 @@ import { detailAnswer } from "./details";
 import { suites, centralParkStays, extraPrivateStays, diverStays } from "@/lib/lodgingSite";
 import { answerCourseDates, courseDateQuestion } from "./courseCalendar";
 import { ownerFactAnswer } from "./ownerFacts";
-import { lodgingBookingAnswer } from "./lodgingBooking";
+import { lodgingBookingAnswer, lodgingDescriptionAnswer } from "./lodgingBooking";
+import { star12PackageAnswer } from "./packages/star12Packages";
 import { continueAfterRecentLastDive, lastDiveAnswer, resumeAfterRecentLastDive } from "./lastDive";
 import { diveSiteAnswer } from "./diveSite";
 import { asksIfBot } from "./ownerStyle";
@@ -263,10 +264,14 @@ export async function answerWelcome(
   const resumedUser = [...history].reverse().find(turn => turn.role === "user")?.content ?? lastUser;
   const threeDays = threeDayActivity(history);
   if (threeDays) return answerThreeDays(threeDays, lookup, now);
+  const packages = star12PackageAnswer(resumedUser);
+  if (packages) return packages;
   const owner = ownerFactAnswer(resumedUser);
   if (owner) return owner;
   const lodgingBook = lodgingBookingAnswer(resumedUser);
   if (lodgingBook) return lodgingBook;
+  const lodgingDesc = lodgingDescriptionAnswer(resumedUser);
+  if (lodgingDesc) return lodgingDesc;
   // Course and specialty dates come from the club course calendar on deepsiam.co.il.
   const courseQuestion = courseDateQuestion(history);
   if (courseQuestion) return answerCourseDates(courseQuestion, now);

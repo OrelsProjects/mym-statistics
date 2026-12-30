@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { GENERIC_LODGING_BOOKING, lodgingBookingAnswer, namedStay, rewriteLodgingLeak, stayProductUrl } from "./lodgingBooking";
+import { GENERIC_LODGING_BOOKING, lodgingBookingAnswer, lodgingDescriptionAnswer, namedStay, rewriteLodgingLeak, stayProductUrl } from "./lodgingBooking";
 import { otherLodgingAnswer } from "./lodgingGuard";
 import { answerWelcome } from "./reply";
 import { readFileSync } from "node:fs";
@@ -39,6 +39,18 @@ test("dated Rakefet availability stays on the existing live flow", async () => {
   const reply = await otherLodgingAnswer([{ role: "user", content: "יש מקום ברקפת 21/12 עד 24/12?" }], NOW);
   assert.ok(reply);
   assert.match(reply!, /כדי לבדוק זמינות ומחיר ברקפת ובאגס/);
+});
+
+test("a studio description question gets the unit summary and link, not a date request", async () => {
+  const q = "מה זה סטודיו רקפת?";
+  const reply = lodgingDescriptionAnswer(q);
+  assert.ok(reply);
+  assert.match(reply!, /סטודיו רקפת/);
+  assert.match(reply!, /https:\/\/www\.0542444505\.com\/deepsiam\/promotions\/lina-pratit\/couples-studio/);
+  assert.match(reply!, /לבדוק זמינות/);
+  assert.doesNotMatch(reply!, /תאריך כניסה|כדי לבדוק זמינות ומחיר/);
+  assert.equal(await otherLodgingAnswer([{ role: "user", content: q }], NOW), null);
+  assert.equal(await answerWelcome([{ role: "user", content: q }], lookup, NOW), reply);
 });
 
 test("address and check-in questions are not replaced by the booking template", () => {

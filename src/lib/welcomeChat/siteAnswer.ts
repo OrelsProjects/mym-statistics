@@ -3,7 +3,8 @@
  * Extractive only: it quotes titles, prices and the opening text of matching site pages, never invents.
  */
 import { CLUB_PHONE } from "./copy";
-import { knowledgeDocs, searchKnowledge, tokenize, type KnowledgeDoc, type KnowledgeHit } from "./knowledge";
+import { knowledgeDocs, tokenize, type KnowledgeDoc, type KnowledgeHit } from "./knowledge";
+import { publicUrl, retrieveSite, searchTerms } from "./retrieve";
 
 const ltr = (value: string) => `\u2066${value}\u2069`;
 
@@ -151,7 +152,14 @@ export function siteAnswer(question: string): string | null {
   if (focused) return focused;
   if (OFF_TOPIC.test(question)) return null;
   const terms = new Set(tokenize(question)).size;
-  const hits = searchKnowledge(question, 8);
+  const byId = new Map(knowledgeDocs().map(doc => [doc.id, doc]));
+  const hits: KnowledgeHit[] = retrieveSite(question, 8).flatMap(hit => {
+    const doc = byId.get(hit.id);
+    if (!doc) return [];
+    const title = new Set([...doc.titleTokens, ...searchTerms(doc.title)]);
+    const titleHits = searchTerms(question).filter(term => title.has(term)).length;
+    return [{ doc, score: hit.score, titleHits }];
+  });
   const good = hits.filter(hit => strong(hit, terms));
   if (!good.length) return null;
   const wantsPrice = /כמה|מחיר|עולה|עלות|עולים/.test(question);
@@ -160,7 +168,7 @@ export function siteAnswer(question: string): string | null {
 
   if (related.length >= 1 && (wantsPrice || related.length >= 2)) {
     const lines = [top, ...related].map(({ doc }) =>
-      `• ${doc.title}${doc.price ? `: ${ltr(doc.price)}` : ""}`,
+      `• ${doc.title}${doc.price ? `: ${ltr(doc.price)}` : ""} ${publicUrl(doc.url)}`,
     );
     return `זה מה שמצאתי באתר:\n${lines.join("\n")}\nלפרטים נוספים אפשר לשאול על פריט מסוים, או להתקשר ל-${CLUB_PHONE}.`;
   }
@@ -168,5 +176,5 @@ export function siteAnswer(question: string): string | null {
   const { doc } = top;
   const price = doc.price ? ` מחיר: ${ltr(doc.price)}.` : wantsPrice ? " לא מופיע באתר מחיר לפריט הזה." : "";
   const title = doc.title.replace(/[?:]+$/, "");
-  return `${title}${doc.id.startsWith("lodging-faq-") ? "?" : ":"} ${excerpt(doc.text)}${price} לפרטים נוספים או להזמנה: ${CLUB_PHONE}.`;
+  return `${title}${doc.id.startsWith("lodging-faq-") ? "?" : ":"} ${excerpt(doc.text)}${price} ${publicUrl(doc.url)}`;
 }

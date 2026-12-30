@@ -26,10 +26,11 @@ import {
   CATALOG as AT_CATALOG,
   HOME_SEO as AT_HOME_SEO,
 } from "@/app/(content)/sochnim/catalog";
-import { suites, centralParkStays, extraPrivateStays, diverStays, LODGING_FAQS } from "@/lib/lodgingSite";
+import { suites, centralParkStays, extraPrivateStays, diverStays, LODGING_FAQS, LODGING_DESCRIPTION } from "@/lib/lodgingSite";
 import { APPROVED_FACTS, CALL_FACTS } from "./ownerFacts";
 import { lastDivePrompt, REFRESHER_URLS } from "./lastDive";
 import { diveSitePrompt } from "./diveSite";
+import { STAR12_PACKAGES_TEXT, star12GoldUrl } from "./packages/star12Packages";
 
 export type KnowledgeDoc = {
   id: string;
@@ -93,7 +94,8 @@ export function tokenize(text: string): string[] {
 function stem(token: string): string {
   let t = token;
   // "ש" is also the first letter of words like שייט, so it is not stripped.
-  for (let i = 0; i < 2 && t.length > 3 && /^[והבלכמ]/.test(t); i += 1) t = t.slice(1);
+  // Keep the remainder at least 4 letters so roots like לילה are not cut to ילה.
+  for (let i = 0; i < 2 && t.length > 4 && /^[והבלכמ]/.test(t); i += 1) t = t.slice(1);
   return t;
 }
 
@@ -118,11 +120,39 @@ function attractionUrl(path: string): string {
   return path.startsWith("/sochnim/") ? `/eilat-attractions${path.slice("/sochnim".length)}` : path;
 }
 
+const SEARCH_ALIASES: Record<string, string[]> = {
+  ניטרוקס: ["נייטרוקס"],
+  נייטרוקס: ["ניטרוקס"],
+};
+
+function foldToken(token: string): string {
+  return token.replace(/יי/g, "י").replace(/וו/g, "ו");
+}
+
+/** Original tokens plus folded spellings and catalog aliases (ניטרוקס / נייטרוקס). */
+export function expandSearchTokens(tokens: string[]): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const add = (term: string) => {
+    if (term.length < 2 || seen.has(term)) return;
+    seen.add(term);
+    out.push(term);
+  };
+  for (const raw of tokens) {
+    add(raw);
+    const folded = foldToken(raw);
+    add(folded);
+    for (const alias of SEARCH_ALIASES[raw] ?? []) add(alias);
+    for (const alias of SEARCH_ALIASES[folded] ?? []) add(alias);
+  }
+  return out;
+}
+
 function makeDoc(doc: Omit<KnowledgeDoc, "titleTokens" | "textTokens">): KnowledgeDoc {
   return {
     ...doc,
-    titleTokens: tokenize(doc.title).map(stem),
-    textTokens: tokenize(`${doc.price ?? ""} ${doc.text}`).map(stem),
+    titleTokens: expandSearchTokens(tokenize(doc.title).map(stem)),
+    textTokens: expandSearchTokens(tokenize(`${doc.price ?? ""} ${doc.text}`).map(stem)),
   };
 }
 
@@ -135,11 +165,18 @@ function buildDocs(): KnowledgeDoc[] {
     if ((p.categories ?? []).some(c => c.includes("meytaleizenberg"))) continue;
     const discount = discountPriceOf(p.price, p.id);
     const base = money(p.price);
-    const price = base ? `${base}${discount != null ? ` (זכאי הנחה ${fmtDiscountPrice(discount)})` : ""}` : null;
+    const price = base ? `${base}${discount != null ? `, לזכאי הנחה ${fmtDiscountPrice(discount)}` : ""}` : null;
     const facts = courseFactsOf(p.id).map(f => `${clean(f.title)} (${clean(f.subtitle)})`).join("; ");
     const raw = rawProducts[p.id];
     // The page shows the note, the key-facts tiles and the description. The SEO rewrite shortened many
     // descriptions, so the original published text from the catalog is indexed too.
+    const aliases = [
+      /נייטרוקס|ניטרוקס|nitrox/i.test(`${p.name} ${p.path}`) ? "ניטרוקס נייטרוקס קורס ניטרוקס" : "",
+      /לילה|night/i.test(`${p.name} ${p.path}`) ? "צלילת לילה התמחות לילה" : "",
+      /שנירקול|שנורקל/.test(p.name) ? "שנירקול שנורקל" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
     const text = clip(
       [
         p.note ? clean(p.note) : "",
@@ -148,11 +185,16 @@ function buildDocs(): KnowledgeDoc[] {
         blocksText(p.content as Block[]),
         raw ? clean(raw.short) : "",
         raw ? blocksText(raw.content) : "",
+        aliases,
       ]
         .filter(Boolean)
         .join("\n"),
     );
-    docs.push(makeDoc({ id: `ds-${p.id}`, section: "צלילה", title: clean(p.name), price, text, url: p.path, productId: p.id, facts: facts || undefined }));
+    const built = makeDoc({ id: `ds-${p.id}`, section: "צלילה", title: clean(p.name), price, text, url: p.path, productId: p.id, facts: facts || undefined });
+    if (/לילה|night/i.test(`${p.name} ${p.path}`)) {
+      built.titleTokens = expandSearchTokens([...built.titleTokens, ...tokenize("צלילת לילה").map(stem)]);
+    }
+    docs.push(built);
   }
   for (const c of Object.values(DS_CATALOG.categories ?? {})) {
     if (c.missing || !c.title) continue;
@@ -166,13 +208,25 @@ function buildDocs(): KnowledgeDoc[] {
     if (/מיטל|איזנברג/.test(p.name)) continue;
     const qa = (p.qa ?? []).map(item => `${clean(item.q)} ${blocksText(item.a as Block[])}`).join(" ");
     const specs = (p.specs ?? []).map(s => `${clean(s.label)}: ${clean(s.value)}`).join("; ");
-    const text = clip([clean(p.short), specs, blocksText(p.content as Block[]), qa].filter(Boolean).join("\n"));
+    const aliases = [
+      /שנירקול|שנורקל/.test(p.name) ? "שנירקול שנורקל" : "",
+      /ג.?יפ/.test(p.name) ? "טיול גיפים גיפ" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const seoIntro = (p.seo?.intro ?? []).map(block => clean(block.text)).join(" ");
+    const published = [clean(p.short), specs, blocksText(p.content as Block[]), qa, p.seo?.metaDescription ?? "", seoIntro, aliases].filter(Boolean).join("\n");
+    const text = clip(published);
+    const rawPrice = money(p.price) ?? clean(p.priceLevel) ?? null;
+    const perPerson = rawPrice && /לאדם/.test(`${p.seo?.metaDescription ?? ""} ${p.priceLevel ?? ""} ${published}`) && !/לאדם/.test(rawPrice)
+      ? `${rawPrice} לאדם`
+      : rawPrice;
     docs.push(
       makeDoc({
         id: `at-${p.id}`,
         section: "אטרקציות",
         title: clean(p.name),
-        price: money(p.price) ?? clean(p.priceLevel) ?? null,
+        price: perPerson,
         text,
         url: attractionUrl(p.path),
       }),
@@ -188,8 +242,19 @@ function buildDocs(): KnowledgeDoc[] {
   for (const s of stays) {
     const prices = s.priceLines.map(l => `${l.label}: ${l.value}`).join(", ");
     const text = clip([s.guests, s.summary, ...s.bullets, s.priceNote].filter(Boolean).join(". "));
-    docs.push(makeDoc({ id: `stay-${s.id}`, section: "לינה", title: clean(s.name), price: prices || null, text, url: "/lodging" }));
+    const href = s.detailHref || `/lodging#${s.anchor}`;
+    docs.push(makeDoc({ id: `stay-${s.id}`, section: "לינה", title: clean(s.name), price: prices || null, text, url: href }));
   }
+  docs.push(
+    makeDoc({
+      id: "lodging-home",
+      section: "לינה",
+      title: "לינה באילת",
+      price: null,
+      text: LODGING_DESCRIPTION,
+      url: "/lodging",
+    }),
+  );
   LODGING_FAQS.forEach((f, i) => {
     docs.push(makeDoc({ id: `lodging-faq-${i}`, section: "לינה", title: f.q, price: null, text: f.a, url: "/lodging" }));
   });
@@ -256,7 +321,7 @@ function buildDocs(): KnowledgeDoc[] {
       section: "מידע",
       title: "תנאי ביטול",
       price: null,
-      text: "תנאי ביטול לדיפ תיירות מדבר וים, אטרקציות באילת ולינה. בפעילויות יומיות ללקוח פרטי: מעל 48 שעות בלי דמי ביטול, בין 24 ל-48 שעות 50%, פחות מ-24 שעות או אי הגעה חיוב מלא. קורסי צלילה וקבוצות לפי הטבלאות בעמוד. ברקפת ובאגס ביטול בלי חיוב עד שבוע לפני ההגעה, ובחגים ובעונות שיא עד 10 ימים. בליבו: סנטרל פארק עד 7 ימים לפני הצ'ק-אין, והדירות הפרטיות עד 5 ימים. התנאים המלאים: https://www.0542444505.com/cancellation-policy",
+      text: "מדיניות ביטולים ושינויים לדיפ תיירות מדבר וים, אטרקציות באילת ולינה. הודעת ביטול בטלפון 054-2444505, בדלפק בחוף אלמוג, או בדוא״ל. בפעילויות יומיות ללקוח פרטי: מעל 48 שעות בלי דמי ביטול, בין 24 ל-48 שעות 50%, פחות מ-24 שעות או אי הגעה חיוב מלא. קורסי צלילה: בחלון החוקי עד 5% או 100 ₪, מעל 7 ימי עסקים 200 ₪, בין 3 ל-7 ימים 50%, פחות מ-72 שעות חיוב מלא. קבוצות: מעל 21 ימים בלי דמי ביטול, בין 14 ל-21 ימים 25%, בין 7 ל-14 ימים 50%, פחות מ-7 ימים חיוב מלא. ברקפת ובאגס ביטול בלי חיוב עד שבוע לפני ההגעה, ובחגים ובעונות שיא עד 10 ימים. בליבו: סנטרל פארק עד 7 ימים לפני הצ'ק-אין, והדירות הפרטיות עד 5 ימים. התנאים המלאים: https://www.0542444505.com/cancellation-policy",
       url: "/cancellation-policy",
     }),
   );
@@ -278,6 +343,26 @@ function buildDocs(): KnowledgeDoc[] {
       price: null,
       text: "בוחרים תאריכים ואורחים, בוחרים יחידה ושולחים בקשת הזמנה, הכול כאן באתר. הצוות חוזר אליכם לאישור סופי. הזמינות תאושר סופית מול המועדון. מחירי לינת הצוללים הם מחירי האתר; ללינה פרטית אין מחיר שמוצג כאן.",
       url: "/deepsiam/lodging-booking",
+    }),
+  );
+  docs.push(
+    makeDoc({
+      id: "star12-packages",
+      section: "צלילה",
+      title: "חבילות קורס צלילה כוכב 1+2 זהב וחיסכון",
+      price: null,
+      text: STAR12_PACKAGES_TEXT,
+      url: (star12GoldUrl() ?? "/deepsiam/diving-school/basic-courses/ow-aa").replace("https://www.0542444505.com", ""),
+    }),
+  );
+  docs.push(
+    makeDoc({
+      id: "course-calendar",
+      section: "צלילה",
+      title: "יומן קורסים ופעילות",
+      price: null,
+      text: "יומן הקורסים של Deep Siam בחוף אלמוג, אילת: לוחצים על יום כדי לראות מה קורה בו, ועל קורס כדי לראות פרטים ולהירשם. שעות, מקומות ומחירים עדכניים ביומן הפעילות.",
+      url: "/deepsiam/calendar",
     }),
   );
   // The diving-equipment category (/diving-equipment) and its group pages.
@@ -319,7 +404,7 @@ export type KnowledgeHit = { doc: KnowledgeDoc; score: number; titleHits: number
 
 /** Rank site pages for a visitor question. Title matches weigh most. */
 export function searchKnowledge(question: string, limit = 6): KnowledgeHit[] {
-  const q = Array.from(new Set(tokenize(question).map(stem)));
+  const q = Array.from(new Set(expandSearchTokens(tokenize(question).map(stem))));
   if (!q.length) return [];
   const hits: KnowledgeHit[] = [];
   for (const doc of knowledgeDocs()) {
