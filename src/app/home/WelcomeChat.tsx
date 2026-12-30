@@ -12,6 +12,14 @@ import {
   type ChatTurn,
 } from "@/lib/welcomeChat/sharedState";
 import { waitUntilThinkingDone } from "@/lib/welcomeChat/thinking";
+import { useWelcomeChatChrome } from "@/lib/welcomeChat/useWelcomeChatChrome";
+import "./welcomeChatChrome.css";
+
+export type WelcomeChatLauncherApi = {
+  open: () => void;
+  onPointerDown: ReturnType<typeof useWelcomeChatChrome>["launcherDrag"]["onPointerDown"];
+  consumeClick: () => boolean;
+};
 
 const FALLBACK_REPLY = "לא הצלחתי לענות כרגע. אפשר לנסות שוב, או להתקשר ל-054-2444505.";
 
@@ -46,13 +54,21 @@ function isAbortError(error: unknown) {
  * `launcher`: closed state drawn by the site-wide floating button (SiteChatLauncher) instead of the home "איציק" pill.
  * `shared`: keep the conversation and draft in the tab's session storage, shared with the
  * other welcome-chat instance, so the conversation carries on when the visitor moves between pages.
+ * `floatChrome`: desktop enlarge / corner resize and long-press drag. Off on /ipad, which never mounts this widget.
  */
 export function WelcomeChat({
   defaultOpen = true,
   launcher,
   shared = false,
   rememberOpen = false,
-}: { defaultOpen?: boolean; launcher?: (open: () => void) => ReactNode; shared?: boolean; rememberOpen?: boolean } = {}) {
+  floatChrome = false,
+}: {
+  defaultOpen?: boolean;
+  launcher?: (api: WelcomeChatLauncherApi) => ReactNode;
+  shared?: boolean;
+  rememberOpen?: boolean;
+  floatChrome?: boolean;
+} = {}) {
   const [open, setOpenState] = useState(defaultOpen);
   const [turns, setTurns] = useState<Turn[]>(initialTurns);
   const nextId = useRef(1);
@@ -69,6 +85,8 @@ export function WelcomeChat({
   turnsRef.current = turns;
   const draftRef = useRef(draft);
   draftRef.current = draft;
+  const chromeAnchor = useRef<HTMLElement | null>(null);
+  const chrome = useWelcomeChatChrome(floatChrome, open, chromeAnchor);
 
   const setOpen = (value: boolean) => {
     setOpenState(value);
@@ -205,11 +223,43 @@ export function WelcomeChat({
     setOpen(false);
   }
 
+  const openChat = () => setOpen(true);
+
   if (!open) {
-    if (launcher) return <>{launcher(() => setOpen(true))}</>;
+    if (launcher) {
+      return (
+        <span
+          style={{ display: "contents" }}
+          ref={node => {
+            chromeAnchor.current = (node?.closest(".site-chat-launcher") as HTMLElement | null) ?? node;
+          }}
+        >
+          {launcher({
+            open: openChat,
+            onPointerDown: chrome.launcherDrag.onPointerDown,
+            consumeClick: chrome.launcherDrag.consumeClick,
+          })}
+        </span>
+      );
+    }
     return (
-      <div className="wc is-min">
-        <button type="button" className="wc-launch" onClick={() => setOpen(true)} aria-label="פתיחת שיחה עם איציק" data-testid="welcome-chat-open">
+      <div
+        className={`wc is-min${floatChrome ? " has-float-chrome" : ""}${chrome.dragging ? " is-dragging" : ""}`}
+        ref={node => {
+          chromeAnchor.current = node;
+        }}
+      >
+        <button
+          type="button"
+          className="wc-launch"
+          onPointerDown={floatChrome ? chrome.launcherDrag.onPointerDown : undefined}
+          onClick={() => {
+            if (chrome.launcherDrag.consumeClick()) return;
+            openChat();
+          }}
+          aria-label="פתיחת שיחה עם איציק"
+          data-testid="welcome-chat-open"
+        >
           <img className="wc-ava wc-ava-launch" src="/images/itzik-avatar.jpg" alt="" width={34} height={34} />
           <span>איציק</span>
         </button>
@@ -218,13 +268,57 @@ export function WelcomeChat({
   }
 
   return (
-    <section className="wc is-open" role="dialog" aria-label="שיחה עם איציק" data-testid="welcome-chat" aria-busy={busy}>
-      <header className="wc-head">
+    <section
+      className={`wc is-open${floatChrome ? " has-float-chrome" : ""}${chrome.expanded ? " is-expanded" : ""}${chrome.dragging ? " is-dragging" : ""}`}
+      role="dialog"
+      aria-label="שיחה עם איציק"
+      data-testid="welcome-chat"
+      aria-busy={busy}
+      ref={node => {
+        chromeAnchor.current = node;
+      }}
+    >
+      <header
+        className="wc-head"
+        onPointerDown={floatChrome ? chrome.headerDrag.onPointerDown : undefined}
+        title={floatChrome ? "לחיצה ארוכה להזזת השיחה" : undefined}
+      >
         <img className="wc-ava" src="/images/itzik-avatar.jpg" alt="" width={36} height={36} />
         <span className="wc-who">
           <strong>איציק</strong>
           <small>אטרקציות באילת 360</small>
         </span>
+        {chrome.placed ? (
+          <button
+            type="button"
+            className="wc-reset"
+            onClick={chrome.resetPosition}
+            aria-label="איפוס מיקום השיחה"
+            data-testid="welcome-chat-reset-pos"
+          >
+            איפוס
+          </button>
+        ) : null}
+        {chrome.desktop ? (
+          <button
+            type="button"
+            className="wc-expand"
+            onClick={chrome.toggleExpanded}
+            aria-label={chrome.expanded ? "הקטנת חלון השיחה" : "הגדלת חלון השיחה"}
+            aria-pressed={chrome.expanded}
+            data-testid="welcome-chat-expand"
+          >
+            {chrome.expanded ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 9H5V5M15 9h4V5M9 15H5v4M15 15h4v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 5H5v4M15 5h4v4M9 19H5v-4M15 19h4v-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </button>
+        ) : null}
         <button type="button" className="wc-x" onClick={closeChat} aria-label="סגירת השיחה" data-testid="welcome-chat-close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -297,6 +391,25 @@ export function WelcomeChat({
         </button>
       </form>
       <p className="wc-note" data-testid="welcome-chat-privacy">{PRIVACY_NOTE}</p>
+      {chrome.desktop ? (
+        <>
+          <button
+            type="button"
+            className="wc-resize wc-resize-se"
+            data-corner="se"
+            aria-label="שינוי גודל חלון השיחה מהפינה"
+            data-testid="welcome-chat-resize"
+            onPointerDown={chrome.onResizePointerDown}
+          />
+          <button
+            type="button"
+            className="wc-resize wc-resize-sw"
+            data-corner="sw"
+            aria-label="שינוי גודל חלון השיחה מהפינה הנגדית"
+            onPointerDown={chrome.onResizePointerDown}
+          />
+        </>
+      ) : null}
     </section>
   );
 }

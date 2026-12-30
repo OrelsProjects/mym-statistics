@@ -1,0 +1,134 @@
+/* Enlarge, corner-resize and long-press drag for the floating welcome chat.
+   Shared by the home widget and the site-wide launcher. The iPad catalog never loads this. */
+
+.wc.has-float-chrome .wc-head,
+.site-chat-launcher.has-float-chrome .wc-head {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.wc.has-float-chrome .wc-head button,
+.wc.has-float-chrome .wc-head a,
+.site-chat-launcher.has-float-chrome .wc-head button,
+.site-chat-launcher.has-float-chrome .wc-head a {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.wc.has-float-chrome .wc-log,
+.site-chat-launcher.has-float-chrome .wc-log {
+  touch-action: pan-y;
+}
+.wc.is-dragging .wc-head,
+.site-chat-launcher.is-dragging .wc-head,
+.wc.is-dragging .wc-launch,
+.site-chat-launcher.is-dragging .scl-btn {
+  cursor: grabbing;
+}
+
+.wc-expand,
+.wc-reset {
+  flex: none;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  background: rgba(11, 79, 94, 0.08);
+}
+.wc-expand {
+  width: 32px;
+}
+.wc-reset {
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.wc-expand:focus-visible,
+.wc-reset:focus-visible,
+.wc-resize:focus-visible {
+  outline: 3px solid #0b4f5e;
+  outline-offset: 2px;
+}
+
+.wc-resize {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 2;
+}
+.wc-resize-se {
+  right: 2px;
+  bottom: 2px;
+  cursor: nwse-resize;
+}
+.wc-resize-sw {
+  left: 2px;
+  bottom: 2px;
+  cursor: nesw-resize;
+}
+.wc-resize::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-right: 2px solid rgba(11, 79, 94, 0.35);
+  border-bottom: 2px solid rgba(11, 79, 94, 0.35);
+}
+.wc-resize-sw::after {
+  border-right: 0;
+  border-left: 2px solid rgba(11, 79, 94, 0.35);
+}
+
+.site-chat-launcher .wc.is-open {
+  position: relative;
+}
+
+.wc.is-dragging,
+.site-chat-launcher.is-dragging .wc,
+.site-chat-launcher.is-dragging .scl-btn,
+.wc.is-min.is-dragging .wc-launch {
+  box-shadow: 0 22px 48px rgba(11, 79, 94, 0.22), 0 4px 10px rgba(11, 79, 94, 0.12);
+}
+
+html.wc-float-dragging,
+html.wc-float-dragging body {
+  touch-action: none;
+  user-select: none;
+}
+
+.wc.is-placed,
+.site-chat-launcher.is-placed {
+  left: var(--wc-left) !important;
+  top: var(--wc-top) !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+}
+
+@media (min-width: 768px) {
+  .wc.is-open.is-expanded,
+  .site-chat-launcher .wc.is-open.is-expanded,
+  .eilat360 .wc.is-open.is-expanded {
+    width: var(--wc-width, min(720px, 90vw)) !important;
+    height: var(--wc-height, 85vh) !important;
+    max-height: min(85vh, calc(100dvh - 16px)) !important;
+  }
+  .wc.is-open.is-sized,
+  .site-chat-launcher .wc.is-open.is-sized,
+  .eilat360 .wc.is-open.is-sized {
+    width: var(--wc-width) !important;
+    height: var(--wc-height) !important;
+    max-height: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .wc-expand,
+  .wc-resize {
+    display: none !important;
+  }
+}
