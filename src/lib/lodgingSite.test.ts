@@ -94,12 +94,22 @@ describe("eilat lodging site", () => {
 });
 
 describe("extra private lodging from Deep Siam", () => {
-  it("gives the 7 units indexable detail pages and the shared booking frame", () => {
+  it("gives the 7 units indexable detail pages and the matching Livo booking page", () => {
     const extra = extraPrivateStays();
     assert.equal(extra.length, 7);
     assert.equal(new Set(extra.map(s => s.anchor)).size, 7);
+    const expected: Record<string, string> = {
+      "hatmarim-13": "hatmarim-mountain-view",
+      "golf-residence-3": "golfresidence",
+      "golf-residence-5": "golfresidence-d5",
+      "golf-residence-8": "golfresidence-b8",
+      "avnei-hahoshen-3": "avnei-hachoshen-3",
+      "avnei-hahoshen-38-3": "avnei-hachoshen-38-3",
+      "avnei-hahoshen-38-4": "avnei-hachoshen-38-4",
+    };
     for (const stay of extra) {
-      assert.match(stay.buyHref ?? "", /^https:\/\/frame1\.hotelpms\.io\//);
+      assert.equal(stay.livoCode, expected[stay.id]);
+      assert.equal(stay.buyHref, `https://www.livostay.com/b/${expected[stay.id]}?s=site1`);
       assert.equal(stay.images.length, 5);
       assert.equal(stay.detailHref, `/lodging/${stay.id}`);
     }

@@ -8,9 +8,10 @@ import { lodgingOgImage } from "@/lib/defaultOg";
 import { PHONE_HREF } from "@/lib/homePage";
 import { APARTMENT_OPERATOR, SUN_AND_VIEW_POLICY } from "@/lib/lodgingFacts";
 import { LODGING_APARTMENT_SLUGS, apartmentJsonLd, lodgingApartmentBySlug } from "@/lib/lodgingApartments";
-import { PRIVATE_LODGING_BOOKING_URL } from "@/lib/lodgingSite";
+import { livoCodeForApartment } from "@/lib/livoProperties";
 import { LodgeChrome } from "../LodgingHome";
 import { LodgePhoto } from "../LodgePhoto";
+import { LivoBookButton, LivoPaidNotice } from "../LivoBooking";
 import "../lodging.css";
 
 const rubik = Rubik({
@@ -51,11 +52,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default function ApartmentPage({ params }: { params: { slug: string } }) {
   const unit = lodgingApartmentBySlug(params.slug);
   if (!unit) notFound();
+  const livoCode = livoCodeForApartment(unit.slug);
   const [main, ...rest] = unit.images;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(apartmentJsonLd(unit)) }} />
       <div className={`lodge ${rubik.variable}`} dir="rtl">
+        <LivoPaidNotice />
         <LodgeChrome current={unit.name} />
         <main className="wrap lodge-unit">
           <nav className="lodge-crumbs" aria-label="ניווט">
@@ -81,7 +84,9 @@ export default function ApartmentPage({ params }: { params: { slug: string } }) 
           </ul>
           <p className="stay-note">כתובת: {unit.streetAddress}, אילת. מפעיל: {APARTMENT_OPERATOR}. {unit.parking}. Wi-Fi. כניסה 15:00, יציאה 11:00.</p>
           <div className="stay-acts">
-            <a className="btn solid" href={PRIVATE_LODGING_BOOKING_URL} target="_blank" rel="noopener noreferrer">הזמן עכשיו</a>
+            {livoCode ? (
+              <LivoBookButton className="btn solid livo-book" unitId={unit.slug} property={livoCode} label="הזמן עכשיו" />
+            ) : null}
             <Link className="btn ghost" href="/lodging">חזרה ללינה באילת</Link>
           </div>
           {unit.sections.map(section => (

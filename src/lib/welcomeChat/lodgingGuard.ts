@@ -1,17 +1,15 @@
 /**
  * Lodging availability and stay-price questions for units that are NOT Central Park.
  *
- * Central Park (Livo) and the Rakefet/Agas units (the public Mini Hotel booking frame, see miniHotel.ts)
- * have live availability and stay totals, answered here by rules from the live source only.
- * Diver lodging (Scuba Cloud) and the other private units have no live connection, so for them the chat
- * must never say they are free, never compute a stay total or a pay-now amount,
- * and never ask which unit to book as if availability were confirmed.
+ * Livo apartments (all 12 reseller properties), Rakefet/Agas (Mini Hotel) and diver lodging
+ * have live availability answered here by rules from the live source only.
  * AI replies never carry live figures; the AI guard below still drops any AI availability or stay-total claim.
  */
 import { dateInTimeZone, JERUSALEM_TZ } from "@/lib/scubacloud/parseSummary";
 import { suites, extraPrivateStays, diverStays } from "@/lib/lodgingSite";
 import type { ChatTurn } from "./reply";
-import { findDates, findGuests, livoQuote, mentionsCentralPark } from "./livoCentralPark";
+import { findDates, findGuests, mentionsCentralPark } from "./livoCentralPark";
+import { LIVO_ASK_MARK, LIVO_LIST_MARK, livoGenericLines, livoNamedAnswer, mentionsLivoApartment } from "./livoStay";
 import { diverLodgingBeds, diverPrices } from "./diverLodging";
 import { MINI_HOTEL_UNITS, miniHotelAvailability, miniHotelLink, miniHotelUnitIn, type MiniHotelUnit } from "./miniHotel";
 
@@ -30,7 +28,7 @@ export const LODGING_PAGE = "https://www.0542444505.com/lodging";
 const RAKEFET = /רקפת|אגס|(?<![א-ת])סטודיו(?![א-ת])|סוויטת\s+משפחה|משפחה\s+רקפת|ויל[הת]\s+רקפת|mini\s*hotel|מיני\s*הוטל/;
 const GARDEN_NOT_CP = /סוויטת\s+גארדן(?!\s+סנטרל)|garden\s+suite/;
 const DIVERS = /לינת\s+(?:ה)?צוללים|לינה\s+לצוללים|חדר\s+צוללים|מגורי\s+צוללים|הוסטל|בית\s+למטיילים|חבילת\s+(?:ה)?זהב|חבילת\s+(?:ה)?חיסכון/;
-const PRIVATE_OTHER = /התמרים|גולף\s+רזידנס|אבני\s+החושן|לינה\s+פרטית|יחידות\s+פרטיות/;
+const PRIVATE_OTHER = /התמרים|גולף\s+רזידנס|אבני\s+החושן|שוהם|ים\s+סוף|לינה\s+פרטית|יחידות\s+פרטיות/;
 const GENERIC_LODGING = /לינה|ללון|לנים|אירוח|יחיד(?:ה|ות)|סוויט(?:ה|ות)|דיר(?:ה|ות)|צימר|מלון|חדר(?:ים)?\s+(?:פנוי|פנויים)|נופש/;
 const COURSE_LIKE = /קורס|ריטריט|סדנ|התמחו|צלילה\s+חופשית|גלמפינג|מדבר|ציוד|השכר|ביטוח/;
 
@@ -43,7 +41,7 @@ export function lodgingScope(text: string): LodgingScope {
   const t = norm(text);
   if (RAKEFET.test(t) || GARDEN_NOT_CP.test(t)) return "rakefet";
   if (DIVERS.test(t)) return "divers";
-  if (PRIVATE_OTHER.test(t)) return "other";
+  if (PRIVATE_OTHER.test(t) || mentionsLivoApartment(t)) return "other";
   if (GENERIC_LODGING.test(t) && !mentionsCentralPark(t)) return "generic";
   return null;
 }
@@ -75,6 +73,9 @@ export const SAFE_MARKS = [
   "בדקתי זמינות בזמן אמת בסנטרל פארק, ביחידות רקפת ואגס ובלינת הצוללים",
   "בדקתי זמינות ומחיר בזמן אמת רק לסנטרל פארק",
   "בשביל סנטרל פארק אשמח לדעת",
+  LIVO_ASK_MARK,
+  LIVO_LIST_MARK,
+  "בדקתי זמינות ומחיר בזמן אמת בדירות ליבו",
 ];
 
 function isSafeReply(text: string): boolean {
@@ -359,37 +360,21 @@ export async function diverAnswer(d: Dates, today: string): Promise<string> {
   return lines.join("\n");
 }
 
-type RoomType = { label: string; available: boolean; total?: number; payNow?: number };
-
-async function centralParkPart(d: Dates): Promise<string> {
-  if (!d.checkIn || !d.checkOut || d.adults == null) {
+/** Generic lodging availability with dates: all 12 Livo properties, Rakefet/Agas and diver lodging. */
+export async function genericLodgingAnswer(d: Dates, today: string = d.checkIn ?? "0000-00-00"): Promise<string> {
+  const needs = rakefetMissing(d);
+  const livoAsk = !d.checkIn || !d.checkOut || d.adults == null || d.children == null;
+  if (livoAsk && needs) {
     const missing: string[] = [];
     if (!d.checkIn) missing.push("תאריך כניסה");
     if (!d.checkOut) missing.push("תאריך יציאה");
     if (d.adults == null) missing.push("מספר מבוגרים");
     if (d.children == null) missing.push("מספר ילדים");
-    return `בשביל סנטרל פארק אשמח לדעת ${missing.join(", ")}.`;
+    return `${LIVO_ASK_MARK} אשמח לדעת ${missing.join(", ")}.`;
   }
-  const children = d.children ?? 0;
-  const res = await livoQuote(d.checkIn, d.checkOut, d.adults, children);
-  const q = res.data as { nights?: number; roomTypes?: RoomType[] } | null;
-  if (res.status !== 200 || !q) return "לא הצלחתי לבדוק כרגע זמינות בסנטרל פארק.";
-  const rooms = q.roomTypes ?? [];
-  const free = rooms.filter(r => r.available && typeof r.total === "number");
-  const when = `כניסה ${shortDate(d.checkIn)}, יציאה ${shortDate(d.checkOut)}`;
-  if (!free.length) return `בסנטרל פארק אין סוויטה פנויה, ${when}.`;
-  const lines = free.map(r => {
-    const pay = typeof r.payNow === "number" ? `. משלמים עכשיו ${money(r.payNow)}` : "";
-    return `• סוויטת ${r.label}: מחיר סופי לכל השהייה ${money(r.total!)}${pay}`;
-  });
-  return [`הסוויטות הפנויות בסנטרל פארק, ${when}:`, ...lines, "איזו סוויטה תרצו? אשלח קישור להזמנה."].join("\n");
-}
-
-/** Generic lodging availability with dates: Central Park (Livo), Rakefet/Agas (Mini Hotel frame) and diver lodging (CMS), all live. */
-export async function genericLodgingAnswer(d: Dates, today: string = d.checkIn ?? "0000-00-00"): Promise<string> {
-  const needs = rakefetMissing(d);
-  const [cp, rakefet, divers] = await Promise.all([
-    centralParkPart(d),
+  const stay = { checkIn: d.checkIn, checkOut: d.checkOut, adults: d.adults, children: d.children };
+  const [livo, rakefet, divers] = await Promise.all([
+    livoGenericLines(stay, today),
     needs ? Promise.resolve(null) : rakefetLiveLines(d, today, null, false),
     needs ? Promise.resolve(null) : diverLiveLines(d, today),
   ]);
@@ -404,13 +389,14 @@ export async function genericLodgingAnswer(d: Dates, today: string = d.checkIn ?
       ? divers.join("\n")
       : "בלינת הצוללים לא הצלחתי לבדוק כרגע. אפשר להזמין דרך עמוד הלינה או להתקשר ל-054-2444505.";
   return [
-    "בדקתי זמינות בזמן אמת בסנטרל פארק, ביחידות רקפת ואגס ובלינת הצוללים.",
-    cp,
+    "בדקתי זמינות ומחיר בזמן אמת בדירות ליבו, ביחידות רקפת ואגס ובלינת הצוללים.",
+    livo,
     ...(rakefetPart ? ["", rakefetPart] : []),
     ...(diverPart ? ["", diverPart] : []),
     "",
-    "לשאר יחידות הלינה אין לי בצ'אט חיבור לזמינות. הזמינות והמחיר שלהן מופיעים במערכת ההזמנות, דרך כפתור ההזמנה של כל יחידה בעמוד הלינה:",
+    "אפשר גם לראות את כל היחידות בעמוד הלינה:",
     LODGING_PAGE,
+    "תרצו להזמין?",
   ].join("\n");
 }
 
@@ -437,8 +423,8 @@ export async function otherLodgingAnswer(history: ChatTurn[], now: Date = new Da
   }
   if (ctx.scope === "divers") return diverAnswer(d, today);
   if (ctx.scope === "other") {
-    // "רקפת" inside a retreat description is not a lodging question.
-    return safeOtherLodgingAnswer(ctx.scope, d);
+    const reply = await livoNamedAnswer(ctx.texts, last.content, today, history);
+    return reply.includes("תרצו להזמין?") ? reply : `${reply}\nתרצו להזמין?`;
   }
   if (ctx.cp && ctx.scope !== "generic") return null;
   // Generic lodging: only when availability or dates are involved.
@@ -458,7 +444,7 @@ function lastNamedUnit(texts: string[]): MiniHotelUnit | null {
 
 // ---------- guard on AI replies ----------
 
-const NON_CP_UNIT = /רקפת|אגס|סטודיו|סוויטת\s+משפחה|סוויטת\s+גארדן(?!\s+סנטרל)|לינת\s+(?:ה)?צוללים|לינה\s+לצוללים|בית\s+למטיילים|התמרים|גולף\s+רזידנס|אבני\s+החושן|יחיד(?:ה|ות)\s+(?:ה)?אירוח/;
+const NON_CP_UNIT = /רקפת|אגס|סטודיו|סוויטת\s+משפחה|סוויטת\s+גארדן(?!\s+סנטרל)|לינת\s+(?:ה)?צוללים|לינה\s+לצוללים|בית\s+למטיילים|התמרים|גולף\s+רזידנס|אבני\s+החושן|שוהם|ים\s+סוף|יחיד(?:ה|ות)\s+(?:ה)?אירוח/;
 const CLAIM = /פנוי|פנויה|פנויים|פנויות|יש\s+מקום|יש\s+לנו\s+מקום|זמין|זמינה|זמינות\s+מאושרת|מחיר\s+סופי|לכל\s+השהייה|תשלום\s+ראשוני|משלמים\s+עכשיו|מקדמה|איזו\s+יחידה\s+תרצו|איזו\s+סוויטה\s+תרצו|כן,?\s+יש/;
 const STAY_TOTAL = /מחיר\s+סופי|לכל\s+השהייה|תשלום\s+ראשוני|משלמים\s+עכשיו|מקדמה|איזו\s+יחידה\s+תרצו\s+להזמין/;
 
@@ -489,7 +475,10 @@ export async function safeLodgingFallback(history: ChatTurn[], now: Date = new D
   const d = datesOf(ctx.texts.length ? ctx.texts : users, today);
   if (ctx.scope === "rakefet") return rakefetAnswer(d, today, lastNamedUnit(ctx.texts.length ? ctx.texts : users));
   if (ctx.scope === "divers") return diverAnswer(d, today);
-  if (ctx.scope === "other") return safeOtherLodgingAnswer(ctx.scope, d);
+  if (ctx.scope === "other") {
+    const reply = await livoNamedAnswer(ctx.texts.length ? ctx.texts : users, users.at(-1) ?? "", today, history);
+    return reply.includes("תרצו להזמין?") ? reply : `${reply}\nתרצו להזמין?`;
+  }
   const all = norm(users.join(" "));
   if (RAKEFET.test(all) || GARDEN_NOT_CP.test(all)) return rakefetAnswer(d, today, lastNamedUnit(users));
   if (DIVERS.test(all)) return diverAnswer(d, today);

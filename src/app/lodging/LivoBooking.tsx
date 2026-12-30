@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { livoBookingPage } from "@/lib/livoProperties";
 
-/** Livo's popup. The URL and window.open arguments are theirs and must stay exact. */
-export function openCentralParkBooking() {
+/** Livo's popup. The URL pattern and window.open arguments stay exact. */
+export function openLivoBooking(property = "centralpark") {
   const w = 480, h = 820, l = Math.max(0, (screen.width - w) / 2), t = Math.max(0, (screen.height - h) / 2);
-  window.open("https://www.livostay.com/b/centralpark?s=site1", "livo_booking", "width=" + w + ",height=" + h + ",left=" + l + ",top=" + t);
+  window.open(livoBookingPage(property), "livo_booking", "width=" + w + ",height=" + h + ",left=" + l + ",top=" + t);
 }
 
-export function LivoBookButton({ className, label = "הזמינו עכשיו", unitId }: { className?: string; label?: string; unitId?: string }) {
+export function openCentralParkBooking() {
+  openLivoBooking("centralpark");
+}
+
+export function LivoBookButton({ className, label = "הזמינו עכשיו", unitId, property = "centralpark" }: { className?: string; label?: string; unitId?: string; property?: string }) {
   return (
-    <button type="button" className={className} data-testid="livo-book" data-unit={unitId} onClick={openCentralParkBooking}>
+    <button type="button" className={className} data-testid="livo-book" data-unit={unitId} data-property={property} onClick={() => openLivoBooking(property)}>
       {label}
     </button>
   );
@@ -31,7 +36,7 @@ export function LivoPaidNotice() {
   if (!paid) return null;
   return (
     <p className="livo-thanks" role="status" data-testid="livo-thanks">
-      תודה! ההזמנה בסנטרל פארק רזידנס התקבלה
+      תודה! ההזמנה בליבו התקבלה
     </p>
   );
 }

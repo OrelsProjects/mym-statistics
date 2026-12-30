@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   if (!turns) return NextResponse.json({ error: "bad" }, { status: 400, headers: NO_STORE });
 
   const now = new Date();
-  // Central Park (Livo) live availability and prices, only for the Central Park units.
+  // Central Park (Livo) live availability and prices, for the Central Park conversation flow.
   const centralPark = await centralParkAnswer(turns, now);
   if (centralPark) return finish(centralPark, turns, "rules", false);
   // Rakefet / diver lodging / generic lodging availability: never invent availability or stay prices.
