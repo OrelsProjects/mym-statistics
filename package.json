@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3000",
     "test": "next dev -p 3000 NODE_ENV=test",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "postinstall": "npx prisma generate",
