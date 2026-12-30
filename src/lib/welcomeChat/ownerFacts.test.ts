@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ownerFactAnswer, APPROVED_FACTS, STAR_GAZING_REPLY } from "./ownerFacts";
+import { ownerFactAnswer, APPROVED_FACTS, CALL_FACTS, STAR_GAZING_REPLY } from "./ownerFacts";
 import { BOT_REPLY, polishOwnerStyle, asksIfBot } from "./ownerStyle";
 import { focusedSiteAnswer } from "./siteAnswer";
 import { answerWelcome } from "./reply";
@@ -12,6 +12,7 @@ const user = (content: string) => [{ role: "user" as const, content }];
 
 test("approved facts are present for the model and templates", () => {
   assert.equal(APPROVED_FACTS.length, 8);
+  assert.equal(CALL_FACTS.length, 17);
   const llm = readFileSync("src/lib/welcomeChat/llm.ts", "utf8");
   assert.match(llm, /OWNER_STYLE_PROMPT/);
   assert.match(llm, /approvedFactsBrief/);
@@ -116,6 +117,38 @@ test("booking follow-up still matches תרצו להזמין and uses a short lin
   assert.match(link ?? "", /להירשם בקישור/);
   assert.match(link ?? "", /guided-dive\.html\?execute=addToCart/);
   assert.doesNotMatch(link ?? "", /בשמחה/);
+});
+
+test("the new owner facts answer the approved questions", () => {
+  const cases: Array<[string, RegExp]> = [
+    ["אפשר להזמין לילה אחד?", /שני לילות|מינימום שני/],
+    ["הקורס כולל לינה?", /לא כולל לינה/],
+    ["מה ההבדל בין זהב לחיסכון?", /הנחת לינת הצוללים|בערך בשליש/],
+    ["אני וחברה רוצים להירשם, אפשר בהזמנה אחת?", /בנפרד ובשם שלו/],
+    ["עד מתי המועדון פתוח?", /08:30 עד 16:30/],
+    ["צריך להזמין ציוד מראש?", /בלי להזמין מראש/],
+    ["מה זה המחיר הסגול?", /זכאי הנחה/],
+    ["אפשר לבטל צלילה?", /054-2444505/],
+    ["מתי מתחיל קורס כוכב?", /בכל יום ראשון/],
+    ["אני שומר שבת", /לא צוללים בשבת/],
+    ["לא צללתי 6 שנים", /יום רענון מורחב|רענון פרטי/],
+    ["אני מוסמך והחבר עושה היכרות, אפשר לצלול יחד?", /אחד על אחד|בן זוג/],
+    ["יש סיידמאונט?", /054-2444505/],
+    ["מה זה קרייזי שארק?", /מתנפח נגרר/],
+    ["אנחנו 20 איש לג׳יפים", /עד 7 משתתפים/],
+    ["יש אוכל בטיול הג׳יפים?", /בלי אוכל/],
+  ];
+  for (const [q, re] of cases) {
+    const a = ownerFactAnswer(q);
+    assert.ok(a, q);
+    assert.match(a!, re, q + " -> " + a);
+    assert.doesNotMatch(a!, /😊/, q);
+  }
+  const brief = readFileSync("src/lib/welcomeChat/ownerFacts.ts", "utf8");
+  assert.match(brief, /CALL_FACTS/);
+  const style = readFileSync("src/lib/welcomeChat/ownerStyle.ts", "utf8");
+  assert.match(style, /משפט קצר אחד שמסביר את הסיבה/);
+  assert.match(style, /deepsiam\/calendar/);
 });
 
 test("availability questions with a date are not stolen by fact handlers", () => {

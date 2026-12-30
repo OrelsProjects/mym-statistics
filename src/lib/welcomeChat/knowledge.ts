@@ -27,7 +27,7 @@ import {
   HOME_SEO as AT_HOME_SEO,
 } from "@/app/(content)/sochnim/catalog";
 import { suites, centralParkStays, extraPrivateStays, diverStays, LODGING_FAQS } from "@/lib/lodgingSite";
-import { APPROVED_FACTS } from "./ownerFacts";
+import { APPROVED_FACTS, CALL_FACTS } from "./ownerFacts";
 
 export type KnowledgeDoc = {
   id: string;
@@ -224,7 +224,7 @@ function buildDocs(): KnowledgeDoc[] {
       section: "מידע",
       title: "עובדות מאושרות לצלילה, רענון, שנורקלינג ותצפית כוכבים",
       price: null,
-      text: APPROVED_FACTS.join(" "),
+      text: [...APPROVED_FACTS, ...CALL_FACTS].join(" "),
       url: "/",
     }),
   );
