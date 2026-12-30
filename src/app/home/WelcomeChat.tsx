@@ -12,6 +12,16 @@ import {
   publishSharedChatOpen,
   type ChatTurn,
 } from "@/lib/welcomeChat/sharedState";
+import {
+  SPEECH_EMPTY,
+  SPEECH_FAILED,
+  SPEECH_LANG,
+  speechErrorNote,
+  speechRecognitionCtor,
+  speechSupported,
+  transcriptOf,
+  type SpeechRecognitionLike,
+} from "@/lib/welcomeChat/speech";
 import { waitUntilThinkingDone } from "@/lib/welcomeChat/thinking";
 import { useWelcomeChatChrome } from "@/lib/welcomeChat/useWelcomeChatChrome";
 import "./welcomeChatChrome.css";
@@ -75,7 +85,14 @@ export function WelcomeChat({
   const nextId = useRef(1);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [phone, setPhone] = useState(false);
+  const [canSpeak, setCanSpeak] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speechNote, setSpeechNote] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const heardRef = useRef("");
+  const listenGen = useRef(0);
   const hydrated = useRef(!shared);
   const busyRef = useRef(false);
   const requestSeq = useRef(0);
@@ -136,6 +153,19 @@ export function WelcomeChat({
       abortRef.current?.abort();
       abortRef.current = null;
       busyRef.current = false;
+      const rec = recognitionRef.current;
+      recognitionRef.current = null;
+      listenGen.current += 1;
+      if (rec) {
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+        try {
+          rec.abort();
+        } catch {
+          /* Recognition may already have ended. */
+        }
+      }
     };
   }, []);
 
@@ -144,13 +174,137 @@ export function WelcomeChat({
   };
 
   useEffect(() => {
+    setCanSpeak(speechSupported());
+    const syncPhone = () => setPhone(window.innerWidth < 768);
+    syncPhone();
+    window.addEventListener("resize", syncPhone);
+    return () => window.removeEventListener("resize", syncPhone);
+  }, []);
+
+  useEffect(() => {
+    if (!open) {
+      document.documentElement.style.removeProperty("--wc-mobile-top");
+      document.documentElement.style.removeProperty("--wc-mobile-height");
+      return;
+    }
+    const applyViewport = () => {
+      if (window.innerWidth >= 768) {
+        document.documentElement.style.removeProperty("--wc-mobile-top");
+        document.documentElement.style.removeProperty("--wc-mobile-height");
+        return;
+      }
+      const view = window.visualViewport;
+      const height = view?.height ?? window.innerHeight;
+      const offset = view?.offsetTop ?? 0;
+      const gap = Math.max(Math.round(height * 0.12), 56);
+      document.documentElement.style.setProperty("--wc-mobile-top", `${Math.round(offset + gap)}px`);
+      document.documentElement.style.setProperty("--wc-mobile-height", `${Math.max(280, Math.round(height - gap))}px`);
+    };
+    applyViewport();
+    window.visualViewport?.addEventListener("resize", applyViewport);
+    window.visualViewport?.addEventListener("scroll", applyViewport);
+    window.addEventListener("resize", applyViewport);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", applyViewport);
+      window.visualViewport?.removeEventListener("scroll", applyViewport);
+      window.removeEventListener("resize", applyViewport);
+      document.documentElement.style.removeProperty("--wc-mobile-top");
+      document.documentElement.style.removeProperty("--wc-mobile-height");
+    };
+  }, [open]);
+
+  useEffect(() => {
     const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [turns, busy, open]);
+    if (!list) return;
+    const lastBot = [...turns].reverse().find(turn => turn.role === "assistant" && turn.id !== 0);
+    if (phone && lastBot && !busy) {
+      const node = list.querySelector<HTMLElement>(`[data-turn-id="${lastBot.id}"]`);
+      if (node) {
+        list.scrollTop = Math.max(0, node.offsetTop - 8);
+        return;
+      }
+    }
+    list.scrollTop = list.scrollHeight;
+  }, [turns, busy, open, phone]);
+
+  function stopListening(abort: boolean) {
+    const rec = recognitionRef.current;
+    recognitionRef.current = null;
+    listenGen.current += 1;
+    heardRef.current = "";
+    if (rec) {
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      try {
+        if (abort) rec.abort();
+        else rec.stop();
+      } catch {
+        /* The browser already ended this recognition session. */
+      }
+    }
+    setListening(false);
+  }
+
+  function toggleListen() {
+    if (listening) {
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        stopListening(true);
+      }
+      return;
+    }
+    const Ctor = speechRecognitionCtor();
+    if (!Ctor || busyRef.current) return;
+    setSpeechNote("");
+    heardRef.current = "";
+    const rec = new Ctor();
+    rec.lang = SPEECH_LANG;
+    rec.interimResults = true;
+    rec.continuous = false;
+    const gen = ++listenGen.current;
+    recognitionRef.current = rec;
+    rec.onresult = event => {
+      if (gen !== listenGen.current) return;
+      const { text } = transcriptOf(event);
+      if (!text) return;
+      heardRef.current = text.slice(0, 500);
+      changeDraft(heardRef.current);
+    };
+    rec.onerror = event => {
+      if (gen !== listenGen.current) return;
+      if (event.error === "aborted") return;
+      heardRef.current = "";
+      setSpeechNote(speechErrorNote(event.error));
+    };
+    rec.onend = () => {
+      if (gen !== listenGen.current) return;
+      recognitionRef.current = null;
+      setListening(false);
+      const text = heardRef.current.trim();
+      heardRef.current = "";
+      if (text) {
+        void send(text);
+        return;
+      }
+      setSpeechNote(current => current || SPEECH_EMPTY);
+    };
+    try {
+      rec.start();
+      setListening(true);
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+      setSpeechNote(SPEECH_FAILED);
+    }
+  }
 
   async function send(text: string) {
     const content = text.trim();
     if (!content || busyRef.current) return;
+    stopListening(true);
+    setSpeechNote("");
     busyRef.current = true;
     const fromBanner = isReadyQuestion(content);
     const next = [...turnsRef.current, { id: nextId.current++, role: "user" as const, content }];
@@ -220,6 +374,7 @@ export function WelcomeChat({
   }
 
   function closeChat() {
+    stopListening(true);
     stopPending();
     setOpen(false);
   }
@@ -229,6 +384,8 @@ export function WelcomeChat({
   }
 
   function resetConversation() {
+    stopListening(true);
+    setSpeechNote("");
     stopPending();
     const fresh = initialTurns();
     nextId.current = 1;
@@ -348,7 +505,7 @@ export function WelcomeChat({
           </svg>
         </button>
       </header>
-      {showBannersOf(turns, busy) ? (
+      {showBannersOf(turns, busy, phone) ? (
         <div className="wc-chips" data-testid="welcome-chat-presets">
           {READY_QUESTIONS.map(suggestion => (
             <button key={suggestion} type="button" className="wc-chip" disabled={busy} onClick={() => send(suggestion)}>
@@ -360,7 +517,7 @@ export function WelcomeChat({
       <div className="wc-log" ref={listRef} data-testid="welcome-chat-log">
         {turns.map(turn =>
           turn.dismissible ? (
-            <div key={turn.id} className="wc-answer" data-testid="welcome-chat-banner-answer">
+            <div key={turn.id} className="wc-answer" data-turn-id={turn.id} data-testid="welcome-chat-banner-answer">
               <p className="wc-msg">{linkify(turn.content)}</p>
               <button
                 type="button"
@@ -376,7 +533,7 @@ export function WelcomeChat({
               </button>
             </div>
           ) : (
-            <p key={turn.id} className={turn.role === "user" ? "wc-msg me" : "wc-msg"}>
+            <p key={turn.id} className={turn.role === "user" ? "wc-msg me" : "wc-msg"} data-turn-id={turn.id}>
               {linkify(turn.content)}
             </p>
           ),
@@ -402,17 +559,41 @@ export function WelcomeChat({
         <input
           className="wc-input"
           value={draft}
-          onChange={event => changeDraft(event.target.value)}
+          onChange={event => {
+            if (listening) stopListening(true);
+            changeDraft(event.target.value);
+          }}
           placeholder="כתבו לאיציק…"
           aria-label="הודעה לאיציק"
           maxLength={500}
           data-testid="welcome-chat-input"
           enterKeyHint="send"
         />
+        {canSpeak ? (
+          <button
+            type="button"
+            className={`wc-mic${listening ? " is-recording" : ""}`}
+            onClick={toggleListen}
+            disabled={busy}
+            aria-label={listening ? "עצירת ההקלטה" : "שאלה בקול"}
+            aria-pressed={listening}
+            data-testid="welcome-chat-mic"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+        ) : null}
         <button type="submit" className="wc-send" disabled={busy || !draft.trim()} data-testid="welcome-chat-send">
           שליחה
         </button>
       </form>
+      {speechNote ? (
+        <p className="wc-speech-note" data-testid="welcome-chat-speech-note" role="status">
+          {speechNote}
+        </p>
+      ) : null}
       <p className="wc-note" data-testid="welcome-chat-privacy">{PRIVACY_NOTE}</p>
       {chrome.desktop ? (
         <>
@@ -437,9 +618,11 @@ export function WelcomeChat({
   );
 }
 
-/** Banners hide while a reply is pending, and while a banner question and its answer are on screen. */
-function showBannersOf(turns: Turn[], busy: boolean) {
+/** Banners hide while a reply is pending, and while a banner question and its answer are on screen.
+ *  On a phone they also hide after the first visitor message, and return after reset. */
+function showBannersOf(turns: Turn[], busy: boolean, phone: boolean) {
   if (busy) return false;
+  if (phone && turns.some(turn => turn.role === "user")) return false;
   const bannerAnswerShown = turns.some(turn => turn.dismissible);
   return !bannerAnswerShown;
 }
