@@ -67,6 +67,18 @@ test("last dive two months ago does not require a refresher", async () => {
   assert.doesNotMatch(reply, /צריך צלילת רענון|נדרשת צלילת רענון/);
 });
 
+test("after a recent last dive, a כוכב 2 inquiry continues normally", async () => {
+  const history: ChatTurn[] = [
+    { role: "user", content: "מתעניין בקורס כוכב 2" },
+    { role: "assistant", content: LAST_DIVE_QUESTION },
+    { role: "user", content: "לפני 3 חודשים" },
+  ];
+  assert.equal(lastDiveAnswer(history, NOW), null);
+  const reply = await answerWelcome(history, lookup, NOW);
+  assert.doesNotMatch(reply, /רענון|לא מצאתי באתר|הצלילה האחרונה/);
+  assert.match(reply, /כוכב/);
+});
+
 test("צללתי לפני שנה is read as more than half a year", () => {
   const reply = lastDiveAnswer(user("צלילה מודרכת, צללתי לפני שנה"), NOW);
   assert.ok(reply);

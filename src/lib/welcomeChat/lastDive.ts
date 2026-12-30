@@ -276,6 +276,35 @@ export function lastDiveAnswer(history: ChatTurn[], now: Date = new Date()): str
   return null;
 }
 
+/**
+ * After a recent last-dive answer, continue the earlier guided-dive or course inquiry
+ * instead of treating "לפני 3 חודשים" as a new unknown question.
+ */
+export function resumeAfterRecentLastDive(history: ChatTurn[], now: Date = new Date()): ChatTurn[] {
+  const users = history.filter(turn => turn.role === "user");
+  const last = users.at(-1)?.content ?? "";
+  const gap = parseLastDiveGap(last, now);
+  if (!gap || gap.months > 6) return history;
+  if (isCertifiedDiveInquiry(last) || isExemptDiveInquiry(last)) return history;
+  if (!conversationIsCertified(history, now)) return history;
+  let prior = "";
+  for (let i = users.length - 2; i >= 0; i -= 1) {
+    if (isCertifiedDiveInquiry(users[i].content)) {
+      prior = users[i].content;
+      break;
+    }
+  }
+  if (!prior) return history;
+  const next = history.map(turn => ({ ...turn }));
+  for (let i = next.length - 1; i >= 0; i -= 1) {
+    if (next[i].role === "user") {
+      next[i] = { ...next[i], content: prior };
+      break;
+    }
+  }
+  return next;
+}
+
 /** Prompt text for the model, with the same catalog URLs as the rule handler. */
 export function lastDivePrompt(): string {
   return [

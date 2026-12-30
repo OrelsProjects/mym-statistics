@@ -11,7 +11,7 @@ import { suites, centralParkStays, extraPrivateStays, diverStays } from "@/lib/l
 import { answerCourseDates, courseDateQuestion } from "./courseCalendar";
 import { ownerFactAnswer } from "./ownerFacts";
 import { lodgingBookingAnswer } from "./lodgingBooking";
-import { lastDiveAnswer } from "./lastDive";
+import { lastDiveAnswer, resumeAfterRecentLastDive } from "./lastDive";
 import { diveSiteAnswer } from "./diveSite";
 import { asksIfBot } from "./ownerStyle";
 import {
@@ -257,6 +257,7 @@ export async function answerWelcome(
   if (diveSite) return diveSite;
   const lastDive = lastDiveAnswer(history, now);
   if (lastDive) return lastDive;
+  history = resumeAfterRecentLastDive(history, now);
   const threeDays = threeDayActivity(history);
   if (threeDays) return answerThreeDays(threeDays, lookup, now);
   const owner = ownerFactAnswer(lastUser);
