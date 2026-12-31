@@ -3,6 +3,7 @@ import prisma from "@/app/api/_db/db";
 import { PRODUCTS } from "@/app/(content)/sochnim/catalog";
 import { removedItemIds } from "@/lib/removedCatalogItems.server";
 import { isRetiredCatalogItem, RED_CANYON_JEEP_HIKE_CONSUMER, RED_CANYON_JEEP_HIKE_ID, SNORKEL_GEAR_SET_CONSUMER, SNORKEL_GEAR_SET_ID } from "@/lib/retiredCatalogItems";
+import { TOP94_PRICES } from "./top94Prices";
 
 /**
  * Itzik's price lists for the agents' catalog (table item_prices). SERVER ONLY.
@@ -75,6 +76,14 @@ export async function listPrices(list: ListNo, ids: string[]): Promise<Record<st
     const v = list === 2 ? r.client : r.agent;
     if (v != null) out[r.itemId] = v;
   });
+  if (list === 3) {
+    const seen = new Set(rows.map(r => r.itemId));
+    for (const id of ids) {
+      if (seen.has(id) || out[id] != null) continue;
+      const agent = TOP94_PRICES[id]?.agent;
+      if (agent != null) out[id] = agent;
+    }
+  }
   return out;
 }
 
@@ -98,6 +107,12 @@ export async function agentViewPrices(): Promise<Record<string, { consumer: numb
   if (ORIGINAL.has(RED_CANYON_JEEP_HIKE_ID) && !removed.has(RED_CANYON_JEEP_HIKE_ID)) {
     const current = out[RED_CANYON_JEEP_HIKE_ID] ?? { consumer: null, agent: null };
     out[RED_CANYON_JEEP_HIKE_ID] = { ...current, consumer: RED_CANYON_JEEP_HIKE_CONSUMER };
+  }
+  const pricedIds = new Set(rows.map(r => r.itemId));
+  for (const [id, price] of Object.entries(TOP94_PRICES)) {
+    if (!ORIGINAL.has(id) || removed.has(id) || pricedIds.has(id)) continue;
+    if (price.consumer == null && price.agent == null) continue;
+    out[id] = { consumer: price.consumer, agent: price.agent };
   }
   return out;
 }

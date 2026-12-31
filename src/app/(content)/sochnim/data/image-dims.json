@@ -2162,5 +2162,45 @@
  "/lodging/img/private/hatmarim-13-5.webp": {
   "width": 1400,
   "height": 933
+ },
+ "/sochnim/img/top94-adventure.webp": {
+  "width": 1400,
+  "height": 934
+ },
+ "/sochnim/img/top94-climbing.webp": {
+  "width": 1400,
+  "height": 862
+ },
+ "/sochnim/img/top94-gymboree.webp": {
+  "width": 1400,
+  "height": 934
+ },
+ "/sochnim/img/top94-karting.webp": {
+  "width": 1400,
+  "height": 934
+ },
+ "/sochnim/img/top94-paintball.webp": {
+  "width": 1400,
+  "height": 934
+ },
+ "/sochnim/img/top94-gel.webp": {
+  "width": 1400,
+  "height": 960
+ },
+ "/sochnim/img/top94-shooting.webp": {
+  "width": 1400,
+  "height": 934
+ },
+ "/sochnim/img/top94-atv.webp": {
+  "width": 1400,
+  "height": 932
+ },
+ "/sochnim/img/top94-rzr.webp": {
+  "width": 1400,
+  "height": 936
+ },
+ "/sochnim/img/top94-odt.webp": {
+  "width": 1400,
+  "height": 934
  }
 }
