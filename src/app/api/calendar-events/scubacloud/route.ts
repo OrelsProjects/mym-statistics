@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireUser } from "@/app/api/_utils/requireUser";
+import { requireStaff } from "@/app/api/_utils/requireStaff";
 import loggerServer from "@/loggerServer";
 import { isCmsLoginConfigured } from "@/lib/scubacloud/cmsClient";
 import {
@@ -19,7 +19,7 @@ const NO_STORE = {
 
 /** Read-only SCUBACLOUD courses / intro / refresher / guided dives for the calendar (max 14 days per call). */
 export async function GET(req: NextRequest) {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) return auth.response;
   const from = req.nextUrl.searchParams.get("from");
   const to = req.nextUrl.searchParams.get("to");

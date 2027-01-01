@@ -1,4 +1,5 @@
 import { ADMIN_HOME_PATH, AGENTS_CATALOG_PATH } from "../lib/rootDestination";
+import { SUPPLIER_VIEWER_HOME } from "../lib/supplierViewers";
 import { isAuthPage } from "./loginDestination";
 
 /**
@@ -15,8 +16,14 @@ export function authRedirectFor(opts: {
   publicShare: boolean;
   messagesGate: boolean;
   staff: boolean;
+  limited?: boolean;
 }): string | null {
   if (opts.status === "loading" || opts.publicShare || opts.messagesGate) return null;
+
+  if (opts.status === "authenticated" && opts.limited) {
+    if (isAuthPage(opts.pathname)) return SUPPLIER_VIEWER_HOME;
+    return SUPPLIER_VIEWER_HOME;
+  }
 
   if (opts.status === "authenticated" && !opts.staff) {
     // Travel agents never see the staff app.

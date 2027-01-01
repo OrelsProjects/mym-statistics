@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/app/api/_db/db";
-import { requireUser } from "@/app/api/_utils/requireUser";
+import { requireStaff } from "@/app/api/_utils/requireStaff";
 import {
   HANDLED_MARKS_UNAVAILABLE_MESSAGE,
   isMissingHandledCallMarksTable,
@@ -39,7 +39,7 @@ function parseCallIds(body: unknown): string[] | null {
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) {
     return auth.response;
   }

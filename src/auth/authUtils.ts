@@ -6,8 +6,9 @@ import loggerServer from "../loggerServer";
 import { hash } from "bcrypt";
 import { cookies } from "next/headers";
 import { isOwnerEmail } from "@/app/api/_utils/requireOwner";
-import { decideSignIn, staffUserIdForSession, SIGN_IN_DENIED_PATH } from "./signInAccess";
+import { decideSignIn, staffUserIdForSession, isStaffSession, SIGN_IN_DENIED_PATH } from "./signInAccess";
 import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
+import { isSupplierViewerEmail } from "@/lib/supplierViewers";
 import { InvalidCredentialsError } from "../models/errors/InvalidCredentialsError";
 import { UnknownUserError } from "../models/errors/UnknownUserError";
 import UserAlreadyExistsError from "../models/errors/UserAlreadyExistsError";
@@ -47,18 +48,28 @@ export const getSession = async ({
   const messagesAdmin =
     (await isMessagesEmail(session.user?.email, { fresh: true })) ||
     (await isMessagesEmail(appUser?.email, { fresh: true }));
+  const supplierViewer =
+    isSupplierViewerEmail(session.user?.email) || isSupplierViewerEmail(appUser?.email);
+  const staff = isStaffSession({
+    email: session.user?.email,
+    appUserEmail: appUser?.email,
+    messagesAdmin,
+  });
 
   return {
     ...session,
     user: {
       ...session.user,
-      // owner, and emails Itzik put on the messages allowlist. Other app_users rows stay unused.
+      // owner, messages-allowlisted staff, and listed supplier viewers. Other app_users rows stay unused.
       userId: staffUserIdForSession({
         email: session.user?.email,
         appUserEmail: appUser?.email,
         appUserId: appUser?.id,
         messagesAdmin,
+        supplierViewer,
       }),
+      staff,
+      limited: !staff && supplierViewer,
     },
   };
 };
@@ -98,12 +109,13 @@ export const signIn = async (session: any) => {
   try {
     const agentLogin = isAgentLogin();
     const messagesAdmin = !!email && (await isMessagesEmail(email, { fresh: true }));
-    const agentRecord = !isOwnerEmail(email) && !messagesAdmin && !!email && (await hasAgentRecord(email));
-    const decision = decideSignIn({ email, agentLogin, agentRecord, messagesAdmin });
+    const supplierViewer = isSupplierViewerEmail(email);
+    const agentRecord = !isOwnerEmail(email) && !messagesAdmin && !supplierViewer && !!email && (await hasAgentRecord(email));
+    const decision = decideSignIn({ email, agentLogin, agentRecord, messagesAdmin, supplierViewer });
     if (decision === "deny") return SIGN_IN_DENIED_PATH;
     if (decision === "agent") return true;
 
-    // owner or messages-allowlisted admin: link or create this email's app_users row so the session can carry a staff userId
+    // owner, messages-allowlisted admin, or supplier viewer: link or create this email's app_users row so the session can carry a userId
     let userInDB = await prisma.appUser.findFirst({
       where: { webUserId: session.user.id },
     });

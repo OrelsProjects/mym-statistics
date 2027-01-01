@@ -4,6 +4,7 @@ import { authOptions } from "@/auth/authOptions";
 import prisma from "@/app/api/_db/db";
 import { getAgentCodeSession } from "@/lib/agentCodeSession.server";
 import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
+import { isOwnerEmail } from "@/app/api/_utils/requireOwner";
 import { staffMayUseAgentCode } from "@/lib/agentAccess";
 export { staffMayUseAgentCode } from "@/lib/agentAccess";
 
@@ -25,7 +26,8 @@ export async function getAgentIdentity(): Promise<AgentIdentity | null> {
   const u = session?.user;
   const email = u?.email?.trim().toLowerCase();
   if (!u || !email) return null;
-  return { email, name: u.name ?? null, image: u.image ?? null, verified: u.emailVerified === true, isStaff: !!u.userId };
+  const staff = !!u.userId && (isOwnerEmail(email) || (await isMessagesEmail(email)));
+  return { email, name: u.name ?? null, image: u.image ?? null, verified: u.emailVerified === true, isStaff: staff };
 }
 
 /** The code bound to this Google account (or null). */

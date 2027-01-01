@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../_db/db";
 import Logger from "../../../loggerServer";
-import { requireUser } from "../_utils/requireUser";
+import { requireStaff } from "../_utils/requireStaff";
 import { isValidDateString, parseCalendarEventInput } from "@/lib/utils/calendarEvent";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) return auth.response;
   try {
     const from = req.nextUrl.searchParams.get("from");
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) return auth.response;
   try {
     const parsed = parseCalendarEventInput(await req.json().catch(() => null));

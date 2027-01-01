@@ -55,7 +55,8 @@ export default function AuthProvider({
     switch (status) {
       case "authenticated":
         // A travel agent (Google sign-in from the public pages) has no app_users row => no userId: not staff.
-        if (session.user?.userId) {
+        // Limited supplier viewers have a userId so /prices can identify them, but they are not staff.
+        if (session.user?.userId && session.user.staff !== false && !session.user.limited) {
           setUser(session.user);
         } else {
           setUser(undefined);
@@ -91,7 +92,9 @@ export default function AuthProvider({
   const isPublicShare = isDeepSiam || isLodging || isGear || isCancellation || pathname === "/" || pathname === "/test" || pathname === "/prices" || pathname.startsWith("/p/") || pathname.startsWith("/s/") || pathname.startsWith("/c/") || pathname === "/eilat-attractions" || pathname.startsWith("/eilat-attractions/") || pathname.startsWith("/k/") || pathname === "/ipad" || pathname.startsWith("/ipad/") || pathname === "/agent" || pathname.startsWith("/agent/") || pathname === "/quotes" || pathname.startsWith("/quotes/");
   // /messages is gated in its server page (login redirect or "אין הרשאה"). Render it so that gate runs.
   const isMessagesGate = pathname === "/messages";
+  const isLimited = status === "authenticated" && !!session?.user?.limited;
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;
+  const isStaff = status === "authenticated" && !!session?.user?.userId && !isLimited && session?.user?.staff !== false;
 
   useEffect(() => {
     const to = authRedirectFor({
@@ -99,10 +102,11 @@ export default function AuthProvider({
       pathname,
       publicShare: isPublicShare,
       messagesGate: isMessagesGate,
-      staff: status === "authenticated" && !!session?.user?.userId,
+      staff: isStaff,
+      limited: isLimited,
     });
     if (to) router.push(to);
-  }, [status, pathname, isPublicShare, isMessagesGate, session?.user?.userId, router]);
+  }, [status, pathname, isPublicShare, isMessagesGate, session?.user?.userId, isStaff, isLimited, router]);
 
   const redirectingSignedInFromAuthPage =
     status === "authenticated" && !isAgentOnly && isAuthPage(pathname);

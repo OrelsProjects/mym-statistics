@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/app/api/_utils/requireUser";
+import { requireStaff } from "@/app/api/_utils/requireStaff";
 import loggerServer from "@/loggerServer";
 import {
   CMS_DEEP_DESERT_RECEIVABLES_JAR,
@@ -25,7 +25,7 @@ export async function GET(
   _req: Request,
   { params }: { params: { id: string } },
 ) {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) {
     return auth.response;
   }

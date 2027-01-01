@@ -17,6 +17,13 @@ test("an existing staff session skips Google and returns to /messages", () => {
   assert.equal(ADMIN_HOME_PATH, "/messages");
 });
 
+test("a limited supplier viewer returns to the supplier pricelist, not /messages", () => {
+  assert.equal(
+    destinationForExistingSession({ user: { userId: "viewer-1", email: "rodrigo@deepsiam.co.il", limited: true, staff: false } }),
+    "/prices?tab=suppliers",
+  );
+});
+
 test("an existing agent Google session goes to the catalog, not the staff messages screen", () => {
   assert.equal(destinationForExistingSession({ user: { email: "agent@example.com" } }), AGENTS_CATALOG_PATH);
   assert.equal(destinationForExistingSession({ user: { userId: null } }), AGENTS_CATALOG_PATH);
@@ -59,6 +66,42 @@ test("a signed-in owner on /messages or the public homepage is not bounced", () 
       publicShare: true,
       messagesGate: false,
       staff: true,
+    }),
+    null,
+  );
+});
+
+test("a limited supplier viewer is sent to the supplier pricelist from staff pages and from /login", () => {
+  assert.equal(
+    authRedirectFor({
+      status: "authenticated",
+      pathname: "/login",
+      publicShare: false,
+      messagesGate: false,
+      staff: false,
+      limited: true,
+    }),
+    "/prices?tab=suppliers",
+  );
+  assert.equal(
+    authRedirectFor({
+      status: "authenticated",
+      pathname: "/statistics",
+      publicShare: false,
+      messagesGate: false,
+      staff: false,
+      limited: true,
+    }),
+    "/prices?tab=suppliers",
+  );
+  assert.equal(
+    authRedirectFor({
+      status: "authenticated",
+      pathname: "/prices",
+      publicShare: true,
+      messagesGate: false,
+      staff: false,
+      limited: true,
     }),
     null,
   );
