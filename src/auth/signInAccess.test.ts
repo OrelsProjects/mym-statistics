@@ -24,6 +24,14 @@ test("decideSignIn lets a messages-allowlisted email sign in as staff, without b
   assert.equal(decideSignIn({ email: "", messagesAdmin: true }), "deny");
 });
 
+test("decideSignIn lets a listed supplier viewer sign in with a limited identity, without becoming staff", () => {
+  assert.equal(decideSignIn({ email: "rodrigo@deepsiam.co.il" }), "supplier");
+  assert.equal(decideSignIn({ email: "Rodrigo@DeepSiam.co.il" }), "supplier");
+  assert.equal(decideSignIn({ email: "rodrigo@deepsiam.co.il", agentLogin: true, agentRecord: true }), "supplier");
+  assert.equal(decideSignIn({ email: "rodrigo@deepsiam.co.il", messagesAdmin: true }), "staff");
+  assert.equal(decideSignIn({ email: OWNER, supplierViewer: true }), "owner");
+});
+
 test("decideSignIn denies a Google user who was not granted messages access, and anyone with no email", () => {
   assert.equal(decideSignIn({ email: "someone@gmail.com" }), "deny");
   assert.equal(decideSignIn({ email: "someone@gmail.com", messagesAdmin: false, agentLogin: false, agentRecord: false }), "deny");
@@ -35,14 +43,16 @@ test("SIGN_IN_DENIED_PATH lands on /login with AccessDenied so the Hebrew messag
   assert.equal(SIGN_IN_DENIED_PATH, "/login?error=AccessDenied");
 });
 
-test("staffUserIdForSession attaches app_users id for the owner and for a granted messages admin only", () => {
+test("staffUserIdForSession attaches app_users id for the owner, a granted messages admin, and a supplier viewer", () => {
   assert.equal(staffUserIdForSession({ email: OWNER, appUserEmail: OWNER, appUserId: "owner-id" }), "owner-id");
   assert.equal(staffUserIdForSession({ email: "other@gmail.com", appUserEmail: OWNER, appUserId: "owner-id" }), "owner-id");
   assert.equal(staffUserIdForSession({ email: OWNER, appUserEmail: "other@gmail.com", appUserId: "owner-id" }), "owner-id");
   assert.equal(staffUserIdForSession({ email: "admin@example.com", appUserEmail: "admin@example.com", appUserId: "admin-id", messagesAdmin: true }), "admin-id");
+  assert.equal(staffUserIdForSession({ email: "rodrigo@deepsiam.co.il", appUserEmail: "rodrigo@deepsiam.co.il", appUserId: "rodrigo-id" }), "rodrigo-id");
   assert.equal(staffUserIdForSession({ email: "other@gmail.com", appUserEmail: "other@gmail.com", appUserId: "existing-staff-id" }), undefined);
   assert.equal(staffUserIdForSession({ email: "other@gmail.com", appUserEmail: "other@gmail.com", appUserId: "existing-staff-id", messagesAdmin: false }), undefined);
   assert.equal(staffUserIdForSession({ email: "other@gmail.com", appUserId: "existing-staff-id" }), undefined);
   assert.equal(staffUserIdForSession({ email: OWNER, appUserId: null }), undefined);
   assert.equal(staffUserIdForSession({ email: "admin@example.com", appUserId: null, messagesAdmin: true }), undefined);
+  assert.equal(staffUserIdForSession({ email: "rodrigo@deepsiam.co.il", appUserId: null }), undefined);
 });

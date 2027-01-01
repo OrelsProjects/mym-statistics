@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   const access = await priceListAccess();
-  const items = visiblePricelistShareTargets(access).map(({ id, name, path, openHref, access: listAccess, accessNote }) => ({
+  const items = visiblePricelistShareTargets(access.shareLevel).map(({ id, name, path, openHref, access: listAccess, accessNote }) => ({
     id,
     name,
     path,
@@ -19,5 +19,5 @@ export async function GET() {
     access: listAccess,
     accessNote,
   }));
-  return NextResponse.json({ access, items }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ access: access.shareLevel, items }, { headers: { "Cache-Control": "no-store" } });
 }

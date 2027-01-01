@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../_db/db";
 import Logger from "../../../../loggerServer";
-import { requireUser } from "../../_utils/requireUser";
+import { requireStaff } from "../../_utils/requireStaff";
 import { parseCalendarEventInput } from "@/lib/utils/calendarEvent";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 type Params = { params: { eventId: string } };
 
 export async function PATCH(req: NextRequest, { params }: Params) {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) return auth.response;
   try {
     const existing = await prisma.calendarEvent.findFirst({
@@ -30,7 +30,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(_req: NextRequest, { params }: Params) {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) return auth.response;
   try {
     const result = await prisma.calendarEvent.deleteMany({

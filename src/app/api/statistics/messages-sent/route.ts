@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/app/api/_db/db";
 import loggerServer from "@/loggerServer";
-import { requireUser } from "@/app/api/_utils/requireUser";
+import { requireStaff } from "@/app/api/_utils/requireStaff";
 import { MessagesSentStatisticsResponse } from "@/lib/utils/statisticsUtils";
 import {
   jerusalemDateKey,
@@ -31,7 +31,7 @@ function eachDayInclusive(from: string, to: string): string[] {
 export async function GET(
   req: NextRequest,
 ): Promise<NextResponse<MessagesSentStatisticsResponse | { error: string } | unknown>> {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) {
     return auth.response;
   }

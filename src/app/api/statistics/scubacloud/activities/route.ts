@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireUser } from "@/app/api/_utils/requireUser";
+import { requireStaff } from "@/app/api/_utils/requireStaff";
 import loggerServer from "@/loggerServer";
 import { isCmsLoginConfigured } from "@/lib/scubacloud/cmsClient";
 import { fetchCapacityActivitiesForDate } from "@/lib/scubacloud/capacityActivities";
@@ -21,7 +21,7 @@ function json(body: TodayActivitiesResponse, status = 200) {
 
 /** Optional ?date=YYYY-MM-DD (Israel time) for another day; default is today. Read-only. */
 export async function GET(req: NextRequest) {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) {
     return auth.response;
   }

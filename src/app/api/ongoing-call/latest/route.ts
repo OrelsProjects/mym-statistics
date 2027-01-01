@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Logger from "../../../../loggerServer";
 import prisma from "../../_db/db";
-import { requireUser } from "../../_utils/requireUser";
+import { requireStaff } from "../../_utils/requireStaff";
 import { LOG_PREFIX } from "../../_utils/appLog";
 import {
   isOngoingCallActive,
@@ -21,7 +21,7 @@ const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
  * Polled by the website banner every couple of seconds.
  */
 export async function GET(): Promise<NextResponse> {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) return auth.response;
 
   try {

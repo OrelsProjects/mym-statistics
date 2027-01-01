@@ -1,9 +1,13 @@
 import { ADMIN_HOME_PATH, AGENTS_CATALOG_PATH } from "../lib/rootDestination";
 
+import { SUPPLIER_VIEWER_HOME } from "../lib/supplierViewers";
+
 export type SessionLike = {
   user?: {
     userId?: string | null;
     email?: string | null;
+    staff?: boolean | null;
+    limited?: boolean | null;
   } | null;
 } | null | undefined;
 
@@ -21,9 +25,12 @@ export function isAuthPage(pathname: string | null | undefined): boolean {
 /**
  * Where an already signed-in visitor should go instead of seeing Google again.
  * Staff (session with userId) return to /messages. Agent Google sessions return to the catalog.
+ * A limited supplier viewer returns to the supplier pricelist.
  * Anonymous visitors stay on the login form (`null`).
  */
 export function destinationForExistingSession(session: SessionLike): string | null {
   if (!session?.user) return null;
+  if (session.user.limited) return SUPPLIER_VIEWER_HOME;
+  if (session.user.staff === false && session.user.userId) return SUPPLIER_VIEWER_HOME;
   return session.user.userId ? ADMIN_HOME_PATH : AGENTS_CATALOG_PATH;
 }

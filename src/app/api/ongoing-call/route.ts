@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Logger from "../../../loggerServer";
 import prisma from "../_db/db";
-import { requireUser } from "../_utils/requireUser";
+import { requireStaff } from "../_utils/requireStaff";
 import { LOG_PREFIX } from "../_utils/appLog";
 import {
   ENDED_MARKER,
@@ -20,7 +20,7 @@ const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
  * Body: { number, contact_name?, start_date? (epoch ms) }.
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) return auth.response;
 
   let body: unknown;
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
  * - `?purge=1` (the website trash button): delete the user's rows.
  */
 export async function DELETE(req: NextRequest): Promise<NextResponse> {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) return auth.response;
 
   try {

@@ -37,11 +37,12 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
 export default async function SharedPriceListPage({ params }: { params: { token: string } }) {
   const staticList = findListByToken(params.token);
   if (!staticList) notFound();
-  // access is decided before any price data is loaded: supplier list = owner only; agent list = owner or a valid agent code
+  // access is decided before any price data is loaded: supplier list = owner or a listed viewer (read-only); agent list = owner or a valid agent code
   const access = await priceListAccess();
-  const canEdit = access === "owner";
-  if (staticList.id === SUPPLIERS_LIST_ID && !canEdit) notFound();
-  if (access === "none") {
+  const canEdit = access.owner;
+  const canShare = access.owner || (access.agent && staticList.id !== SUPPLIERS_LIST_ID);
+  if (staticList.id === SUPPLIERS_LIST_ID && !access.supplier) notFound();
+  if (staticList.id !== SUPPLIERS_LIST_ID && !access.owner && !access.agent) {
     return (
       <div className="min-h-[100dvh] bg-[#F8FAFC]" dir="rtl">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 pb-12 pt-3 font-heebo">
@@ -70,9 +71,9 @@ export default async function SharedPriceListPage({ params }: { params: { token:
           </div>
         </header>
         {isSimple(list) ? (
-          <SimpleListView list={list} color={color} shareToken={list.shareToken} canEdit={canEdit} />
+          <SimpleListView list={list} color={color} shareToken={canShare ? list.shareToken : undefined} canEdit={canEdit} />
         ) : (
-          <PriceListView list={list} shareToken={list.shareToken} canEdit={canEdit} />
+          <PriceListView list={list} shareToken={canShare ? list.shareToken : undefined} canEdit={canEdit} />
         )}
         <p className="pt-2 text-center text-xs font-semibold text-[#94A3B8]">Deep Siam · אילת</p>
       </div>

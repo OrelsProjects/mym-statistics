@@ -4,7 +4,7 @@ import loggerServer from "@/loggerServer";
 import { CallsStatistics } from "@/lib/utils/statisticsUtils";
 import { CallRecord, findUnhandledCalls } from "@/lib/utils/unhandledCalls";
 import { loadHandledCallIds } from "@/lib/utils/handledCallMarks";
-import { requireUser } from "@/app/api/_utils/requireUser";
+import { requireStaff } from "@/app/api/_utils/requireStaff";
 import { jerusalemDayRange } from "@/lib/utils/jerusalemRange";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ const NO_STORE = {
 };
 
 export async function GET(req: NextRequest): Promise<NextResponse<any>> {
-  const auth = await requireUser();
+  const auth = await requireStaff();
   if (!auth.ok) {
     return auth.response;
   }

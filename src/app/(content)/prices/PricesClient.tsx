@@ -28,7 +28,7 @@ const idToTab = (id: string) => {
   return id;
 };
 
-function PricesPageInner({ lists, canEdit }: { lists: AnyPriceList[]; canEdit: boolean }) {
+function PricesPageInner({ lists, canEdit, canShare }: { lists: AnyPriceList[]; canEdit: boolean; canShare: boolean }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -77,7 +77,7 @@ function PricesPageInner({ lists, canEdit }: { lists: AnyPriceList[]; canEdit: b
         </section>
       ) : (
         <>
-          {lists.length === 1 && shareTargetForList(current.id) && (
+          {canShare && lists.length === 1 && shareTargetForList(current.id) && (
             <div className="flex justify-start">
               <PricelistShareButton target={{ name: current.tab ? `מחירון ${current.tab}` : current.title, path: shareTargetForList(current.id)!.path }} />
             </div>
@@ -97,23 +97,23 @@ function PricesPageInner({ lists, canEdit }: { lists: AnyPriceList[]; canEdit: b
                     >
                       {l.tab ?? l.title}
                     </button>
-                    {share && <PricelistShareButton target={{ name: l.tab ? `מחירון ${l.tab}` : share.name, path: share.path }} compact />}
+                    {canShare && share && <PricelistShareButton target={{ name: l.tab ? `מחירון ${l.tab}` : share.name, path: share.path }} compact />}
                   </div>
                 );
               })}
             </nav>
           )}
-          {isSimple(current) ? <SimpleListView key={current.id} list={current} color={color(current)} shareToken={current.shareToken} canEdit={canEdit} /> : <PriceListView key={current.id} list={current} shareToken={current.shareToken} canEdit={canEdit} />}
+          {isSimple(current) ? <SimpleListView key={current.id} list={current} color={color(current)} shareToken={canShare ? current.shareToken : undefined} canEdit={canEdit} /> : <PriceListView key={current.id} list={current} shareToken={canShare ? current.shareToken : undefined} canEdit={canEdit} />}
         </>
       )}
     </div>
   );
 }
 
-export default function PricesClient({ lists, canEdit }: { lists: AnyPriceList[]; canEdit: boolean }) {
+export default function PricesClient({ lists, canEdit, canShare = true }: { lists: AnyPriceList[]; canEdit: boolean; canShare?: boolean }) {
   return (
     <Suspense fallback={<div className="mx-auto w-full max-w-3xl py-16" />}>
-      <PricesPageInner lists={lists} canEdit={canEdit} />
+      <PricesPageInner lists={lists} canEdit={canEdit} canShare={canShare} />
     </Suspense>
   );
 }
