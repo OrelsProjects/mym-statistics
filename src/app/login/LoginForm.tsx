@@ -27,8 +27,16 @@ const LoginForm = () => {
   const existing = destinationForExistingSession(status === "authenticated" ? session : null);
 
   useEffect(() => {
-    if (existing) router.replace(existing);
-  }, [existing, router]);
+    if (!existing) return;
+    if (session?.user?.limited) {
+      fetch("/api/user-permissions/me", { cache: "no-store" })
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => router.replace(typeof d?.home === "string" ? d.home : existing))
+        .catch(() => router.replace(existing));
+      return;
+    }
+    router.replace(existing);
+  }, [existing, router, session?.user?.limited]);
 
   if (status === "loading" || existing) {
     return (

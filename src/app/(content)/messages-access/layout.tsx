@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { ownerOnlyBlock } from "@/lib/staffGate.server";
 
-export const metadata: Metadata = { title: "הרשאות הודעות" };
+export const metadata: Metadata = { title: "הרשאות" };
 export const dynamic = "force-dynamic";
 
 /** Only Itzik can grant or revoke messages access. Granted admins do not get this screen. */

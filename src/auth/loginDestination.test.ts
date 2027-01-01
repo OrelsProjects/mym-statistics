@@ -22,6 +22,13 @@ test("a limited supplier viewer returns to the supplier pricelist, not /messages
     destinationForExistingSession({ user: { userId: "viewer-1", email: "rodrigo@deepsiam.co.il", limited: true, staff: false } }),
     "/prices?tab=suppliers",
   );
+  assert.equal(
+    destinationForExistingSession(
+      { user: { userId: "viewer-1", email: "viewer@example.com", limited: true, staff: false } },
+      "/activity",
+    ),
+    "/activity",
+  );
 });
 
 test("an existing agent Google session goes to the catalog, not the staff messages screen", () => {

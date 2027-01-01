@@ -9,6 +9,8 @@ import Link from "next/link";
 import { useAppSelector } from "../../lib/hooks/redux";
 import { NEW_MESSAGE_EVENT } from "@/app/(content)/messages/newMessageEvent";
 import { PricelistsSharePanel } from "@/components/pricelists/PricelistsSharePanel";
+import { navHrefAllowed, type PermissionMap } from "@/lib/permissions";
+import { useSession } from "next-auth/react";
 
 interface NavigationBar {
   ref?: React.RefObject<HTMLDivElement>;
@@ -72,18 +74,32 @@ function useUnreadQuotes(enabled: boolean) {
 
 const NavigationBar: React.FC<NavigationBar> = ({ ...props }) => {
   const { user } = useAppSelector(state => state.auth);
+  const { data: session } = useSession();
   const { unread, owner } = useUnreadQuotes(!!user);
   const pathname = usePathname();
+  const [permState, setPermState] = useState<{ staff: boolean; owner: boolean; permissions: PermissionMap } | null>(null);
+  useEffect(() => {
+    if (!session?.user) {
+      setPermState(null);
+      return;
+    }
+    fetch("/api/user-permissions/me", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (d?.permissions) setPermState({ staff: !!d.staff, owner: !!d.owner, permissions: d.permissions });
+      })
+      .catch(() => {});
+  }, [session?.user]);
   // On the messages page, the sochnim (סוכנים) and deepsiam (דיפ סיאם) entries become one WWW button to /.
   const items = useMemo(
     () =>
       withWwwOnMessages(
-        BottomBarItems.filter(i => !i.ownerOnly || owner).map(i =>
-          owner && i.ownerHref ? { ...i, href: i.ownerHref } : i,
-        ),
+        BottomBarItems.filter(i => !i.ownerOnly || owner)
+          .filter(i => !permState || navHrefAllowed(i.href, permState.permissions, permState.staff, permState.owner || owner))
+          .map(i => (owner && i.ownerHref ? { ...i, href: i.ownerHref } : i)),
         pathname,
       ),
-    [owner, pathname],
+    [owner, pathname, permState],
   );
   const [activeItem, setActiveItem] = useState<NavigationBarItem | undefined>(
     items[0],

@@ -16,6 +16,13 @@ const suppliersList = () => {
   return list;
 };
 
+async function suppliersBaseList(): Promise<SimplePriceList> {
+  const { loadSupplierCatalog } = await import("@/lib/supplierCatalog.server");
+  const fromDb = await loadSupplierCatalog().catch(() => null);
+  if (fromDb?.groups?.length) return fromDb;
+  return suppliersList();
+}
+
 export async function loadSupplierOverrides(listId = SUPPLIERS_LIST_ID): Promise<Map<string, number>> {
   try {
     const rows = await prisma.supplierPriceOverride.findMany({ where: { listId } });
@@ -29,9 +36,14 @@ export function isKnownSupplierLineId(lineId: string, list: SimplePriceList = su
   return allSupplierLineIds(list).includes(lineId);
 }
 
+export async function isKnownSupplierLineIdAsync(lineId: string): Promise<boolean> {
+  const list = await suppliersBaseList();
+  return allSupplierLineIds(list).includes(lineId);
+}
+
 export async function getSuppliersListWithOverrides(): Promise<SimplePriceList> {
-  const overrides = await loadSupplierOverrides();
-  return applySupplierOverrides(suppliersList(), overrides);
+  const [base, overrides] = await Promise.all([suppliersBaseList(), loadSupplierOverrides()]);
+  return applySupplierOverrides(base, overrides);
 }
 
 export async function getPriceListsWithOverrides(): Promise<AnyPriceList[]> {

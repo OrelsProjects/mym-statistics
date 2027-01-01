@@ -17,12 +17,15 @@ export function authRedirectFor(opts: {
   messagesGate: boolean;
   staff: boolean;
   limited?: boolean;
+  limitedHome?: string;
+  limitedAllowed?: boolean;
 }): string | null {
   if (opts.status === "loading" || opts.publicShare || opts.messagesGate) return null;
 
   if (opts.status === "authenticated" && opts.limited) {
-    if (isAuthPage(opts.pathname)) return SUPPLIER_VIEWER_HOME;
-    return SUPPLIER_VIEWER_HOME;
+    const home = opts.limitedHome || SUPPLIER_VIEWER_HOME;
+    if (isAuthPage(opts.pathname) || !opts.limitedAllowed) return home;
+    return null;
   }
 
   if (opts.status === "authenticated" && !opts.staff) {

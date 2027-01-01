@@ -7,11 +7,8 @@ import prisma from "@/app/api/_db/db";
 import { isOwnerEmail } from "@/app/api/_utils/requireOwner";
 import { requireLinkedAgent } from "@/lib/agentAccount.server";
 import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
-import {
-  canOpenPricesPage,
-  resolvePriceListVisibility,
-  type PriceListVisibility,
-} from "@/lib/supplierViewers";
+import { canOpenPricesPage, type PriceListVisibility } from "@/lib/supplierViewers";
+import { can } from "@/lib/permissions.server";
 
 /**
  * Server-side gates for the staff screens, so a guest or an agent never even receives their HTML
@@ -90,7 +87,15 @@ export type PriceListAccess = PriceListVisibility & { shareLevel: PriceAccess };
 export async function priceListAccess(): Promise<PriceListAccess> {
   const emails = await signedInEmails();
   const owner = emails.some(isOwnerEmail);
-  const supplierViewer = emails.some(email => resolvePriceListVisibility({ email }).supplier);
+  let supplierViewer = false;
+  if (!owner) {
+    for (const email of emails) {
+      if (await can(email, "supplier_prices:view")) {
+        supplierViewer = true;
+        break;
+      }
+    }
+  }
   const agent = !owner && !!(await requireLinkedAgent().catch(() => null));
   const visibility = {
     owner,

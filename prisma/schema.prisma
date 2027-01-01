@@ -276,6 +276,48 @@ model AgentCode {
 }
 
 
+/// Per-email feature grants. Owners are always allowed and are not stored here.
+model UserPermission {
+  email     String
+  permission String
+  grantedBy String?  @map("granted_by")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@id([email, permission])
+  @@map("user_permissions")
+}
+
+/// Append-only log of permission toggles.
+model UserPermissionAudit {
+  id        String   @id
+  email     String
+  permission String
+  enabled   Boolean
+  grantedBy String?  @map("granted_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([email, createdAt])
+  @@map("user_permission_audit")
+}
+
+/// Explicit off for a staff default (messages-allowlist users keep activity/messages unless denied).
+model UserPermissionDeny {
+  email     String
+  permission String
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@id([email, permission])
+  @@map("user_permission_denies")
+}
+
+/// One-time bootstrap markers for permission seeds.
+model UserPermissionsMeta {
+  id     String   @id
+  doneAt DateTime @default(now()) @map("done_at")
+
+  @@map("user_permissions_meta")
+}
+
 /// Emails allowed to open /messages and its message APIs. OWNER_EMAILS are always allowed, even if missing here.
 model MessagesAllowlist {
   email     String   @id
@@ -301,6 +343,16 @@ model RemovedCatalogItem {
   removedBy  String?  @map("removed_by")
 
   @@map("removed_catalog_items")
+}
+
+/// Supplier pricelist body stored in Postgres so the public repo does not need the JSON file.
+model SupplierPriceCatalog {
+  id        String   @id
+  payload   Json
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  updatedBy String?  @map("updated_by")
+
+  @@map("supplier_price_catalog")
 }
 
 /// Owner-edited prices for the suppliers price list, keyed by a stable line id from the generated JSON.
