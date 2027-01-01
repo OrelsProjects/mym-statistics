@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireStaff } from "@/app/api/_utils/requireStaff";
+import { requirePermission } from "@/app/api/_utils/requirePermission";
+import { permissionsForEmail } from "@/lib/permissions.server";
+import { ACTIVITY_KEY_TO_PERMISSION } from "@/lib/permissions";
+import prisma from "@/app/api/_db/db";
 import loggerServer from "@/loggerServer";
 import { isCmsLoginConfigured } from "@/lib/scubacloud/cmsClient";
 import { fetchCapacityActivitiesForDate } from "@/lib/scubacloud/capacityActivities";
@@ -21,7 +24,7 @@ function json(body: TodayActivitiesResponse, status = 200) {
 
 /** Optional ?date=YYYY-MM-DD (Israel time) for another day; default is today. Read-only. */
 export async function GET(req: NextRequest) {
-  const auth = await requireStaff();
+  const auth = await requirePermission("activity");
   if (!auth.ok) {
     return auth.response;
   }
@@ -43,7 +46,10 @@ export async function GET(req: NextRequest) {
     const fetched = await fetchCapacityActivitiesForDate(date);
     // Past hours are hidden only for today; other days show all of their hours.
     const data = date === today ? withoutPastSlots(fetched) : fetched;
-    return json({ configured: true, data, fetchedAt });
+    const appUser = await prisma.appUser.findUnique({ where: { id: auth.userId }, select: { email: true } });
+    const map = await permissionsForEmail(appUser?.email || auth.session.user?.email);
+    const activities = data.activities.filter(item => map[ACTIVITY_KEY_TO_PERMISSION[item.key]]);
+    return json({ configured: true, data: { ...data, activities }, fetchedAt });
   } catch (error) {
     loggerServer.error("Error in GET /api/statistics/scubacloud/activities", auth.userId, {
       data: { error },

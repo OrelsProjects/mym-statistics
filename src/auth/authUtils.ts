@@ -8,7 +8,7 @@ import { cookies } from "next/headers";
 import { isOwnerEmail } from "@/app/api/_utils/requireOwner";
 import { decideSignIn, staffUserIdForSession, isStaffSession, SIGN_IN_DENIED_PATH } from "./signInAccess";
 import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
-import { isSupplierViewerEmail } from "@/lib/supplierViewers";
+import { hasAnyGrant } from "@/lib/permissions.server";
 import { InvalidCredentialsError } from "../models/errors/InvalidCredentialsError";
 import { UnknownUserError } from "../models/errors/UnknownUserError";
 import UserAlreadyExistsError from "../models/errors/UserAlreadyExistsError";
@@ -48,8 +48,8 @@ export const getSession = async ({
   const messagesAdmin =
     (await isMessagesEmail(session.user?.email, { fresh: true })) ||
     (await isMessagesEmail(appUser?.email, { fresh: true }));
-  const supplierViewer =
-    isSupplierViewerEmail(session.user?.email) || isSupplierViewerEmail(appUser?.email);
+  const limitedGrant =
+    (await hasAnyGrant(session.user?.email)) || (await hasAnyGrant(appUser?.email));
   const staff = isStaffSession({
     email: session.user?.email,
     appUserEmail: appUser?.email,
@@ -66,10 +66,10 @@ export const getSession = async ({
         appUserEmail: appUser?.email,
         appUserId: appUser?.id,
         messagesAdmin,
-        supplierViewer,
+        limitedGrant,
       }),
       staff,
-      limited: !staff && supplierViewer,
+      limited: !staff && limitedGrant,
     },
   };
 };
@@ -109,9 +109,9 @@ export const signIn = async (session: any) => {
   try {
     const agentLogin = isAgentLogin();
     const messagesAdmin = !!email && (await isMessagesEmail(email, { fresh: true }));
-    const supplierViewer = isSupplierViewerEmail(email);
-    const agentRecord = !isOwnerEmail(email) && !messagesAdmin && !supplierViewer && !!email && (await hasAgentRecord(email));
-    const decision = decideSignIn({ email, agentLogin, agentRecord, messagesAdmin, supplierViewer });
+    const limitedGrant = !!email && (await hasAnyGrant(email));
+    const agentRecord = !isOwnerEmail(email) && !messagesAdmin && !limitedGrant && !!email && (await hasAgentRecord(email));
+    const decision = decideSignIn({ email, agentLogin, agentRecord, messagesAdmin, limitedGrant });
     if (decision === "deny") return SIGN_IN_DENIED_PATH;
     if (decision === "agent") return true;
 

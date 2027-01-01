@@ -28,12 +28,11 @@ test("SUPPLIER_VIEWER_EMAILS adds viewers without dropping the default", () => {
   assert.deepEqual(supplierViewerEmails(env).includes(RODRIGO), true);
 });
 
-test("Rodrigo sees the supplier list and cannot edit; owner can edit", () => {
-  const rodrigo = resolvePriceListVisibility({ email: RODRIGO, agent: false, env: {} });
-  assert.deepEqual(rodrigo, { owner: false, supplier: true, agent: false });
-  assert.equal(canOpenPricesPage(rodrigo), true);
+test("the hotfix email list still names Rodrigo, and editing stays owner-only", () => {
   assert.equal(canEditSupplierPrices(RODRIGO), false);
   assert.equal(canEditSupplierPrices(OWNER), true);
+  assert.equal(canOpenPricesPage({ owner: false, supplier: true, agent: false }), true);
+  assert.equal(canOpenPricesPage({ owner: false, supplier: false, agent: false }), false);
 });
 
 test("a normal staff email and an agent still do not see the supplier list", () => {

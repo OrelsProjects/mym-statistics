@@ -4,7 +4,7 @@ import { authOptions } from "@/auth/authOptions";
 import Logger from "@/loggerServer";
 import prisma from "@/app/api/_db/db";
 import { MessageWithNestedFolders } from "@/models/message";
-import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
+import { can } from "@/lib/permissions.server";
 import { ensureCancellationMessage } from "@/lib/ensureCancellationMessage";
 import { attachmentsInclude, serializeAttachments } from "@/lib/messageAttachments/db";
 import { ensureMessageAttachmentsSchema } from "@/lib/messageAttachments/ensureSchema";
@@ -19,8 +19,8 @@ export async function GET(req: NextRequest): Promise<any> {
     ? await prisma.appUser.findUnique({ where: { id: session.user.userId }, select: { email: true } })
     : null;
   if (
-    !(await isMessagesEmail(fromSession, { fresh: true })) &&
-    !(await isMessagesEmail(appUser?.email, { fresh: true }))
+    !(await can(fromSession, "messages")) &&
+    !(await can(appUser?.email, "messages"))
   ) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/app/api/_db/db";
-import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
+import { can } from "@/lib/permissions.server";
 import { requireUser, type AuthorizedUser } from "./requireUser";
 
 /**
@@ -12,9 +12,7 @@ export async function requireMessagesAccess(): Promise<AuthorizedUser> {
   if (!auth.ok) return auth;
   const sessionEmail = auth.session.user?.email;
   const u = await prisma.appUser.findUnique({ where: { id: auth.userId }, select: { email: true } });
-  const allowed =
-    (await isMessagesEmail(sessionEmail, { fresh: true })) ||
-    (await isMessagesEmail(u?.email, { fresh: true }));
+  const allowed = (await can(sessionEmail, "messages")) || (await can(u?.email, "messages"));
   if (!allowed) {
     return { ok: false, response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
   }

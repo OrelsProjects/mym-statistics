@@ -10,7 +10,7 @@ import { cn } from "../../lib/utils";
 export interface NavigationBarItem {
   icon: ElementType;
   iconActive: ElementType;
-  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "משימות" | "מחירונים" | "ספקים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "הצעות מחיר" | "קוד סוכן" | "הרשאות הודעות" | "WWW";
+  label: "סטטיסטיקות" | "הודעות" | "תיקיות" | "פעילות" | "יומן" | "משימות" | "מחירונים" | "ספקים" | "sochnim" | "deepsiam" | "בקשות הצעת מחיר" | "הצעות מחיר" | "קוד סוכן" | "הרשאות" | "WWW";
   href: string;
   shortLabel?: string;
   ownerOnly?: boolean;
@@ -42,7 +42,7 @@ export const BottomBarItems: NavigationBarItem[] = [
     iconActive: ({ className }: { className?: string }) => (
       <IoShieldCheckmark className={cn(classNameActive, className)} />
     ),
-    label: "הרשאות הודעות",
+    label: "הרשאות",
     shortLabel: "הרשאות",
     href: "/messages-access",
     ownerOnly: true,

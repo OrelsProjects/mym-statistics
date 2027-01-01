@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
   selectAuth,
@@ -28,6 +28,8 @@ export default function AuthProvider({
   const dispatch = useAppDispatch();
   const { user: currentUser } = useSelector(selectAuth);
   const { data: session, status } = useSession();
+  const [limitedHome, setLimitedHome] = useState("/prices?tab=suppliers");
+  const [limitedPaths, setLimitedPaths] = useState<string[]>([]);
 
   const setUser = async (user?: SessionUser & DefaultSession["user"]) => {
     try {
@@ -93,6 +95,22 @@ export default function AuthProvider({
   // /messages is gated in its server page (login redirect or "אין הרשאה"). Render it so that gate runs.
   const isMessagesGate = pathname === "/messages";
   const isLimited = status === "authenticated" && !!session?.user?.limited;
+
+  useEffect(() => {
+    if (!isLimited) return;
+    fetch("/api/user-permissions/me", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!d?.permissions) return;
+        if (typeof d.home === "string") setLimitedHome(d.home);
+        const paths: string[] = [];
+        if (d.permissions.messages) paths.push("/messages", "/folders");
+        if (d.permissions.activity) paths.push("/activity");
+        if (d.permissions["supplier_prices:view"]) paths.push("/prices");
+        setLimitedPaths(paths);
+      })
+      .catch(() => {});
+  }, [isLimited]);
   const isAgentOnly = status === "authenticated" && !session?.user?.userId;
   const isStaff = status === "authenticated" && !!session?.user?.userId && !isLimited && session?.user?.staff !== false;
 
@@ -104,9 +122,11 @@ export default function AuthProvider({
       messagesGate: isMessagesGate,
       staff: isStaff,
       limited: isLimited,
+      limitedHome,
+      limitedAllowed: limitedPaths.length === 0 || limitedPaths.some(p => pathname === p || pathname.startsWith(p + "/")),
     });
     if (to) router.push(to);
-  }, [status, pathname, isPublicShare, isMessagesGate, session?.user?.userId, isStaff, isLimited, router]);
+  }, [status, pathname, isPublicShare, isMessagesGate, session?.user?.userId, isStaff, isLimited, limitedHome, limitedPaths, router]);
 
   const redirectingSignedInFromAuthPage =
     status === "authenticated" && !isAgentOnly && isAuthPage(pathname);

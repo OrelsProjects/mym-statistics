@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/auth/authOptions";
 import prisma from "@/app/api/_db/db";
-import { isMessagesEmail } from "@/lib/messagesAllowlist.server";
+import { can } from "@/lib/permissions.server";
 import { MessagesNoAccess } from "@/components/messages/MessagesNoAccess";
 import MessagePage from "./MessagesApp";
 
@@ -15,9 +15,7 @@ export default async function MessagesGate() {
   const appUser = session.user.userId
     ? await prisma.appUser.findUnique({ where: { id: session.user.userId }, select: { email: true } })
     : null;
-  const allowed =
-    (await isMessagesEmail(fromSession, { fresh: true })) ||
-    (await isMessagesEmail(appUser?.email, { fresh: true }));
+  const allowed = (await can(fromSession, "messages")) || (await can(appUser?.email, "messages"));
   if (!allowed) return <MessagesNoAccess />;
   return <MessagePage />;
 }
